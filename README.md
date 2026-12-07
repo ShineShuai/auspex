@@ -1,7 +1,7 @@
 # auspex
 
 BaZi / five-element analysis and Chinese name scoring. Static web app (zh/en), TypeScript +
-Vite + Preact. Status: M2 (chart UI with receipt, stability views and share links). See `docs/DESIGN.md`.
+Vite + Preact. Status: M3 (analysis modules: element tally, strength, 扶抑, simplified 调候). See `docs/DESIGN.md`.
 
 ## Develop
 

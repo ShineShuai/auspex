@@ -4,13 +4,15 @@ import { act } from 'preact/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { analyze } from '../../src/engine/analysis';
 import { pillarName } from '../../src/engine/ganzhi';
-import { DEFAULT_RULES, profileId } from '../../src/engine/profile';
+import { DEFAULT_SELECTION } from '../../src/engine/modules';
+import { DEFAULT_PROFILE, DEFAULT_RULES, profileId } from '../../src/engine/profile';
 import { decodeShared, encodeShared } from '../../src/engine/share';
 import { App } from '../../src/ui/app';
 import {
   birth,
   DEFAULT_BIRTH,
   loadFromHash,
+  modules,
   pick,
   rules,
   shareMode,
@@ -37,6 +39,7 @@ describe('App', () => {
     lang.value = 'en';
     birth.value = DEFAULT_BIRTH;
     rules.value = DEFAULT_RULES;
+    modules.value = DEFAULT_SELECTION;
     pick.value = undefined;
     shareMode.value = 'rules';
     location.hash = '';
@@ -51,7 +54,7 @@ describe('App', () => {
     for (const p of Object.values(a.result.pillars)) {
       expect(root.querySelector('.pillars')?.textContent).toContain(pillarName(p).charAt(0));
     }
-    expect(root.querySelectorAll('.receipt li')).toHaveLength(4);
+    expect(root.querySelectorAll('.receipt li')).toHaveLength(8); // 4 chart steps + 4 modules
   });
 
   it('switches language', async () => {
@@ -88,11 +91,72 @@ describe('App', () => {
 
   it('rule changes update the profile ID', async () => {
     render(<App />, root);
-    const before = profileId(DEFAULT_RULES);
+    const before = profileId(DEFAULT_PROFILE);
     expect(root.textContent).toContain(before);
     await act(() => updateRules({ solar: 'civil' }));
-    expect(root.textContent).toContain(profileId({ ...DEFAULT_RULES, solar: 'civil' }));
+    expect(root.textContent).toContain(
+      profileId({ ...DEFAULT_PROFILE, rules: { ...DEFAULT_RULES, solar: 'civil' } }),
+    );
     expect(root.textContent).not.toContain(before);
+  });
+
+  it('shows elements, strength and useful elements for the default modules', () => {
+    render(<App />, root);
+    const text = root.textContent ?? '';
+    expect(text).toContain('Five elements');
+    expect(text).toContain('Day-master strength');
+    expect(text).toContain('Useful elements');
+    expect(root.querySelectorAll('.receipt li').length).toBeGreaterThan(4);
+  });
+
+  it('disabling a module hides its result; its dependents keep it enabled automatically', async () => {
+    render(<App />, root);
+    const box = (label: string) =>
+      [...root.querySelectorAll('.module label')]
+        .find((l) => l.textContent?.includes(label))
+        ?.querySelector('input');
+    await act(() => {
+      box('Support / restrain')?.click();
+      box('Seasonal temperature')?.click();
+    });
+    expect(root.textContent).not.toContain('Useful elements');
+    await act(() => {
+      box('Day-master strength')?.click();
+    });
+    // strength is still wanted by nothing, so it disappears; tally stays (the user enabled it)
+    expect(root.textContent).not.toContain('Score ');
+    expect(root.textContent).toContain('Five elements');
+    // enabling 扶抑 again pulls strength back in and locks its checkbox
+    await act(() => {
+      box('Support / restrain')?.click();
+    });
+    expect(root.textContent).toContain('Score ');
+    expect(box('Day-master strength')?.disabled).toBe(true);
+    expect(root.textContent).toContain('Required by');
+  });
+
+  it('module parameters change the numbers and the profile ID', async () => {
+    render(<App />, root);
+    const before = root.querySelector('.barrow')?.textContent;
+    const id = profileId({ rules: DEFAULT_RULES, modules: modules.value });
+    await act(() => {
+      modules.value = { ...DEFAULT_SELECTION, params: { tally: { hidden: false, monthK: 2 } } };
+    });
+    expect(root.querySelector('.barrow')?.textContent).not.toBe(before);
+    expect(root.textContent).not.toContain(id);
+  });
+
+  it('hides module controls when a module is off', async () => {
+    render(<App />, root);
+    expect(root.textContent).toContain('Include hidden stems');
+    await act(() => {
+      modules.value = { enabled: ['fuyi'], params: {} };
+    });
+    expect(root.textContent).toContain('Include hidden stems'); // tally is required by 扶抑
+    await act(() => {
+      modules.value = { enabled: [], params: {} };
+    });
+    expect(root.textContent).not.toContain('Include hidden stems');
   });
 
   it('the default share link carries rules only; the birth option adds the birth data', async () => {
@@ -104,7 +168,7 @@ describe('App', () => {
     const token = (): string => new URLSearchParams(linkValue().split('?')[1]).get('s') ?? '';
     await waitUntil(() => token() !== '');
     const rulesOnly = await decodeShared(token());
-    expect(rulesOnly).toEqual({ v: 1, rules: DEFAULT_RULES });
+    expect(rulesOnly).toEqual({ v: 1, rules: DEFAULT_RULES, modules: DEFAULT_SELECTION });
     await act(() => {
       shareMode.value = 'birth';
     });

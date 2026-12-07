@@ -1,0 +1,69 @@
+import type { FuyiValue, TiaohouValue } from '../../engine/modules';
+import { fmt, t } from '../../i18n';
+import { elementName } from '../../i18n/glossary';
+import { lang } from '../state';
+
+const NAMES = ['wood', 'fire', 'earth', 'metal', 'water'] as const;
+
+function Chips({ elements }: { elements: number[] }) {
+  const L = lang.value;
+  return (
+    <span class="chips">
+      {elements.map((e) => (
+        <span
+          key={e}
+          class="chip"
+          style={{ borderColor: `var(--${NAMES[e]})`, color: `var(--${NAMES[e]})` }}
+        >
+          {elementName(L, e)}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+export function Useful({
+  fuyi,
+  tiaohou,
+}: {
+  fuyi: FuyiValue | null;
+  tiaohou: TiaohouValue | null;
+}) {
+  const L = lang.value;
+  const needKey = !tiaohou
+    ? null
+    : tiaohou.needs.includes(1)
+      ? 'tiaohouFire'
+      : tiaohou.needs.includes(4)
+        ? 'tiaohouWater'
+        : 'tiaohouNone';
+  const agree =
+    fuyi && tiaohou && tiaohou.needs.length > 0
+      ? tiaohou.needs.every((n) => fuyi.useful.includes(n))
+      : null;
+  return (
+    <section class="card">
+      <h2>{t(L, 'usefulTitle')}</h2>
+      {fuyi && (
+        <div>
+          <h3>{t(L, 'usefulFuyi')}</h3>
+          <p>
+            {t(L, 'usefulUseful')}: <Chips elements={fuyi.useful} /> · {t(L, 'usefulAvoid')}:{' '}
+            <Chips elements={fuyi.avoid} />
+          </p>
+          {fuyi.balanced && <p class="muted small">{t(L, 'usefulBalanced')}</p>}
+        </div>
+      )}
+      {tiaohou && needKey && (
+        <div>
+          <h3>{t(L, 'usefulTiaohou')}</h3>
+          <p>
+            {fmt(t(L, 'usefulTemp'), { t: tiaohou.temperature })} · {t(L, needKey)}{' '}
+            <Chips elements={tiaohou.needs} />
+          </p>
+        </div>
+      )}
+      {agree !== null && <p class="muted small">{t(L, agree ? 'usefulAgree' : 'usefulDiffer')}</p>}
+    </section>
+  );
+}

@@ -1,0 +1,11 @@
+{
+  "meta": {
+    "description": "Simplified seasonal temperature scale by month branch (子 first), -3 coldest to +3 hottest",
+    "source": "hand-curated common approximation; NOT the per-stem tables of 穷通宝鉴",
+    "school": "simplified-seasonal",
+    "reviewed": false
+  },
+  "temperature": [-3, -3, -1, 0, 1, 2, 3, 3, 1, 0, -1, -2],
+  "coldAtOrBelow": -2,
+  "hotAtOrAbove": 2
+}

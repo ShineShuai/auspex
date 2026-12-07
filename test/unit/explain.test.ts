@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { analyze } from '../../src/engine/analysis';
+import { DEFAULT_SELECTION, evaluate } from '../../src/engine/modules';
 import { explain, fmtOffset, fmtUtc } from '../../src/i18n/explain';
 
 describe('receipt explanations', () => {
@@ -24,6 +25,27 @@ describe('receipt explanations', () => {
         expect(text).not.toBe(step.id);
       }
     }
+  });
+
+  it('module steps explain in both languages, with element names and no placeholders', () => {
+    const a = analyze(
+      { date: '1990-06-15', time: '12:00', hourKnown: true, lon: 116.41, tz: 'Asia/Shanghai' },
+      { solar: 'true', rollover: '23' },
+    );
+    if (a.status !== 'ok') throw new Error(a.status);
+    const ev = evaluate({ pillars: a.result.pillars, hourKnown: true }, DEFAULT_SELECTION);
+    const steps = ev.order.flatMap((id) => ev.results[id]?.trace ?? []);
+    expect(steps.map((s) => s.id)).toEqual(['tally', 'strength', 'fuyi', 'tiaohou']);
+    for (const step of steps) {
+      for (const lang of ['zh', 'en'] as const) {
+        const text = explain(step, lang);
+        expect(text, `${step.id}/${lang}`).not.toMatch(/undefined|NaN|\{\w+\}/);
+        expect(text).not.toBe(step.id);
+        expect(text.length).toBeGreaterThan(20);
+      }
+    }
+    expect(explain(steps[2] as never, 'zh')).toMatch(/[木火土金水]/);
+    expect(explain(steps[3] as never, 'en')).toMatch(/Month branch \S/);
   });
 
   it('formats times and offsets', () => {

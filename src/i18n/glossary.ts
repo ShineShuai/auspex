@@ -30,3 +30,8 @@ export const pillarName = (lang: Lang, k: PillarKey): string =>
   lang === 'zh' ? PILLAR_ZH[k] : PILLAR_EN[k];
 export const pillarInitial = (lang: Lang, k: PillarKey): string =>
   lang === 'zh' ? PILLAR_ZH[k] : PILLAR_EN[k].charAt(0);
+
+const BAND_ZH = ['极弱', '偏弱', '中和', '偏强', '极强'] as const;
+const BAND_EN = ['Very weak', 'Weak', 'Balanced', 'Strong', 'Very strong'] as const;
+export const bandName = (lang: Lang, i: number): string =>
+  (lang === 'zh' ? BAND_ZH[i] : BAND_EN[i]) ?? '';

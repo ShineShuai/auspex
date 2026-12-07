@@ -1,4 +1,6 @@
+import { branchChar } from '../engine/ganzhi';
 import type { Step } from '../engine/receipt';
+import { bandName, elementName } from './glossary';
 import { fmt, type Lang } from './index';
 
 const rec = (x: unknown): Record<string, unknown> =>
@@ -60,7 +62,31 @@ const T = {
       en: 'The day changes at midnight; late 子 still takes the next day’s hour stem. Day pillar {day}, hour pillar {hour} (adjusted clock {h} h).',
     },
   },
+  tally: {
+    zh: '五行统计（{n} 个字；{layers}）：{list}。',
+    en: 'Element tally over {n} characters ({layers}): {list}.',
+  },
+  strength: {
+    zh: '日主属{dm}。扶助（同类 + 印）{s}，耗泄 {d} → 得分 {score} / 100：{band}{border}。',
+    en: 'The day master is {dm}. Support (same element + resource) {s} vs drain {d} → score {score} / 100: {band}{border}.',
+  },
+  fuyi: {
+    'fuyi-weak': {
+      zh: '命局偏弱，宜扶助：宜 {useful}；忌 {avoid}{bal}。',
+      en: 'The chart leans weak, so support helps. Useful: {useful}. Avoid: {avoid}{bal}.',
+    },
+    'fuyi-strong': {
+      zh: '命局偏强，宜耗泄：宜 {useful}；忌 {avoid}{bal}。',
+      en: 'The chart leans strong, so draining helps. Useful: {useful}. Avoid: {avoid}{bal}.',
+    },
+  },
+  tiaohou: {
+    zh: '月支{branch}，季节寒暖 {t}（−3 寒 … +3 热）：{need}。',
+    en: 'Month branch {branch}, seasonal temperature {t} (−3 cold … +3 hot): {need}.',
+  },
 } as const;
+
+const nums = (x: unknown): number[] => (Array.isArray(x) ? x.map(num) : []);
 
 /** One human-readable sentence for a receipt step, in the requested language. */
 export function explain(step: Step, lang: Lang): string {
@@ -98,6 +124,70 @@ export function explain(step: Step, lang: Lang): string {
             h: num(i.hoursOfDay).toFixed(2),
           })
         : step.rule;
+    }
+    case 'tally': {
+      const raw = nums(o.raw);
+      const w = nums(o.weighted);
+      const on = [
+        i.hidden === true ? (lang === 'zh' ? '藏干' : 'hidden stems') : '',
+        num(i.monthK) > 1 ? `${lang === 'zh' ? '月令' : 'month'} ×${num(i.monthK)}` : '',
+        i.seasonal === true ? '旺相休囚死' : '',
+      ].filter(Boolean);
+      const sep = lang === 'zh' ? '、' : ', ';
+      return fmt(T.tally[lang], {
+        n: num(i.pillars) * 2,
+        layers: on.length > 0 ? on.join(sep) : lang === 'zh' ? '原始计数' : 'raw count',
+        list: w
+          .map(
+            (v, e) =>
+              `${elementName(lang, e)} ${v.toFixed(1)}${i.hidden === true || num(i.monthK) > 1 || i.seasonal === true ? '' : ` (${raw[e] ?? 0})`}`,
+          )
+          .join(sep),
+      });
+    }
+    case 'strength':
+      return fmt(T.strength[lang], {
+        dm: elementName(lang, num(i.dmElement)),
+        s: num(i.support).toFixed(2),
+        d: num(i.drain).toFixed(2),
+        score: num(o.score).toFixed(1),
+        band: bandName(lang, num(o.band)),
+        border: o.borderline === true ? (lang === 'zh' ? '（临界）' : ' (borderline)') : '',
+      });
+    case 'fuyi': {
+      const t = T.fuyi[step.rule as keyof typeof T.fuyi];
+      const names = (x: unknown) =>
+        nums(x)
+          .map((e) => elementName(lang, e))
+          .join(lang === 'zh' ? '、' : ', ');
+      return t
+        ? fmt(t[lang], {
+            useful: names(o.useful),
+            avoid: names(o.avoid),
+            bal:
+              o.balanced === true
+                ? lang === 'zh'
+                  ? '（命局中和，作用较弱）'
+                  : ' (balanced: mild effect)'
+                : '',
+          })
+        : step.rule;
+    }
+    case 'tiaohou': {
+      const needs = nums(o.needs);
+      const need =
+        needs.length > 0
+          ? lang === 'zh'
+            ? `宜${needs.map((e) => elementName(lang, e)).join('、')}`
+            : `${needs.map((e) => elementName(lang, e)).join(', ')} helps`
+          : lang === 'zh'
+            ? '无寒暖需求'
+            : 'no temperature need';
+      return fmt(T.tiaohou[lang], {
+        branch: branchChar(num(i.monthBranch)),
+        t: num(o.temperature),
+        need,
+      });
     }
     default:
       return step.id;

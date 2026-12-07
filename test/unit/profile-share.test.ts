@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   CONVENTIONS_VERSION,
   canonicalJson,
+  DEFAULT_PROFILE,
   DEFAULT_RULES,
+  DEFAULT_SELECTION,
   decodeShared,
   encodeShared,
   parseShared,
@@ -16,13 +18,28 @@ describe('profile', () => {
     );
   });
 
-  it('profile ID is stable, 8 characters, and depends on rules and version', () => {
-    const id = profileId(DEFAULT_RULES);
+  it('profile ID is stable, 8 characters, and depends on rules, modules and version', () => {
+    const id = profileId(DEFAULT_PROFILE);
     expect(id).toMatch(/^[0-9a-z]{8}$/);
-    expect(profileId({ rollover: '23', solar: 'true' })).toBe(id);
-    expect(profileId({ ...DEFAULT_RULES, solar: 'mean' })).not.toBe(id);
-    expect(profileId({ ...DEFAULT_RULES, rollover: '00' })).not.toBe(id);
-    expect(profileId(DEFAULT_RULES, CONVENTIONS_VERSION + 1)).not.toBe(id);
+    expect(
+      profileId({ rules: { rollover: '23', solar: 'true' }, modules: DEFAULT_SELECTION }),
+    ).toBe(id);
+    expect(profileId({ ...DEFAULT_PROFILE, rules: { ...DEFAULT_RULES, solar: 'mean' } })).not.toBe(
+      id,
+    );
+    expect(
+      profileId({ ...DEFAULT_PROFILE, rules: { ...DEFAULT_RULES, rollover: '00' } }),
+    ).not.toBe(id);
+    expect(
+      profileId({
+        ...DEFAULT_PROFILE,
+        modules: { ...DEFAULT_SELECTION, params: { tally: { monthK: 1.2 } } },
+      }),
+    ).not.toBe(id);
+    expect(
+      profileId({ ...DEFAULT_PROFILE, modules: { enabled: ['tally'], params: {} } }),
+    ).not.toBe(id);
+    expect(profileId(DEFAULT_PROFILE, CONVENTIONS_VERSION + 1)).not.toBe(id);
   });
 });
 
@@ -48,6 +65,38 @@ describe('share links', () => {
   it('round-trips rules plus birth when the user opts in', async () => {
     const back = await decodeShared(await encodeShared({ v: 1, rules, birth }));
     expect(back).toEqual({ v: 1, rules, birth });
+  });
+
+  it('round-trips the module selection, and ignores unsupported parameter value types', async () => {
+    const modules = {
+      enabled: ['tally', 'fuyi'],
+      params: { tally: { monthK: 1.2, hidden: false } },
+    };
+    expect(await decodeShared(await encodeShared({ v: 1, rules, modules }))).toEqual({
+      v: 1,
+      rules,
+      modules,
+    });
+    expect(
+      parseShared({
+        v: 1,
+        rules,
+        modules: { enabled: [], params: { tally: { x: { y: 1 }, z: 2 } } },
+      }),
+    ).toEqual({
+      v: 1,
+      rules,
+      modules: { enabled: [], params: { tally: { z: 2 } } },
+    });
+  });
+
+  it('rejects malformed or oversized module selections', () => {
+    expect(parseShared({ v: 1, rules, modules: { enabled: 'tally', params: {} } })).toBeNull();
+    expect(parseShared({ v: 1, rules, modules: { enabled: [1], params: {} } })).toBeNull();
+    expect(
+      parseShared({ v: 1, rules, modules: { enabled: Array(40).fill('a'), params: {} } }),
+    ).toBeNull();
+    expect(parseShared({ v: 1, rules, modules: { enabled: [], params: { a: 1 } } })).toBeNull();
   });
 
   it('rejects garbage, wrong versions and invalid rule values', async () => {

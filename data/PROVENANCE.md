@@ -7,6 +7,7 @@ output committed) or curated by hand. Each file needs an entry here.
 | ---------------------- | --------------------------------------------------------------------------- | --------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `data/jieqi.json`      | Apparent solar longitude from ERFA (astropy/pyerfa); TT converted to UT/UTC | `tools/gen_jieqi.py`        | Computed values, no third-party data | `test/data/jieqi.verify.test.ts`: shape, monotonic spacing, lunar-typescript (<= 3 s through 2026, <= 25 s after), astronomy-engine (< 60 s), 2024 立春 minute |
 | `test/golden/eot.json` | Equation of time from ERFA right ascension (Meeus eq. 28.1)                 | `tools/gen_eot_fixtures.py` | Computed values                      | `test/golden/solar.test.ts` (< 6 s)                                                                                                                            |
+| `data/tiaohou.json`    | Hand-curated seasonal temperature scale by month branch (-3..+3)            | none (hand-written)         | No third-party data                  | `test/golden/modules.test.ts` (shape, flags). **Simplified approximation, not the per-stem 穷通宝鉴 tables; `reviewed: false`**                                |
 
 Terms and policy:
 

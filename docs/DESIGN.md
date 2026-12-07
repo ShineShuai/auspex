@@ -23,6 +23,16 @@
 
 Milestones: M0 scaffold - M1 time core + data + pillars (done)
 
-- M2 chart UI + receipt + sensitivity + share (done) - M2 chart UI + receipt + sensitivity
+- M2 chart UI + receipt + sensitivity + share (done)
+- M3 module registry + tally + strength + 扶抑 + simplified 调候 (done) - M2 chart UI + receipt + sensitivity
 
 - M3 modules/strength/用神 - M4 luck - M5 cities + name modules - M6 suggest worker - M7 lunar + compare.
+- Modules (M3): `defineModule` + `createRegistry`: declared deps (auto-added, cycle/unknown/duplicate checks at
+  registration), params schema (boolean/number/enum; values clamped or defaulted, since selections come from URLs),
+  `plan()` and memoized `evaluate()` (a module returning null makes its dependents unavailable). UI controls
+  are generated from the schemas. The profile ID covers rules and module selection.
+- Tally layers: raw count, hidden stems (70:30 / 60:30:10), month-branch weight (default x1.5), 旺相休囚死 (off by
+  default, as it double-counts the month). Strength = 100 * support / total (support = same element + resource);
+  bands 25/42/58/75 and +-3 borderline are provisional until calibrated on classic cases.
+- 扶抑 is the primary 用神 method. 调候 is a simplified seasonal temperature rule (`data/tiaohou.json`, unreviewed),
+  not the per-stem 穷通宝鉴 tables; both are shown side by side and never merged.

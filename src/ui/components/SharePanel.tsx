@@ -2,13 +2,14 @@ import { useEffect, useState } from 'preact/hooks';
 import { CONVENTIONS_VERSION, profileId } from '../../engine/profile';
 import { encodeShared, type SharedState } from '../../engine/share';
 import { fmt, t } from '../../i18n';
-import { birth, rules, type ShareMode, shareMode } from '../chartState';
+import { birth, modules, profile, rules, type ShareMode, shareMode } from '../chartState';
 import { lang } from '../state';
 
 export function SharePanel() {
   const L = lang.value;
   const mode = shareMode.value;
   const r = rules.value;
+  const mods = modules.value;
   const b = birth.value;
   const [link, setLink] = useState('');
   const [status, setStatus] = useState<'idle' | 'copied' | 'fail'>('idle');
@@ -20,6 +21,7 @@ export function SharePanel() {
         ? {
             v: 1,
             rules: r,
+            modules: mods,
             birth: {
               date: b.date,
               time: b.time,
@@ -29,14 +31,14 @@ export function SharePanel() {
               placeId: b.placeId,
             },
           }
-        : { v: 1, rules: r };
+        : { v: 1, rules: r, modules: mods };
     encodeShared(state).then((token) => {
       if (live) setLink(`${location.href.split('#')[0]}#/chart?s=${token}`);
     });
     return () => {
       live = false;
     };
-  }, [mode, r, b]);
+  }, [mode, r, mods, b]);
 
   const copy = async () => {
     try {
@@ -77,7 +79,7 @@ export function SharePanel() {
         {status === 'fail' && <span class="muted small">{t(L, 'shareFail')}</span>}
       </div>
       <p class="muted small">
-        {t(L, 'profileLabel')}: <code>{profileId(r)}</code> ·{' '}
+        {t(L, 'profileLabel')}: <code>{profileId(profile.value)}</code> ·{' '}
         {fmt(t(L, 'conventionsVersion'), { n: CONVENTIONS_VERSION })}
       </p>
     </section>

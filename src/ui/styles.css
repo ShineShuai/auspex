@@ -317,3 +317,80 @@ td.diff {
 .error {
   color: var(--accent);
 }
+
+.module {
+  border-top: 1px solid var(--border);
+  padding: 6px 0;
+}
+
+.module:first-of-type {
+  border-top: 0;
+}
+
+.param {
+  margin-left: 22px;
+  font-size: 13px;
+}
+
+.radar {
+  width: 100%;
+  max-width: 240px;
+  display: block;
+  margin: 0 auto;
+}
+
+.barrow {
+  display: grid;
+  grid-template-columns: 36px 1fr 40px;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+}
+
+.gauge {
+  position: relative;
+  display: flex;
+  height: 10px;
+  border-radius: 5px;
+  margin: 12px 0 6px;
+}
+
+.gauge i {
+  display: block;
+  height: 100%;
+  background: var(--metal);
+  opacity: 0.45;
+  border-right: 1px solid var(--card);
+}
+
+.gauge .mark {
+  position: absolute;
+  top: -3px;
+  width: 3px;
+  height: 16px;
+  background: var(--text);
+}
+
+.chips {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.chip {
+  border: 1px solid;
+  border-radius: 999px;
+  padding: 0 8px;
+  font-size: 13px;
+}

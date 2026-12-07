@@ -1,6 +1,7 @@
+import { DEFAULT_SELECTION } from '../../engine/modules';
 import { CONVENTIONS_VERSION, DEFAULT_RULES, profileId } from '../../engine/profile';
 import { fmt, t } from '../../i18n';
-import { rules } from '../chartState';
+import { modules, profile, rules } from '../chartState';
 import { lang } from '../state';
 import { RulesEditor } from './RulesEditor';
 
@@ -17,10 +18,16 @@ export function RulesPage() {
         <li>{t(L, 'ruleReasonTerms')}</li>
       </ul>
       <p class="muted small">
-        {t(L, 'profileLabel')}: <code>{profileId(rules.value)}</code> ·{' '}
+        {t(L, 'profileLabel')}: <code>{profileId(profile.value)}</code> ·{' '}
         {fmt(t(L, 'conventionsVersion'), { n: CONVENTIONS_VERSION })}
       </p>
-      <button type="button" onClick={() => (rules.value = DEFAULT_RULES)}>
+      <button
+        type="button"
+        onClick={() => {
+          rules.value = DEFAULT_RULES;
+          modules.value = DEFAULT_SELECTION;
+        }}
+      >
         {t(L, 'rulesReset')}
       </button>
     </section>

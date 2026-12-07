@@ -36,3 +36,6 @@ export function tenGodIndex(dm: number, stem: number): number {
   const samePolarity = dm % 2 === stem % 2;
   return relation * 2 + (samePolarity ? 0 : 1);
 }
+
+/** Share of a branch's qi carried by each hidden stem, by number of hidden stems (provisional). */
+export const HIDDEN_WEIGHTS: readonly (readonly number[])[] = [[1], [0.7, 0.3], [0.6, 0.3, 0.1]];

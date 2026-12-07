@@ -1,13 +1,18 @@
 import type { Analysis } from '../engine/analysis';
+import type { FuyiValue, StrengthValue, TallyValue, TiaohouValue } from '../engine/modules';
 import { fmt, type MessageKey, t } from '../i18n';
 import { fmtOffset, fmtUtc } from '../i18n/explain';
-import { analysis, pick } from './chartState';
+import { analysis, moduleEval, pick } from './chartState';
 import { ChartTable } from './components/ChartTable';
+import { Elements } from './components/Elements';
 import { InputPanel } from './components/InputPanel';
+import { ModulesPanel } from './components/ModulesPanel';
 import { Receipt } from './components/Receipt';
 import { RulesPage } from './components/RulesPage';
 import { Sensitivity } from './components/Sensitivity';
 import { SharePanel } from './components/SharePanel';
+import { Strength } from './components/Strength';
+import { Useful } from './components/Useful';
 import { lang, ROUTES, type Route, route, type Theme, theme } from './state';
 
 const NAV_KEYS = {
@@ -58,14 +63,25 @@ function ChartResults() {
   const L = lang.value;
   const a = analysis.value;
   switch (a.status) {
-    case 'ok':
+    case 'ok': {
+      const ev = moduleEval.value;
+      const val = <R,>(id: string): R | null => (ev?.results[id]?.value as R | undefined) ?? null;
+      const tally = val<TallyValue>('tally');
+      const strength = val<StrengthValue>('strength');
+      const fuyi = val<FuyiValue>('fuyi');
+      const tiaohou = val<TiaohouValue>('tiaohou');
+      const steps = ev ? ev.order.flatMap((id) => ev.results[id]?.trace ?? []) : [];
       return (
         <>
           <ChartTable pillars={a.result.pillars} hourKnown={a.hourKnown} uncertain={a.uncertain} />
+          {tally && <Elements tally={tally} />}
+          {strength && <Strength s={strength} />}
+          {(fuyi || tiaohou) && <Useful fuyi={fuyi} tiaohou={tiaohou} />}
           <Sensitivity a={a} />
-          <Receipt trace={a.trace} />
+          <Receipt trace={[...a.trace, ...steps]} />
         </>
       );
+    }
     case 'gap':
     case 'ambiguous':
       return <ResolvePrompt a={a} />;
@@ -106,6 +122,7 @@ export function App() {
           <div class="layout">
             <div class="stack">
               <InputPanel />
+              <ModulesPanel />
               <SharePanel />
             </div>
             <div class="stack">

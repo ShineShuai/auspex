@@ -1,8 +1,9 @@
 import { computed, signal } from '@preact/signals';
 import { placeById } from '../data/places';
 import { analyze } from '../engine/analysis';
+import { DEFAULT_SELECTION, evaluate, type ModuleSelection } from '../engine/modules';
 import type { TimeRules } from '../engine/pillars';
-import { DEFAULT_RULES } from '../engine/profile';
+import { DEFAULT_RULES, type Profile } from '../engine/profile';
 import { decodeShared, type SharedState } from '../engine/share';
 
 export interface BirthInput {
@@ -31,11 +32,31 @@ export const pick = signal<number | undefined>(undefined);
 export type ShareMode = 'rules' | 'birth';
 export const shareMode = signal<ShareMode>('rules');
 
+export const modules = signal<ModuleSelection>(DEFAULT_SELECTION);
+export const profile = computed<Profile>(() => ({ rules: rules.value, modules: modules.value }));
+
 export const analysis = computed(() => analyze({ ...birth.value, pick: pick.value }, rules.value));
 
 export function updateBirth(patch: Partial<BirthInput>): void {
   birth.value = { ...birth.value, ...patch };
   pick.value = undefined; // a new input invalidates an earlier disambiguation
+}
+
+export const moduleEval = computed(() => {
+  const a = analysis.value;
+  return a.status === 'ok'
+    ? evaluate({ pillars: a.result.pillars, hourKnown: a.hourKnown }, modules.value)
+    : null;
+});
+
+export function setModuleEnabled(id: string, on: boolean): void {
+  const enabled = modules.value.enabled.filter((x) => x !== id);
+  modules.value = { ...modules.value, enabled: on ? [...enabled, id] : enabled };
+}
+
+export function setModuleParam(id: string, key: string, value: boolean | number | string): void {
+  const params = { ...modules.value.params, [id]: { ...modules.value.params[id], [key]: value } };
+  modules.value = { ...modules.value, params };
 }
 
 export function updateRules(patch: Partial<TimeRules>): void {
@@ -44,6 +65,7 @@ export function updateRules(patch: Partial<TimeRules>): void {
 
 export function applyShared(state: SharedState): void {
   rules.value = state.rules;
+  if (state.modules) modules.value = state.modules;
   if (state.birth) {
     const { placeId, ...rest } = state.birth;
     const known = placeId !== undefined && placeById(placeId) !== undefined;
