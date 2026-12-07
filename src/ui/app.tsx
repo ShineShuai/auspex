@@ -1,6 +1,13 @@
-import { useState } from 'preact/hooks';
-import { dayPillar, pillarName } from '../engine';
-import { type MessageKey, t } from '../i18n';
+import type { Analysis } from '../engine/analysis';
+import { fmt, type MessageKey, t } from '../i18n';
+import { fmtOffset, fmtUtc } from '../i18n/explain';
+import { analysis, pick } from './chartState';
+import { ChartTable } from './components/ChartTable';
+import { InputPanel } from './components/InputPanel';
+import { Receipt } from './components/Receipt';
+import { RulesPage } from './components/RulesPage';
+import { Sensitivity } from './components/Sensitivity';
+import { SharePanel } from './components/SharePanel';
 import { lang, ROUTES, type Route, route, type Theme, theme } from './state';
 
 const NAV_KEYS = {
@@ -18,25 +25,55 @@ const THEME_KEYS = {
   dark: 'themeDark',
 } as const satisfies Record<Theme, MessageKey>;
 
-function EngineSmoke() {
-  const [date, setDate] = useState('2000-01-01');
-  const [y, m, d] = date.split('-').map(Number);
-  const valid = y !== undefined && m !== undefined && d !== undefined && !Number.isNaN(y + m + d);
+const ERROR_KEYS = {
+  date: 'errDate',
+  time: 'errTime',
+  tz: 'errTz',
+  lon: 'errLon',
+} as const satisfies Record<string, MessageKey>;
+
+function ResolvePrompt({ a }: { a: Extract<Analysis, { status: 'gap' | 'ambiguous' }> }) {
   const L = lang.value;
   return (
     <section class="card">
-      <h2>{t(L, 'devTitle')}</h2>
-      <label>
-        {t(L, 'devDate')}{' '}
-        <input type="date" value={date} onInput={(e) => setDate(e.currentTarget.value)} />
-      </label>
-      {valid && (
-        <p>
-          {t(L, 'devDayPillar')}: <strong class="pillar">{pillarName(dayPillar(y, m, d))}</strong>
-        </p>
-      )}
+      <p>{t(L, a.status === 'gap' ? 'resolveGap' : 'resolveOverlap')}</p>
+      {a.candidates.map((c, i) => (
+        <label class="inline" key={c}>
+          <input
+            type="radio"
+            name="pick"
+            checked={pick.value === i}
+            onChange={() => {
+              pick.value = i;
+            }}
+          />
+          {fmt(t(L, 'resolveOption'), { offset: fmtOffset(a.localMs - c), utc: fmtUtc(c) })}
+        </label>
+      ))}
     </section>
   );
+}
+
+function ChartResults() {
+  const L = lang.value;
+  const a = analysis.value;
+  switch (a.status) {
+    case 'ok':
+      return (
+        <>
+          <ChartTable pillars={a.result.pillars} hourKnown={a.hourKnown} uncertain={a.uncertain} />
+          <Sensitivity a={a} />
+          <Receipt trace={a.trace} />
+        </>
+      );
+    case 'gap':
+    case 'ambiguous':
+      return <ResolvePrompt a={a} />;
+    case 'range':
+      return <p class="card error">{t(L, 'errRange')}</p>;
+    case 'invalid':
+      return <p class="card error">{t(L, ERROR_KEYS[a.reason])}</p>;
+  }
 }
 
 export function App() {
@@ -66,7 +103,17 @@ export function App() {
       </nav>
       <main>
         {route.value === 'chart' ? (
-          <EngineSmoke />
+          <div class="layout">
+            <div class="stack">
+              <InputPanel />
+              <SharePanel />
+            </div>
+            <div class="stack">
+              <ChartResults />
+            </div>
+          </div>
+        ) : route.value === 'rules' ? (
+          <RulesPage />
         ) : (
           <section class="card">
             <p class="muted">{t(L, 'soon')}</p>

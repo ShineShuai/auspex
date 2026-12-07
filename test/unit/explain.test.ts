@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import { analyze } from '../../src/engine/analysis';
+import { explain, fmtOffset, fmtUtc } from '../../src/i18n/explain';
+
+describe('receipt explanations', () => {
+  const rules = [
+    { solar: 'true', rollover: '23' },
+    { solar: 'mean', rollover: '00' },
+    { solar: 'civil', rollover: '23' },
+  ] as const;
+
+  it.each(rules)('every step has a zh and en sentence for %o', (r) => {
+    const a = analyze(
+      { date: '1988-07-01', time: '13:30', hourKnown: true, lon: 116.41, tz: 'Asia/Shanghai' },
+      r,
+    );
+    if (a.status !== 'ok') throw new Error(a.status);
+    expect(a.trace.map((s) => s.id)).toEqual(['resolve', 'month', 'clock', 'day-hour']);
+    for (const step of a.trace) {
+      for (const lang of ['zh', 'en'] as const) {
+        const text = explain(step, lang);
+        expect(text.length, `${step.id}/${lang}`).toBeGreaterThan(20);
+        expect(text, `${step.id}/${lang}`).not.toMatch(/undefined|NaN|\{\w+\}/);
+        expect(text).not.toBe(step.id);
+      }
+    }
+  });
+
+  it('formats times and offsets', () => {
+    expect(fmtUtc(Date.UTC(2024, 1, 4, 8, 27, 8))).toBe('2024-02-04 08:27:08');
+    expect(fmtOffset(8 * 3_600_000)).toBe('+08:00');
+    expect(fmtOffset(-5 * 3_600_000)).toBe('-05:00');
+    expect(fmtOffset((8 * 3600 + 5 * 60 + 43) * 1000)).toBe('+08:05:43');
+  });
+
+  it('a DST-era birth explains the standard offset, not the DST clock', () => {
+    const a = analyze(
+      { date: '1988-07-01', time: '13:30', hourKnown: true, lon: 116.41, tz: 'Asia/Shanghai' },
+      { solar: 'civil', rollover: '23' },
+    );
+    if (a.status !== 'ok') throw new Error(a.status);
+    const text = explain(a.trace[0] as never, 'en');
+    expect(text).toContain('UTC+08:00');
+    expect(text).toContain('1988-07-01 04:30:00 UTC');
+  });
+});

@@ -15,7 +15,14 @@
 - Sensitivity: time-axis ribbon and rule-axis matrix; a chart is "unstable" if either changes a pillar.
 - Tests use independent oracles (lunar-javascript, tyme4ts, HKO as oracle only), never the generator.
 - Privacy: share modes (rules only by default); fixtures are synthetic or public figures only.
+- Share link: `#/chart?s=<base64url(deflate-raw(JSON))>`, JSON = `{v:1, rules, birth?}`; decoded input is
+  validated, never trusted. Profile ID = 8-char non-cryptographic hash of canonical JSON of
+  `{conventions version, rules}`.
+- Stability: time axis = pillar changes within +-120 min (scan, bisect to 1 s; "near" = within 15 min);
+  rule axis = 3 solar modes x 2 rollovers. Unknown hour: year/month/day uncertainty from 00:00 vs 23:59.
 
-Milestones: M0 scaffold - M1 time core + data + pillars (done) - M2 chart UI + receipt + sensitivity
+Milestones: M0 scaffold - M1 time core + data + pillars (done)
+
+- M2 chart UI + receipt + sensitivity + share (done) - M2 chart UI + receipt + sensitivity
 
 - M3 modules/strength/用神 - M4 luck - M5 cities + name modules - M6 suggest worker - M7 lunar + compare.

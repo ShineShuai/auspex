@@ -1,7 +1,7 @@
 # auspex
 
 BaZi / five-element analysis and Chinese name scoring. Static web app (zh/en), TypeScript +
-Vite + Preact. Status: M1 (time core, solar-term data, pillars; no chart UI yet). See `docs/DESIGN.md`.
+Vite + Preact. Status: M2 (chart UI with receipt, stability views and share links). See `docs/DESIGN.md`.
 
 ## Develop
 
