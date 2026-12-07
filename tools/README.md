@@ -1,7 +1,18 @@
 # tools/ (offline data generators)
 
 Python is used here only. The app, tests and CI are TypeScript. Generators run by hand, their
-output is committed under `data/`, and CI verifies it with JS-only checks (`verify:data`, M1).
+output is committed under `data/` or `test/golden/`, and CI verifies it with JS-only tests
+(`npm run verify:data`).
 
-Planned: `gen_jieqi.py` (24 solar terms, 1899-2101, JPL-class ephemeris, apparent longitude),
-`gen_lunar.py`, `gen_chars.py` (Unihan), `gen_cities.py` (GeoNames).
+```
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r tools/requirements.txt
+python tools/gen_jieqi.py          # data/jieqi.json (24 solar terms, 1899-2101)
+python tools/gen_eot_fixtures.py   # test/golden/eot.json (equation-of-time references)
+```
+
+`gen_jieqi.py` needs no ephemeris download: ERFA ships the Earth ephemeris. Re-running it must
+leave `data/jieqi.json` byte-identical for the same library versions (versions are recorded in the
+file's `meta`); a changed result after an upgrade is a review item, not an automatic update.
+
+Planned: `gen_lunar.py`, `gen_chars.py` (Unihan), `gen_cities.py` (GeoNames).

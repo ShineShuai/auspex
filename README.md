@@ -1,14 +1,15 @@
 # auspex
 
 BaZi / five-element analysis and Chinese name scoring. Static web app (zh/en), TypeScript +
-Vite + Preact. Status: M0 scaffold (see `docs/DESIGN.md`).
+Vite + Preact. Status: M1 (time core, solar-term data, pillars; no chart UI yet). See `docs/DESIGN.md`.
 
 ## Develop
 
 ```
 npm ci
 npm run dev        # dev server
-npm test           # Vitest
+npm test           # Vitest (unit, golden, differential, data checks)
+npm run verify:data  # data checks only
 npm run lint       # Biome (npm run format to autofix)
 npm run build      # tsc --noEmit + vite build -> dist/
 ```
