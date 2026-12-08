@@ -1,45 +1,31 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useSignalEffect } from '@preact/signals';
+import { useState } from 'preact/hooks';
 import { CONVENTIONS_VERSION, profileId } from '../../engine/profile';
-import { encodeShared, type SharedState } from '../../engine/share';
+import { encodeShared } from '../../engine/share';
 import { fmt, t } from '../../i18n';
-import { birth, modules, profile, rules, type ShareMode, shareMode } from '../chartState';
+import { profile, type ShareMode, shareMode } from '../chartState';
+import { collectShared } from '../shareHooks';
 import { lang } from '../state';
 
 export function SharePanel() {
   const L = lang.value;
   const mode = shareMode.value;
-  const r = rules.value;
-  const mods = modules.value;
-  const b = birth.value;
   const [link, setLink] = useState('');
   const [status, setStatus] = useState<'idle' | 'copied' | 'fail'>('idle');
 
-  useEffect(() => {
+  // Re-encodes whenever a signal read by any share hook changes.
+  useSignalEffect(() => {
     let live = true;
-    const state: SharedState =
-      mode === 'birth'
-        ? {
-            v: 1,
-            rules: r,
-            modules: mods,
-            birth: {
-              date: b.date,
-              time: b.time,
-              hourKnown: b.hourKnown,
-              lon: b.lon,
-              tz: b.tz,
-              placeId: b.placeId,
-              ...(b.gender ? { gender: b.gender } : {}),
-            },
-          }
-        : { v: 1, rules: r, modules: mods };
-    encodeShared(state).then((token) => {
-      if (live) setLink(`${location.href.split('#')[0]}#/chart?s=${token}`);
-    });
+    const state = collectShared({ includeBirth: shareMode.value === 'birth' });
+    if (state) {
+      encodeShared(state).then((token) => {
+        if (live) setLink(`${location.href.split('#')[0]}#/chart?s=${token}`);
+      });
+    }
     return () => {
       live = false;
     };
-  }, [mode, r, mods, b]);
+  });
 
   const copy = async () => {
     try {

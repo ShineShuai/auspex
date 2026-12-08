@@ -1,8 +1,9 @@
 # auspex
 
 BaZi / five-element analysis and Chinese name scoring. Static web app (zh/en), TypeScript +
-Vite + Preact. Status: M4 (analysis modules: tally, strength, 扶抑, simplified 调候, relations, luck pillars). Design:
-`docs/DESIGN.md`; hand-off and next steps: `docs/NEXT.md`.
+Vite + Preact. Status: M4 (analysis modules: tally, strength, 扶抑, simplified 调候, relations, luck pillars) + Round 0
+(baseline for parallel work). Design: `docs/DESIGN.md`; who does what and next steps: `docs/NEXT.md`; how to
+extend: `docs/EXTENDING.md`.
 
 ## Develop
 
@@ -13,6 +14,7 @@ npm test           # Vitest (unit, golden, differential, data checks)
 npm run verify:data  # data checks only
 npm run lint       # Biome (npm run format to autofix)
 npm run build      # tsc --noEmit + vite build -> dist/
+npm run check:patch -- <A|B|integrator> <patch> [--hot]   # may this patch touch these files?
 ```
 Node version: see `.nvmrc` (24).
 

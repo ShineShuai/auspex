@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "biome ci .",
     "format": "biome check --write .",
-    "verify:data": "vitest run test/data"
+    "verify:data": "vitest run test/data",
+    "check:patch": "node --disable-warning=ExperimentalWarning tools/check-ownership.mjs"
   },
   "dependencies": {
     "@preact/signals": "^2.11.4",

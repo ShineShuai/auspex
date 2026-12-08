@@ -10,7 +10,7 @@ import {
 } from '../engine/modules';
 import type { TimeRules } from '../engine/pillars';
 import { DEFAULT_RULES, type Profile } from '../engine/profile';
-import { decodeShared, type SharedState } from '../engine/share';
+import { registerShareHook } from './shareHooks';
 
 export interface BirthInput {
   date: string;
@@ -95,23 +95,38 @@ export function updateRules(patch: Partial<TimeRules>): void {
   rules.value = { ...rules.value, ...patch };
 }
 
-export function applyShared(state: SharedState): void {
-  rules.value = state.rules;
-  if (state.modules) modules.value = state.modules;
-  if (state.birth) {
-    const { placeId, gender, ...rest } = state.birth;
-    const known = placeId !== undefined && placeById(placeId) !== undefined;
-    birth.value = { ...rest, gender: gender ?? '', placeId: known ? placeId : 'custom' };
-    pick.value = undefined;
-  }
-}
+/** The chart's share hook: rules, module selection, and (opt-in) the birth data. */
+registerShareHook({
+  collect: ({ includeBirth }) => {
+    const b = birth.value;
+    return {
+      rules: rules.value,
+      modules: modules.value,
+      ...(includeBirth
+        ? {
+            birth: {
+              date: b.date,
+              time: b.time,
+              hourKnown: b.hourKnown,
+              lon: b.lon,
+              tz: b.tz,
+              placeId: b.placeId,
+              ...(b.gender ? { gender: b.gender } : {}),
+            },
+          }
+        : {}),
+    };
+  },
+  apply: (state) => {
+    rules.value = state.rules;
+    if (state.modules) modules.value = state.modules;
+    if (state.birth) {
+      const { placeId, gender, ...rest } = state.birth;
+      const known = placeId !== undefined && placeById(placeId) !== undefined;
+      birth.value = { ...rest, gender: gender ?? '', placeId: known ? placeId : 'custom' };
+      pick.value = undefined;
+    }
+  },
+});
 
-/** Apply a share link found in `#/chart?s=<token>`; invalid tokens are ignored. */
-export async function loadFromHash(hash: string): Promise<boolean> {
-  const token = new URLSearchParams(hash.split('?')[1] ?? '').get('s');
-  if (!token) return false;
-  const state = await decodeShared(token);
-  if (!state) return false;
-  applyShared(state);
-  return true;
-}
+export { loadFromHash } from './shareHooks';
