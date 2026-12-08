@@ -54,7 +54,7 @@ describe('App', () => {
     for (const p of Object.values(a.result.pillars)) {
       expect(root.querySelector('.pillars')?.textContent).toContain(pillarName(p).charAt(0));
     }
-    expect(root.querySelectorAll('.receipt li')).toHaveLength(8); // 4 chart steps + 4 modules
+    expect(root.querySelectorAll('.receipt li')).toHaveLength(9); // 4 chart steps + 5 modules (luck needs a gender)
   });
 
   it('switches language', async () => {
@@ -157,6 +157,66 @@ describe('App', () => {
       modules.value = { enabled: [], params: {} };
     });
     expect(root.textContent).not.toContain('Include hidden stems');
+  });
+
+  it('luck pillars need a gender; choosing one lists eight periods, forward for a yang-year man', async () => {
+    render(<App />, root);
+    expect(root.textContent).toContain('need a gender');
+    expect(root.querySelector('.luck')).toBeNull();
+    await act(() => updateBirth({ gender: 'm' }));
+    expect(root.textContent).not.toContain('need a gender');
+    const periods = root.querySelectorAll('.luck > li');
+    expect(periods).toHaveLength(8);
+    // 1990-06-15: 庚午 year (yang) and 壬午 month; a man runs forward, so the first pillar is 癸未.
+    expect(periods[0]?.textContent).toMatch(/^癸未/);
+    await act(() => updateBirth({ gender: 'f' }));
+    expect(root.querySelectorAll('.luck > li')[0]?.textContent).toMatch(/^辛巳/); // reverse
+  });
+
+  it('a chosen luck direction works without a gender, and unchecking luck removes the card', async () => {
+    render(<App />, root);
+    await act(() => {
+      modules.value = { ...DEFAULT_SELECTION, params: { luck: { direction: 'forward' } } };
+    });
+    expect(root.querySelectorAll('.luck > li')).toHaveLength(8);
+    await act(() => {
+      modules.value = { ...DEFAULT_SELECTION, enabled: ['tally', 'strength', 'fuyi'] };
+    });
+    expect(root.querySelector('.luck')).toBeNull();
+    expect(root.textContent).not.toContain('need a gender');
+  });
+
+  it('keeps a gap/overlap choice when only the gender changes', async () => {
+    render(<App />, root);
+    await act(() => updateBirth({ date: '1986-05-04', time: '02:30' }));
+    await act(() => {
+      pick.value = 0;
+    });
+    await act(() => updateBirth({ gender: 'm' }));
+    expect(pick.value).toBe(0);
+    await act(() => updateBirth({ time: '02:40' }));
+    expect(pick.value).toBeUndefined();
+  });
+
+  it('lists the relations among the pillars (午午 self-punishment in the default chart)', () => {
+    render(<App />, root);
+    expect(root.textContent).toContain('Relations');
+    expect(root.textContent).toContain('Self-punishment');
+  });
+
+  it('shows how much the conventions matter for the strength verdict', () => {
+    render(<App />, root);
+    expect(root.querySelector('.spread')?.textContent).toContain(
+      'How much do the conventions matter?',
+    );
+    expect(root.querySelector('.spread')?.textContent).toContain('12 settings');
+  });
+
+  it('with an unknown hour, strength is summarized across the possible hours', async () => {
+    render(<App />, root);
+    expect(root.textContent).not.toContain('possible hours');
+    await act(() => updateBirth({ hourKnown: false }));
+    expect(root.textContent).toContain('possible hours');
   });
 
   it('the default share link carries rules only; the birth option adds the birth data', async () => {

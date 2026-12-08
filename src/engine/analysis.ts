@@ -1,4 +1,5 @@
 import { type BirthPlace, chartFromWallClock, type WallClock } from './chart';
+import type { HourCandidateChart } from './modules/spread';
 import type { PillarResult, Pillars, TimeRules } from './pillars';
 import type { Step } from './receipt';
 import {
@@ -43,6 +44,8 @@ export type Analysis =
   | {
       status: 'ok';
       utcMs: number;
+      /** The recorded wall clock read as UTC fields (noon when the hour is unknown). */
+      localMs: number;
       hourKnown: boolean;
       result: PillarResult;
       trace: Step[];
@@ -51,6 +54,8 @@ export type Analysis =
       stability: Stability;
       /** Pillars that depend on the unknown hour (hourKnown = false). */
       uncertain: PillarKey[];
+      /** One chart per possible 时辰 when the hour is unknown (empty otherwise). */
+      candidates: HourCandidateChart[];
     };
 
 function parseDate(s: string): { y: number; mo: number; d: number } | null {
@@ -89,7 +94,8 @@ export function analyze(input: AnalysisInput, rules: TimeRules): Analysis {
     return { status: 'invalid', reason: 'lon' };
   }
   const wall: WallClock = { ...date, ...time };
-  const place: BirthPlace = { tz: input.tz, lon: input.lon };
+  // `+ 0` turns -0 into 0: results are JSON-serialized (share links, snapshots) and -0 does not survive.
+  const place: BirthPlace = { tz: input.tz, lon: input.lon + 0 };
 
   try {
     const out = chartFromWallClock(wall, place, rules, input.pick);
@@ -112,6 +118,7 @@ export function analyze(input: AnalysisInput, rules: TimeRules): Analysis {
     return {
       status: 'ok',
       utcMs: out.utcMs,
+      localMs: Date.UTC(wall.y, wall.mo - 1, wall.d, wall.h, wall.mi),
       hourKnown: known,
       result: out.result,
       trace: out.trace,
@@ -124,11 +131,35 @@ export function analyze(input: AnalysisInput, rules: TimeRules): Analysis {
         predicted: date.y > LAST_OBSERVED_YEAR,
       },
       uncertain: known ? [] : unknownHourUncertainty(wall, place, rules),
+      candidates: known ? [] : hourCandidates(wall, place, rules),
     };
   } catch (e) {
     if (e instanceof RangeError) return { status: 'range' };
     throw e;
   }
+}
+
+/** Representative local clocks of the 12 时辰: early 子, 丑 ... 亥, late 子. */
+const CANDIDATE_CLOCKS: readonly (readonly [number, number])[] = [
+  [0, 30], [2, 0], [4, 0], [6, 0], [8, 0], [10, 0], [12, 0], [14, 0], [16, 0], [18, 0], [20, 0],
+  [22, 0], [23, 30],
+]; // biome-ignore format: one row per hour pair
+
+/** A chart for each possible birth hour; clocks that fall in a DST gap or overlap are skipped. */
+function hourCandidates(
+  wall: WallClock,
+  place: BirthPlace,
+  rules: TimeRules,
+): HourCandidateChart[] {
+  const out: HourCandidateChart[] = [];
+  for (const [h, mi] of CANDIDATE_CLOCKS) {
+    const r = chartFromWallClock({ ...wall, h, mi }, place, rules);
+    if (r.status === 'ok') {
+      const clock = `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`;
+      out.push({ clock, pillars: r.result.pillars });
+    }
+  }
+  return out;
 }
 
 /** With the hour unknown: which of year/month/day change between 00:00 and 23:59 of that date. */

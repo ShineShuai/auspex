@@ -8,11 +8,28 @@ const MODULE_KEYS: Record<string, MessageKey> = {
   strength: 'modStrength',
   fuyi: 'modFuyi',
   tiaohou: 'modTiaohou',
+  relations: 'modRelations',
+  luck: 'modLuck',
 };
 const PARAM_KEYS: Record<string, MessageKey> = {
   'tally.hidden': 'paramTallyHidden',
   'tally.monthK': 'paramTallyMonthK',
   'tally.seasonal': 'paramTallySeasonal',
+  'relations.half': 'paramRelationsHalf',
+  'relations.adjacentOnly': 'paramRelationsAdjacentOnly',
+  'luck.direction': 'paramLuckDirection',
+  'luck.start': 'paramLuckStart',
+  'luck.age': 'paramLuckAge',
+  'luck.count': 'paramLuckCount',
+};
+const OPTION_KEYS: Record<string, MessageKey> = {
+  'luck.direction.auto': 'optLuckDirectionAuto',
+  'luck.direction.forward': 'optLuckDirectionForward',
+  'luck.direction.reverse': 'optLuckDirectionReverse',
+  'luck.start.minutes': 'optLuckStartMinutes',
+  'luck.start.precise': 'optLuckStartPrecise',
+  'luck.age.xu': 'optLuckAgeXu',
+  'luck.age.zhou': 'optLuckAgeZhou',
 };
 
 export function ModulesPanel() {
@@ -87,7 +104,9 @@ export function ModulesPanel() {
                     >
                       {spec.options.map((o) => (
                         <option key={o} value={o}>
-                          {o}
+                          {OPTION_KEYS[`${m.id}.${key}.${o}`]
+                            ? t(L, OPTION_KEYS[`${m.id}.${key}.${o}`] as MessageKey)
+                            : o}
                         </option>
                       ))}
                     </select>

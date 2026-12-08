@@ -5,7 +5,7 @@ import eot from './eot.json';
 // Reference values: tools/gen_eot_fixtures.py (ERFA right ascension, independent of the TS series).
 describe('equation of time', () => {
   it.each(eot)('matches the ERFA reference at $utcMs', ({ utcMs, minutes }) => {
-    expect(Math.abs(equationOfTimeMinutes(utcMs) - minutes)).toBeLessThan(0.1); // 6 s (observed max 3 s)
+    expect(Math.abs(equationOfTimeMinutes(utcMs) - minutes)).toBeLessThan(0.05); // 3 s (observed max 1.6 s)
   });
 });
 

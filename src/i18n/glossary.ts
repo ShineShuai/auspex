@@ -1,3 +1,4 @@
+import type { RelationKind } from '../engine';
 import type { PillarKey } from '../engine/sensitivity';
 import type { Lang } from './index';
 
@@ -35,3 +36,38 @@ const BAND_ZH = ['极弱', '偏弱', '中和', '偏强', '极强'] as const;
 const BAND_EN = ['Very weak', 'Weak', 'Balanced', 'Strong', 'Very strong'] as const;
 export const bandName = (lang: Lang, i: number): string =>
   (lang === 'zh' ? BAND_ZH[i] : BAND_EN[i]) ?? '';
+
+const RELATION_ZH: Record<RelationKind, string> = {
+  'stem-combine': '天干五合',
+  'stem-clash': '天干相冲',
+  'six-combine': '地支六合',
+  'six-clash': '地支六冲',
+  harm: '六害',
+  break: '六破',
+  punish: '刑',
+  'self-punish': '自刑',
+  'tri-combine': '三合',
+  'half-combine': '半合',
+  meeting: '三会',
+};
+const RELATION_EN: Record<RelationKind, string> = {
+  'stem-combine': 'Stem combination (五合)',
+  'stem-clash': 'Stem clash',
+  'six-combine': 'Branch combination (六合)',
+  'six-clash': 'Branch clash (六冲)',
+  harm: 'Harm (六害)',
+  break: 'Break (六破)',
+  punish: 'Punishment (刑)',
+  'self-punish': 'Self-punishment (自刑)',
+  'tri-combine': 'Triple combination (三合)',
+  'half-combine': 'Half combination (半合)',
+  meeting: 'Seasonal meeting (三会)',
+};
+export const relationKindName = (lang: Lang, kind: RelationKind): string =>
+  lang === 'zh' ? RELATION_ZH[kind] : RELATION_EN[kind];
+
+/** "Year stem" / "年干" for a relation member. */
+export const memberName = (lang: Lang, pillar: PillarKey, part: 'stem' | 'branch'): string =>
+  lang === 'zh'
+    ? `${PILLAR_ZH[pillar]}${part === 'stem' ? '干' : '支'}`
+    : `${PILLAR_EN[pillar]} ${part}`;

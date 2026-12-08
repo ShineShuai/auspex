@@ -29,6 +29,7 @@ export function SharePanel() {
               lon: b.lon,
               tz: b.tz,
               placeId: b.placeId,
+              ...(b.gender ? { gender: b.gender } : {}),
             },
           }
         : { v: 1, rules: r, modules: mods };

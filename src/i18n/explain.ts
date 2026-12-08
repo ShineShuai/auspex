@@ -1,6 +1,6 @@
 import { branchChar } from '../engine/ganzhi';
 import type { Step } from '../engine/receipt';
-import { bandName, elementName } from './glossary';
+import { bandName, elementName, relationKindName } from './glossary';
 import { fmt, type Lang } from './index';
 
 const rec = (x: unknown): Record<string, unknown> =>
@@ -83,6 +83,14 @@ const T = {
   tiaohou: {
     zh: '月支{branch}，季节寒暖 {t}（−3 寒 … +3 热）：{need}。',
     en: 'Month branch {branch}, seasonal temperature {t} (−3 cold … +3 hot): {need}.',
+  },
+  relations: {
+    zh: '合冲刑害：共 {count} 项（{kinds}）。合只列出，不作化合处理。',
+    en: 'Relations among the pillars: {count} found ({kinds}). Combinations are listed, not transformed.',
+  },
+  luck: {
+    zh: '大运{dir}行（{method}）：出生时刻与{target}的节相距 {gap} 分钟，折算 {age} 后起运，约 {start}{approx}。',
+    en: 'Luck pillars run {dir} ({method}): {gap} minutes to the {target} 节, i.e. {age}, so the first pillar starts around {start}{approx}.',
   },
 } as const;
 
@@ -187,6 +195,56 @@ export function explain(step: Step, lang: Lang): string {
         branch: branchChar(num(i.monthBranch)),
         t: num(o.temperature),
         need,
+      });
+    }
+    case 'relations': {
+      const kinds = Array.isArray(o.kinds)
+        ? o.kinds.map((k) => relationKindName(lang, k as never))
+        : [];
+      return fmt(T.relations[lang], {
+        count: num(o.count),
+        kinds:
+          kinds.length > 0
+            ? kinds.join(lang === 'zh' ? '、' : ', ')
+            : lang === 'zh'
+              ? '无'
+              : 'none',
+      });
+    }
+    case 'luck': {
+      const age = rec(o.startAge);
+      const start = rec(o.start);
+      const forward = o.forward === true;
+      const ageText =
+        lang === 'zh'
+          ? `${num(age.years)}岁${num(age.months)}个月${num(age.days)}天${num(age.hours)}小时`
+          : `${num(age.years)} y ${num(age.months)} m ${num(age.days)} d ${num(age.hours)} h`;
+      return fmt(T.luck[lang], {
+        dir: forward ? (lang === 'zh' ? '顺' : 'forward') : lang === 'zh' ? '逆' : 'reverse',
+        method:
+          step.rule === 'luck-precise'
+            ? lang === 'zh'
+              ? '精确折算'
+              : 'exact fraction'
+            : lang === 'zh'
+              ? '按分钟折算'
+              : 'by minutes',
+        target: forward
+          ? lang === 'zh'
+            ? '下一个'
+            : 'next'
+          : lang === 'zh'
+            ? '上一个'
+            : 'previous',
+        gap: num(o.gapMinutes),
+        age: ageText,
+        start: `${num(start.y)}-${pad(num(start.mo))}-${pad(num(start.d))}`,
+        approx:
+          o.approximate === true
+            ? lang === 'zh'
+              ? '（时辰未知，取正午，仅供参考）'
+              : ' (hour unknown: noon assumed, approximate)'
+            : '',
       });
     }
     default:

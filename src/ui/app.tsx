@@ -1,13 +1,22 @@
 import type { Analysis } from '../engine/analysis';
-import type { FuyiValue, StrengthValue, TallyValue, TiaohouValue } from '../engine/modules';
+import type {
+  FuyiValue,
+  LuckValue,
+  Relation,
+  StrengthValue,
+  TallyValue,
+  TiaohouValue,
+} from '../engine/modules';
 import { fmt, type MessageKey, t } from '../i18n';
 import { fmtOffset, fmtUtc } from '../i18n/explain';
-import { analysis, moduleEval, pick } from './chartState';
+import { analysis, hourSpread, moduleEval, pick, spread } from './chartState';
 import { ChartTable } from './components/ChartTable';
 import { Elements } from './components/Elements';
 import { InputPanel } from './components/InputPanel';
+import { Luck, LuckHint } from './components/Luck';
 import { ModulesPanel } from './components/ModulesPanel';
 import { Receipt } from './components/Receipt';
+import { Relations } from './components/Relations';
 import { RulesPage } from './components/RulesPage';
 import { Sensitivity } from './components/Sensitivity';
 import { SharePanel } from './components/SharePanel';
@@ -70,13 +79,18 @@ function ChartResults() {
       const strength = val<StrengthValue>('strength');
       const fuyi = val<FuyiValue>('fuyi');
       const tiaohou = val<TiaohouValue>('tiaohou');
+      const relations = val<Relation[]>('relations');
+      const luck = val<LuckValue>('luck');
+      const luckWanted = ev?.order.includes('luck') === true;
       const steps = ev ? ev.order.flatMap((id) => ev.results[id]?.trace ?? []) : [];
       return (
         <>
           <ChartTable pillars={a.result.pillars} hourKnown={a.hourKnown} uncertain={a.uncertain} />
           {tally && <Elements tally={tally} />}
-          {strength && <Strength s={strength} />}
+          {strength && <Strength s={strength} spread={spread.value} range={hourSpread.value} />}
           {(fuyi || tiaohou) && <Useful fuyi={fuyi} tiaohou={tiaohou} />}
+          {relations && <Relations relations={relations} pillars={a.result.pillars} />}
+          {luck ? <Luck v={luck} /> : luckWanted && <LuckHint />}
           <Sensitivity a={a} />
           <Receipt trace={[...a.trace, ...steps]} />
         </>

@@ -1,10 +1,10 @@
 import { canonicalJson, hash53 } from './hash';
-import { DEFAULT_SELECTION } from './modules';
+import { DEFAULT_SELECTION, normalizeSelection } from './modules';
 import type { ModuleSelection } from './modules/registry';
 import type { TimeRules } from './pillars';
 
 /** Bump when a default convention changes; shared links keep the version they were made with. */
-export const CONVENTIONS_VERSION = 1;
+export const CONVENTIONS_VERSION = 2; // v2: profile IDs hash the normalized module selection
 
 export const DEFAULT_RULES: TimeRules = { solar: 'true', rollover: '23' };
 
@@ -19,7 +19,11 @@ export const DEFAULT_PROFILE: Profile = { rules: DEFAULT_RULES, modules: DEFAULT
 /** Short stable ID of a profile (conventions version + rules + modules), shown in the UI and exports. */
 export function profileId(profile: Profile, version = CONVENTIONS_VERSION): string {
   const hash = hash53(
-    canonicalJson({ v: version, rules: profile.rules, modules: profile.modules }),
+    canonicalJson({
+      v: version,
+      rules: profile.rules,
+      modules: normalizeSelection(profile.modules),
+    }),
   );
   return hash.toString(36).padStart(11, '0').slice(0, 8);
 }

@@ -25,6 +25,9 @@ export interface TallyValue {
  */
 export const SEASONAL_MULTIPLIER = [1.2, 1.2, 0.5, 0.7, 0.8] as const;
 
+/** Index of the month pillar in the list [year, month, day, hour]. */
+const MONTH_POSITION = 1;
+
 export const tallyModule = defineModule<TallyParams, TallyValue>({
   id: 'tally',
   kind: 'analysis',
@@ -39,14 +42,14 @@ export const tallyModule = defineModule<TallyParams, TallyValue>({
     const list = ctx.hourKnown ? [year, month, day, hour] : [year, month, day];
     const raw = [0, 0, 0, 0, 0];
     const weighted = [0, 0, 0, 0, 0];
-    for (const pillar of list) {
+    list.forEach((pillar, position) => {
       raw[stemElement(pillar.stem)] = (raw[stemElement(pillar.stem)] ?? 0) + 1;
       raw[BRANCH_ELEMENT[pillar.branch] ?? 0] = (raw[BRANCH_ELEMENT[pillar.branch] ?? 0] ?? 0) + 1;
       const add = (element: number, amount: number): void => {
         weighted[element] = (weighted[element] ?? 0) + amount;
       };
       add(stemElement(pillar.stem), 1);
-      const k = pillar === month ? p.monthK : 1;
+      const k = position === MONTH_POSITION ? p.monthK : 1; // by position: never by object identity
       if (p.hidden) {
         const stems = HIDDEN_STEMS[pillar.branch] ?? [];
         const weights = HIDDEN_WEIGHTS[stems.length - 1] ?? [];
@@ -56,7 +59,7 @@ export const tallyModule = defineModule<TallyParams, TallyValue>({
       } else {
         add(BRANCH_ELEMENT[pillar.branch] ?? 0, k);
       }
-    }
+    });
     if (p.seasonal) {
       const season = BRANCH_ELEMENT[month.branch] ?? 0;
       weighted.forEach((w, e) => {
