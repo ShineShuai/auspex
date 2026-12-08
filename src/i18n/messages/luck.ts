@@ -1,0 +1,48 @@
+// Messages for: luck. Owner: Dev A. zh is typed against en: a missing or extra key fails the build.
+const en = {
+  modLuck: 'Luck pillars (大运)',
+  paramLuckDirection: 'Direction',
+  paramLuckStart: 'Start age',
+  paramLuckAge: 'Age counting',
+  paramLuckCount: 'Number of pillars',
+  optLuckDirectionAuto: 'By gender and year stem',
+  optLuckDirectionForward: 'Forward',
+  optLuckDirectionReverse: 'Reverse',
+  optLuckStartMinutes: 'Minutes (4320 min = 1 year)',
+  optLuckStartPrecise: 'Exact fraction',
+  optLuckAgeXu: 'Nominal age (虚岁)',
+  optLuckAgeZhou: 'Completed years (周岁)',
+  luckTitle: 'Luck pillars (大运)',
+  luckStart: 'Runs {dir}. The first pillar starts at {age} of life, around {date}.',
+  luckForward: 'forward',
+  luckReverse: 'reverse',
+  luckApprox: 'Birth hour unknown: noon is assumed, so the start is approximate.',
+  luckNeedGender: 'Luck pillars need a gender, or choose a direction in the module settings.',
+  luckAnnual: 'Annual pillars (流年)',
+  luckAge: 'age {a}–{b}',
+} as const;
+
+const zh: Record<keyof typeof en, string> = {
+  modLuck: '大运',
+  paramLuckDirection: '顺逆',
+  paramLuckStart: '起运算法',
+  paramLuckAge: '年龄计法',
+  paramLuckCount: '大运步数',
+  optLuckDirectionAuto: '按性别与年干',
+  optLuckDirectionForward: '顺行',
+  optLuckDirectionReverse: '逆行',
+  optLuckStartMinutes: '按分钟（4320 分钟 = 1 年）',
+  optLuckStartPrecise: '精确折算',
+  optLuckAgeXu: '虚岁',
+  optLuckAgeZhou: '周岁',
+  luckTitle: '大运',
+  luckStart: '{dir}行。{age}起运，约 {date}。',
+  luckForward: '顺',
+  luckReverse: '逆',
+  luckApprox: '时辰未知，按正午估算，起运时间仅供参考。',
+  luckNeedGender: '大运需要性别；也可在模块设置中直接选择顺逆。',
+  luckAnnual: '流年',
+  luckAge: '{a}–{b} 岁',
+};
+
+export const luck = { en, zh };

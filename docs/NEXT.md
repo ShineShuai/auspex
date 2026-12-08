@@ -1,107 +1,123 @@
-# Hand-off after M4 (and next steps)
+# Work split, protocol and next steps (after Round 0)
 
-Written by the developer of M4. Read together with `docs/DESIGN.md`. Everything below was verified with
-`npm run lint && npm run typecheck && npm test && npm run build` on Node 22 and 24.
+Two developers work in parallel: **Dev A** and **Dev B**. The integrator (the author of Round 0) owns the shared
+files and merges. This file is the single source of truth for who does what; it is updated at the end of every round.
 
-## 1. What changed in M4 (the contract you build on)
+## 1. Principle
 
-Engine (`src/engine`), all pure and JSON-serializable:
+Split by **feature** (vertical), on **disjoint paths**. Cities, lunar input, name scoring and the suggest worker only
+touch the chart through `analyze()` and `evaluate()`, so each of us can build a feature end to end without waiting
+for the other. Round 0 removed the files that both of us would have edited (see `docs/EXTENDING.md`):
 
-| Area            | API                                                                                                      | Notes                                                                                                         |
-| --------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Module context  | `ModuleContext.birth?` / `EvalInput.birth?: BirthFacts { utcMs, localMs, gender? }`                      | `localMs` = recorded clock as UTC fields. Modules needing it return `null` without it.                        |
-| Analysis result | `analyze()` ok-variant gained `localMs` and `candidates: HourCandidateChart[]`                           | `candidates` = one chart per 时辰 (13 clocks) when the hour is unknown, `[]` otherwise.                       |
-| New modules     | `relations` (no deps), `luck` (no deps)                                                                  | Both default-enabled. `luck` is null until a gender or a direction is set.                                    |
-| Spread          | `strengthSpread(pillars, hourKnown, selection)`, `hourRange(candidates, selection)`                      | Null when `strength` is not in the selection.                                                                 |
-| Identity        | `normalizeSelection(selection)`; `profileId` hashes it; `CONVENTIONS_VERSION = 2`                        | Order, duplicates, unknown ids, default-valued params and dependency-implied modules no longer change the ID. |
-| Ganzhi          | `pillarIndex(pillar)` (inverse of `pillarFromIndex`)                                                     |                                                                                                               |
-| Share           | `SharedBirth.gender?: 'm' \| 'f'`; decode limits `MAX_TOKEN_CHARS` (4096), `MAX_INFLATED_BYTES` (32 KiB) | Tokens are untrusted. Keep every new field optional and validated.                                            |
-| Registry layout | `modules/all.ts` builds the registry; `modules/index.ts` only re-exports                                 | Avoids an import cycle (`spread.ts` imports the registry). Put new modules in `all.ts`.                       |
+| Hot spot before                                              | Now                                                                                    |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `src/i18n/en.ts`, `zh.ts`                                    | one file per feature in `src/i18n/messages/` (typed merge; duplicate keys fail a test) |
+| `src/ui/app.tsx` result list                                 | cards are discovered from `src/ui/cards/*.tsx` (`export const card`)                   |
+| `src/ui/app.tsx` routes                                      | one page per route in `src/ui/pages/`                                                  |
+| `src/engine/share.ts`, `SharePanel`, `chartState` share code | `engine/share/` with one parser per field; UI `registerShareHook`                      |
+| `src/ui/styles.css`                                          | feature CSS next to its component                                                      |
 
-UI: `Luck.tsx`, `Relations.tsx`, spread and hour-range blocks inside `Strength.tsx`, a gender select in
-`InputPanel.tsx`, `BirthInput.gender` in `chartState.ts`, enum option labels in `ModulesPanel.tsx`.
+## 2. Ownership (machine-readable: `docs/ownership.json`)
 
-Fixed defects found while reviewing M3 (each has a regression test):
+|                | **Dev A**: input, calendar, comparison                                                                                       | **Dev B**: naming and interpretation                                                                            |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Milestones     | M5a cities, M7 lunar input, luck refinements, compare view, M8 (zh-Hant, a11y)                                               | M5b name modules, M6 suggest worker, 调候 per stem, strength calibration                                        |
+| Data and tools | `tools/gen_cities.py`, `tools/gen_lunar.py`, `data/cities*`, `data/lunar*`, `src/data/**`                                    | `tools/gen_chars.py`, `data/chars*`, `data/numerology81*`, `data/tiaohou*`, `data/classic*`                     |
+| Engine         | `engine/lunar/**`, `modules/luck.ts`, `share/birth.ts`                                                                       | `engine/name/**`, `modules/tiaohou.ts`, `strength.ts`, `fuyi.ts`, `spread.ts`, `share/name.ts`, `src/worker/**` |
+| UI             | `chartState.ts`, `InputPanel`, `Place*`, `City*`, `Lunar*`, `Compare*`, `Luck`, `ComparePage`, `LearnPage`, `cards/luck.tsx` | `nameState.ts`, `Name*`, `Suggest*`, `Strength`, `Useful`, `NamePage`, `cards/strength.tsx`, `cards/useful.tsx` |
+| Messages       | `input`, `luck`, `cities`, `lunar`, `compare`                                                                                | `name`, `suggest`, `spread`                                                                                     |
+| Tests          | `test/**/input*`, `place*`, `lunar*`, `compare*`, `luck.test.ts`, `cities*`                                                  | `test/**/name*`, `strength*`, `spread.test.ts`, `chars*`, `classic*`                                            |
 
-1. `tally` weighted the month pillar by object identity (`pillar === month`); pillars sharing one object were all
-   treated as the month. Now by position. Because `evaluate` memoizes by content, the bug also made results depend on
-   call order.
-2. Profile IDs changed with module order, explicit defaults and unknown ids (see table above).
-3. A longitude of `-0` leaked into the receipt and broke JSON round trips (`-0` becomes `0`). Normalized in `analyze`.
-4. Share tokens had no size limit (decompression bomb). `String.fromCharCode(...bytes)` is now chunked.
-5. Equation of time: the Meeus ch. 28 series was off by up to 3.1 s; now the ch. 25 form (max 1.6 s). The tolerance in
-   `test/golden/solar.test.ts` is 3 s.
+Everything else is **shared** (integrator only: one writer per round) or **frozen** (contract files: integrator
+only, announced here, with an updated `test/unit/contracts.test.ts`). `docs/**` and `README.md` are free: edit your
+own sections. Note one change from the first plan: luck refinements (exact 虚岁, the day-and-时辰 start method) moved
+to Dev A, because they depend on the lunar data and `luck.ts` is then edited by one developer only.
 
-Merge hot spots (both of us edit them): `src/ui/app.tsx`, `src/ui/chartState.ts`, `src/ui/components/InputPanel.tsx`,
-`src/i18n/en.ts`, `src/i18n/zh.ts`, `src/ui/styles.css`, `package.json`. Rebase on this commit before starting M5;
-keep message keys in alphabetical or grouped order to keep conflicts trivial.
+Check any patch before sending it:
 
-## 2. Next steps for you (M5, then M6 and M7)
+```
+npm run check:patch -- A  my.patch            # or B; exit 1 and a list of offending files if not allowed
+npm run check:patch -- B  hotfiles.patch --hot # the separate patch for shared files
+npm run check:patch -- integrator round.patch
+```
 
-### M5a: cities (do this first, it unblocks accurate input)
+Round 0 itself is exempt (it edited files that are now A- or B-owned: it created the map). Deleted or renamed files
+count as touched. Moved in Round 0: `src/engine/share.ts` -> `src/engine/share/index.ts`, `src/ui/components/RulesPage.tsx`
+-> `src/ui/pages/RulesPage.tsx`. Apply deletions when overlaying a changed-files ZIP, or a stale `share.ts` shadows
+the new `share/` directory.
 
-1. `tools/gen_cities.py` (offline, Python, deterministic output): GeoNames `cities15000` to `data/cities.json`
-   `{ meta, rows: [id, nameEn, nameZh?, country, lat, lon, tz] }`. CC BY 4.0: add attribution to the app (Learn page)
-   and `THIRD_PARTY_NOTICES.md`. Keep the file under ~400 kB gzipped; sort and delta-encode if needed.
-2. **China rule (accuracy):** for every place with country `CN`, set `tz = 'Asia/Shanghai'` whatever GeoNames says.
-   IANA gives Xinjiang `Asia/Urumqi` (UTC+6), but birth records use Beijing time; the engine already uses the true
-   longitude for solar time. `src/data/places.ts` already does this for Urumqi. Add a test over the whole dataset.
-3. Lazy-load the dataset (`import()`), with a type-ahead search (zh and en, pinyin optional), keeping `custom`
-   longitude entry. The main chunk must not grow by more than ~2 kB.
-4. Tests: every `tz` passes `isValidTimeZone`; lat/lon ranges; unique ids; every CN row uses `Asia/Shanghai`; the
-   curated places in `places.ts` are a subset or are replaced consistently; a snapshot of 20 hand-picked cities.
+## 3. Contracts (frozen; additive changes only, announced in this file)
 
-### M5b: name modules (score kind)
+`Analysis` (ok variant), `EvalInput` / `BirthFacts` / `ModuleContext` / `ModuleSelection`, `SharedState` (+ `SharedBirth`,
+`SharedName`), `BirthInput`, `CardDef` / `CardContext`, `ShareHook`. They are pinned by `test/unit/contracts.test.ts`
+(a type-level test: `npm run typecheck` fails if one changes). To change one: edit the type and the test in the same
+patch, list it under "Contract changes" below, and tell the other developer. Name modules use their own registry in
+`engine/name/` (Dev B) and read `ctx.get('fuyi')` / `ctx.get('tiaohou')` values; they do not edit `modules/all.ts`.
 
-1. Data: reuse the Python scorer's `build_elements.py` / `elements.json` (Unihan-based, at least 5000 characters) as
-   the source for `data/chars.json` (`tools/gen_chars.py`). Per character: strokes (Kangxi and modern; note
-   `kTotalStrokes` can hold two values), pinyin and tone (`kMandarin`), element with
-   `source: radical | wuyin | manual`, variants. Lazy-load. Provenance in `data/PROVENANCE.md`.
-2. Engine: `src/engine/name/` with `defineModule({ kind: 'score', needs, ... })`. A score module returns
-   `{ score 0-100, parts, flags, trace }` or `null` when an input is missing. Aggregation is a weighted mean over the
-   enabled, computable modules; weights renormalize (the prototype already shows this). Use `ctx.get('fuyi')` and
-   `ctx.get('tiaohou')` for the useful elements. Merge "element fit (useful)" and "chart balance after naming" into
-   one module with a `mode` param so the two do not double-count.
-3. Modules, in this order: element fit; 音律 (tone pattern, homophone check); 避讳字; optional 三才五格 (off by
-   default; Japanese-origin method, school-selectable 81 table in `data/numerology81.json`).
-4. Name input state, `NameInput` and per-character cards; add an optional validated `name` to `SharedState` (same
-   limits as everything else in share links).
-5. Tests: strokes against Unihan fixtures; every character in `chars.json` has an element; the score aggregator on
-   hand-computed cases; null modules are excluded and weights renormalize; mutation-check the aggregator.
+Contract changes: (none yet)
 
-### M6: suggest worker
+## 4. Rounds
 
-Pre-filter the character pool to about 500 by element, strokes, tones and frequency (about 250k two-character
-pairs), then score in a Web Worker. A full 6,500 x 6,500 search (about 42M pairs) is not feasible. Measure with a
-benchmark script (not a unit test) and record the numbers in `docs/DESIGN.md`. Target: top-N under 1 s.
+| Round | Dev A                                                                                                               | Dev B                                                                                                   | Done when                                                                        |
+| ----- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 0     | Generators and data checks only (`gen_cities.py`, `gen_lunar.py` with tests against lunar-typescript): no hot files | Name engine core without UI                                                                             | Round 0 (this baseline) is applied by both                                       |
+| 1     | M5a: cities dataset, lazy search UI. M7 engine core: `engine/lunar/`                                                | M5b engine: `chars.json`, element fit, 音律, 避讳字, optional 三才五格, aggregator, `share/name.ts` use | Both merge cleanly; every feature has an independent oracle and a mutation check |
+| 2     | Lunar input UI, exact 虚岁 in luck, compare view                                                                    | `NamePage`, `nameState.ts` (+ `registerShareHook`), M6 suggest worker with a benchmark                  | End-to-end test: city, lunar date, chart, name score, share link round trip      |
+| 3     | zh-Hant, a11y pass, candidate-hour list, luck day-and-时辰 method, CI smoke test                                    | Per-stem 调候 table (reviewed flag), strength calibration on `classic-cases.json`                       | Gate green on Node 22 and 24; this file updated                                  |
 
-### M7: lunar input and compare view
+### Dev A: details and acceptance criteria
 
-`tools/gen_lunar.py` (new moons at UTC+8 with the 无中气 leap rule), validated against `lunar-typescript`
-(`Lunar.fromYmd`, leap months) and, if you can download it, the HKO conversion table. Lunar dates before 1929 follow
-a different standard meridian; flag them. With lunar data in place, make the luck `age: 'xu'` exact (虚岁 changes at
-春节, today it is calendar-year difference + 1). The compare view needs two `RuleProfile` + selection pairs for the
-same birth; `profileId` is the key.
+1. **Cities (`gen_cities.py`)**: GeoNames `cities15000` to `data/cities.json` (`{ meta, rows }`, deterministic, under ~400 kB
+   gzipped; CC BY 4.0 attribution in the Learn page and `THIRD_PARTY_NOTICES.md`). **China rule:** every CN row gets
+   `tz = 'Asia/Shanghai'` (IANA says `Asia/Urumqi`, UTC+6, but birth records use Beijing time; the engine uses the true
+   longitude for solar time). Lazy-load with `import()`; type-ahead in zh and en; keep the `custom` longitude entry; main
+   chunk grows by at most ~2 kB. Tests: every `tz` passes `isValidTimeZone`; lat/lon ranges; unique ids; all CN rows
+   use `Asia/Shanghai`; a 20-city snapshot.
+2. **Lunar (`gen_lunar.py`, `engine/lunar/`)**: new moons at UTC+8 with the 无中气 leap rule; validate against
+   `lunar-typescript` (`Lunar.fromYmd`, leap months, 1900-2100) and, if you can fetch it, the HKO table. Flag dates before
+   1929 (different standard meridian). `BirthInput` gets `calendar` and `leap` (extend `SharedBirth` the same way, bounded).
+3. **Luck**: make `age: 'xu'` exact (虚岁 changes at 春节) once lunar data exists; later add the day-and-时辰 start method
+   (lunar-typescript `sect 1`) as a third `start` value. Keep the differential test in `test/golden/luck.test.ts`.
+4. **Compare view**: two `RuleProfile` + module selections for one birth, keyed by `profileId`. **Candidate-hour list**:
+   `analysis.candidates` already holds clock + four pillars per 时辰.
+5. M8: zh-Hant (typed message files per language), a11y pass, LICENSE file, a CI smoke test of the built site.
 
-## 3. Open items anyone can pick up
+### Dev B: details and acceptance criteria
 
-- 调候: replace the simplified rule with the per-stem 穷通宝鉴 table (10 stems x 12 months, with `source`, `school`
-  and a `reviewed` flag shown as a badge). The text is public domain; the table needs a human reviewer.
-- Strength calibration: build `test/fixtures/classic-cases.json` (cases from 《子平真诠》《滴天髓》《穷通宝鉴》《三命通会》
-  with the verdict the source gives) and adjust `STRENGTH_BANDS` / `BORDERLINE`. Until then the bands are provisional.
-- Luck: the day-and-时辰 start method (lunar-typescript `sect 1`) is not implemented; add it as a third `start`
-  value if users ask.
-- Hour-unknown UI: `analysis.candidates` has everything for a candidate list (clock, four pillars). The UI shows only
-  the strength range for now.
-- Terms after ~2030 depend on a predicted deltaT: the two independent sources differ by up to 17 s (documented in
-  `data/PROVENANCE.md` and the data tests). Revisit when IERS publishes better predictions.
-- Add a `LICENSE` file before accepting contributions. M8 (zh-Hant, polish, a11y pass) as planned.
+1. **Characters (`gen_chars.py`)**: reuse the Python scorer's `build_elements.py` / `elements.json` (Unihan-based, at least
+   5000 characters). Per character: strokes (Kangxi and modern; `kTotalStrokes` can hold two values), pinyin and tone
+   (`kMandarin`), element with `source: radical | wuyin | manual`, variants. Lazy-load. Provenance in
+   `data/PROVENANCE.md`.
+2. **Name modules**: `engine/name/` with its own registry. A score module returns `{ score 0-100, parts, flags, trace }` or
+   `null` when an input is missing (then it is excluded and weights renormalize). Order: element fit (one module with a
+   `mode` for "useful" and "balance", so they do not double-count), 音律, 避讳字, optional 三才五格 (off by default;
+   school-selectable 81 table). Aggregation: weighted mean over enabled, computable modules.
+3. **UI**: `NamePage`, `nameState.ts` registering a share hook (`name` is already parsed and bounded by
+   `share/name.ts`), `Name*` components, per-character cards. Cards for the chart page go in `ui/cards/name*.tsx`.
+4. **Suggest worker (M6)**: pre-filter the pool to about 500 characters (about 250k two-character pairs), then score in a
+   Web Worker. A full 6,500 x 6,500 search (about 42M pairs) is infeasible. Benchmark with a script (not a unit test) and
+   record numbers in `docs/DESIGN.md`. Target: top-N under 1 s.
+5. **Interpretation data**: replace the simplified 调候 with the per-stem 穷通宝鉴 table (`source`, `school`, `reviewed` flag
+   shown as a badge); build `test/fixtures/classic-cases.json` and calibrate `STRENGTH_BANDS` / `BORDERLINE`.
+6. Tests: strokes against Unihan fixtures; every character has an element; the aggregator on hand-computed cases;
+   mutation-check the aggregator and each module.
 
-## 4. Working agreement
+## 5. Protocol (asynchronous, relayed by the project owner)
 
-- Definition of done: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` green on Node 22 and 24; new
-  behaviour has a test against an **independent** oracle (never the code under test); for engine changes run a quick
-  mutation check (break the code on purpose, see a test fail); document decisions in `docs/DESIGN.md`.
-- Fixtures: synthetic or public figures only (the repo and the site are public); never real personal births.
-- Keep message keys in both languages (`zh` is typed against `en`; a missing key fails the build).
-- Not done by me: a look at the UI in a real browser (jsdom tests only), and the first deploy of this commit.
+1. Each round starts from **one baseline ZIP** (full tree) that both of us receive.
+2. Each of us delivers on top of that baseline: a unified diff, a ZIP of the changed files (same paths), and a terse
+   commit message. Disjoint paths mean the patches apply in any order. Run `npm run check:patch` on your own patch first.
+3. Edits to shared files go into a separate small `hotfiles.patch` (`--hot`), applied last by the round's integrator.
+4. `package.json`: one dependency commit per round; regenerate `package-lock.json` with `npm install` after merging.
+5. **Merge gate** (run by the integrator on the merged tree, Node 22 and 24): `npm run lint`, `npm run typecheck`,
+   `npm test`, `npm run build`. Plus a cross-check: the other developer re-runs the oracle tests on each patch and
+   breaks the new code on purpose once (a mutation check) to see a test fail.
+6. Decisions go into `docs/DESIGN.md`; each round ends with this file updated (state, contract changes, next round).
+7. Fixtures: synthetic or public figures only (the repo and the site are public); never real personal births.
+
+## 6. Open items anyone can pick up (not scheduled)
+
+- Terms after ~2030 depend on a predicted deltaT: the two independent sources differ by up to 17 s (see
+  `data/PROVENANCE.md`). Revisit when IERS publishes better predictions.
+- A visual check in a real browser, and the first deployment of each baseline (jsdom tests only so far).
+- `LICENSE` file before accepting contributions.

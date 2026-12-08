@@ -2,8 +2,8 @@ import { DEFAULT_SELECTION } from '../../engine/modules';
 import { CONVENTIONS_VERSION, DEFAULT_RULES, profileId } from '../../engine/profile';
 import { fmt, t } from '../../i18n';
 import { modules, profile, rules } from '../chartState';
+import { RulesEditor } from '../components/RulesEditor';
 import { lang } from '../state';
-import { RulesEditor } from './RulesEditor';
 
 export function RulesPage() {
   const L = lang.value;

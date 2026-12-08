@@ -9,6 +9,7 @@ import {
 import { fmt, t } from '../../i18n';
 import { bandName, elementName } from '../../i18n/glossary';
 import { lang } from '../state';
+import './spread.css';
 
 const WIDTHS = [25, 17, 16, 17, 25];
 

@@ -1,0 +1,51 @@
+// Messages for: input. Owner: Dev A. zh is typed against en: a missing or extra key fails the build.
+const en = {
+  inputTitle: 'Birth',
+  fieldDate: 'Date',
+  fieldTime: 'Time',
+  fieldHourUnknown: 'Hour unknown',
+  fieldPlace: 'Place',
+  placeCustom: 'Custom…',
+  fieldLon: 'Longitude (°E)',
+  fieldTz: 'Time zone (IANA)',
+  placeNote:
+    'Approximate coordinates. All of mainland China uses Asia/Shanghai (Beijing time), including Xinjiang.',
+  errDate: 'Enter a valid date.',
+  errTime: 'Enter a valid time.',
+  errTz: 'Unknown time zone.',
+  errLon: 'Longitude must be between −180 and 180.',
+  errRange: 'Supported range: 1900–2100.',
+  resolveGap: 'This clock time did not exist (clocks jumped forward). Choose how to read it:',
+  resolveOverlap: 'This clock time happened twice (clocks went back). Choose one:',
+  resolveOption: 'UTC{offset} → {utc} UTC',
+  fieldGender: 'Gender (luck direction)',
+  genderUnset: 'Not set',
+  genderM: 'Male',
+  genderF: 'Female',
+} as const;
+
+const zh: Record<keyof typeof en, string> = {
+  inputTitle: '出生信息',
+  fieldDate: '日期',
+  fieldTime: '时间',
+  fieldHourUnknown: '时辰未知',
+  fieldPlace: '出生地',
+  placeCustom: '自定义…',
+  fieldLon: '经度（°E）',
+  fieldTz: '时区（IANA）',
+  placeNote: '坐标为近似值。中国大陆（含新疆）统一使用 Asia/Shanghai（北京时间）。',
+  errDate: '请输入有效日期。',
+  errTime: '请输入有效时间。',
+  errTz: '未知时区。',
+  errLon: '经度须在 −180 到 180 之间。',
+  errRange: '支持范围：1900–2100 年。',
+  resolveGap: '该钟表时间并不存在（时钟向前拨）。请选择读法：',
+  resolveOverlap: '该钟表时间出现了两次（时钟向后拨）。请选择其一：',
+  resolveOption: 'UTC{offset} → {utc} UTC',
+  fieldGender: '性别（定大运顺逆）',
+  genderUnset: '未设置',
+  genderM: '男',
+  genderF: '女',
+};
+
+export const input = { en, zh };

@@ -24,7 +24,8 @@
 Milestones: M0 scaffold (done) - M1 time core + data + pillars (done) - M2 chart UI + receipt + sensitivity +
 share (done) - M3 module registry + tally + strength + 扶抑 + simplified 调候 (done) - M4 luck + relations +
 strength spread + unknown-hour range (done) - M5 cities + name modules - M6 suggest worker - M7 lunar input +
-compare - M8 zh-Hant + polish. Hand-off and next steps: `docs/NEXT.md`.
+compare - M8 zh-Hant + polish. Round 0 (parallel-work baseline: extension points, ownership) is done. Work split,
+contracts and next steps: `docs/NEXT.md`; how to extend: `docs/EXTENDING.md`.
 
 - Modules (M3): `defineModule` + `createRegistry`: declared deps (auto-added, cycle/unknown/duplicate checks at
   registration), params schema (boolean/number/enum; values clamped or defaulted, since selections come from URLs),
@@ -55,3 +56,7 @@ compare - M8 zh-Hant + polish. Hand-off and next steps: `docs/NEXT.md`.
   equivalent selections share an ID. `CONVENTIONS_VERSION` = 2 marks that change.
 - Equation of time: Meeus ch. 25 apparent-Sun form (max 1.6 s vs the ERFA oracle; was 3.1 s with the ch. 28 series).
 - Share links are untrusted input: tokens over 4096 characters and inflated payloads over 32 KiB are refused.
+- Extension points (Round 0): per-feature message files (`i18n/messages/`), auto-discovered result cards
+  (`ui/cards/*.tsx` + `import.meta.glob`), one page per route (`ui/pages/`), share fields as per-field parsers
+  (`engine/share/`) plus UI share hooks (`ui/shareHooks.ts`), feature-local CSS. Contracts shared between developers are
+  pinned by a type-level test; ownership is a machine-readable map checked by `npm run check:patch`.

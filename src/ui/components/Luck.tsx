@@ -3,6 +3,7 @@ import type { LuckValue } from '../../engine/modules';
 import { fmt, t } from '../../i18n';
 import { elementName } from '../../i18n/glossary';
 import { lang } from '../state';
+import './luck.css';
 
 const NAMES = ['wood', 'fire', 'earth', 'metal', 'water'] as const;
 
