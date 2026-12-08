@@ -7,6 +7,8 @@ import {
   DEFAULT_SELECTION,
   decodeShared,
   encodeShared,
+  MAX_INFLATED_BYTES,
+  MAX_TOKEN_CHARS,
   parseShared,
   profileId,
 } from '../../src/engine';
@@ -65,6 +67,69 @@ describe('share links', () => {
   it('round-trips rules plus birth when the user opts in', async () => {
     const back = await decodeShared(await encodeShared({ v: 1, rules, birth }));
     expect(back).toEqual({ v: 1, rules, birth });
+  });
+
+  describe('limits on untrusted tokens', () => {
+    const pack = async (bytes: Uint8Array): Promise<string> => {
+      const body = new Response(bytes as BodyInit).body?.pipeThrough(
+        new CompressionStream('deflate-raw'),
+      );
+      const packed = new Uint8Array(await new Response(body).arrayBuffer());
+      return btoa(String.fromCharCode(...packed))
+        .replaceAll('+', '-')
+        .replaceAll('/', '_')
+        .replaceAll('=', '');
+    };
+    const state = { v: 1, rules, birth };
+    const tokenOf = (json: string) => pack(new TextEncoder().encode(json));
+
+    it('accepts a normal state well inside the limits', async () => {
+      const token = await encodeShared({ v: 1, rules, birth });
+      expect(token.length).toBeLessThan(MAX_TOKEN_CHARS / 4);
+      expect(await decodeShared(token)).not.toBeNull();
+    });
+
+    it('refuses a long token even when its content is a valid state', async () => {
+      // Seeded pseudo-random hex: incompressible enough that the token stays long.
+      let seed = 12345;
+      let noise = '';
+      for (let i = 0; i < 12_000; i++) {
+        seed = (Math.imul(seed, 1_103_515_245) + 12_345) >>> 0;
+        noise += ((seed >>> 16) & 15).toString(16);
+      }
+      const token = await tokenOf(JSON.stringify({ ...state, birth: { ...birth, tz: noise } }));
+      expect(token.length).toBeGreaterThan(MAX_TOKEN_CHARS);
+      expect(await decodeShared(token)).toBeNull();
+    });
+
+    it('refuses a short token that inflates beyond the cap, even if the content is a valid state', async () => {
+      const padded = JSON.stringify(state) + ' '.repeat(MAX_INFLATED_BYTES * 4); // legal JSON whitespace
+      const token = await tokenOf(padded);
+      expect(token.length).toBeLessThan(MAX_TOKEN_CHARS);
+      expect(await decodeShared(token)).toBeNull();
+      // The same state with little padding is fine.
+      expect(await decodeShared(await tokenOf(`${JSON.stringify(state)}   `))).not.toBeNull();
+    });
+
+    it('survives a decompression bomb quickly', async () => {
+      const token = await pack(new Uint8Array(3_000_000));
+      expect(token.length).toBeLessThan(MAX_TOKEN_CHARS);
+      const started = Date.now();
+      expect(await decodeShared(token)).toBeNull();
+      expect(Date.now() - started).toBeLessThan(1000);
+    });
+  });
+
+  it('round-trips the optional gender and rejects other values', async () => {
+    const withGender = { ...birth, gender: 'f' as const };
+    expect(await decodeShared(await encodeShared({ v: 1, rules, birth: withGender }))).toEqual({
+      v: 1,
+      rules,
+      birth: withGender,
+    });
+    expect(parseShared({ v: 1, rules, birth: { ...birth, gender: 'x' } })).toBeNull();
+    expect(parseShared({ v: 1, rules, birth: { ...birth, gender: 1 } })).toBeNull();
+    expect(parseShared({ v: 1, rules, birth })?.birth?.gender).toBeUndefined();
   });
 
   it('round-trips the module selection, and ignores unsupported parameter value types', async () => {

@@ -38,9 +38,20 @@ export interface ModuleOutput<R = unknown> {
   trace: Step[];
 }
 
+/** Facts about the birth that some modules need beyond the four pillars (e.g. 起运 needs the instant). */
+export interface BirthFacts {
+  /** The physical instant (UTC ms). With an unknown hour this is the noon reading. */
+  utcMs: number;
+  /** The recorded wall clock read as UTC fields, for calendar arithmetic (start dates). */
+  localMs: number;
+  gender?: 'm' | 'f';
+}
+
 export interface ModuleContext {
   pillars: Pillars;
   hourKnown: boolean;
+  /** Absent in contexts without a birth instant; modules that need it return null. */
+  birth?: BirthFacts;
   /** Value of an already evaluated dependency (modules only read what they declare in `deps`). */
   get<R>(id: string): R | null;
 }
@@ -101,6 +112,7 @@ export interface ModuleSelection {
 export interface EvalInput {
   pillars: Pillars;
   hourKnown: boolean;
+  birth?: BirthFacts;
 }
 
 export interface EvalResult {
@@ -162,7 +174,9 @@ export function createRegistry(modules: readonly RegisteredModule[]): Registry {
       id,
       resolveParams(byId.get(id)?.params ?? {}, selection.params[id]),
     ]);
-    const key = hash53(canonicalJson({ p: input.pillars, h: input.hourKnown, r: resolved }));
+    const key = hash53(
+      canonicalJson({ p: input.pillars, h: input.hourKnown, b: input.birth, r: resolved }),
+    );
     const hit = memo.get(key);
     if (hit) return hit;
 
@@ -170,6 +184,7 @@ export function createRegistry(modules: readonly RegisteredModule[]): Registry {
     const ctx: ModuleContext = {
       pillars: input.pillars,
       hourKnown: input.hourKnown,
+      ...(input.birth ? { birth: input.birth } : {}),
       get: <R>(id: string): R | null => (results[id]?.value as R | undefined) ?? null,
     };
     for (const id of order) {

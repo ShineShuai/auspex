@@ -21,12 +21,11 @@
 - Stability: time axis = pillar changes within +-120 min (scan, bisect to 1 s; "near" = within 15 min);
   rule axis = 3 solar modes x 2 rollovers. Unknown hour: year/month/day uncertainty from 00:00 vs 23:59.
 
-Milestones: M0 scaffold - M1 time core + data + pillars (done)
+Milestones: M0 scaffold (done) - M1 time core + data + pillars (done) - M2 chart UI + receipt + sensitivity +
+share (done) - M3 module registry + tally + strength + 扶抑 + simplified 调候 (done) - M4 luck + relations +
+strength spread + unknown-hour range (done) - M5 cities + name modules - M6 suggest worker - M7 lunar input +
+compare - M8 zh-Hant + polish. Hand-off and next steps: `docs/NEXT.md`.
 
-- M2 chart UI + receipt + sensitivity + share (done)
-- M3 module registry + tally + strength + 扶抑 + simplified 调候 (done) - M2 chart UI + receipt + sensitivity
-
-- M3 modules/strength/用神 - M4 luck - M5 cities + name modules - M6 suggest worker - M7 lunar + compare.
 - Modules (M3): `defineModule` + `createRegistry`: declared deps (auto-added, cycle/unknown/duplicate checks at
   registration), params schema (boolean/number/enum; values clamped or defaulted, since selections come from URLs),
   `plan()` and memoized `evaluate()` (a module returning null makes its dependents unavailable). UI controls
@@ -36,3 +35,23 @@ Milestones: M0 scaffold - M1 time core + data + pillars (done)
   bands 25/42/58/75 and +-3 borderline are provisional until calibrated on classic cases.
 - 扶抑 is the primary 用神 method. 调候 is a simplified seasonal temperature rule (`data/tiaohou.json`, unreviewed),
   not the per-stem 穷通宝鉴 tables; both are shown side by side and never merged.
+- Module context (M4): `ModuleContext.birth` / `EvalInput.birth` carry the physical instant (`utcMs`), the recorded
+  clock as UTC fields (`localMs`, for calendar arithmetic) and the optional gender. Modules that need them return
+  null without them. `analyze()` returns `localMs` and, with an unknown hour, one chart per 时辰 (`candidates`).
+- Luck (大运, `modules/luck.ts`): forward for yang year + man or yin year + woman (else reverse; `direction` overrides,
+  needed without gender). Start = distance to the next/previous 节, 4320 min = 1 year, 360 = 1 month, 12 = 1 day,
+  1 min = 2 hours (the minutes method; `precise` uses the exact fraction and a tropical year). Periods step the
+  month pillar +-1 in the 60-cycle and span ten calendar years from the start year; 流年 are the year pillars of those
+  years. Ages: `xu` = calendar-year difference + 1 (the true 虚岁 changes at 春节: lunar data arrives with M7),
+  `zhou` = completed years. Verified against lunar-typescript `Yun` (sect 2) on random births. The day-and-时辰
+  counting method (lunar-typescript sect 1) is not implemented.
+- Relations (`modules/relations.ts`): 天干五合/相冲, 地支六合/六冲/六害/六破, 三合 (+ optional 半合), 三会, 三刑, 自刑;
+  合化 is listed with its element but never applied; `adjacent` marks neighbouring pillars. Tables are checked
+  structurally and against lunar-typescript (branch clash, stem combine, stem clash).
+- Strength spread (`modules/spread.ts`): strength under 12 tally settings (hidden stems x month weight x 旺相休囚死):
+  the score range, whether the weak/strong verdict flips, and the single-parameter changes that flip it. With an
+  unknown hour, `hourRange` summarizes strength across the possible hours.
+- Profile IDs hash the normalized selection (active modules in registry order, only non-default parameters), so
+  equivalent selections share an ID. `CONVENTIONS_VERSION` = 2 marks that change.
+- Equation of time: Meeus ch. 25 apparent-Sun form (max 1.6 s vs the ERFA oracle; was 3.1 s with the ch. 28 series).
+- Share links are untrusted input: tokens over 4096 characters and inflated payloads over 32 KiB are refused.

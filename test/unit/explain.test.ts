@@ -33,9 +33,23 @@ describe('receipt explanations', () => {
       { solar: 'true', rollover: '23' },
     );
     if (a.status !== 'ok') throw new Error(a.status);
-    const ev = evaluate({ pillars: a.result.pillars, hourKnown: true }, DEFAULT_SELECTION);
+    const ev = evaluate(
+      {
+        pillars: a.result.pillars,
+        hourKnown: true,
+        birth: { utcMs: a.utcMs, localMs: a.localMs, gender: 'm' },
+      },
+      DEFAULT_SELECTION,
+    );
     const steps = ev.order.flatMap((id) => ev.results[id]?.trace ?? []);
-    expect(steps.map((s) => s.id)).toEqual(['tally', 'strength', 'fuyi', 'tiaohou']);
+    expect(steps.map((s) => s.id)).toEqual([
+      'tally',
+      'strength',
+      'fuyi',
+      'tiaohou',
+      'relations',
+      'luck',
+    ]);
     for (const step of steps) {
       for (const lang of ['zh', 'en'] as const) {
         const text = explain(step, lang);

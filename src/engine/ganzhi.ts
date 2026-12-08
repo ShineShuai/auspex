@@ -28,6 +28,17 @@ export function pillarFromIndex(i: number): Pillar {
   return { stem: k % 10, branch: k % 12 };
 }
 
+/**
+ * Sexagenary index (0 = 甲子) of a pillar: the inverse of {@link pillarFromIndex}. Solves
+ * k = stem (mod 10), k = branch (mod 12); NaN for a stem/branch pair of different parity.
+ */
+export function pillarIndex(p: Pillar): number {
+  const stem = mod(p.stem, 10);
+  const diff = mod(p.branch - stem, 12);
+  if (diff % 2 !== 0) return Number.NaN;
+  return stem + 10 * ((5 * (diff / 2)) % 6);
+}
+
 /** Julian Day Number (integer, noon-based) of a proleptic Gregorian date. */
 export function jdn(y: number, m: number, d: number): number {
   const a = Math.floor((14 - m) / 12);

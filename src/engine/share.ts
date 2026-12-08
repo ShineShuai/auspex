@@ -8,6 +8,8 @@ export interface SharedBirth {
   lon: number;
   tz: string;
   placeId?: string;
+  /** Needed for the luck-pillar direction; optional. */
+  gender?: 'm' | 'f';
 }
 
 /** What a share link carries. Rules only by default; birth data only when the user opts in. */
@@ -18,11 +20,13 @@ export interface SharedState {
   birth?: SharedBirth;
 }
 
-const toBase64Url = (bytes: Uint8Array): string =>
-  btoa(String.fromCharCode(...bytes))
-    .replaceAll('+', '-')
-    .replaceAll('/', '_')
-    .replaceAll('=', '');
+const toBase64Url = (bytes: Uint8Array): string => {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 8192) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + 8192)); // chunked: spreading a big array overflows the stack
+  }
+  return btoa(bin).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+};
 
 const fromBase64Url = (s: string): Uint8Array => {
   const b64 = s.replaceAll('-', '+').replaceAll('_', '/');
@@ -36,6 +40,38 @@ async function pipe(bytes: Uint8Array, stream: CompressionStream | Decompression
   return new Uint8Array(await new Response(body.pipeThrough(stream)).arrayBuffer());
 }
 
+/**
+ * Share links come from the URL, i.e. from anyone. Real states are a few hundred bytes, so refuse
+ * long tokens and stop inflating at a hard cap (a 1 KB deflate stream can expand to gigabytes).
+ */
+export const MAX_TOKEN_CHARS = 4096;
+export const MAX_INFLATED_BYTES = 32 * 1024;
+
+async function inflateCapped(bytes: Uint8Array, limit: number): Promise<Uint8Array> {
+  const body = new Response(bytes as BodyInit).body;
+  if (!body) throw new Error('no stream body');
+  const reader = body.pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.length;
+    if (total > limit) {
+      await reader.cancel();
+      throw new RangeError('share token inflates beyond the limit');
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.length;
+  }
+  return out;
+}
+
 export async function encodeShared(state: SharedState): Promise<string> {
   const json = new TextEncoder().encode(JSON.stringify(state));
   return toBase64Url(await pipe(json, new CompressionStream('deflate-raw')));
@@ -46,11 +82,20 @@ const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'obj
 function parseBirth(x: unknown): SharedBirth | undefined | null {
   if (x === undefined) return undefined;
   if (!isRecord(x)) return null;
-  const { date, time, hourKnown, lon, tz, placeId } = x;
+  const { date, time, hourKnown, lon, tz, placeId, gender } = x;
   if (typeof date !== 'string' || typeof time !== 'string' || typeof tz !== 'string') return null;
   if (typeof hourKnown !== 'boolean' || typeof lon !== 'number') return null;
   if (placeId !== undefined && typeof placeId !== 'string') return null;
-  return { date, time, hourKnown, lon, tz, ...(placeId === undefined ? {} : { placeId }) };
+  if (gender !== undefined && gender !== 'm' && gender !== 'f') return null;
+  return {
+    date,
+    time,
+    hourKnown,
+    lon,
+    tz,
+    ...(placeId === undefined ? {} : { placeId }),
+    ...(gender === undefined ? {} : { gender }),
+  };
 }
 
 const MAX_MODULES = 32;
@@ -94,8 +139,9 @@ export function parseShared(x: unknown): SharedState | null {
 }
 
 export async function decodeShared(token: string): Promise<SharedState | null> {
+  if (token.length > MAX_TOKEN_CHARS) return null;
   try {
-    const raw = await pipe(fromBase64Url(token), new DecompressionStream('deflate-raw'));
+    const raw = await inflateCapped(fromBase64Url(token), MAX_INFLATED_BYTES);
     return parseShared(JSON.parse(new TextDecoder().decode(raw)));
   } catch {
     return null;

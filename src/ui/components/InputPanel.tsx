@@ -62,6 +62,22 @@ export function InputPanel() {
           />
         </label>
         <label>
+          {t(L, 'fieldGender')}
+          <select
+            value={b.gender}
+            onChange={(e) =>
+              updateBirth({
+                gender:
+                  e.currentTarget.value === 'm' ? 'm' : e.currentTarget.value === 'f' ? 'f' : '',
+              })
+            }
+          >
+            <option value="">{t(L, 'genderUnset')}</option>
+            <option value="m">{t(L, 'genderM')}</option>
+            <option value="f">{t(L, 'genderF')}</option>
+          </select>
+        </label>
+        <label>
           {t(L, 'fieldTz')}
           <input
             type="text"
