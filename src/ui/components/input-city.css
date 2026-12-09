@@ -1,0 +1,36 @@
+.city-search {
+  display: grid;
+  gap: 4px;
+}
+
+.city-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.city-results button {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  padding: 6px 8px;
+}
+
+.city-results button:hover,
+.city-results button:focus-visible {
+  background: var(--card);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.city-results li:last-child button {
+  border-bottom: 0;
+}

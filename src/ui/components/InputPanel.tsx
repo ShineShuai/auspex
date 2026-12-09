@@ -1,7 +1,9 @@
+import { cityIdOf } from '../../data/cities';
 import { PLACES, placeById } from '../../data/places';
 import { t } from '../../i18n';
 import { birth, updateBirth } from '../chartState';
 import { lang } from '../state';
+import { cityLabel, PlaceSearch } from './PlaceSearch';
 import { RulesEditor } from './RulesEditor';
 
 export function InputPanel() {
@@ -49,9 +51,13 @@ export function InputPanel() {
                 {L === 'zh' ? p.zh : p.en}
               </option>
             ))}
+            {cityIdOf(b.placeId) !== null && (
+              <option value={b.placeId}>{cityLabel(b.placeId, L === 'zh')}</option>
+            )}
             <option value="custom">{t(L, 'placeCustom')}</option>
           </select>
         </label>
+        <PlaceSearch />
         <label>
           {t(L, 'fieldLon')}
           <input

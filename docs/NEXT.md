@@ -3,6 +3,9 @@
 Two developers work in parallel: **Dev A** and **Dev B**. The integrator (the author of Round 0) owns the shared
 files and merges. This file is the single source of truth for who does what; it is updated at the end of every round.
 
+**Last update: Dev A, end of Round 1 (see section 7 for the state, the patch order and what Dev B should cross-check;
+review findings are in `docs/REVIEW-ROUND0.md`).**
+
 ## 1. Principle
 
 Split by **feature** (vertical), on **disjoint paths**. Cities, lunar input, name scoring and the suggest worker only
@@ -54,7 +57,7 @@ the new `share/` directory.
 patch, list it under "Contract changes" below, and tell the other developer. Name modules use their own registry in
 `engine/name/` (Dev B) and read `ctx.get('fuyi')` / `ctx.get('tiaohou')` values; they do not edit `modules/all.ts`.
 
-Contract changes: (none yet)
+Contract changes: none in Round 1. Proposed for Round 2 (Dev A needs them, integrator applies): see section 7.3.
 
 ## 4. Rounds
 
@@ -65,28 +68,35 @@ Contract changes: (none yet)
 | 2     | Lunar input UI, exact 虚岁 in luck, compare view                                                                    | `NamePage`, `nameState.ts` (+ `registerShareHook`), M6 suggest worker with a benchmark                  | End-to-end test: city, lunar date, chart, name score, share link round trip      |
 | 3     | zh-Hant, a11y pass, candidate-hour list, luck day-and-时辰 method, CI smoke test                                    | Per-stem 调候 table (reviewed flag), strength calibration on `classic-cases.json`                       | Gate green on Node 22 and 24; this file updated                                  |
 
+Rows are delivery rounds. The baseline ZIP is "Round 0: done"; the Dev A cell of row 0 (generators and data checks) was delivered
+together with row 1 in Round 1.
+
 ### Dev A: details and acceptance criteria
 
-1. **Cities (`gen_cities.py`)**: GeoNames `cities15000` to `data/cities.json` (`{ meta, rows }`, deterministic, under ~400 kB
-   gzipped; CC BY 4.0 attribution in the Learn page and `THIRD_PARTY_NOTICES.md`). **China rule:** every CN row gets
-   `tz = 'Asia/Shanghai'` (IANA says `Asia/Urumqi`, UTC+6, but birth records use Beijing time; the engine uses the true
-   longitude for solar time). Lazy-load with `import()`; type-ahead in zh and en; keep the `custom` longitude entry; main
-   chunk grows by at most ~2 kB. Tests: every `tz` passes `isValidTimeZone`; lat/lon ranges; unique ids; all CN rows
-   use `Asia/Shanghai`; a 20-city snapshot.
-2. **Lunar (`gen_lunar.py`, `engine/lunar/`)**: new moons at UTC+8 with the 无中气 leap rule; validate against
-   `lunar-typescript` (`Lunar.fromYmd`, leap months, 1900-2100) and, if you can fetch it, the HKO table. Flag dates before
-   1929 (different standard meridian). `BirthInput` gets `calendar` and `leap` (extend `SharedBirth` the same way, bounded).
-3. **Luck**: make `age: 'xu'` exact (虚岁 changes at 春节) once lunar data exists; later add the day-and-时辰 start method
-   (lunar-typescript `sect 1`) as a third `start` value. Keep the differential test in `test/golden/luck.test.ts`.
+1. **Cities (`gen_cities.py`): done in Round 1.** `data/cities.json` is `{ meta, tz, rows }` (the zone list is a table, rows hold an
+   index), deterministic, 7,793 rows, 196 kB gzipped (budget 400 kB), source GeoNames through `geonamescache` (geonames.org is
+   unreachable from the sandbox; `cities15000` is what that package contains). Selection: all of CN/HK/MO/TW and every other city of
+   100,000+. China rule as planned (`Asia/Shanghai`). Lazy chunk, type-ahead in zh and en, `custom` entry kept, main chunk +1.9 kB
+   gzipped for the search (+1.2 kB more for the Learn credits and the luck option). Attribution in the Learn page, the search box and `THIRD_PARTY_NOTICES.md`. Tests as listed, except the zone check uses
+   Intl directly (there is no `isValidTimeZone`, review R2).
+2. **Lunar (`gen_lunar.py`, `engine/lunar/`): engine and data done in Round 1; the UI is Round 2.** Differences from the plan: months
+   start on the Beijing civil day of the new moon in **UTC+8 from 1929 and local mean time (UTC+7:45:40) before**, because that
+   agrees with `lunar-typescript` on all 73,414 days of 1900-2100 except one lunation (1906, documented and pinned in the
+   test); the HKO table is not reachable from the sandbox. `BirthInput` gets `calendar` and `leap` in Round 2 (section 7.3).
+3. **Luck**: the day-and-时辰 start method is done (`start: 'days'`, lunar-typescript sect 1, 1,600 random births agree exactly). Still
+   open: exact 虚岁 for `age: 'xu'` (Round 2; lunar-typescript's `getStartAge` is calendar-year based, so the differential test
+   compares the start _year_ and checks the exact age separately with `nominalAge`).
 4. **Compare view**: two `RuleProfile` + module selections for one birth, keyed by `profileId`. **Candidate-hour list**:
    `analysis.candidates` already holds clock + four pillars per 时辰.
 5. M8: zh-Hant (typed message files per language), a11y pass, LICENSE file, a CI smoke test of the built site.
 
 ### Dev B: details and acceptance criteria
 
-1. **Characters (`gen_chars.py`)**: reuse the Python scorer's `build_elements.py` / `elements.json` (Unihan-based, at least
-   5000 characters). Per character: strokes (Kangxi and modern; `kTotalStrokes` can hold two values), pinyin and tone
-   (`kMandarin`), element with `source: radical | wuyin | manual`, variants. Lazy-load. Provenance in
+1. **Characters (`gen_chars.py`)**: **correction:** `build_elements.py` / `elements.json` do not exist in this repository, and the
+   Unihan field for Kangxi strokes (`kRSKangXi`) was withdrawn from current releases. Generate from the pinned sources in
+   `docs/handoff/chars-data-sources.md` (a working draft generator, the anchor table and the ambiguity rule are in
+   `docs/handoff/`). Per character: Kangxi strokes (modern as a flagged fallback), pinyin and tone (`kMandarin_8105`, polyphone
+   alternatives), element with `source: radical | wuyin | manual`, traditional forms. Lazy-load. Provenance in
    `data/PROVENANCE.md`.
 2. **Name modules**: `engine/name/` with its own registry. A score module returns `{ score 0-100, parts, flags, trace }` or
    `null` when an input is missing (then it is excluded and weights renormalize). Order: element fit (one module with a
@@ -121,3 +131,57 @@ Contract changes: (none yet)
   `data/PROVENANCE.md`). Revisit when IERS publishes better predictions.
 - A visual check in a real browser, and the first deployment of each baseline (jsdom tests only so far).
 - `LICENSE` file before accepting contributions.
+
+## 7. State after Round 1 (Dev A)
+
+### 7.1 What was delivered, and the patch order
+
+Two patches on top of the Round 0 baseline (a unified diff each, plus one ZIP of the changed files):
+
+1. `A-round1.patch`: **A-owned paths only** (`npm run check:patch -- A A-round1.patch` -> OK). Cities: `tools/gen_cities.py`,
+   `data/cities.json`, `src/data/cities.ts`, `ui/components/PlaceSearch.tsx` + `input-city.css`, `messages/cities.ts`, wired
+   into `InputPanel.tsx` and `chartState.ts` (`city:<id>` place ids survive share links). Lunar: `tools/gen_lunar.py`,
+   `data/lunar.json`, `src/engine/lunar/`. Luck: `start: 'days'` in `modules/luck.ts`. Learn page credits. Tests:
+   `test/data/{cities,lunar}.verify.test.ts`, `test/golden/lunar.test.ts`, `test/golden/luck.test.ts` (extended),
+   `test/unit/place-search.test.tsx`, `test/fixtures/cities-snapshot.json`. Docs: this file, `docs/DESIGN.md`,
+   `docs/REVIEW-ROUND0.md`, `docs/handoff/*`.
+2. `A-hotfiles.patch` (`--hot`, apply **after** patch 1): 3 shared lines the first patch cannot avoid: `ModulesPanel.tsx`
+   (`'luck.start.days'` option label), `i18n/explain.ts` (receipt wording for the `days` rule), `tools/requirements.txt`
+   (`geonamescache`), plus `THIRD_PARTY_NOTICES.md` and one test in `test/unit/explain.test.ts`. Without it the app works but the
+   `days` option shows its raw id and the receipt says "by minutes".
+
+Acceptance (section 4, Dev A items 1-3): every feature has an independent oracle (cities: hand-written snapshot + Intl; lunar:
+lunar-typescript on every day + hand-written 春节 and leap-month facts; luck `days`: lunar-typescript Yun sect 1) and was broken
+on purpose once (swapped prefix/substring order; dropped the 市 rule; swapped 29/30-day decoding; 虚岁 counted per January;
+dropped the 亥 rule; changed the 时辰 divisor): each broke a named test.
+
+### 7.2 For Dev B: please cross-check and use
+
+- Break my code once, as the protocol asks. Suggestions: in `src/data/cities.ts` change `normalize`; in `luck.ts` change the
+  `days` branch; in `engine/lunar/calendar.ts` change `solarToLunar` year selection. Each should turn a test red.
+- Nothing of mine changes a name-module interface. If your `NamePage` shows the birth place, read it from `birth.value`
+  (`placeId` may now be `city:<id>`; `cityLabel(placeId, zh)` in `PlaceSearch.tsx` gives the display name).
+- `docs/handoff/chars-data-sources.md`: the research for your `gen_chars.py` (read the corrections in section 1 first).
+
+### 7.3 Round 2 for Dev A: contract changes the integrator must apply first
+
+Lunar input needs `BirthInput` and the share format to carry a calendar choice. Spec (additive, bounded):
+
+- `BirthInput.calendar?: 'solar' | 'lunar'` and `BirthInput.leap?: boolean` (optional, default solar). When `calendar` is `lunar`,
+  `date` holds the **lunar** date `YYYY-MM-DD` (month 1-12, day 1-30) and `leap` says whether the month is the leap month; Dev A's
+  `chartState.ts` converts to a Gregorian date with `lunarToSolar` before calling `analyze()`, so `analyze()` and `AnalysisInput`
+  do not change.
+- `SharedBirth.calendar?` / `leap?` parsed in `engine/share/birth.ts` (A-owned) with the same bounds as the other fields; update
+  `test/unit/contracts.test.ts`.
+- Then (A-owned): lunar date fields in `InputPanel`, month-existence validation with messages, exact 虚岁, the compare view.
+
+### 7.4 Decisions that need the project owner
+
+- Default luck start method (`minutes` vs `days`): see `docs/REVIEW-ROUND0.md`, R5.
+- Whether the default demo birth should move out of China's DST era now (R1) or wait for the DST reading.
+
+## 8. Proposals to the integrator (all in `docs/REVIEW-ROUND0.md`)
+
+R1 DST reading (spec in `docs/handoff/dst-reading.md`), R4 message keys and explain templates by convention (removes the shared
+edits every new module needs), R6 `ownership.test.ts` should ignore generated files, R5 convention-version bump if the luck
+default changes.

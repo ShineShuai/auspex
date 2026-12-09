@@ -1,4 +1,5 @@
 import { computed, signal } from '@preact/signals';
+import { cityIdOf } from '../data/cities';
 import { placeById } from '../data/places';
 import { analyze } from '../engine/analysis';
 import {
@@ -122,7 +123,8 @@ registerShareHook({
     if (state.modules) modules.value = state.modules;
     if (state.birth) {
       const { placeId, gender, ...rest } = state.birth;
-      const known = placeId !== undefined && placeById(placeId) !== undefined;
+      const known =
+        placeId !== undefined && (placeById(placeId) !== undefined || cityIdOf(placeId) !== null);
       birth.value = { ...rest, gender: gender ?? '', placeId: known ? placeId : 'custom' };
       pick.value = undefined;
     }

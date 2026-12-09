@@ -5,8 +5,12 @@ import { defineModule } from './registry';
 export interface LuckParams {
   /** `auto`: by year-stem polarity and gender. `forward` / `reverse` override (needed without gender). */
   direction: 'auto' | 'forward' | 'reverse';
-  /** `minutes`: whole minutes to the 节 (4320 min = 1 year, 360 = 1 month, 12 = 1 day). `precise`: exact fraction. */
-  start: 'minutes' | 'precise';
+  /**
+   * `minutes`: whole minutes to the 节 (4320 min = 1 year, 360 = 1 month, 12 = 1 day).
+   * `precise`: exact fraction. `days`: the traditional count by whole calendar days and 时辰
+   * (1 day = 4 months, 1 时辰 = 10 days; lunar-typescript sect 1).
+   */
+  start: 'minutes' | 'precise' | 'days';
   /** `xu`: nominal age (calendar-year difference + 1). `zhou`: completed years at the start of the period. */
   age: 'xu' | 'zhou';
   count: number;
@@ -44,6 +48,7 @@ export interface LuckValue {
   periods: LuckPeriod[];
 }
 
+const DAY_MS = 86_400_000;
 const MIN_PER_YEAR = 4320; // 3 days: 3 days of birth-to-节 distance equal 1 year of life
 const MIN_PER_MONTH = 360;
 const MIN_PER_DAY = 12;
@@ -58,6 +63,12 @@ function addMonths(ms: number, n: number): number {
   const last = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
   const day = Math.min(t.getUTCDate(), last);
   return Date.UTC(year, month, day, t.getUTCHours(), t.getUTCMinutes(), t.getUTCSeconds());
+}
+
+/** 时辰 index of a wall clock (ms as UTC fields); 23:xx counts with 亥 so the index grows all day. */
+function zhiIndex(wallMs: number): number {
+  const hour = new Date(wallMs).getUTCHours();
+  return hour === 23 ? 11 : Math.floor((hour + 1) / 2) % 12;
 }
 
 const wallOf = (ms: number): LuckValue['start'] => {
@@ -82,7 +93,7 @@ export const luckModule = defineModule<LuckParams, LuckValue>({
   deps: [],
   params: {
     direction: { type: 'enum', options: ['auto', 'forward', 'reverse'], default: 'auto' },
-    start: { type: 'enum', options: ['minutes', 'precise'], default: 'minutes' },
+    start: { type: 'enum', options: ['minutes', 'precise', 'days'], default: 'minutes' },
     age: { type: 'enum', options: ['xu', 'zhou'], default: 'xu' },
     count: { type: 'number', min: 3, max: 12, step: 1, default: 8 },
   },
@@ -125,6 +136,23 @@ export const luckModule = defineModule<LuckParams, LuckValue>({
       hours = m * 2;
       startMs = addMonths(addMonths(birth.localMs, years * 12), months);
       startMs += (days * 24 + hours) * 3_600_000;
+    } else if (p.start === 'days') {
+      // Both ends read on the clock of the birth record: whole calendar days, then 时辰 of the day.
+      const off = birth.localMs - birth.utcMs;
+      const [from, to] = forward ? [birth.utcMs, jie.end * 1000] : [jie.start * 1000, birth.utcMs];
+      let hourDiff = zhiIndex(to + off) - zhiIndex(from + off);
+      let dayDiff = Math.floor((to + off) / DAY_MS) - Math.floor((from + off) / DAY_MS);
+      if (hourDiff < 0) {
+        hourDiff += 12;
+        dayDiff -= 1;
+      }
+      const monthPart = Math.floor((hourDiff * 10) / 30); // 1 时辰 = 10 days = 1/3 month
+      const totalMonths = dayDiff * 4 + monthPart; // 1 day = 4 months
+      years = Math.floor(totalMonths / 12);
+      months = totalMonths % 12;
+      days = hourDiff * 10 - monthPart * 30;
+      hours = 0;
+      startMs = addMonths(addMonths(birth.localMs, years * 12), months) + days * DAY_MS;
     } else {
       const lifeYears = gapSeconds / (3 * 86_400);
       startMs = birth.localMs + lifeYears * TROPICAL_YEAR_MS;

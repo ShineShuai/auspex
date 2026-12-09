@@ -260,3 +260,107 @@ describe('differential vs lunar-typescript (Yun, sect 2)', () => {
     }
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+// The traditional day-and-时辰 start method (`start: 'days'`), oracle: lunar-typescript sect 1.
+// Owner: Dev A.
+// ---------------------------------------------------------------------------------------------
+const at = (y: number, mo: number, d: number, h: number, mi: number) =>
+  Date.UTC(y, mo - 1, d, h, mi) - BJT;
+const startText = (v: LuckValue | null): string =>
+  v
+    ? `${v.start.y}-${String(v.start.mo).padStart(2, '0')}-${String(v.start.d).padStart(2, '0')} ${String(v.start.h).padStart(2, '0')}:${String(v.start.mi).padStart(2, '0')}`
+    : '';
+
+describe("luck: start 'days' (whole calendar days and 时辰), worked examples from lunar-typescript", () => {
+  it.each([
+    [at(1990, 6, 15, 12, 0), 'm', true, [7, 5, 0], '1997-11-15 12:00'],
+    [at(1990, 6, 15, 12, 0), 'f', false, [3, 1, 0], '1993-07-15 12:00'],
+    [at(1985, 11, 23, 23, 50), 'f', true, [4, 6, 10], '1990-06-02 23:50'], // 23:xx counts as 亥
+    [at(2024, 2, 4, 16, 0), 'm', false, [9, 10, 0], '2033-12-04 16:00'],
+    [at(2010, 5, 20, 12, 0), 'm', true, [5, 6, 10], '2015-11-30 12:00'],
+    [at(2000, 1, 5, 0, 10), 'm', false, [9, 4, 10], '2009-05-15 00:10'],
+  ] as const)('%#', (utc, gender, forward, [y, m, d], start) => {
+    const v = luck(utc, gender, { start: 'days' });
+    expect(v?.forward).toBe(forward);
+    expect([v?.startAge.years, v?.startAge.months, v?.startAge.days, v?.startAge.hours]).toEqual([
+      y,
+      m,
+      d,
+      0,
+    ]);
+    expect(startText(v)).toBe(start);
+  });
+
+  it('differs from the minutes method only in granularity (within one 时辰 of life = 10 days)', () => {
+    const a = luck(NOON, 'm', { start: 'days' });
+    const b = luck(NOON, 'm', { start: 'minutes' });
+    const total = (s: NonNullable<typeof a>['startAge']) =>
+      s.years * 360 + s.months * 30 + s.days + s.hours / 24;
+    expect(
+      Math.abs(
+        total(a?.startAge ?? b?.startAge ?? { years: 0, months: 0, days: 0, hours: 0 }) -
+          total(b?.startAge ?? { years: 0, months: 0, days: 0, hours: 0 }),
+      ),
+    ).toBeLessThanOrEqual(10);
+    expect(a?.gapMinutes).toBe(b?.gapMinutes);
+  });
+});
+
+describe("differential vs lunar-typescript (Yun, sect 1: 'days')", () => {
+  for (const gender of ['m', 'f'] as const) {
+    it(`${gender}: direction, start age, start instant and pillars agree on 800 random births`, {
+      timeout: 120_000,
+    }, () => {
+      const rand = mulberry32(88 + (gender === 'm' ? 1 : 2));
+      const lo = Date.UTC(1900, 0, 3);
+      const hi = Date.UTC(2100, 0, 1);
+      let compared = 0;
+      while (compared < 800) {
+        const utcMs = Math.floor((lo + rand() * (hi - lo)) / 60_000) * 60_000;
+        const ours = luck(utcMs, gender, { start: 'days', count: 10 });
+        const j = jieAt(utcMs / 1000);
+        const target = (ours?.forward ? j.end : j.start) * 1000;
+        // Skip births whose 节 lies within 15 s of a 时辰 boundary or midnight on the Beijing clock:
+        // our table and the oracle differ by up to 3 s (17 s after 2026), which could flip one unit.
+        const secOfDay = ((((target + BJT) / 1000) % 7200) + 7200) % 7200;
+        if (Math.abs(secOfDay - 3600) < 15 || secOfDay < 15 || secOfDay > 7185) continue;
+        const w = new Date(utcMs + BJT);
+        const yun = Solar.fromYmdHms(
+          w.getUTCFullYear(),
+          w.getUTCMonth() + 1,
+          w.getUTCDate(),
+          w.getUTCHours(),
+          w.getUTCMinutes(),
+          0,
+        )
+          .getLunar()
+          .getEightChar()
+          .getYun(gender === 'm' ? 1 : 0, 1);
+        const tag = `${new Date(utcMs).toISOString()} ${gender}`;
+        expect(ours?.forward, tag).toBe(yun.isForward());
+        expect(
+          [ours?.startAge.years, ours?.startAge.months, ours?.startAge.days, ours?.startAge.hours],
+          tag,
+        ).toEqual([
+          yun.getStartYear(),
+          yun.getStartMonth(),
+          yun.getStartDay(),
+          yun.getStartHour(),
+        ]);
+        const s = yun.getStartSolar();
+        expect(startText(ours), tag).toBe(
+          `${s.getYear()}-${String(s.getMonth()).padStart(2, '0')}-${String(s.getDay()).padStart(2, '0')} ${String(s.getHour()).padStart(2, '0')}:${String(s.getMinute()).padStart(2, '0')}`,
+        );
+        yun.getDaYun(10).forEach((dy, i) => {
+          if (i === 0) return;
+          const p = ours?.periods[i - 1];
+          expect(p && pillarName(p.pillar), `${tag} #${i}`).toBe(dy.getGanZhi());
+          expect(p?.startYear, `${tag} #${i} year`).toBe(dy.getStartYear());
+          expect(p?.ageFrom, `${tag} #${i} age`).toBe(dy.getStartAge());
+        });
+        compared++;
+      }
+    });
+  }
+});
