@@ -226,9 +226,13 @@ export function explain(step: Step, lang: Lang): string {
             ? lang === 'zh'
               ? '精确折算'
               : 'exact fraction'
-            : lang === 'zh'
-              ? '按分钟折算'
-              : 'by minutes',
+            : step.rule === 'luck-days'
+              ? lang === 'zh'
+                ? '按日与时辰折算'
+                : 'by days and 时辰'
+              : lang === 'zh'
+                ? '按分钟折算'
+                : 'by minutes',
         target: forward
           ? lang === 'zh'
             ? '下一个'

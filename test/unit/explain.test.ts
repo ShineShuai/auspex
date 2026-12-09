@@ -62,6 +62,35 @@ describe('receipt explanations', () => {
     expect(explain(steps[3] as never, 'en')).toMatch(/Month branch \S/);
   });
 
+  it('luck receipts name the start method: minutes, exact fraction, days and 时辰', () => {
+    const a = analyze(
+      { date: '1995-06-15', time: '12:00', hourKnown: true, lon: 116.41, tz: 'Asia/Shanghai' },
+      { solar: 'true', rollover: '23' },
+    );
+    if (a.status !== 'ok') throw new Error(a.status);
+    const birth = {
+      utcMs: Date.UTC(1995, 5, 15, 4, 0),
+      localMs: Date.UTC(1995, 5, 15, 12, 0),
+      gender: 'm',
+    } as const;
+    const wording = {
+      minutes: { en: 'by minutes', zh: '按分钟折算' },
+      precise: { en: 'exact fraction', zh: '精确折算' },
+      days: { en: 'by days and 时辰', zh: '按日与时辰折算' },
+    } as const;
+    for (const start of ['minutes', 'precise', 'days'] as const) {
+      const ev = evaluate(
+        { pillars: a.result.pillars, hourKnown: true, birth },
+        { enabled: ['luck'], params: { luck: { start } } },
+      );
+      const step = ev.results.luck?.trace[0];
+      if (!step) throw new Error('no luck step');
+      expect(step.rule).toBe(`luck-${start}`);
+      expect(explain(step, 'en')).toContain(wording[start].en);
+      expect(explain(step, 'zh')).toContain(wording[start].zh);
+    }
+  });
+
   it('formats times and offsets', () => {
     expect(fmtUtc(Date.UTC(2024, 1, 4, 8, 27, 8))).toBe('2024-02-04 08:27:08');
     expect(fmtOffset(8 * 3_600_000)).toBe('+08:00');

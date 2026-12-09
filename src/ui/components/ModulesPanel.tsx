@@ -28,6 +28,7 @@ const OPTION_KEYS: Record<string, MessageKey> = {
   'luck.direction.reverse': 'optLuckDirectionReverse',
   'luck.start.minutes': 'optLuckStartMinutes',
   'luck.start.precise': 'optLuckStartPrecise',
+  'luck.start.days': 'optLuckStartDays',
   'luck.age.xu': 'optLuckAgeXu',
   'luck.age.zhou': 'optLuckAgeZhou',
 };
