@@ -1,0 +1,16 @@
+.compare-rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.compare-table td.diff {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.compare-table .cell-big {
+  font-size: 22px;
+  line-height: 1.2;
+}

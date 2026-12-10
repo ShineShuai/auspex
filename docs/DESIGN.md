@@ -43,7 +43,7 @@ contracts and next steps: `docs/NEXT.md`; how to extend: `docs/EXTENDING.md`.
   needed without gender). Start = distance to the next/previous 节, 4320 min = 1 year, 360 = 1 month, 12 = 1 day,
   1 min = 2 hours (the minutes method; `precise` uses the exact fraction and a tropical year). Periods step the
   month pillar +-1 in the 60-cycle and span ten calendar years from the start year; 流年 are the year pillars of those
-  years. Ages: `xu` = calendar-year difference + 1 (the true 虚岁 changes at 春节: lunar data arrives with M7),
+  years. Ages: `xu` = exact 虚岁 (+1 at each 春节, from the lunar calendar; calendar-year difference + 1 after 2101-01-28),
   `zhou` = completed years. `minutes`/`precise` verified against lunar-typescript `Yun` (sect 2) on random births; the
   traditional day-and-时辰 method is `start: 'days'` (Dev A, Round 1, see the Dev A section below).
 - Relations (`modules/relations.ts`): 天干五合/相冲, 地支六合/六冲/六害/六破, 三合 (+ optional 半合), 三会, 三刑, 自刑;
@@ -53,7 +53,7 @@ contracts and next steps: `docs/NEXT.md`; how to extend: `docs/EXTENDING.md`.
   the score range, whether the weak/strong verdict flips, and the single-parameter changes that flip it. With an
   unknown hour, `hourRange` summarizes strength across the possible hours.
 - Profile IDs hash the normalized selection (active modules in registry order, only non-default parameters), so
-  equivalent selections share an ID. `CONVENTIONS_VERSION` = 2 marks that change.
+  equivalent selections share an ID. `CONVENTIONS_VERSION` = 2 marks that change; 3 marks the new luck default (`start: 'days'`).
 - Equation of time: Meeus ch. 25 apparent-Sun form (max 1.6 s vs the ERFA oracle; was 3.1 s with the ch. 28 series).
 - Share links are untrusted input: tokens over 4096 characters and inflated payloads over 32 KiB are refused.
 - Extension points (Round 0): per-feature message files (`i18n/messages/`), auto-discovered result cards
@@ -92,4 +92,14 @@ contracts and next steps: `docs/NEXT.md`; how to extend: `docs/EXTENDING.md`.
   days; 23:xx counts with 亥 so the index grows all day), both ends read on the clock of the birth record (offset
   `localMs - utcMs`). Equals lunar-typescript sect 1 exactly on 1,600 random births (start age, start date, ten periods);
   the test skips only births whose 节 lies within 15 s of a 时辰 boundary, where the 3 s table tolerance could flip a unit.
-  The default `start` is still `minutes` (see `docs/REVIEW-ROUND0.md`, R5).
+  The default `start` is `days` since Round 2 (`docs/NEXT.md` section 9.2).
+
+## Dev A: lunar birth input, exact 虚岁, compare view (Round 2)
+
+- **Lunar input**: `BirthInput.calendar?/leap?`; `date` is a `YYYY-MM-DD` text in either calendar; `chartState.birthSolarDate()` resolves it
+  to a Gregorian date before `analyze()` (`engine/lunar/input.ts`: `lunarTextToSolarText`, `solarTextToLunarText`, verified against
+  lunar-typescript on 600 lunar dates and every day of 1990-2030 round trip). UI in `LunarDateField.tsx`; details in `docs/NEXT.md`
+  section 9.3.
+- **Luck**: default `start: 'days'`; `age: 'xu'` is exact 虚岁 through `nominalAge`.
+- **Compare view**: two sets of time rules on one birth (`ComparePage.tsx`); `chartState.analyzeWith(rules)` and `evaluateFor(a)` are the
+  shared entry points.

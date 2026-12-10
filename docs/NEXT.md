@@ -3,7 +3,7 @@
 Two developers work in parallel: **Dev A** and **Dev B**. The integrator (the author of Round 0) owns the shared
 files and merges. This file is the single source of truth for who does what; it is updated at the end of every round.
 
-**Last update: Dev A, end of Round 1 (see section 7 for the state, the patch order and what Dev B should cross-check;
+**Last update: Dev A, end of Round 2 (sections 7 and 9: state, patch order, what Dev B should cross-check;
 review findings are in `docs/REVIEW-ROUND0.md`).**
 
 ## 1. Principle
@@ -57,7 +57,13 @@ the new `share/` directory.
 patch, list it under "Contract changes" below, and tell the other developer. Name modules use their own registry in
 `engine/name/` (Dev B) and read `ctx.get('fuyi')` / `ctx.get('tiaohou')` values; they do not edit `modules/all.ts`.
 
-Contract changes: none in Round 1. Proposed for Round 2 (Dev A needs them, integrator applies): see section 7.3.
+Contract changes:
+
+- Round 1: none.
+- **Round 2 (Dev A): additive.** `BirthInput.calendar?: 'solar' | 'lunar'` and `BirthInput.leap?: boolean`; the same two optional fields
+  on `SharedBirth` (a solar birth carries neither, so existing links are unchanged). Applied together with `test/unit/contracts.test.ts`
+  in `A-round2-contract.patch`. `Analysis` and `AnalysisInput` did **not** change: `chartState.ts` converts a lunar date to its Gregorian date
+  before calling `analyze()` (an impossible lunar date becomes `{ status: 'invalid', reason: 'date' }`).
 
 ## 4. Rounds
 
@@ -163,7 +169,7 @@ dropped the 亥 rule; changed the 时辰 divisor): each broke a named test.
   (`placeId` may now be `city:<id>`; `cityLabel(placeId, zh)` in `PlaceSearch.tsx` gives the display name).
 - `docs/handoff/chars-data-sources.md`: the research for your `gen_chars.py` (read the corrections in section 1 first).
 
-### 7.3 Round 2 for Dev A: contract changes the integrator must apply first
+### 7.3 Round 2 contract changes (done: see section 9)
 
 Lunar input needs `BirthInput` and the share format to carry a calendar choice. Spec (additive, bounded):
 
@@ -175,13 +181,76 @@ Lunar input needs `BirthInput` and the share format to carry a calendar choice. 
   `test/unit/contracts.test.ts`.
 - Then (A-owned): lunar date fields in `InputPanel`, month-existence validation with messages, exact 虚岁, the compare view.
 
-### 7.4 Decisions that need the project owner
+### 7.4 Decisions that needed the project owner (both answered)
 
-- Default luck start method (`minutes` vs `days`): see `docs/REVIEW-ROUND0.md`, R5.
-- Whether the default demo birth should move out of China's DST era now (R1) or wait for the DST reading.
+- Default luck start method: **`days`** (section 9.2).
+- Default demo birth: **2026-12-01** (section 9.2); the DST reading is not needed for it and is parked.
 
 ## 8. Proposals to the integrator (all in `docs/REVIEW-ROUND0.md`)
 
 R1 DST reading (spec in `docs/handoff/dst-reading.md`), R4 message keys and explain templates by convention (removes the shared
 edits every new module needs), R6 `ownership.test.ts` should ignore generated files, R5 convention-version bump if the luck
 default changes.
+
+## 9. State after Round 2 (Dev A)
+
+### 9.1 What was delivered, and the patch order
+
+Three patches on top of the Round 1 state. **Apply all three, in this order, then run the gate**: the contract test and the shared tests
+cannot be green without the types and defaults they describe.
+
+1. `A-round2-contract.patch` (class: integrator): `test/unit/contracts.test.ts` lists `calendar` and `leap` (section 3).
+2. `A-round2.patch` (class: A, `npm run check:patch -- A`): lunar birth input (`engine/lunar/input.ts`, `LunarDateField.tsx`,
+   `input-lunar.css`, `messages/lunar.ts`, `InputPanel.tsx`, `chartState.ts`, `engine/share/birth.ts`), exact 虚岁 and the new `days`
+   default in `modules/luck.ts`, the compare view (`pages/ComparePage.tsx`, `CompareRules.tsx`, `compare.css`, `messages/compare.ts`),
+   tests (`test/unit/{lunar-input,compare-page}.test.tsx`, `test/golden/{lunar-input,luck}.test.ts`), docs.
+3. `A-round2-hotfiles.patch` (`--hot`): `engine/profile.ts` (`CONVENTIONS_VERSION` = 3) and one shared test (`app.test.tsx`: the luck
+   expectations now follow the 2026-12-01 demo birth, checked against lunar-typescript).
+
+### 9.2 Decisions taken (project owner's answers) and why
+
+- **Demo birth: 2026-12-01 12:00.** Only the date was given; the time stays a neutral noon (the repository and its Pages site are public:
+  keep real birth times out of defaults and fixtures). The DST reading (`docs/handoff/dst-reading.md`) is parked: the owner cares about
+  correct conversion and calculation, not about this input convention.
+- **Luck default: `days`** (whole calendar days and 时辰: 3 days = 1 year, 1 day = 4 months, 1 时辰 = 10 days). Reasons: (1) it is the
+  classical rule as written, so what is displayed can be checked by hand with a calendar; (2) it is the default of lunar-typescript
+  (`getYun(gender)` equals `sect 1`, verified), so charts agree with tools built on it; (3) the other two methods are refinements, not
+  corrections: on 200 sampled births the start ages of `days` and `minutes` differ by a median of 2.6 days of life (maximum 10.7),
+  so the choice moves nothing beyond that; (4) simplest to explain. `minutes` and `precise` stay as options.
+  `CONVENTIONS_VERSION` is 3.
+- **Exact 虚岁** (`age: 'xu'`, still the default age counting): 1 at birth and +1 at every 春节 (`nominalAge`), not +1 per January;
+  after 2101-01-28, where the lunar tables end, it falls back to the old calendar-year count. Verified on 300 random births x 8 periods
+  against lunar-typescript's own lunar years; the old count was wrong for more than 5% of periods.
+
+### 9.3 Lunar birth input
+
+`BirthInput.date` is a `YYYY-MM-DD` string in either calendar. In lunar mode its three numbers are year (1899-2100), month (1-12) and
+day (1-29/30) and `leap` marks the leap month. The calendar selector converts the date both ways, so switching keeps the same day;
+the leap box is enabled only in the month that is the year's leap month; the day list follows the month length; the Gregorian date is
+shown (`= 2023-03-22`), and in Gregorian mode the lunar date is shown. Before 1929 a note warns that month starts can differ by a day from
+historical almanacs. Nonexistent dates give the existing "invalid date" status plus a specific message. Share links carry
+`calendar`/`leap` only for lunar births.
+
+### 9.4 Compare view
+
+The same birth under two sets of time rules (solar mode, rollover): the current rules next to alternative rules chosen on the page.
+Pillars are listed with the differing cells marked, plus day-master strength, useful elements (扶抑) and luck for both. Year and month
+cannot differ (absolute instants), which the page says. State: `altRules` (a signal in `CompareRules.tsx`); the data comes from
+`analyzeWith(rules)` and `evaluateFor(analysis)` which `chartState.ts` now exports (the chart uses the same two functions).
+
+### 9.5 For Dev B: please cross-check
+
+- Break once, as the protocol asks: `engine/lunar/input.ts` (swap the leap flag), `LunarDateField.tsx` (`canLeap`), `luck.ts` (the
+  `nominalAge` call), `ComparePage.tsx` (the `cell()` marker). Each should turn a named test red (I did these four).
+- If `NamePage` shows or edits the birth date, use `birthSolarDate(birth.value)` for the Gregorian date: `birth.value.date` may now be a
+  lunar date.
+- Main bundle: +14.3 kB raw / +5.2 kB gzipped over Round 1 (lunar engine and data now reach the app through luck, plus the lunar
+  field, the compare page and their messages). If B needs room, lazy-loading `ComparePage` is the next saving (the page registry is
+  shared, so that is an integrator change).
+
+### 9.6 Next for Dev A (Round 3, suggestions)
+
+- Compare view: choose any two _module selections_ too (for example `days` against `minutes`), and a "compare to another birth"
+  mode only if the owner asks.
+- Accessibility pass over my components (labels, focus order, contrast of the diff colour) and the `zh-Hant` interface (M8).
+- A convention-version field in share links (review R9) if the project goes public.
