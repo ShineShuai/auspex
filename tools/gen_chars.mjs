@@ -1,0 +1,221 @@
+#!/usr/bin/env node
+/**
+ * Generates data/chars.json: the character table of the name-scoring engine.
+ *
+ * Sources (pinned in tools/gen_chars.sources.json, installed into a cache outside the repo):
+ *   shunshi-kangxi-core        Kangxi strokes (康熙笔画), the character list, primary pinyin, a
+ *                              third-party element table (a hybrid: radical first, then pronunciation)
+ *   unicode-han-radical-stroke Unihan kRSUnicode radical and kTotalStrokes (modern strokes), Unicode 18
+ *   unicode-pinyin             Unihan kMandarin, used only to cross-check the pinyin
+ *   shunshi-naming-core        the 81-number and 三才 grade tables for data/numerology81.json
+ *
+ * Element columns (0 wood, 1 fire, 2 earth, 3 metal, 4 water, -1 unknown):
+ *   er  radical rule: Unihan radical 木/火/土/金/水 only (氵 灬 钅 share the number of their full form)
+ *   et  the third-party table
+ *   em  manual overrides (optional --elements file): sparse object
+ *
+ * Also writes data/numerology81.json (grades by number, 三才 grades by element triple).
+ *
+ * Usage: node tools/gen_chars.mjs [--out data/chars.json] [--cache DIR] [--elements elements.json]
+ * Deterministic output (no timestamps); needs network only to fill an empty cache.
+ */
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { gunzipSync } from 'node:zlib';
+
+const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const arg = (name, fallback) => {
+  const i = process.argv.indexOf(name);
+  return i >= 0 ? process.argv[i + 1] : fallback;
+};
+const out = resolve(arg('--out', join(root, 'data', 'chars.json')));
+const cache = resolve(arg('--cache', join(tmpdir(), 'auspex-chars-src')));
+const elementsFile = arg('--elements', null);
+
+// Committed JSON must pass `biome ci`, so the generators format their output with the repo's Biome:
+// re-running them then leaves the files byte-identical.
+function biomeFormat(file) {
+  const bin = join(root, 'node_modules', '.bin', 'biome');
+  if (!existsSync(bin)) {
+    console.warn(`biome not found: run npm ci, then \`npx biome format --write ${file}\``);
+    return;
+  }
+  execFileSync(bin, ['format', '--write', file], { stdio: 'inherit' });
+}
+
+const { packages } = JSON.parse(
+  readFileSync(new URL('./gen_chars.sources.json', import.meta.url), 'utf8'),
+);
+
+// --- fill the cache (network only when a pinned package is missing) ---
+const installed = (name) => {
+  const p = join(cache, 'node_modules', name, 'package.json');
+  return existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')).version : null;
+};
+const missing = Object.entries(packages).filter(([n, v]) => installed(n) !== v);
+if (missing.length > 0) {
+  // Install the whole pinned set: with --no-save npm would prune packages not listed in this call.
+  mkdirSync(cache, { recursive: true });
+  execFileSync(
+    'npm',
+    [
+      'install',
+      '--prefix',
+      cache,
+      '--no-save',
+      '--no-audit',
+      '--no-fund',
+      ...Object.entries(packages).map(([n, v]) => `${n}@${v}`),
+    ],
+    { stdio: 'inherit' },
+  );
+}
+const pkgDir = (name) => join(cache, 'node_modules', name);
+const load = (name) =>
+  import(
+    pathToFileURL(
+      join(
+        pkgDir(name),
+        JSON.parse(readFileSync(join(pkgDir(name), 'package.json'), 'utf8')).module ?? 'index.mjs',
+      ),
+    ).href
+  );
+const radicalStroke = await load('unicode-han-radical-stroke');
+const uPinyin = await load('unicode-pinyin');
+const kc = JSON.parse(
+  gunzipSync(readFileSync(join(pkgDir('shunshi-kangxi-core'), 'data', 'chars.json.gz'))).toString(
+    'utf8',
+  ),
+);
+
+const WX = { 木: 0, 火: 1, 土: 2, 金: 3, 水: 4 };
+const RADICAL_ELEMENT = { 75: 0, 86: 1, 32: 2, 167: 3, 85: 4 }; // 木 火 土 金 水 (Kangxi radical numbers)
+
+// --- character set: every main-block ideograph (U+4E00-U+9FFF) in the Kangxi table, plus the 6346
+// base characters wherever they live. (The base set alone misses very common characters such as 清.)
+const inMainBlock = (c) => {
+  const cp = c.codePointAt(0);
+  return cp >= 0x4e00 && cp <= 0x9fff;
+};
+const set = new Set(
+  Object.keys(kc.chars).filter((c) => inMainBlock(c) || kc.chars[c].src === 'b'),
+);
+const chars = [...set].sort((a, b) => a.codePointAt(0) - b.codePointAt(0));
+
+// Unihan writes a few readings with single-storey letters (ɑ U+0251, ɡ U+0261): normalize to ASCII.
+const normalizePinyin = (py) => py.replaceAll('ɑ', 'a').replaceAll('ɡ', 'g').replace(/X/g, 'x');
+
+const manual = elementsFile ? JSON.parse(readFileSync(elementsFile, 'utf8')) : {};
+const toIndex = (v) =>
+  typeof v === 'number'
+    ? v
+    : (WX[v] ?? { wood: 0, fire: 1, earth: 2, metal: 3, water: 4 }[v] ?? -1);
+
+const col = { k: [], m: [], r: [], p: [], er: [], et: [] };
+const em = {};
+let pinyinAgree = 0;
+let pinyinCompared = 0;
+for (const c of chars) {
+  const e = kc.chars[c];
+  const cp = c.codePointAt(0);
+  const rs = radicalStroke.getRadicalStroke(cp);
+  const reading = uPinyin.getPinyin(cp);
+  if (e.py && reading) {
+    pinyinCompared++;
+    if (normalizePinyin(e.py).split(/[ ,]/)[0] === normalizePinyin(reading).split(/[ ,]/)[0])
+      pinyinAgree++;
+  }
+  col.k.push(e.kx);
+  col.m.push(radicalStroke.getTotalStrokes(cp) ?? 0);
+  col.r.push(rs?.radical ?? 0);
+  col.p.push(normalizePinyin(e.py ?? reading ?? ''));
+  col.er.push(RADICAL_ELEMENT[rs?.radical ?? 0] ?? -1);
+  col.et.push(WX[e.wx] ?? -1);
+  if (c in manual) em[c] = toIndex(manual[c]);
+}
+
+const doc = {
+  meta: {
+    generator: 'tools/gen_chars.mjs',
+    unicode: '18.0.0',
+    count: chars.length,
+    sources: Object.entries(packages).map(([name, version]) => ({
+      name,
+      version,
+      license: 'MIT',
+    })),
+    columns: {
+      c: 'characters, code point order',
+      k: 'Kangxi strokes (康熙笔画), counting the radical in its full form (氵=水 4)',
+      m: 'modern total strokes (Unihan kTotalStrokes), 0 = unknown',
+      r: 'Kangxi radical number 1-214 (Unihan kRSUnicode), 0 = unknown',
+      p: 'primary Mandarin reading with tone mark',
+      er: 'element by radical rule (木 火 土 金 水 radicals only), -1 = none',
+      et: 'element from the third-party table (radical first, then pronunciation), -1 = none',
+      em: 'manual element overrides (sparse), absent unless --elements was given',
+    },
+    elements: ['wood', 'fire', 'earth', 'metal', 'water'],
+    pinyinCrossCheck: { compared: pinyinCompared, agree: pinyinAgree },
+    manualOverrides: Object.keys(em).length,
+  },
+  c: chars.join(''),
+  ...col,
+  ...(Object.keys(em).length > 0 ? { em } : {}),
+};
+writeFileSync(out, `${JSON.stringify(doc)}\n`);
+biomeFormat(out);
+
+// --- numerology: 81 grades (1-81) and the 125 三才 grades, read through the library's own functions ---
+const naming = await import(
+  pathToFileURL(join(pkgDir('shunshi-naming-core'), 'dist', 'index.js')).href
+);
+const shuli = [];
+const unverified = [];
+for (let n = 1; n <= 81; n++) {
+  shuli.push(naming.shuliLevel(n));
+  if (naming.shuliEntry(n).level_note) unverified.push(n);
+}
+const ELEMENT_NAMES = ['木', '火', '土', '金', '水'];
+const REPRESENTATIVE = [1, 3, 5, 7, 9]; // last digit 1,2 木 / 3,4 火 / 5,6 土 / 7,8 金 / 9,0 水
+const sancai = {};
+for (const [a, ea] of ELEMENT_NAMES.entries()) {
+  for (const [b, eb] of ELEMENT_NAMES.entries()) {
+    for (const [c, ec] of ELEMENT_NAMES.entries()) {
+      sancai[`${ea}${eb}${ec}`] = naming.sancai(
+        REPRESENTATIVE[a],
+        REPRESENTATIVE[b],
+        REPRESENTATIVE[c],
+      ).level;
+    }
+  }
+}
+writeFileSync(
+  join(root, 'data', 'numerology81.json'),
+  `${JSON.stringify({
+    meta: {
+      generator: 'tools/gen_chars.mjs',
+      source: {
+        name: 'shunshi-naming-core',
+        version: packages['shunshi-naming-core'],
+        license: 'MIT',
+      },
+      system: 'Kumasaki Kenou 1928 (五格剖象); Japanese in origin, school-dependent',
+      reviewed: false,
+      note: 'Grades from one source, not independently verified; numbers the source itself marks as unverified are listed in `unverified`. Numbers above 81 reduce by 80.',
+      levels: ['大吉', '吉', '半吉', '凶', '大凶'],
+    },
+    shuli,
+    unverified,
+    sancai,
+  })}\n`,
+);
+biomeFormat(join(root, 'data', 'numerology81.json'));
+console.log(
+  `wrote data/numerology81.json: ${shuli.length} grades, ${Object.keys(sancai).length} 三才 combinations`,
+);
+console.log(
+  `wrote ${out}: ${chars.length} characters; pinyin agrees with Unihan for ${pinyinAgree}/${pinyinCompared}`,
+);

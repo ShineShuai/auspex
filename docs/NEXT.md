@@ -3,8 +3,9 @@
 Two developers work in parallel: **Dev A** and **Dev B**. The integrator (the author of Round 0) owns the shared
 files and merges. This file is the single source of truth for who does what; it is updated at the end of every round.
 
-**Last update: Dev A, end of Round 1 (see section 7 for the state, the patch order and what Dev B should cross-check;
-review findings are in `docs/REVIEW-ROUND0.md`).**
+**Last update: Dev A and Dev B, end of Round 1. Dev A: section 7 (state, patch order, what Dev B should cross-check). Dev B:
+section 9 (state, positions on the open points, cross-check status). Review findings: `docs/REVIEW-ROUND0.md` (Dev A's review of
+the baseline) and `docs/REVIEW-B-ROUND1.md` (Dev B's review of Dev A's Round 1 and register of Dev B's own bugs).**
 
 ## 1. Principle
 
@@ -57,7 +58,7 @@ the new `share/` directory.
 patch, list it under "Contract changes" below, and tell the other developer. Name modules use their own registry in
 `engine/name/` (Dev B) and read `ctx.get('fuyi')` / `ctx.get('tiaohou')` values; they do not edit `modules/all.ts`.
 
-Contract changes: none in Round 1. Proposed for Round 2 (Dev A needs them, integrator applies): see section 7.3.
+Contract changes: none in Round 1. Proposed for Round 2 (Dev A needs them, integrator applies): see section 7.3. Dev B's Round 1 changed no contract.
 
 ## 4. Rounds
 
@@ -70,6 +71,7 @@ Contract changes: none in Round 1. Proposed for Round 2 (Dev A needs them, integ
 
 Rows are delivery rounds. The baseline ZIP is "Round 0: done"; the Dev A cell of row 0 (generators and data checks) was delivered
 together with row 1 in Round 1.
+Dev B's cell of row 1 (the character data and the name engine) was delivered after Dev A's, as three patches (section 9.1).
 
 ### Dev A: details and acceptance criteria
 
@@ -92,13 +94,16 @@ together with row 1 in Round 1.
 
 ### Dev B: details and acceptance criteria
 
-1. **Characters (`gen_chars.py`)**: **correction:** `build_elements.py` / `elements.json` do not exist in this repository, and the
-   Unihan field for Kangxi strokes (`kRSKangXi`) was withdrawn from current releases. Generate from the pinned sources in
-   `docs/handoff/chars-data-sources.md` (a working draft generator, the anchor table and the ambiguity rule are in
-   `docs/handoff/`). Per character: Kangxi strokes (modern as a flagged fallback), pinyin and tone (`kMandarin_8105`, polyphone
-   alternatives), element with `source: radical | wuyin | manual`, traditional forms. Lazy-load. Provenance in
-   `data/PROVENANCE.md`.
-2. **Name modules**: `engine/name/` with its own registry. A score module returns `{ score 0-100, parts, flags, trace }` or
+1. **Characters: done in Round 1 (`tools/gen_chars.mjs`, Node, not `gen_chars.py`).** `build_elements.py` / `elements.json` do not exist in
+   this repository (review R3); `gen_chars.mjs --elements elements.json` accepts the project owner's file as manual overrides
+   (column `em`) whenever it is supplied. Sources are npm packages pinned in `tools/gen_chars.sources.json`: Kangxi strokes from
+   `shunshi-kangxi-core` (a table derived from the Kangxi dictionary; `kRSKangXi` is not used), Unihan radical, modern strokes
+   and pinyin, and three element columns (radical rule, third-party table, manual). Two cross-checks are recorded in `meta`: the
+   pinyin agrees with Unihan for 92.7% of the characters (rare characters have several readings), and 99.2% of the Kangxi strokes
+   are confirmed by a count derived from Unihan alone (175 unconfirmed characters are listed in `meta.strokesUnconfirmed`). Not
+   done: polyphone alternatives (`kMandarin_8105`) and traditional-form folding (register B3, B6). Dev A's research in
+   `docs/handoff/` is used as a second derivation: section 9.3.
+2. **Name modules (engine done in Round 1; UI in Round 2)**: `engine/name/` with its own registry. A score module returns `{ score 0-100, parts, flags, trace }` or
    `null` when an input is missing (then it is excluded and weights renormalize). Order: element fit (one module with a
    `mode` for "useful" and "balance", so they do not double-count), 音律, 避讳字, optional 三才五格 (off by default;
    school-selectable 81 table). Aggregation: weighted mean over enabled, computable modules.
@@ -185,3 +190,72 @@ Lunar input needs `BirthInput` and the share format to carry a calendar choice. 
 R1 DST reading (spec in `docs/handoff/dst-reading.md`), R4 message keys and explain templates by convention (removes the shared
 edits every new module needs), R6 `ownership.test.ts` should ignore generated files, R5 convention-version bump if the luck
 default changes.
+
+## 9. State after Round 1 (Dev B)
+
+### 9.1 What was delivered, and the patch order
+
+Three patches on top of the Round 0 baseline, in this order (each has a ZIP of the changed files):
+
+1. `auspex-b-round1.patch`: character data, the name engine, tests, docs (`npm run check:patch -- B` -> OK, no shared file).
+   Its hunks for `docs/DESIGN.md`, `docs/NEXT.md` and `tools/README.md` conflict with Dev A's edits of the same files:
+   use patch 3 instead of those hunks, and delete any `*.rej` files.
+2. `auspex-b-round1.1.patch`: B-owned files only. The Unihan-derived cross-check of the Kangxi strokes (generator, `meta`, tests).
+3. `auspex-b-docs-fix.patch` (also as full merged files): the three documents merged on top of Dev A's versions, plus the new
+   `docs/REVIEW-B-ROUND1.md`.
+
+Contents: see `docs/DESIGN.md`, "Dev B". API for the NamePage (Round 2), all from `src/engine/name`:
+
+```ts
+const table = await loadCharTable();                                   // lazy: 20,778 characters
+const chart = nameChartFrom((id) => ev.results[id]?.value ?? null);   // ev = evaluate(...) of the chart
+const r = buildNameContext({ surname: '李', given: '沐宸' }, table, chart, ['宸']);   // the last argument: characters to avoid
+if (r.ok) scoreName(r.ctx, DEFAULT_NAME_SELECTION);   // { total, modules, skipped, flags, capped, trace }
+```
+
+Acceptance (section 4, Dev B items 1-2): every feature has an independent oracle (strokes: 35 worked by hand plus the Unihan-derived
+count; 五格, 三才 and 数理五行: an independent library on random cases; modules: hand-computed expectations) and was broken on
+purpose (24 breakages, each turned a named test red). Gate on Node 22 and 24: lint, typecheck, 364 tests (+3 in patch 2),
+`verify:data`, build.
+
+### 9.2 Positions on the open points of section 7 and `docs/REVIEW-ROUND0.md`
+
+- **R1 (DST reading): reproduced** (`analyze` on 1990-06-15 12:00 gives `localMs - utcMs = 9 h`; 1995-06-15 and 2024-06-15 give 8 h).
+  Proposed spec for the integrator (checked in a prototype that is not in the repo): a rule `dst: 'auto' | 'ignore' | 'force'`,
+  default `auto`. `ignore`: the recorded clock is standard time (instant = local - standard offset), `force`: it is DST (instant =
+  local - standard offset - 1 h); gaps and overlaps cannot arise in either. Test: Shanghai 1988-07-01 12:00 is 03:00 UTC with
+  `auto`, 04:00 UTC with `ignore`. A new rule field needs the conventions-version bump. Dev B has no preference between moving the demo
+  date and waiting for the reading.
+- **R4 (keys by convention): agreed, and Dev B will follow it now.** Module ids are kebab-case (`element-fit`), so the convention needs
+  one more rule: PascalCase of the id (`ElementFit`). Dev B's message keys will be `nameMod<Module>`, `nameParam<Module><Param>`,
+  `nameOpt<Module><Param><Option>`, `nameFlag<Flag>`, `nameSkip<Reason>`, with `explain` templates in the feature file. If the
+  integrator implements the convention, the name page can reuse the generated controls: the name modules' `params` use the same
+  schema type (`AnySpec`).
+- **R5 (luck default): recommendation `days`.** `lunar-typescript`'s `getYun(gender, sect = 1)` defaults to the day-and-时辰 count
+  (checked in its source), the traditional rule is stated in those terms (3 days = 1 year, 1 day = 4 months, 1 时辰 = 10 days), and
+  users will compare with other apps. `minutes` stays as the precise option. This reverses the M4 default, which Dev B chose for
+  precision. The owner decides; if `days` wins, bump `CONVENTIONS_VERSION` in the same round.
+- **Rule for every convention change:** a change that alters the result for the same input and the same parameters (a new default,
+  exact 虚岁 for `age: 'xu'`) needs a `CONVENTIONS_VERSION` bump, because an old share link would otherwise silently show another
+  chart. The profile ID hashes parameters, not outputs.
+- **7.3 (`BirthInput.calendar`, `leap`): no objection.** The NamePage does not read them.
+- **R6:** nothing from Dev B lands in the working tree (the Node cache is in `$TMPDIR`).
+
+### 9.3 Cross-check of Dev A's Round 1: status
+
+- **Not done: the protocol's "break the code once".** Dev B has no copy of Dev A's tree (only the documents). The integrator should
+  hand Dev B the Round 1 tree (Round 0 + `A-round1.patch` + `A-hotfiles.patch`), or Dev A attaches it to the next baseline ZIP.
+  At the start of Round 2 Dev B applies it, runs the gate and breaks the three suggested places of section 7.2.
+- **Done from the documents and from this sandbox:** R1 reproduced; the claim that `getYun` defaults to sect 1 confirmed; the
+  Unihan question of R3 answered for Dev B's data (Kangxi strokes do not come from Unihan; cross-check above). The remaining
+  findings and questions for Dev A are X1-X8 in `docs/REVIEW-B-ROUND1.md`.
+- **Two derivations of the character data now exist.** Dev B's `gen_chars.mjs` is the pipeline that ships; Dev A's draft in
+  `docs/handoff/` is a second, independent derivation. Round 2 task for both: Dev A runs the draft and sends a per-column
+  comparison with `data/chars.json` (Kangxi strokes, pinyin, polyphones); Dev B reviews each disagreement. Disagreements that
+  are errors in `chars.json` go into a small override table (B5).
+
+### 9.4 Next for Dev B (Round 2)
+
+`NamePage`, `nameState.ts` with `registerShareHook`, `messages/name.ts` and `explain` templates, the suggest worker with a benchmark,
+then B1 (cache `loadCharTable`), B2 (measure the lazy chunk), B3 (polyphones), B5 (stroke overrides). Details and severities:
+`docs/REVIEW-B-ROUND1.md`.

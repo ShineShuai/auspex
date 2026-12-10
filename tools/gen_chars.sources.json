@@ -1,0 +1,9 @@
+{
+  "_doc": "Pinned npm packages read by tools/gen_chars.mjs at generation time (never at runtime). All MIT.",
+  "packages": {
+    "shunshi-kangxi-core": "0.1.1",
+    "unicode-han-radical-stroke": "1.0.0",
+    "unicode-pinyin": "1.1.0",
+    "shunshi-naming-core": "0.1.0"
+  }
+}
