@@ -3,14 +3,11 @@
 Two developers work in parallel: **Dev A** and **Dev B**. The integrator (the author of Round 0) owns the shared
 files and merges. This file is the single source of truth for who does what; it is updated at the end of every round.
 
-<<<<<<< HEAD
 **Last update: Dev A and Dev B, end of Round 1. Dev A: section 7 (state, patch order, what Dev B should cross-check). Dev B:
 section 9 (state, positions on the open points, cross-check status). Review findings: `docs/REVIEW-ROUND0.md` (Dev A's review of
 the baseline) and `docs/REVIEW-B-ROUND1.md` (Dev B's review of Dev A's Round 1 and register of Dev B's own bugs).**
-=======
 **Last update: Dev A, end of Round 2 (sections 7 and 9: state, patch order, what Dev B should cross-check;
 review findings are in `docs/REVIEW-ROUND0.md`).**
->>>>>>> main
 
 ## 1. Principle
 
