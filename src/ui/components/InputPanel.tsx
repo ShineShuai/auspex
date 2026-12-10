@@ -3,6 +3,7 @@ import { PLACES, placeById } from '../../data/places';
 import { t } from '../../i18n';
 import { birth, updateBirth } from '../chartState';
 import { lang } from '../state';
+import { DateField } from './LunarDateField';
 import { cityLabel, PlaceSearch } from './PlaceSearch';
 import { RulesEditor } from './RulesEditor';
 
@@ -18,14 +19,7 @@ export function InputPanel() {
     <section class="card">
       <h2>{t(L, 'inputTitle')}</h2>
       <div class="fields">
-        <label>
-          {t(L, 'fieldDate')}
-          <input
-            type="date"
-            value={b.date}
-            onInput={(e) => updateBirth({ date: e.currentTarget.value })}
-          />
-        </label>
+        <DateField />
         <label>
           {t(L, 'fieldTime')}
           <input

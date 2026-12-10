@@ -167,10 +167,11 @@ describe('App', () => {
     expect(root.textContent).not.toContain('need a gender');
     const periods = root.querySelectorAll('.luck > li');
     expect(periods).toHaveLength(8);
-    // 1990-06-15: 庚午 year (yang) and 壬午 month; a man runs forward, so the first pillar is 癸未.
-    expect(periods[0]?.textContent).toMatch(/^癸未/);
+    // 2026-12-01: 丙午 year (yang) and 己亥 month; a man runs forward, so the first pillar is 庚子
+    // (expected values from lunar-typescript).
+    expect(periods[0]?.textContent).toMatch(/^庚子/);
     await act(() => updateBirth({ gender: 'f' }));
-    expect(root.querySelectorAll('.luck > li')[0]?.textContent).toMatch(/^辛巳/); // reverse
+    expect(root.querySelectorAll('.luck > li')[0]?.textContent).toMatch(/^戊戌/); // reverse
   });
 
   it('a chosen luck direction works without a gender, and unchecking luck removes the card', async () => {

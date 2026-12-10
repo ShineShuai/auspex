@@ -1,4 +1,5 @@
 import { type Pillar, pillarFromIndex, pillarIndex, yearPillar } from '../ganzhi';
+import { nominalAge } from '../lunar';
 import { jieAt } from '../time/terms';
 import { defineModule } from './registry';
 
@@ -93,7 +94,7 @@ export const luckModule = defineModule<LuckParams, LuckValue>({
   deps: [],
   params: {
     direction: { type: 'enum', options: ['auto', 'forward', 'reverse'], default: 'auto' },
-    start: { type: 'enum', options: ['minutes', 'precise', 'days'], default: 'minutes' },
+    start: { type: 'enum', options: ['days', 'minutes', 'precise'], default: 'days' },
     age: { type: 'enum', options: ['xu', 'zhou'], default: 'xu' },
     count: { type: 'number', min: 3, max: 12, step: 1, default: 8 },
   },
@@ -166,11 +167,22 @@ export const luckModule = defineModule<LuckParams, LuckValue>({
 
     const start = wallOf(startMs);
     const birthYear = new Date(birth.localMs).getUTCFullYear();
+    const dayOf = (ms: number) => {
+      const d = new Date(ms);
+      return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
+    };
+    const birthDay = dayOf(birth.localMs);
     const monthIndex = pillarIndex(ctx.pillars.month);
     const periods: LuckPeriod[] = [];
     for (let i = 1; i <= p.count; i++) {
       const startYear = start.y + (i - 1) * 10;
-      const ageFrom = p.age === 'xu' ? startYear - birthYear + 1 : years + (i - 1) * 10;
+      // 虚岁: 1 at birth, +1 at every 春节 (exact while the lunar calendar covers the date, i.e. until
+      // 2101-01-28; later it falls back to the calendar-year difference + 1).
+      const periodStart = i === 1 ? startMs : addMonths(startMs, 120 * (i - 1));
+      const ageFrom =
+        p.age === 'xu'
+          ? (nominalAge(birthDay, dayOf(periodStart)) ?? startYear - birthYear + 1)
+          : years + (i - 1) * 10;
       periods.push({
         index: i,
         pillar: pillarFromIndex(monthIndex + (forward ? i : -i)),
