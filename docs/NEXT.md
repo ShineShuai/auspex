@@ -207,10 +207,10 @@ Three patches on top of the Round 0 baseline, in this order (each has a ZIP of t
 Contents: see `docs/DESIGN.md`, "Dev B". API for the NamePage (Round 2), all from `src/engine/name`:
 
 ```ts
-const table = await loadCharTable();                                   // lazy: 20,778 characters
-const chart = nameChartFrom((id) => ev.results[id]?.value ?? null);   // ev = evaluate(...) of the chart
-const r = buildNameContext({ surname: '李', given: '沐宸' }, table, chart, ['宸']);   // the last argument: characters to avoid
-if (r.ok) scoreName(r.ctx, DEFAULT_NAME_SELECTION);   // { total, modules, skipped, flags, capped, trace }
+const table = await loadCharTable(); // lazy: 20,778 characters
+const chart = nameChartFrom((id) => ev.results[id]?.value ?? null); // ev = evaluate(...) of the chart
+const r = buildNameContext({ surname: '李', given: '沐宸' }, table, chart, ['宸']); // the last argument: characters to avoid
+if (r.ok) scoreName(r.ctx, DEFAULT_NAME_SELECTION); // { total, modules, skipped, flags, capped, trace }
 ```
 
 Acceptance (section 4, Dev B items 1-2): every feature has an independent oracle (strokes: 35 worked by hand plus the Unihan-derived
