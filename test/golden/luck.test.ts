@@ -32,9 +32,37 @@ const luck = (
   gender: 'm' | 'f' | undefined,
   params: Record<string, unknown> = {},
 ) => {
-  const out = evaluate(input(utcMs, gender), sel(params)).results.luck;
+  // Tests of the minutes method name it explicitly: the module default is `days` (see the pin below).
+  const out = evaluate(input(utcMs, gender), sel({ start: 'minutes', ...params })).results.luck;
   return (out?.value as LuckValue | undefined) ?? null;
 };
+
+/** Exact 虚岁 by lunar-typescript's own lunar years: independent of src/engine/lunar. */
+function oracleNominal(
+  birthY: number,
+  birthM: number,
+  birthD: number,
+  y: number,
+  m: number,
+  d: number,
+) {
+  const lunarYearOf = (yy: number, mm: number, dd: number): number =>
+    Solar.fromYmd(yy, mm, dd).getLunar().getYear();
+  return lunarYearOf(y, m, d) - lunarYearOf(birthY, birthM, birthD) + 1;
+}
+/** The oracle's 虚岁 at the start of period `i` (1-based); undefined when that date is past the lunar tables. */
+function oracleAgeAt(startSolar: Solar, i: number, birth: Date): number | undefined {
+  const s = startSolar.nextYear(10 * (i - 1));
+  if (s.getYear() >= 2101) return undefined;
+  return oracleNominal(
+    birth.getUTCFullYear(),
+    birth.getUTCMonth() + 1,
+    birth.getUTCDate(),
+    s.getYear(),
+    s.getMonth(),
+    s.getDay(),
+  );
+}
 
 // 2010-05-20 12:00 Beijing clock: 庚寅 year (庚 = yang), month 辛巳.
 const NOON = Date.UTC(2010, 4, 20, 4, 0);
@@ -156,12 +184,17 @@ describe('luck: periods', () => {
     const y2024 = all.find((a) => a.year === 2024);
     expect(y2024 && pillarName(y2024.pillar)).toBe('甲辰');
   });
-  it('age modes: xu = calendar-year difference + 1, zhou = completed years at the start', () => {
+  it('age modes: xu = exact 虚岁 (+1 at each 春节), zhou = completed years at the start', () => {
     const base = luck(NOON, 'm', { age: 'xu' });
     const zhou = luck(NOON, 'm', { age: 'zhou' });
     const first = base?.periods[0];
     const z = zhou?.periods[0];
-    expect(first?.ageFrom).toBe((first?.startYear ?? 0) - 2010 + 1);
+    const st = base?.start;
+    expect(first?.ageFrom).toBe(oracleNominal(2010, 5, 20, st?.y ?? 0, st?.mo ?? 1, st?.d ?? 1));
+    const second = base?.periods[1];
+    expect(second?.ageFrom).toBe(
+      oracleNominal(2010, 5, 20, (st?.y ?? 0) + 10, st?.mo ?? 1, st?.d ?? 1),
+    );
     expect(z?.ageFrom).toBe(base?.startAge.years);
     expect(z && z.ageTo - z.ageFrom).toBe(9);
     expect(zhou?.periods[1]?.ageFrom).toBe((z?.ageFrom ?? 0) + 10);
@@ -240,6 +273,8 @@ describe('differential vs lunar-typescript (Yun, sect 2)', () => {
           start.getMinute(),
         );
         expect(Math.abs(oursStart - theirStart), tag).toBeLessThanOrEqual(2 * H);
+        const timeOfDay = ((theirStart % (24 * H)) + 24 * H) % (24 * H);
+        const nearMidnight = timeOfDay < 2 * H || timeOfDay > 22 * H; // the age can change at 春节 midnight
         const nearYearEdge =
           Math.abs(theirStart - Date.UTC(start.getYear(), 0, 1)) < 2 * H ||
           Math.abs(Date.UTC(start.getYear() + 1, 0, 1) - theirStart) < 2 * H;
@@ -249,7 +284,8 @@ describe('differential vs lunar-typescript (Yun, sect 2)', () => {
           expect(p && pillarName(p.pillar), `${tag} #${i}`).toBe(dy.getGanZhi());
           if (nearYearEdge) return;
           expect(p?.startYear, `${tag} #${i} year`).toBe(dy.getStartYear());
-          expect(p?.ageFrom, `${tag} #${i} age`).toBe(dy.getStartAge());
+          const age = oracleAgeAt(start, i, w);
+          if (age !== undefined && !nearMidnight) expect(p?.ageFrom, `${tag} #${i} age`).toBe(age);
           expect(
             p?.annual.map((a) => pillarName(a.pillar)),
             `${tag} #${i} annual`,
@@ -357,10 +393,84 @@ describe("differential vs lunar-typescript (Yun, sect 1: 'days')", () => {
           const p = ours?.periods[i - 1];
           expect(p && pillarName(p.pillar), `${tag} #${i}`).toBe(dy.getGanZhi());
           expect(p?.startYear, `${tag} #${i} year`).toBe(dy.getStartYear());
-          expect(p?.ageFrom, `${tag} #${i} age`).toBe(dy.getStartAge());
+          const age = oracleAgeAt(s, i, w);
+          if (age !== undefined) expect(p?.ageFrom, `${tag} #${i} age`).toBe(age);
         });
         compared++;
       }
     });
   }
+});
+
+describe('luck: the default start method is `days` (the traditional count; lunar-typescript default)', () => {
+  const run = (params: Record<string, unknown>) => {
+    const out = evaluate(input(NOON, 'm'), sel(params)).results.luck;
+    return out?.value as LuckValue | undefined;
+  };
+
+  it('no parameters = start `days`; `minutes` and `precise` are opt-in', () => {
+    const byDefault = run({});
+    const days = run({ start: 'days' });
+    expect(byDefault).toEqual(days);
+    expect(byDefault?.startAge).not.toEqual(run({ start: 'minutes' })?.startAge);
+  });
+
+  it('an unknown start value falls back to the default', () => {
+    expect(run({ start: 'nonsense' })).toEqual(run({ start: 'days' }));
+  });
+});
+
+describe('luck: exact 虚岁 (age counted at each 春节)', () => {
+  const periodsOf = (utcMs: number, params: Record<string, unknown> = {}) =>
+    luck(utcMs, 'm', { start: 'days', age: 'xu', count: 8, ...params });
+
+  it('matches lunar years on 300 random births and differs from the calendar-year count often enough to matter', () => {
+    const rand = mulberry32(2026);
+    let differs = 0;
+    let total = 0;
+    for (let n = 0; n < 300; n++) {
+      const utcMs =
+        Math.floor(
+          (Date.UTC(1930, 0, 3) + rand() * (Date.UTC(2000, 0, 1) - Date.UTC(1930, 0, 3))) / 60_000,
+        ) * 60_000;
+      const v = periodsOf(utcMs);
+      const w = new Date(utcMs + BJT);
+      for (const [i, p] of (v?.periods ?? []).entries()) {
+        const s = new Date(Date.UTC(v?.start.y ?? 0, (v?.start.mo ?? 1) - 1, v?.start.d));
+        const y = s.getUTCFullYear() + 10 * i;
+        const expected = oracleNominal(
+          w.getUTCFullYear(),
+          w.getUTCMonth() + 1,
+          w.getUTCDate(),
+          y,
+          s.getUTCMonth() + 1,
+          s.getUTCDate(),
+        );
+        expect(p.ageFrom, `${new Date(utcMs).toISOString()} #${i + 1}`).toBe(expected);
+        total++;
+        if (p.ageFrom !== p.startYear - w.getUTCFullYear() + 1) differs++;
+      }
+    }
+    expect(total).toBe(2400);
+    expect(differs / total).toBeGreaterThan(0.05); // the old calendar-year count was wrong for 5%+ of periods
+  });
+
+  it('born before 春节 2024 (lunar 2023) but starting after 春节: one more than the calendar-year count', () => {
+    // 2024-01-20 12:00 Beijing: lunar 2023; the first luck period starts in a later year.
+    const v = periodsOf(Date.UTC(2024, 0, 20, 4, 0));
+    const first = v?.periods[0];
+    expect(first?.ageFrom).toBe((first?.startYear ?? 0) - 2024 + 2);
+  });
+
+  it('past the lunar calendar (after 2101-01-28) it falls back to the calendar-year count', () => {
+    const v = periodsOf(Date.UTC(2090, 5, 15, 4, 0), { count: 12 });
+    const last = v?.periods[11];
+    expect(last?.startYear).toBeGreaterThan(2101);
+    expect(last?.ageFrom).toBe((last?.startYear ?? 0) - 2090 + 1);
+  });
+
+  it('`zhou` is unaffected: completed years at the start of each period', () => {
+    const v = periodsOf(NOON, { age: 'zhou' });
+    expect(v?.periods[1]?.ageFrom).toBe((v?.startAge.years ?? 0) + 10);
+  });
 });

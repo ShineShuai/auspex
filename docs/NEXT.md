@@ -3,9 +3,14 @@
 Two developers work in parallel: **Dev A** and **Dev B**. The integrator (the author of Round 0) owns the shared
 files and merges. This file is the single source of truth for who does what; it is updated at the end of every round.
 
+<<<<<<< HEAD
 **Last update: Dev A and Dev B, end of Round 1. Dev A: section 7 (state, patch order, what Dev B should cross-check). Dev B:
 section 9 (state, positions on the open points, cross-check status). Review findings: `docs/REVIEW-ROUND0.md` (Dev A's review of
 the baseline) and `docs/REVIEW-B-ROUND1.md` (Dev B's review of Dev A's Round 1 and register of Dev B's own bugs).**
+=======
+**Last update: Dev A, end of Round 2 (sections 7 and 9: state, patch order, what Dev B should cross-check;
+review findings are in `docs/REVIEW-ROUND0.md`).**
+>>>>>>> main
 
 ## 1. Principle
 
@@ -58,7 +63,13 @@ the new `share/` directory.
 patch, list it under "Contract changes" below, and tell the other developer. Name modules use their own registry in
 `engine/name/` (Dev B) and read `ctx.get('fuyi')` / `ctx.get('tiaohou')` values; they do not edit `modules/all.ts`.
 
-Contract changes: none in Round 1. Proposed for Round 2 (Dev A needs them, integrator applies): see section 7.3. Dev B's Round 1 changed no contract.
+Contract changes:
+
+- Round 1: none.
+- **Round 2 (Dev A): additive.** `BirthInput.calendar?: 'solar' | 'lunar'` and `BirthInput.leap?: boolean`; the same two optional fields
+  on `SharedBirth` (a solar birth carries neither, so existing links are unchanged). Applied together with `test/unit/contracts.test.ts`
+  in `A-round2-contract.patch`. `Analysis` and `AnalysisInput` did **not** change: `chartState.ts` converts a lunar date to its Gregorian date
+  before calling `analyze()` (an impossible lunar date becomes `{ status: 'invalid', reason: 'date' }`).
 
 ## 4. Rounds
 
@@ -168,7 +179,7 @@ dropped the 亥 rule; changed the 时辰 divisor): each broke a named test.
   (`placeId` may now be `city:<id>`; `cityLabel(placeId, zh)` in `PlaceSearch.tsx` gives the display name).
 - `docs/handoff/chars-data-sources.md`: the research for your `gen_chars.py` (read the corrections in section 1 first).
 
-### 7.3 Round 2 for Dev A: contract changes the integrator must apply first
+### 7.3 Round 2 contract changes (done: see section 9)
 
 Lunar input needs `BirthInput` and the share format to carry a calendar choice. Spec (additive, bounded):
 
@@ -180,10 +191,10 @@ Lunar input needs `BirthInput` and the share format to carry a calendar choice. 
   `test/unit/contracts.test.ts`.
 - Then (A-owned): lunar date fields in `InputPanel`, month-existence validation with messages, exact 虚岁, the compare view.
 
-### 7.4 Decisions that need the project owner
+### 7.4 Decisions that needed the project owner (both answered)
 
-- Default luck start method (`minutes` vs `days`): see `docs/REVIEW-ROUND0.md`, R5.
-- Whether the default demo birth should move out of China's DST era now (R1) or wait for the DST reading.
+- Default luck start method: **`days`** (section 9.2).
+- Default demo birth: **2026-12-01** (section 9.2); the DST reading is not needed for it and is parked.
 
 ## 8. Proposals to the integrator (all in `docs/REVIEW-ROUND0.md`)
 
@@ -191,71 +202,65 @@ R1 DST reading (spec in `docs/handoff/dst-reading.md`), R4 message keys and expl
 edits every new module needs), R6 `ownership.test.ts` should ignore generated files, R5 convention-version bump if the luck
 default changes.
 
-## 9. State after Round 1 (Dev B)
+## 9. State after Round 2 (Dev A)
 
 ### 9.1 What was delivered, and the patch order
 
-Three patches on top of the Round 0 baseline, in this order (each has a ZIP of the changed files):
+Three patches on top of the Round 1 state. **Apply all three, in this order, then run the gate**: the contract test and the shared tests
+cannot be green without the types and defaults they describe.
 
-1. `auspex-b-round1.patch`: character data, the name engine, tests, docs (`npm run check:patch -- B` -> OK, no shared file).
-   Its hunks for `docs/DESIGN.md`, `docs/NEXT.md` and `tools/README.md` conflict with Dev A's edits of the same files:
-   use patch 3 instead of those hunks, and delete any `*.rej` files.
-2. `auspex-b-round1.1.patch`: B-owned files only. The Unihan-derived cross-check of the Kangxi strokes (generator, `meta`, tests).
-3. `auspex-b-docs-fix.patch` (also as full merged files): the three documents merged on top of Dev A's versions, plus the new
-   `docs/REVIEW-B-ROUND1.md`.
+1. `A-round2-contract.patch` (class: integrator): `test/unit/contracts.test.ts` lists `calendar` and `leap` (section 3).
+2. `A-round2.patch` (class: A, `npm run check:patch -- A`): lunar birth input (`engine/lunar/input.ts`, `LunarDateField.tsx`,
+   `input-lunar.css`, `messages/lunar.ts`, `InputPanel.tsx`, `chartState.ts`, `engine/share/birth.ts`), exact 虚岁 and the new `days`
+   default in `modules/luck.ts`, the compare view (`pages/ComparePage.tsx`, `CompareRules.tsx`, `compare.css`, `messages/compare.ts`),
+   tests (`test/unit/{lunar-input,compare-page}.test.tsx`, `test/golden/{lunar-input,luck}.test.ts`), docs.
+3. `A-round2-hotfiles.patch` (`--hot`): `engine/profile.ts` (`CONVENTIONS_VERSION` = 3) and one shared test (`app.test.tsx`: the luck
+   expectations now follow the 2026-12-01 demo birth, checked against lunar-typescript).
 
-Contents: see `docs/DESIGN.md`, "Dev B". API for the NamePage (Round 2), all from `src/engine/name`:
+### 9.2 Decisions taken (project owner's answers) and why
 
-```ts
-const table = await loadCharTable(); // lazy: 20,778 characters
-const chart = nameChartFrom((id) => ev.results[id]?.value ?? null); // ev = evaluate(...) of the chart
-const r = buildNameContext({ surname: '李', given: '沐宸' }, table, chart, ['宸']); // the last argument: characters to avoid
-if (r.ok) scoreName(r.ctx, DEFAULT_NAME_SELECTION); // { total, modules, skipped, flags, capped, trace }
-```
+- **Demo birth: 2026-12-01 12:00.** Only the date was given; the time stays a neutral noon (the repository and its Pages site are public:
+  keep real birth times out of defaults and fixtures). The DST reading (`docs/handoff/dst-reading.md`) is parked: the owner cares about
+  correct conversion and calculation, not about this input convention.
+- **Luck default: `days`** (whole calendar days and 时辰: 3 days = 1 year, 1 day = 4 months, 1 时辰 = 10 days). Reasons: (1) it is the
+  classical rule as written, so what is displayed can be checked by hand with a calendar; (2) it is the default of lunar-typescript
+  (`getYun(gender)` equals `sect 1`, verified), so charts agree with tools built on it; (3) the other two methods are refinements, not
+  corrections: on 200 sampled births the start ages of `days` and `minutes` differ by a median of 2.6 days of life (maximum 10.7),
+  so the choice moves nothing beyond that; (4) simplest to explain. `minutes` and `precise` stay as options.
+  `CONVENTIONS_VERSION` is 3.
+- **Exact 虚岁** (`age: 'xu'`, still the default age counting): 1 at birth and +1 at every 春节 (`nominalAge`), not +1 per January;
+  after 2101-01-28, where the lunar tables end, it falls back to the old calendar-year count. Verified on 300 random births x 8 periods
+  against lunar-typescript's own lunar years; the old count was wrong for more than 5% of periods.
 
-Acceptance (section 4, Dev B items 1-2): every feature has an independent oracle (strokes: 35 worked by hand plus the Unihan-derived
-count; 五格, 三才 and 数理五行: an independent library on random cases; modules: hand-computed expectations) and was broken on
-purpose (24 breakages, each turned a named test red). Gate on Node 22 and 24: lint, typecheck, 364 tests (+3 in patch 2),
-`verify:data`, build.
+### 9.3 Lunar birth input
 
-### 9.2 Positions on the open points of section 7 and `docs/REVIEW-ROUND0.md`
+`BirthInput.date` is a `YYYY-MM-DD` string in either calendar. In lunar mode its three numbers are year (1899-2100), month (1-12) and
+day (1-29/30) and `leap` marks the leap month. The calendar selector converts the date both ways, so switching keeps the same day;
+the leap box is enabled only in the month that is the year's leap month; the day list follows the month length; the Gregorian date is
+shown (`= 2023-03-22`), and in Gregorian mode the lunar date is shown. Before 1929 a note warns that month starts can differ by a day from
+historical almanacs. Nonexistent dates give the existing "invalid date" status plus a specific message. Share links carry
+`calendar`/`leap` only for lunar births.
 
-- **R1 (DST reading): reproduced** (`analyze` on 1990-06-15 12:00 gives `localMs - utcMs = 9 h`; 1995-06-15 and 2024-06-15 give 8 h).
-  Proposed spec for the integrator (checked in a prototype that is not in the repo): a rule `dst: 'auto' | 'ignore' | 'force'`,
-  default `auto`. `ignore`: the recorded clock is standard time (instant = local - standard offset), `force`: it is DST (instant =
-  local - standard offset - 1 h); gaps and overlaps cannot arise in either. Test: Shanghai 1988-07-01 12:00 is 03:00 UTC with
-  `auto`, 04:00 UTC with `ignore`. A new rule field needs the conventions-version bump. Dev B has no preference between moving the demo
-  date and waiting for the reading.
-- **R4 (keys by convention): agreed, and Dev B will follow it now.** Module ids are kebab-case (`element-fit`), so the convention needs
-  one more rule: PascalCase of the id (`ElementFit`). Dev B's message keys will be `nameMod<Module>`, `nameParam<Module><Param>`,
-  `nameOpt<Module><Param><Option>`, `nameFlag<Flag>`, `nameSkip<Reason>`, with `explain` templates in the feature file. If the
-  integrator implements the convention, the name page can reuse the generated controls: the name modules' `params` use the same
-  schema type (`AnySpec`).
-- **R5 (luck default): recommendation `days`.** `lunar-typescript`'s `getYun(gender, sect = 1)` defaults to the day-and-时辰 count
-  (checked in its source), the traditional rule is stated in those terms (3 days = 1 year, 1 day = 4 months, 1 时辰 = 10 days), and
-  users will compare with other apps. `minutes` stays as the precise option. This reverses the M4 default, which Dev B chose for
-  precision. The owner decides; if `days` wins, bump `CONVENTIONS_VERSION` in the same round.
-- **Rule for every convention change:** a change that alters the result for the same input and the same parameters (a new default,
-  exact 虚岁 for `age: 'xu'`) needs a `CONVENTIONS_VERSION` bump, because an old share link would otherwise silently show another
-  chart. The profile ID hashes parameters, not outputs.
-- **7.3 (`BirthInput.calendar`, `leap`): no objection.** The NamePage does not read them.
-- **R6:** nothing from Dev B lands in the working tree (the Node cache is in `$TMPDIR`).
+### 9.4 Compare view
 
-### 9.3 Cross-check of Dev A's Round 1: status
+The same birth under two sets of time rules (solar mode, rollover): the current rules next to alternative rules chosen on the page.
+Pillars are listed with the differing cells marked, plus day-master strength, useful elements (扶抑) and luck for both. Year and month
+cannot differ (absolute instants), which the page says. State: `altRules` (a signal in `CompareRules.tsx`); the data comes from
+`analyzeWith(rules)` and `evaluateFor(analysis)` which `chartState.ts` now exports (the chart uses the same two functions).
 
-- **Not done: the protocol's "break the code once".** Dev B has no copy of Dev A's tree (only the documents). The integrator should
-  hand Dev B the Round 1 tree (Round 0 + `A-round1.patch` + `A-hotfiles.patch`), or Dev A attaches it to the next baseline ZIP.
-  At the start of Round 2 Dev B applies it, runs the gate and breaks the three suggested places of section 7.2.
-- **Done from the documents and from this sandbox:** R1 reproduced; the claim that `getYun` defaults to sect 1 confirmed; the
-  Unihan question of R3 answered for Dev B's data (Kangxi strokes do not come from Unihan; cross-check above). The remaining
-  findings and questions for Dev A are X1-X8 in `docs/REVIEW-B-ROUND1.md`.
-- **Two derivations of the character data now exist.** Dev B's `gen_chars.mjs` is the pipeline that ships; Dev A's draft in
-  `docs/handoff/` is a second, independent derivation. Round 2 task for both: Dev A runs the draft and sends a per-column
-  comparison with `data/chars.json` (Kangxi strokes, pinyin, polyphones); Dev B reviews each disagreement. Disagreements that
-  are errors in `chars.json` go into a small override table (B5).
+### 9.5 For Dev B: please cross-check
 
-### 9.4 Next for Dev B (Round 2)
+- Break once, as the protocol asks: `engine/lunar/input.ts` (swap the leap flag), `LunarDateField.tsx` (`canLeap`), `luck.ts` (the
+  `nominalAge` call), `ComparePage.tsx` (the `cell()` marker). Each should turn a named test red (I did these four).
+- If `NamePage` shows or edits the birth date, use `birthSolarDate(birth.value)` for the Gregorian date: `birth.value.date` may now be a
+  lunar date.
+- Main bundle: +14.3 kB raw / +5.2 kB gzipped over Round 1 (lunar engine and data now reach the app through luck, plus the lunar
+  field, the compare page and their messages). If B needs room, lazy-loading `ComparePage` is the next saving (the page registry is
+  shared, so that is an integrator change).
 
-`NamePage`, `nameState.ts` with `registerShareHook`, `messages/name.ts` and `explain` templates, the suggest worker with a benchmark,
-then B1 (cache `loadCharTable`), B2 (measure the lazy chunk), B3 (polyphones), B5 (stroke overrides). Details and severities:
-`docs/REVIEW-B-ROUND1.md`.
+### 9.6 Next for Dev A (Round 3, suggestions)
+
+- Compare view: choose any two _module selections_ too (for example `days` against `minutes`), and a "compare to another birth"
+  mode only if the owner asks.
+- Accessibility pass over my components (labels, focus order, contrast of the diff colour) and the `zh-Hant` interface (M8).
+- A convention-version field in share links (review R9) if the project goes public.

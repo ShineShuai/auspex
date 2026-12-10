@@ -1,9 +1,11 @@
 import { computed, signal } from '@preact/signals';
 import { cityIdOf } from '../data/cities';
 import { placeById } from '../data/places';
-import { analyze } from '../engine/analysis';
+import { type Analysis, analyze } from '../engine/analysis';
+import { lunarTextToSolarText } from '../engine/lunar';
 import {
   DEFAULT_SELECTION,
+  type EvalResult,
   evaluate,
   hourRange,
   type ModuleSelection,
@@ -14,6 +16,7 @@ import { DEFAULT_RULES, type Profile } from '../engine/profile';
 import { registerShareHook } from './shareHooks';
 
 export interface BirthInput {
+  /** 'YYYY-MM-DD'. A Gregorian date, or a lunar date when `calendar` is 'lunar'. */
   date: string;
   time: string;
   hourKnown: boolean;
@@ -23,10 +26,14 @@ export interface BirthInput {
   tz: string;
   /** For the luck-pillar direction; empty = not set. */
   gender: 'm' | 'f' | '';
+  /** 'lunar': `date` is a lunar date (year-month-day, month 1-12). Absent = 'solar'. */
+  calendar?: 'solar' | 'lunar';
+  /** With calendar 'lunar': the month is the leap month (闰) of its number. */
+  leap?: boolean;
 }
 
 export const DEFAULT_BIRTH: BirthInput = {
-  date: '1990-06-15',
+  date: '2026-12-01',
   time: '12:00',
   hourKnown: true,
   placeId: 'beijing',
@@ -45,10 +52,21 @@ export const shareMode = signal<ShareMode>('rules');
 export const modules = signal<ModuleSelection>(DEFAULT_SELECTION);
 export const profile = computed<Profile>(() => ({ rules: rules.value, modules: modules.value }));
 
-export const analysis = computed(() => {
-  const { gender: _gender, ...input } = birth.value; // gender only matters to the luck module
-  return analyze({ ...input, pick: pick.value }, rules.value);
-});
+/** The Gregorian 'YYYY-MM-DD' of the birth date, whichever calendar it was entered in; null if that lunar date does not exist. */
+export function birthSolarDate(b: BirthInput): string | null {
+  return b.calendar === 'lunar' ? lunarTextToSolarText(b.date, b.leap === true) : b.date;
+}
+
+/** The birth analysed under any time rules (the chart uses `rules`; the compare view uses another set). */
+export function analyzeWith(r: TimeRules): Analysis {
+  // gender only matters to the luck module; calendar and leap are resolved into a Gregorian date here
+  const { gender: _gender, calendar: _calendar, leap: _leap, ...input } = birth.value;
+  const date = birthSolarDate(birth.value);
+  if (date === null) return { status: 'invalid', reason: 'date' };
+  return analyze({ ...input, date, pick: pick.value }, r);
+}
+
+export const analysis = computed<Analysis>(() => analyzeWith(rules.value));
 
 export function updateBirth(patch: Partial<BirthInput>): void {
   birth.value = { ...birth.value, ...patch };
@@ -56,9 +74,8 @@ export function updateBirth(patch: Partial<BirthInput>): void {
   if (Object.keys(patch).some((k) => k !== 'gender')) pick.value = undefined;
 }
 
-export const moduleEval = computed(() => {
-  const a = analysis.value;
-  if (a.status !== 'ok') return null;
+/** The selected analysis modules for an analysed birth (any rules). */
+export function evaluateFor(a: Extract<Analysis, { status: 'ok' }>): EvalResult {
   const { gender } = birth.value;
   return evaluate(
     {
@@ -68,6 +85,11 @@ export const moduleEval = computed(() => {
     },
     modules.value,
   );
+}
+
+export const moduleEval = computed(() => {
+  const a = analysis.value;
+  return a.status === 'ok' ? evaluateFor(a) : null;
 });
 
 /** How much the tally conventions move the strength verdict (null without strength). */
@@ -113,6 +135,9 @@ registerShareHook({
               tz: b.tz,
               placeId: b.placeId,
               ...(b.gender ? { gender: b.gender } : {}),
+              ...(b.calendar === 'lunar'
+                ? { calendar: 'lunar' as const, leap: b.leap === true }
+                : {}),
             },
           }
         : {}),

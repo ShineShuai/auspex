@@ -4,7 +4,7 @@ import type { ModuleSelection } from './modules/registry';
 import type { TimeRules } from './pillars';
 
 /** Bump when a default convention changes; shared links keep the version they were made with. */
-export const CONVENTIONS_VERSION = 2; // v2: profile IDs hash the normalized module selection
+export const CONVENTIONS_VERSION = 3; // v2: profile IDs hash the normalized module selection; v3: luck.start defaults to 'days'
 
 export const DEFAULT_RULES: TimeRules = { solar: 'true', rollover: '23' };
 
