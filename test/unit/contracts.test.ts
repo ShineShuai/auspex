@@ -61,14 +61,14 @@ describe('type contracts', () => {
       'v' | 'rules' | 'modules' | 'birth' | 'name'
     >();
     expectTypeOf<keyof SharedBirth>().toEqualTypeOf<
-      'date' | 'time' | 'hourKnown' | 'lon' | 'tz' | 'placeId' | 'gender'
+      'date' | 'time' | 'hourKnown' | 'lon' | 'tz' | 'placeId' | 'gender' | 'calendar' | 'leap'
     >();
     expectTypeOf<keyof SharedName>().toEqualTypeOf<'surname' | 'given'>();
   });
 
   it('chart input state', () => {
     expectTypeOf<keyof BirthInput>().toEqualTypeOf<
-      'date' | 'time' | 'hourKnown' | 'placeId' | 'lon' | 'tz' | 'gender'
+      'date' | 'time' | 'hourKnown' | 'placeId' | 'lon' | 'tz' | 'gender' | 'calendar' | 'leap'
     >();
   });
 
