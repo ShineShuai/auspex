@@ -1,0 +1,219 @@
+/** State of the name page: the name, the scoring selection, the character table and the suggest search. */
+import { computed, signal } from '@preact/signals';
+import {
+  buildNameContext,
+  type CharDoc,
+  type CharTable,
+  DEFAULT_NAME_SELECTION,
+  DEFAULT_SUGGEST,
+  loadChars,
+  type NameChart,
+  type NameContext,
+  type NameInput,
+  type NameInputIssue,
+  type NameSelection,
+  nameChartFrom,
+  type ScoreReport,
+  type SuggestOptions,
+  type SuggestResult,
+  scoreName,
+  suggestNames,
+} from '../engine/name';
+import type { WorkerRequest, WorkerResponse } from '../worker/protocol';
+import { analysis, moduleEval } from './chartState';
+import { registerShareHook } from './shareHooks';
+
+export const nameInput = signal<NameInput>({ surname: '李', given: '沐宸' });
+/** Characters to avoid, as typed (anything that is not a Han character is ignored). */
+export const avoidText = signal('');
+export const nameSelection = signal<NameSelection>(DEFAULT_NAME_SELECTION);
+
+export const avoidChars = computed(() =>
+  Array.from(new Set(Array.from(avoidText.value).filter((c) => /^\p{Script=Han}$/u.test(c)))),
+);
+
+// --- the character table (lazy chunk) ---
+export type TableState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'ready'; table: CharTable; doc: CharDoc }
+  | { status: 'error'; message: string };
+
+export const tableState = signal<TableState>({ status: 'idle' });
+
+/** Starts loading the table unless it is loaded or loading; a failed load can be retried. */
+export function ensureTable(): void {
+  const s = tableState.value.status;
+  if (s === 'loading' || s === 'ready') return;
+  tableState.value = { status: 'loading' };
+  loadChars().then(
+    ({ doc, table }) => {
+      tableState.value = { status: 'ready', table, doc };
+    },
+    (err: unknown) => {
+      tableState.value = {
+        status: 'error',
+        message: err instanceof Error ? err.message : String(err),
+      };
+    },
+  );
+}
+
+// --- the chart the name is scored against ---
+export const nameChart = computed<NameChart | null>(() => {
+  const a = analysis.value;
+  const ev = moduleEval.value;
+  if (a.status !== 'ok' || !ev) return null;
+  return nameChartFrom(
+    <R>(id: string): R | null => (ev.results[id]?.value as R | undefined) ?? null,
+  );
+});
+
+// --- the score ---
+export type NameView =
+  | { kind: 'loading' }
+  | { kind: 'error'; message: string }
+  | { kind: 'invalid'; issue: NameInputIssue }
+  | { kind: 'ok'; ctx: NameContext; report: ScoreReport };
+
+export const nameView = computed<NameView>(() => {
+  const s = tableState.value;
+  if (s.status === 'idle' || s.status === 'loading') return { kind: 'loading' };
+  if (s.status === 'error') return { kind: 'error', message: s.message };
+  const built = buildNameContext(nameInput.value, s.table, nameChart.value, avoidChars.value);
+  if (!built.ok) return { kind: 'invalid', issue: built.issue };
+  return { kind: 'ok', ctx: built.ctx, report: scoreName(built.ctx, nameSelection.value) };
+});
+
+export const setSurname = (surname: string): void => {
+  nameInput.value = { ...nameInput.value, surname };
+};
+export const setGiven = (given: string): void => {
+  nameInput.value = { ...nameInput.value, given };
+};
+
+export function setNameEnabled(id: string, on: boolean): void {
+  const cur = nameSelection.value;
+  const rest = cur.enabled.filter((e) => e !== id);
+  nameSelection.value = { ...cur, enabled: on ? [...rest, id] : rest };
+}
+export function setNameWeight(id: string, weight: number): void {
+  const cur = nameSelection.value;
+  nameSelection.value = {
+    ...cur,
+    weights: { ...cur.weights, [id]: Math.min(100, Math.max(0, weight)) },
+  };
+}
+export function setNameParam(id: string, key: string, value: unknown): void {
+  const cur = nameSelection.value;
+  nameSelection.value = {
+    ...cur,
+    params: { ...cur.params, [id]: { ...cur.params[id], [key]: value } },
+  };
+}
+export function setNameVeto(veto: NameSelection['veto']): void {
+  nameSelection.value = { ...nameSelection.value, veto };
+}
+
+// --- suggestions ---
+export type SuggestView =
+  | { status: 'idle' }
+  | { status: 'running' }
+  | { status: 'done'; result: SuggestResult; ms: number }
+  | { status: 'error'; message: string };
+
+export const suggestOptions = signal<SuggestOptions>(DEFAULT_SUGGEST);
+export const suggestView = signal<SuggestView>({ status: 'idle' });
+
+let worker: Worker | null = null;
+let workerReady: Promise<void> | null = null;
+let nextId = 1;
+
+function getWorker(doc: CharDoc): { worker: Worker; ready: Promise<void> } {
+  if (!worker || !workerReady) {
+    worker = new Worker(new URL('../worker/suggest.worker.ts', import.meta.url), {
+      type: 'module',
+    });
+    const w = worker;
+    workerReady = new Promise<void>((resolve) => {
+      const onMessage = (e: MessageEvent<WorkerResponse>) => {
+        if (e.data.type === 'ready') {
+          w.removeEventListener('message', onMessage);
+          resolve();
+        }
+      };
+      w.addEventListener('message', onMessage);
+    });
+    w.postMessage({ type: 'init', doc } satisfies WorkerRequest);
+  }
+  return { worker, ready: workerReady };
+}
+
+function inWorker(
+  doc: CharDoc,
+  req: WorkerRequest & { type: 'suggest' },
+): Promise<{ result: SuggestResult; ms: number }> {
+  const { worker: w, ready } = getWorker(doc);
+  return ready.then(
+    () =>
+      new Promise((resolve, reject) => {
+        const onMessage = (e: MessageEvent<WorkerResponse>) => {
+          const m = e.data;
+          if (m.type === 'ready' || m.id !== req.id) return;
+          w.removeEventListener('message', onMessage);
+          if (m.type === 'result') resolve({ result: m.result, ms: m.ms });
+          else reject(new Error(m.message));
+        };
+        w.addEventListener('message', onMessage);
+        w.postMessage(req);
+      }),
+  );
+}
+
+/** Runs the search in a worker (inline where there is no Worker, as in tests). */
+export async function runSuggest(): Promise<void> {
+  const s = tableState.value;
+  if (s.status !== 'ready') return;
+  suggestView.value = { status: 'running' };
+  const req = {
+    surname: nameInput.value.surname,
+    chart: nameChart.value,
+    avoid: avoidChars.value,
+    selection: nameSelection.value,
+    options: suggestOptions.value,
+  };
+  try {
+    if (typeof Worker === 'undefined') {
+      await new Promise((r) => setTimeout(r, 0)); // let the "searching" state render first
+      const t0 = performance.now();
+      const result = suggestNames(s.table, req);
+      suggestView.value = { status: 'done', result, ms: performance.now() - t0 };
+    } else {
+      const { result, ms } = await inWorker(s.doc, { type: 'suggest', id: nextId++, req });
+      suggestView.value = { status: 'done', result, ms };
+    }
+  } catch (err) {
+    suggestView.value = {
+      status: 'error',
+      message: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
+/** Use a suggested given name. */
+export function adoptGiven(given: string): void {
+  setGiven(given);
+}
+
+// --- share links: the name travels only when the user opts into personal data ---
+registerShareHook({
+  collect: ({ includeBirth }) => {
+    const { surname, given } = nameInput.value;
+    return includeBirth && surname !== '' && given !== ''
+      ? { name: { surname, given } }
+      : undefined;
+  },
+  apply: (state) => {
+    if (state.name) nameInput.value = { surname: state.name.surname, given: state.name.given };
+  },
+});

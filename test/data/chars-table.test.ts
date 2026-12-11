@@ -95,6 +95,40 @@ describe('chars.json: Kangxi strokes (counting the radical in its full form: 氵
   });
 });
 
+describe('chars.json: Kangxi strokes confirmed by a second, Unihan-derived count', () => {
+  // The generator derives a count from Unihan alone (radical strokes in the full form + residual strokes,
+  // through a simplified character's traditional variants) and records how many Kangxi counts it confirms.
+  const meta = doc.meta as {
+    strokeCrossCheck: {
+      compared: number;
+      exact: number;
+      viaTraditional: number;
+      unconfirmed: number;
+    };
+    strokesUnconfirmed: string;
+  };
+  const unconfirmed = Array.from(meta.strokesUnconfirmed);
+
+  it('confirms at least 99% of the characters', () => {
+    const c = meta.strokeCrossCheck;
+    expect(c.compared).toBeGreaterThan(20_000);
+    expect(c.exact + c.viaTraditional + c.unconfirmed).toBe(c.compared);
+    expect((c.exact + c.viaTraditional) / c.compared).toBeGreaterThan(0.99);
+  });
+
+  it('lists the unconfirmed characters for review (a dictionary difference, an estimator miss or a source error)', () => {
+    expect(unconfirmed).toHaveLength(meta.strokeCrossCheck.unconfirmed);
+    expect(new Set(unconfirmed).size).toBe(unconfirmed.length);
+    for (const ch of unconfirmed) expect(table.get(ch), ch).not.toBeNull();
+    expect(unconfirmed.length).toBeLessThan(250);
+  });
+
+  it('confirms every character whose Kangxi count was worked out by hand above', () => {
+    const golden = '河江海沐涵浩清洋泳宸宇辰林森明然欣怡慧琪婷雅英芳莉菲振轩国伟杰辉静龙泽';
+    expect(Array.from(golden).filter((ch) => unconfirmed.includes(ch))).toEqual([]);
+  });
+});
+
 describe('chars.json: pronunciation and elements', () => {
   it.each([
     ['河', 'hé'], ['宸', 'chén'], ['沐', 'mù'], ['轩', 'xuān'], ['涵', 'hán'], ['然', 'rán'], ['林', 'lín'],
@@ -142,6 +176,42 @@ describe('chars.json: pronunciation and elements', () => {
     }
     expect(both).toBeGreaterThan(1000);
     expect(agree / both).toBeGreaterThan(0.9);
+  });
+});
+
+describe('chars.json: GB 2312 common-character lists (the suggest pool)', () => {
+  // Independent oracle: the platform's own GB 2312 decoder. Level 1 = rows 16-55 (lead bytes B0-D7),
+  // level 2 = rows 56-87 (D8-F7). The standard has 3755 + 3008 hanzi.
+  const decoder = new TextDecoder('gb2312');
+  const standard: { 1: string[]; 2: string[] } = { 1: [], 2: [] };
+  for (let hi = 0xb0; hi <= 0xf7; hi++) {
+    for (let lo = 0xa1; lo <= 0xfe; lo++) {
+      const c = decoder.decode(new Uint8Array([hi, lo]));
+      if (/^\p{Script=Han}$/u.test(c)) standard[hi <= 0xd7 ? 1 : 2].push(c);
+    }
+  }
+  const have = (level: 1 | 2) => Array.from(level === 1 ? (doc.g1 ?? '') : (doc.g2 ?? ''));
+  // In the standard but missing from the source table (a gap of the Kangxi-derived source).
+  const MISSING = { 1: ['酚'], 2: ['嗯', '肀', '鲼'] };
+
+  it('the standard has 3755 + 3008 hanzi', () => {
+    expect(standard[1]).toHaveLength(3755);
+    expect(standard[2]).toHaveLength(3008);
+  });
+  it('the table lists each level exactly, except four characters its source lacks', () => {
+    for (const level of [1, 2] as const) {
+      expect(have(level)).toEqual(standard[level].filter((c) => !MISSING[level].includes(c)));
+      for (const c of MISSING[level]) expect(table.get(c), c).toBeNull();
+    }
+    expect(doc.meta.commonLevels).toEqual({ g1: 3754, g2: 3005 });
+  });
+  it('answers commonLevel and common()', () => {
+    expect([table.commonLevel('清'), table.commonLevel('宸'), table.commonLevel('龘')]).toEqual([
+      1, 2, 0,
+    ]);
+    expect(table.common(1)).toHaveLength(3754);
+    expect(table.common(2)).toHaveLength(3005);
+    expect(table.common(1).every((c) => table.get(c) !== null)).toBe(true);
   });
 });
 

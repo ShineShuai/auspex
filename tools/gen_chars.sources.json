@@ -4,6 +4,7 @@
     "shunshi-kangxi-core": "0.1.1",
     "unicode-han-radical-stroke": "1.0.0",
     "unicode-pinyin": "1.1.0",
-    "shunshi-naming-core": "0.1.0"
+    "shunshi-naming-core": "0.1.0",
+    "unicode-simplified-traditional": "1.0.0"
   }
 }

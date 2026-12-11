@@ -1,11 +1,23 @@
-// Owner: Dev B. Replace the placeholder; keep the export name.
-import { t } from '../../i18n';
-import { lang } from '../state';
+// Owner: Dev B.
+import { useEffect } from 'preact/hooks';
+import { NameForm } from '../components/NameForm';
+import { NameModules } from '../components/NameModules';
+import { NameResult } from '../components/NameResult';
+import { NameSuggest } from '../components/NameSuggest';
+import { ensureTable } from '../nameState';
 
 export function NamePage() {
+  useEffect(() => ensureTable(), []);
   return (
-    <section class="card">
-      <p class="muted">{t(lang.value, 'soon')}</p>
-    </section>
+    <div class="layout">
+      <div class="stack">
+        <NameForm />
+        <NameModules />
+      </div>
+      <div class="stack">
+        <NameResult />
+        <NameSuggest />
+      </div>
+    </div>
   );
 }
