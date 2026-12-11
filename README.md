@@ -2,8 +2,8 @@
 
 BaZi / five-element analysis and Chinese name scoring. Static web app (zh/en), TypeScript +
 Vite + Preact. Status: M4 (analysis modules: tally, strength, 扶抑, simplified 调候, relations, luck pillars), Round 0
-(baseline for parallel work) and Dev A's Rounds 1-2 (city search, lunar-calendar engine and input, luck `days` method, exact 虚岁, compare view). Design: `docs/DESIGN.md`; who does what and next steps: `docs/NEXT.md`; how to
-extend: `docs/EXTENDING.md`.
+(baseline for parallel work) and Dev A's Rounds 1-2 (city search, lunar-calendar engine and input, luck `days` method, exact 虚岁, compare view). Design: `docs/DESIGN.md` (shared) and `docs/design-A.md`, `docs/design-B.md`; rules, ownership and
+contracts: `docs/PROTOCOL.md`; plan and state per developer: `docs/next-A.md`, `docs/next-B.md`; how to extend: `docs/EXTENDING.md`.
 
 ## Develop
 

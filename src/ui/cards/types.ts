@@ -4,7 +4,7 @@ import type { EvalResult } from '../../engine/modules';
 
 export type AnalysisOk = Extract<Analysis, { status: 'ok' }>;
 
-/** What a result card gets. Frozen contract: additive changes only, announced in docs/NEXT.md. */
+/** What a result card gets. Frozen contract: additive changes only, announced in docs/PROTOCOL.md (section 3). */
 export interface CardContext {
   a: AnalysisOk;
   /** Module evaluation under the current selection. */

@@ -1,5 +1,5 @@
 {
-  "_doc": "Who may edit what. First matching class wins, in this order: frozen, A, B, shared, free. A and B edit only their own paths. shared = integrator only (one writer per round; send a request or a separate hotfiles.patch). frozen = contract files: integrator only, with an announcement in docs/NEXT.md and an updated test/unit/contracts.test.ts. free = docs and notices: anyone, edit your own sections. Glob: * = within a segment, ** = any depth. Every file must match a class (test/unit/ownership.test.ts).",
+  "_doc": "Who may edit what. First matching class wins, in this order: frozen, A, B, shared. A and B edit only their own paths. shared = integrator only (one writer per round; send a request or a separate hotfiles.patch). frozen = contract files: integrator only, announced as a P item in the author's next-<A|B>.md, with an updated test/unit/contracts.test.ts. Documents are per developer: files named *-A.md / *-B.md (docs/next-A.md, docs/design-B.md, docs/review-A-round0.md, data/PROVENANCE-A.md, ...) belong to that developer; every other document is shared (see docs/PROTOCOL.md, section 7). Glob: * = within a segment, ** = any depth. Every file must match a class (test/unit/ownership.test.ts).",
   "classes": {
     "frozen": [
       "src/engine/modules/registry.ts",
@@ -46,7 +46,13 @@
       "test/data/cities*",
       "test/data/lunar*",
       "test/fixtures/cities*",
-      "test/fixtures/lunar*"
+      "test/fixtures/lunar*",
+      "docs/*-A.md",
+      "docs/*-A-*.md",
+      "docs/handoff-A/**",
+      "data/PROVENANCE-A.md",
+      "THIRD_PARTY_NOTICES-A.md",
+      "tools/README-A.md"
     ],
     "B": [
       "tools/gen_chars*",
@@ -84,7 +90,13 @@
       "test/data/chars*",
       "test/fixtures/classic*",
       "test/fixtures/chars*",
-      "bench/**"
+      "bench/**",
+      "docs/*-B.md",
+      "docs/*-B-*.md",
+      "docs/handoff-B/**",
+      "data/PROVENANCE-B.md",
+      "THIRD_PARTY_NOTICES-B.md",
+      "tools/README-B.md"
     ],
     "shared": [
       ".github/**",
@@ -121,9 +133,7 @@
       "test/unit/*",
       "test/golden/*",
       "test/data/*",
-      "test/fixtures/*"
-    ],
-    "free": [
+      "test/fixtures/*",
       "docs/**",
       "README.md",
       "THIRD_PARTY_NOTICES.md",

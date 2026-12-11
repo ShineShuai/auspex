@@ -39,12 +39,19 @@ describe('check', () => {
     expect(classify('src/engine/modules/luck.ts', o)).toBe('A');
     expect(classify('src/engine/name/aggregate.ts', o)).toBe('B');
     expect(classify('src/engine/pillars.ts', o)).toBe('shared');
-    expect(classify('docs/NEXT.md', o)).toBe('free');
+    expect(classify('docs/next-A.md', o)).toBe('A');
+    expect(classify('docs/review-B-round1.md', o)).toBe('B');
+    expect(classify('docs/handoff-A/dst-reading.md', o)).toBe('A');
+    expect(classify('docs/PROTOCOL.md', o)).toBe('shared');
+    expect(classify('data/PROVENANCE-B.md', o)).toBe('B');
     expect(classify('brand/new/dir/file.ts', o)).toBe('unowned');
   });
 
-  it('A may edit A files and docs, not B files, shared or frozen files', () => {
-    expect(check(['src/ui/components/PlaceSearch.tsx', 'docs/NEXT.md'], 'A', o).ok).toBe(true);
+  it("A may edit A files and A's documents, not B files, B's documents, shared or frozen files", () => {
+    expect(check(['src/ui/components/PlaceSearch.tsx', 'docs/next-A.md'], 'A', o).ok).toBe(true);
+    const docs = check(['docs/next-B.md', 'docs/PROTOCOL.md', 'tools/README.md'], 'A', o);
+    expect(docs.foreign).toEqual(['docs/next-B.md']);
+    expect(docs.shared).toEqual(['docs/PROTOCOL.md', 'tools/README.md']);
     const bad = check(['src/engine/name/x.ts', 'src/ui/app.tsx', 'src/ui/shareHooks.ts'], 'A', o);
     expect(bad.ok).toBe(false);
     expect(bad.foreign).toEqual(['src/engine/name/x.ts']);

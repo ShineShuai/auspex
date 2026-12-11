@@ -30,7 +30,7 @@ show(
 );
 show(
   report.who === 'integrator' || flags.includes('--hot')
-    ? 'frozen contract files (announce in docs/NEXT.md, update contracts.test.ts)'
+    ? 'frozen contract files (announce as a P item, see docs/PROTOCOL.md, update contracts.test.ts)'
     : 'FROZEN: integrator only',
   report.frozen,
 );

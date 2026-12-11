@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Frozen contracts between the two developers' work. These are compile-time checks (`npm run
 // typecheck`): if one fails, you changed a shared type. Additive changes are allowed, but update the
-// expectation here in the same patch and announce it in docs/NEXT.md.
+// expectation here in the same patch and announce it as a P item (docs/PROTOCOL.md, section 7).
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { Analysis } from '../../src/engine/analysis';
 import type {

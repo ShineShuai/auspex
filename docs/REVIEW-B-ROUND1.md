@@ -1,5 +1,9 @@
 # Review of Dev A's Round 1 and register of Dev B's own findings (by Dev B)
 
+> Owner: Dev B. Only Dev B edits this file; reference it by ID (`docs/PROTOCOL.md`, section 7).
+> Renamed from `docs/REVIEW-B-ROUND1.md`; the text is unchanged. In it, `docs/NEXT.md` means `docs/PROTOCOL.md` (sections 1-6) or
+> `docs/next-A.md` / `docs/next-B.md`; `docs/handoff/` is now `docs/handoff-A/`; `docs/REVIEW-ROUND0.md` is now `docs/review-A-round0.md`.
+
 Scope: Dev A's Round 1 **as described in the documents** (`docs/NEXT.md` section 7, `docs/DESIGN.md` "Dev A",
 `docs/REVIEW-ROUND0.md`, `tools/README.md`). Dev B did not have Dev A's tree, so nothing of Dev A's code was run or broken
 (finding X1). What was checked independently, in a sandbox with the Round 0 baseline plus Dev B's Round 1: the claims that
