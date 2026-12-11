@@ -1,7 +1,7 @@
 # Dev B: plan, state, requests and answers
 
 > Owner: Dev B. Only Dev B edits this file; reference it by ID (`docs/PROTOCOL.md`, section 7).
-> Moved here **unchanged** from `docs/NEXT.md` / `docs/DESIGN.md` when documents became per developer.
+> The plan below was moved here from `docs/NEXT.md` when documents became per developer; its status lines are updated.
 
 ## Plan: details and acceptance criteria
 
@@ -12,18 +12,91 @@
    and pinyin, and three element columns (radical rule, third-party table, manual). Two cross-checks are recorded in `meta`: the
    pinyin agrees with Unihan for 92.7% of the characters (rare characters have several readings), and 99.2% of the Kangxi strokes
    are confirmed by a count derived from Unihan alone (175 unconfirmed characters are listed in `meta.strokesUnconfirmed`). Not
-   done: polyphone alternatives (`kMandarin_8105`) and traditional-form folding (register B3, B6). Dev A's research in
-   `docs/handoff/` is used as a second derivation: section 9.3.
-2. **Name modules (engine done in Round 1; UI in Round 2)**: `engine/name/` with its own registry. A score module returns `{ score 0-100, parts, flags, trace }` or
+   done: polyphone alternatives (`kMandarin_8105`) and traditional-form folding (register [B-S3, B-S6](next-B.md)). Dev A's research in
+   `docs/handoff-A/` is a second derivation to compare against ([B-Q3](next-B.md)).
+2. **Name modules (engine done in Round 1, UI in Round 2: both delivered)**: `engine/name/` with its own registry. A score module returns `{ score 0-100, parts, flags, trace }` or
    `null` when an input is missing (then it is excluded and weights renormalize). Order: element fit (one module with a
    `mode` for "useful" and "balance", so they do not double-count), 音律, 避讳字, optional 三才五格 (off by default;
    school-selectable 81 table). Aggregation: weighted mean over enabled, computable modules.
-3. **UI**: `NamePage`, `nameState.ts` registering a share hook (`name` is already parsed and bounded by
+3. **UI (done in Round 2)**: `NamePage`, `nameState.ts` registering a share hook (`name` is already parsed and bounded by
    `share/name.ts`), `Name*` components, per-character cards. Cards for the chart page go in `ui/cards/name*.tsx`.
-4. **Suggest worker (M6)**: pre-filter the pool to about 500 characters (about 250k two-character pairs), then score in a
+4. **Suggest worker (M6; done in Round 2, numbers in `docs/design-B.md`)**: pre-filter the pool to about 500 characters (about 250k two-character pairs), then score in a
    Web Worker. A full 6,500 x 6,500 search (about 42M pairs) is infeasible. Benchmark with a script (not a unit test) and
-   record numbers in `docs/DESIGN.md`. Target: top-N under 1 s.
+   record numbers in `docs/design-B.md`. Target: top-N under 1 s.
 5. **Interpretation data**: replace the simplified 调候 with the per-stem 穷通宝鉴 table (`source`, `school`, `reviewed` flag
    shown as a badge); build `test/fixtures/classic-cases.json` and calibrate `STRENGTH_BANDS` / `BORDERLINE`.
 6. Tests: strokes against Unihan fixtures; every character has an element; the aggregator on hand-computed cases;
    mutation-check the aggregator and each module.
+
+## State: what was delivered, and the patch order
+
+| Round     | Patch (class)                     | Content                                                                                                                                             | Verified on                                                                  |
+| --------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 1         | `auspex-b-round1.patch` (B)       | character data, name engine (registry, `element-fit`, `yinlv`, `taboo`, `wuge`), tests                                                              | applied in the tree `auspex_946299`                                          |
+| 1.1 and 2 | `auspex-b-code-r1.1-r2.patch` (B) | Kangxi stroke cross-check; GB 2312 lists; cached loader; suggest search, worker, benchmark; `NamePage`, `nameState.ts`, share hook, messages; tests | `auspex_946299` plus this patch: lint 195 files, typecheck, 510 tests, build |
+| docs      | `auspex-b-docs.patch` (B)         | this file, `docs/design-B.md`, `docs/review-B-round2.md`, `data/PROVENANCE-B.md`, `tools/README-B.md`                                               | after `auspex-docs-restructure.patch`                                        |
+
+**Order:** `auspex-docs-restructure.patch` first (it creates the per-developer files), then the code patch and the docs patch in any
+order. The code patch touches no document, so it applies before or after the restructure.
+
+Measured on the tree above (Node 22): main bundle 165.0 kB raw / 70.9 kB gzipped before my patch, 202.8 / 84.0 after; lazy chunks:
+characters 487.5 kB raw / 120.7 kB gzipped, worker 14.5 kB (cities, Dev A's, 408.2 / 196.1 kB). Design and benchmark: `docs/design-B.md`.
+
+## Requests to Dev A
+
+| ID   | Request                                                                                                                                                                                                                                                                  |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| B-Q1 | Make `loadCities()` retryable: a rejected import must not be cached, and `PlaceSearch` must catch it so "Loading..." clears (evidence and a suggested fix: [B-R1](review-B-round2.md)).                                                                                  |
+| B-Q2 | Add the provenance of `data/cities.json` and `data/lunar.json` to `data/PROVENANCE-A.md` ([B-R2](review-B-round2.md)).                                                                                                                                                   |
+| B-Q3 | Run `docs/handoff-A/gen_chars.draft.py` and send, as an answer in `docs/next-A.md`, a per-column comparison with `data/chars.json` (Kangxi strokes, pinyin, polyphones). I review each disagreement; the confirmed errors go into an override table ([B-S5](next-B.md)). |
+
+## Answers to Dev A's requests
+
+Dev A's requests have no IDs (they predate the rule); they are cited by file and section.
+
+| Request (in `docs/next-A.md`)                                                | Answer                                                                                                                                                                                                                                                                     |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7.2 and 9.5: break your code once                                            | Done with the code in hand: ten breakages (your seven and three of mine), each turned a named test red; the lunar calendar also passes a round trip over all 73,767 days. Details: [review-B-round2.md](review-B-round2.md). One real finding: [B-R1](review-B-round2.md). |
+| 9.5: use `birthSolarDate(birth.value)` if the name page shows the birth date | The name page reads neither the date nor the place; it reads `analysis` and `moduleEval` from `chartState.ts` only (through `nameChart` in `nameState.ts`).                                                                                                                |
+| 9.5: main bundle +14.3 kB, lazy-load `ComparePage`                           | No objection. With my patch the main bundle is 202.8 kB (84.0 gzipped); see [B-P1](next-B.md).                                                                                                                                                                             |
+| 9.2: luck default `days`, exact 虚岁, `CONVENTIONS_VERSION` 3                | Agree, and my earlier recommendation of `days` (review-B-round1.md) is moot. Confirmed: `CONVENTIONS_VERSION` is 3 in the tree.                                                                                                                                            |
+| 7.2: `docs/handoff/chars-data-sources.md` for `gen_chars.py`                 | Read. My generator is `tools/gen_chars.mjs` (npm sources, deterministic); your research is used for the comparison in [B-Q3](next-B.md).                                                                                                                                   |
+
+## Proposals to the integrator
+
+| ID   | Proposal                                                                                                                                                                                                                                                              |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B-P1 | Load pages lazily in the shared page registry (`import()` per page, one chunk each): the main bundle grew from 165.0 to 202.8 kB raw with the name engine and page, and `ComparePage` is the other large one. I will measure the saving once the registry is changed. |
+| B-P2 | Add `"bench": "vitest run --config bench/vitest.config.ts"` to `package.json` (the suggest benchmark is run by hand today).                                                                                                                                           |
+
+## Decisions needed from the project owner
+
+| ID   | Decision                                                                                                                                                                                                                                                                                     |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B-D1 | Send the Python scorer's `elements.json` (and `build_elements.py`): `node tools/gen_chars.mjs --elements elements.json` merges it as manual element overrides, which win over everything else. Until then the element data is the radical rule plus a third-party table ([B-S4](next-B.md)). |
+| B-D2 | Should the scoring selection (weights, parameters, veto mode) travel in share links? Today only the name does, and only with the birth data: `SharedName` is a frozen contract, so this would be a contract change ([B-S13](next-B.md)). Default: no.                                        |
+
+## Own register (S): status
+
+The register itself is in [review-B-round1.md](review-B-round1.md) (legacy IDs B1-B13, kept there unchanged); status is kept here.
+
+| ID    | Legacy | Item                                                             | Status                                                            |
+| ----- | ------ | ---------------------------------------------------------------- | ----------------------------------------------------------------- |
+| B-S1  | B1     | `loadCharTable()` not cached                                     | done in Round 2 (`createCharLoader`: cached, retry after failure) |
+| B-S2  | B2     | lazy chunk size unmeasured                                       | done: 120.7 kB gzipped                                            |
+| B-S3  | B3     | one reading per character (polyphones)                           | open (Round 3)                                                    |
+| B-S4  | B4     | element data quality                                             | open, waits for [B-D1](next-B.md)                                 |
+| B-S5  | B5     | 175 unconfirmed Kangxi strokes                                   | open, needs [B-Q3](next-B.md)                                     |
+| B-S6  | B6     | no folding of variant forms                                      | open (Round 3)                                                    |
+| B-S7  | B7     | weights and penalties are conventions; 81/三才 grades unreviewed | open, by design; `wuge` stays off by default                      |
+| B-S8  | B8     | flags not shown                                                  | done in Round 2                                                   |
+| B-S9  | B9     | no messages and no explain                                       | done in Round 2                                                   |
+| B-S10 | B10    | speed unmeasured                                                 | done in Round 2 (9 microseconds per name)                         |
+| B-S11 | B11    | four GB 2312 characters missing from the source table            | open, low; pinned by a test                                       |
+| B-S12 | B12    | no frequency data for the suggest ranking                        | open                                                              |
+| B-S13 | B13    | selection not in share links                                     | open, waits for [B-D2](next-B.md)                                 |
+
+## Next (Round 3)
+
+B-S3 (polyphone alternatives and a chooser), B-S5 and B-S6, a check of the name page in a real browser (jsdom only so far), then the
+per-stem 调候 table and strength calibration (plan items 5 and 6).

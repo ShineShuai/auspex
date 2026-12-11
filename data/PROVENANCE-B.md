@@ -19,3 +19,11 @@ Character elements: three columns, never merged silently. `er` is a radical rule
 木 火 土 金 水 only; 氵 灬 钅 share the number of their full form). `et` is the third-party table (a hybrid: radical
 first, then something like pronunciation; it agrees with `er` on 98.3% of the 3,913 characters that have both).
 `em` holds manual overrides: `node tools/gen_chars.mjs --elements elements.json` takes the Python scorer's file.
+
+Added in Rounds 1.1 and 2 (same file, `data/chars.json`):
+
+- `g1` and `g2` (GB 2312 level 1 and 2, 3,754 and 3,005 characters in the table): read by `tools/gen_chars.mjs` through the platform's
+  own GB 2312 decoder (no third-party data). The standard has 3,755 + 3,008; four characters are absent from the source table.
+  Verified by `test/data/chars-table.test.ts`, which enumerates the standard independently.
+- `meta.strokeCrossCheck` and `meta.strokesUnconfirmed`: a second derivation of the Kangxi strokes from Unihan (`unicode-han-radical-stroke`,
+  `unicode-simplified-traditional`, MIT; Unicode License), recorded at generation time (99.2% confirmed).
