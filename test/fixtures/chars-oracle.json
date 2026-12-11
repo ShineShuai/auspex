@@ -1,0 +1,3773 @@
+{
+  "meta": {
+    "source": "shunshi-naming-core",
+    "version": "0.1.0",
+    "seed": 20261209
+  },
+  "wuge": [
+    {
+      "surname": [1],
+      "given": [15],
+      "grids": {
+        "tian": 2,
+        "ren": 16,
+        "di": 16,
+        "wai": 2,
+        "zong": 16
+      }
+    },
+    {
+      "surname": [14],
+      "given": [11],
+      "grids": {
+        "tian": 15,
+        "ren": 25,
+        "di": 12,
+        "wai": 2,
+        "zong": 25
+      }
+    },
+    {
+      "surname": [24],
+      "given": [14],
+      "grids": {
+        "tian": 25,
+        "ren": 38,
+        "di": 15,
+        "wai": 2,
+        "zong": 38
+      }
+    },
+    {
+      "surname": [5],
+      "given": [15],
+      "grids": {
+        "tian": 6,
+        "ren": 20,
+        "di": 16,
+        "wai": 2,
+        "zong": 20
+      }
+    },
+    {
+      "surname": [11],
+      "given": [25],
+      "grids": {
+        "tian": 12,
+        "ren": 36,
+        "di": 26,
+        "wai": 2,
+        "zong": 36
+      }
+    },
+    {
+      "surname": [2],
+      "given": [16],
+      "grids": {
+        "tian": 3,
+        "ren": 18,
+        "di": 17,
+        "wai": 2,
+        "zong": 18
+      }
+    },
+    {
+      "surname": [5],
+      "given": [7],
+      "grids": {
+        "tian": 6,
+        "ren": 12,
+        "di": 8,
+        "wai": 2,
+        "zong": 12
+      }
+    },
+    {
+      "surname": [8],
+      "given": [4],
+      "grids": {
+        "tian": 9,
+        "ren": 12,
+        "di": 5,
+        "wai": 2,
+        "zong": 12
+      }
+    },
+    {
+      "surname": [13],
+      "given": [19],
+      "grids": {
+        "tian": 14,
+        "ren": 32,
+        "di": 20,
+        "wai": 2,
+        "zong": 32
+      }
+    },
+    {
+      "surname": [24],
+      "given": [10],
+      "grids": {
+        "tian": 25,
+        "ren": 34,
+        "di": 11,
+        "wai": 2,
+        "zong": 34
+      }
+    },
+    {
+      "surname": [8],
+      "given": [9],
+      "grids": {
+        "tian": 9,
+        "ren": 17,
+        "di": 10,
+        "wai": 2,
+        "zong": 17
+      }
+    },
+    {
+      "surname": [10],
+      "given": [1],
+      "grids": {
+        "tian": 11,
+        "ren": 11,
+        "di": 2,
+        "wai": 2,
+        "zong": 11
+      }
+    },
+    {
+      "surname": [24],
+      "given": [7],
+      "grids": {
+        "tian": 25,
+        "ren": 31,
+        "di": 8,
+        "wai": 2,
+        "zong": 31
+      }
+    },
+    {
+      "surname": [6],
+      "given": [8],
+      "grids": {
+        "tian": 7,
+        "ren": 14,
+        "di": 9,
+        "wai": 2,
+        "zong": 14
+      }
+    },
+    {
+      "surname": [13],
+      "given": [1],
+      "grids": {
+        "tian": 14,
+        "ren": 14,
+        "di": 2,
+        "wai": 2,
+        "zong": 14
+      }
+    },
+    {
+      "surname": [12],
+      "given": [6],
+      "grids": {
+        "tian": 13,
+        "ren": 18,
+        "di": 7,
+        "wai": 2,
+        "zong": 18
+      }
+    },
+    {
+      "surname": [15],
+      "given": [2],
+      "grids": {
+        "tian": 16,
+        "ren": 17,
+        "di": 3,
+        "wai": 2,
+        "zong": 17
+      }
+    },
+    {
+      "surname": [2],
+      "given": [14],
+      "grids": {
+        "tian": 3,
+        "ren": 16,
+        "di": 15,
+        "wai": 2,
+        "zong": 16
+      }
+    },
+    {
+      "surname": [14],
+      "given": [20],
+      "grids": {
+        "tian": 15,
+        "ren": 34,
+        "di": 21,
+        "wai": 2,
+        "zong": 34
+      }
+    },
+    {
+      "surname": [1],
+      "given": [27],
+      "grids": {
+        "tian": 2,
+        "ren": 28,
+        "di": 28,
+        "wai": 2,
+        "zong": 28
+      }
+    },
+    {
+      "surname": [18],
+      "given": [15],
+      "grids": {
+        "tian": 19,
+        "ren": 33,
+        "di": 16,
+        "wai": 2,
+        "zong": 33
+      }
+    },
+    {
+      "surname": [15],
+      "given": [23],
+      "grids": {
+        "tian": 16,
+        "ren": 38,
+        "di": 24,
+        "wai": 2,
+        "zong": 38
+      }
+    },
+    {
+      "surname": [16],
+      "given": [17],
+      "grids": {
+        "tian": 17,
+        "ren": 33,
+        "di": 18,
+        "wai": 2,
+        "zong": 33
+      }
+    },
+    {
+      "surname": [21],
+      "given": [24],
+      "grids": {
+        "tian": 22,
+        "ren": 45,
+        "di": 25,
+        "wai": 2,
+        "zong": 45
+      }
+    },
+    {
+      "surname": [6],
+      "given": [3],
+      "grids": {
+        "tian": 7,
+        "ren": 9,
+        "di": 4,
+        "wai": 2,
+        "zong": 9
+      }
+    },
+    {
+      "surname": [23],
+      "given": [6],
+      "grids": {
+        "tian": 24,
+        "ren": 29,
+        "di": 7,
+        "wai": 2,
+        "zong": 29
+      }
+    },
+    {
+      "surname": [17],
+      "given": [12],
+      "grids": {
+        "tian": 18,
+        "ren": 29,
+        "di": 13,
+        "wai": 2,
+        "zong": 29
+      }
+    },
+    {
+      "surname": [5],
+      "given": [6],
+      "grids": {
+        "tian": 6,
+        "ren": 11,
+        "di": 7,
+        "wai": 2,
+        "zong": 11
+      }
+    },
+    {
+      "surname": [22],
+      "given": [20],
+      "grids": {
+        "tian": 23,
+        "ren": 42,
+        "di": 21,
+        "wai": 2,
+        "zong": 42
+      }
+    },
+    {
+      "surname": [26],
+      "given": [1],
+      "grids": {
+        "tian": 27,
+        "ren": 27,
+        "di": 2,
+        "wai": 2,
+        "zong": 27
+      }
+    },
+    {
+      "surname": [25],
+      "given": [4],
+      "grids": {
+        "tian": 26,
+        "ren": 29,
+        "di": 5,
+        "wai": 2,
+        "zong": 29
+      }
+    },
+    {
+      "surname": [7],
+      "given": [27],
+      "grids": {
+        "tian": 8,
+        "ren": 34,
+        "di": 28,
+        "wai": 2,
+        "zong": 34
+      }
+    },
+    {
+      "surname": [1],
+      "given": [11],
+      "grids": {
+        "tian": 2,
+        "ren": 12,
+        "di": 12,
+        "wai": 2,
+        "zong": 12
+      }
+    },
+    {
+      "surname": [28],
+      "given": [12],
+      "grids": {
+        "tian": 29,
+        "ren": 40,
+        "di": 13,
+        "wai": 2,
+        "zong": 40
+      }
+    },
+    {
+      "surname": [18],
+      "given": [1],
+      "grids": {
+        "tian": 19,
+        "ren": 19,
+        "di": 2,
+        "wai": 2,
+        "zong": 19
+      }
+    },
+    {
+      "surname": [23],
+      "given": [24],
+      "grids": {
+        "tian": 24,
+        "ren": 47,
+        "di": 25,
+        "wai": 2,
+        "zong": 47
+      }
+    },
+    {
+      "surname": [3],
+      "given": [14],
+      "grids": {
+        "tian": 4,
+        "ren": 17,
+        "di": 15,
+        "wai": 2,
+        "zong": 17
+      }
+    },
+    {
+      "surname": [13],
+      "given": [13],
+      "grids": {
+        "tian": 14,
+        "ren": 26,
+        "di": 14,
+        "wai": 2,
+        "zong": 26
+      }
+    },
+    {
+      "surname": [4],
+      "given": [10],
+      "grids": {
+        "tian": 5,
+        "ren": 14,
+        "di": 11,
+        "wai": 2,
+        "zong": 14
+      }
+    },
+    {
+      "surname": [16],
+      "given": [18],
+      "grids": {
+        "tian": 17,
+        "ren": 34,
+        "di": 19,
+        "wai": 2,
+        "zong": 34
+      }
+    },
+    {
+      "surname": [14],
+      "given": [1, 22],
+      "grids": {
+        "tian": 15,
+        "ren": 15,
+        "di": 23,
+        "wai": 23,
+        "zong": 37
+      }
+    },
+    {
+      "surname": [3],
+      "given": [7, 15],
+      "grids": {
+        "tian": 4,
+        "ren": 10,
+        "di": 22,
+        "wai": 16,
+        "zong": 25
+      }
+    },
+    {
+      "surname": [26],
+      "given": [2, 12],
+      "grids": {
+        "tian": 27,
+        "ren": 28,
+        "di": 14,
+        "wai": 13,
+        "zong": 40
+      }
+    },
+    {
+      "surname": [15],
+      "given": [14, 28],
+      "grids": {
+        "tian": 16,
+        "ren": 29,
+        "di": 42,
+        "wai": 29,
+        "zong": 57
+      }
+    },
+    {
+      "surname": [6],
+      "given": [29, 26],
+      "grids": {
+        "tian": 7,
+        "ren": 35,
+        "di": 55,
+        "wai": 27,
+        "zong": 61
+      }
+    },
+    {
+      "surname": [5],
+      "given": [24, 7],
+      "grids": {
+        "tian": 6,
+        "ren": 29,
+        "di": 31,
+        "wai": 8,
+        "zong": 36
+      }
+    },
+    {
+      "surname": [8],
+      "given": [16, 5],
+      "grids": {
+        "tian": 9,
+        "ren": 24,
+        "di": 21,
+        "wai": 6,
+        "zong": 29
+      }
+    },
+    {
+      "surname": [21],
+      "given": [2, 23],
+      "grids": {
+        "tian": 22,
+        "ren": 23,
+        "di": 25,
+        "wai": 24,
+        "zong": 46
+      }
+    },
+    {
+      "surname": [25],
+      "given": [2, 24],
+      "grids": {
+        "tian": 26,
+        "ren": 27,
+        "di": 26,
+        "wai": 25,
+        "zong": 51
+      }
+    },
+    {
+      "surname": [14],
+      "given": [30, 20],
+      "grids": {
+        "tian": 15,
+        "ren": 44,
+        "di": 50,
+        "wai": 21,
+        "zong": 64
+      }
+    },
+    {
+      "surname": [1],
+      "given": [11, 18],
+      "grids": {
+        "tian": 2,
+        "ren": 12,
+        "di": 29,
+        "wai": 19,
+        "zong": 30
+      }
+    },
+    {
+      "surname": [19],
+      "given": [30, 10],
+      "grids": {
+        "tian": 20,
+        "ren": 49,
+        "di": 40,
+        "wai": 11,
+        "zong": 59
+      }
+    },
+    {
+      "surname": [22],
+      "given": [24, 1],
+      "grids": {
+        "tian": 23,
+        "ren": 46,
+        "di": 25,
+        "wai": 2,
+        "zong": 47
+      }
+    },
+    {
+      "surname": [15],
+      "given": [13, 14],
+      "grids": {
+        "tian": 16,
+        "ren": 28,
+        "di": 27,
+        "wai": 15,
+        "zong": 42
+      }
+    },
+    {
+      "surname": [28],
+      "given": [2, 20],
+      "grids": {
+        "tian": 29,
+        "ren": 30,
+        "di": 22,
+        "wai": 21,
+        "zong": 50
+      }
+    },
+    {
+      "surname": [21],
+      "given": [7, 8],
+      "grids": {
+        "tian": 22,
+        "ren": 28,
+        "di": 15,
+        "wai": 9,
+        "zong": 36
+      }
+    },
+    {
+      "surname": [25],
+      "given": [4, 18],
+      "grids": {
+        "tian": 26,
+        "ren": 29,
+        "di": 22,
+        "wai": 19,
+        "zong": 47
+      }
+    },
+    {
+      "surname": [10],
+      "given": [9, 1],
+      "grids": {
+        "tian": 11,
+        "ren": 19,
+        "di": 10,
+        "wai": 2,
+        "zong": 20
+      }
+    },
+    {
+      "surname": [22],
+      "given": [10, 2],
+      "grids": {
+        "tian": 23,
+        "ren": 32,
+        "di": 12,
+        "wai": 3,
+        "zong": 34
+      }
+    },
+    {
+      "surname": [21],
+      "given": [25, 22],
+      "grids": {
+        "tian": 22,
+        "ren": 46,
+        "di": 47,
+        "wai": 23,
+        "zong": 68
+      }
+    },
+    {
+      "surname": [24],
+      "given": [14, 17],
+      "grids": {
+        "tian": 25,
+        "ren": 38,
+        "di": 31,
+        "wai": 18,
+        "zong": 55
+      }
+    },
+    {
+      "surname": [11],
+      "given": [16, 6],
+      "grids": {
+        "tian": 12,
+        "ren": 27,
+        "di": 22,
+        "wai": 7,
+        "zong": 33
+      }
+    },
+    {
+      "surname": [15],
+      "given": [29, 24],
+      "grids": {
+        "tian": 16,
+        "ren": 44,
+        "di": 53,
+        "wai": 25,
+        "zong": 68
+      }
+    },
+    {
+      "surname": [27],
+      "given": [11, 14],
+      "grids": {
+        "tian": 28,
+        "ren": 38,
+        "di": 25,
+        "wai": 15,
+        "zong": 52
+      }
+    },
+    {
+      "surname": [15],
+      "given": [22, 6],
+      "grids": {
+        "tian": 16,
+        "ren": 37,
+        "di": 28,
+        "wai": 7,
+        "zong": 43
+      }
+    },
+    {
+      "surname": [14],
+      "given": [3, 7],
+      "grids": {
+        "tian": 15,
+        "ren": 17,
+        "di": 10,
+        "wai": 8,
+        "zong": 24
+      }
+    },
+    {
+      "surname": [14],
+      "given": [2, 9],
+      "grids": {
+        "tian": 15,
+        "ren": 16,
+        "di": 11,
+        "wai": 10,
+        "zong": 25
+      }
+    },
+    {
+      "surname": [14],
+      "given": [9, 20],
+      "grids": {
+        "tian": 15,
+        "ren": 23,
+        "di": 29,
+        "wai": 21,
+        "zong": 43
+      }
+    },
+    {
+      "surname": [30],
+      "given": [9, 16],
+      "grids": {
+        "tian": 31,
+        "ren": 39,
+        "di": 25,
+        "wai": 17,
+        "zong": 55
+      }
+    },
+    {
+      "surname": [22],
+      "given": [30, 30],
+      "grids": {
+        "tian": 23,
+        "ren": 52,
+        "di": 60,
+        "wai": 31,
+        "zong": 82
+      }
+    },
+    {
+      "surname": [1],
+      "given": [4, 4],
+      "grids": {
+        "tian": 2,
+        "ren": 5,
+        "di": 8,
+        "wai": 5,
+        "zong": 9
+      }
+    },
+    {
+      "surname": [12],
+      "given": [7, 9],
+      "grids": {
+        "tian": 13,
+        "ren": 19,
+        "di": 16,
+        "wai": 10,
+        "zong": 28
+      }
+    },
+    {
+      "surname": [10],
+      "given": [16, 20],
+      "grids": {
+        "tian": 11,
+        "ren": 26,
+        "di": 36,
+        "wai": 21,
+        "zong": 46
+      }
+    },
+    {
+      "surname": [11],
+      "given": [20, 4],
+      "grids": {
+        "tian": 12,
+        "ren": 31,
+        "di": 24,
+        "wai": 5,
+        "zong": 35
+      }
+    },
+    {
+      "surname": [16],
+      "given": [14, 1],
+      "grids": {
+        "tian": 17,
+        "ren": 30,
+        "di": 15,
+        "wai": 2,
+        "zong": 31
+      }
+    },
+    {
+      "surname": [3],
+      "given": [8, 11],
+      "grids": {
+        "tian": 4,
+        "ren": 11,
+        "di": 19,
+        "wai": 12,
+        "zong": 22
+      }
+    },
+    {
+      "surname": [27],
+      "given": [25, 13],
+      "grids": {
+        "tian": 28,
+        "ren": 52,
+        "di": 38,
+        "wai": 14,
+        "zong": 65
+      }
+    },
+    {
+      "surname": [2],
+      "given": [10, 16],
+      "grids": {
+        "tian": 3,
+        "ren": 12,
+        "di": 26,
+        "wai": 17,
+        "zong": 28
+      }
+    },
+    {
+      "surname": [3],
+      "given": [16, 6],
+      "grids": {
+        "tian": 4,
+        "ren": 19,
+        "di": 22,
+        "wai": 7,
+        "zong": 25
+      }
+    },
+    {
+      "surname": [27],
+      "given": [16, 28],
+      "grids": {
+        "tian": 28,
+        "ren": 43,
+        "di": 44,
+        "wai": 29,
+        "zong": 71
+      }
+    },
+    {
+      "surname": [4, 12],
+      "given": [21],
+      "grids": {
+        "tian": 16,
+        "ren": 33,
+        "di": 22,
+        "wai": 5,
+        "zong": 37
+      }
+    },
+    {
+      "surname": [10, 4],
+      "given": [25],
+      "grids": {
+        "tian": 14,
+        "ren": 29,
+        "di": 26,
+        "wai": 11,
+        "zong": 39
+      }
+    },
+    {
+      "surname": [27, 28],
+      "given": [29],
+      "grids": {
+        "tian": 55,
+        "ren": 57,
+        "di": 30,
+        "wai": 28,
+        "zong": 84
+      }
+    },
+    {
+      "surname": [30, 14],
+      "given": [12],
+      "grids": {
+        "tian": 44,
+        "ren": 26,
+        "di": 13,
+        "wai": 31,
+        "zong": 56
+      }
+    },
+    {
+      "surname": [28, 14],
+      "given": [27],
+      "grids": {
+        "tian": 42,
+        "ren": 41,
+        "di": 28,
+        "wai": 29,
+        "zong": 69
+      }
+    },
+    {
+      "surname": [30, 24],
+      "given": [6],
+      "grids": {
+        "tian": 54,
+        "ren": 30,
+        "di": 7,
+        "wai": 31,
+        "zong": 60
+      }
+    },
+    {
+      "surname": [20, 7],
+      "given": [25],
+      "grids": {
+        "tian": 27,
+        "ren": 32,
+        "di": 26,
+        "wai": 21,
+        "zong": 52
+      }
+    },
+    {
+      "surname": [4, 23],
+      "given": [5],
+      "grids": {
+        "tian": 27,
+        "ren": 28,
+        "di": 6,
+        "wai": 5,
+        "zong": 32
+      }
+    },
+    {
+      "surname": [23, 19],
+      "given": [1],
+      "grids": {
+        "tian": 42,
+        "ren": 20,
+        "di": 2,
+        "wai": 24,
+        "zong": 43
+      }
+    },
+    {
+      "surname": [25, 4],
+      "given": [6],
+      "grids": {
+        "tian": 29,
+        "ren": 10,
+        "di": 7,
+        "wai": 26,
+        "zong": 35
+      }
+    },
+    {
+      "surname": [2, 22],
+      "given": [1],
+      "grids": {
+        "tian": 24,
+        "ren": 23,
+        "di": 2,
+        "wai": 3,
+        "zong": 25
+      }
+    },
+    {
+      "surname": [22, 20],
+      "given": [12],
+      "grids": {
+        "tian": 42,
+        "ren": 32,
+        "di": 13,
+        "wai": 23,
+        "zong": 54
+      }
+    },
+    {
+      "surname": [29, 11],
+      "given": [11],
+      "grids": {
+        "tian": 40,
+        "ren": 22,
+        "di": 12,
+        "wai": 30,
+        "zong": 51
+      }
+    },
+    {
+      "surname": [10, 17],
+      "given": [11],
+      "grids": {
+        "tian": 27,
+        "ren": 28,
+        "di": 12,
+        "wai": 11,
+        "zong": 38
+      }
+    },
+    {
+      "surname": [14, 5],
+      "given": [7],
+      "grids": {
+        "tian": 19,
+        "ren": 12,
+        "di": 8,
+        "wai": 15,
+        "zong": 26
+      }
+    },
+    {
+      "surname": [16, 27],
+      "given": [15],
+      "grids": {
+        "tian": 43,
+        "ren": 42,
+        "di": 16,
+        "wai": 17,
+        "zong": 58
+      }
+    },
+    {
+      "surname": [26, 25],
+      "given": [5],
+      "grids": {
+        "tian": 51,
+        "ren": 30,
+        "di": 6,
+        "wai": 27,
+        "zong": 56
+      }
+    },
+    {
+      "surname": [3, 8],
+      "given": [3],
+      "grids": {
+        "tian": 11,
+        "ren": 11,
+        "di": 4,
+        "wai": 4,
+        "zong": 14
+      }
+    },
+    {
+      "surname": [18, 13],
+      "given": [2],
+      "grids": {
+        "tian": 31,
+        "ren": 15,
+        "di": 3,
+        "wai": 19,
+        "zong": 33
+      }
+    },
+    {
+      "surname": [22, 16],
+      "given": [4],
+      "grids": {
+        "tian": 38,
+        "ren": 20,
+        "di": 5,
+        "wai": 23,
+        "zong": 42
+      }
+    },
+    {
+      "surname": [22, 4],
+      "given": [3],
+      "grids": {
+        "tian": 26,
+        "ren": 7,
+        "di": 4,
+        "wai": 23,
+        "zong": 29
+      }
+    },
+    {
+      "surname": [15, 18],
+      "given": [29],
+      "grids": {
+        "tian": 33,
+        "ren": 47,
+        "di": 30,
+        "wai": 16,
+        "zong": 62
+      }
+    },
+    {
+      "surname": [28, 21],
+      "given": [10],
+      "grids": {
+        "tian": 49,
+        "ren": 31,
+        "di": 11,
+        "wai": 29,
+        "zong": 59
+      }
+    },
+    {
+      "surname": [23, 26],
+      "given": [29],
+      "grids": {
+        "tian": 49,
+        "ren": 55,
+        "di": 30,
+        "wai": 24,
+        "zong": 78
+      }
+    },
+    {
+      "surname": [21, 15],
+      "given": [6],
+      "grids": {
+        "tian": 36,
+        "ren": 21,
+        "di": 7,
+        "wai": 22,
+        "zong": 42
+      }
+    },
+    {
+      "surname": [10, 12],
+      "given": [25],
+      "grids": {
+        "tian": 22,
+        "ren": 37,
+        "di": 26,
+        "wai": 11,
+        "zong": 47
+      }
+    },
+    {
+      "surname": [15, 7],
+      "given": [19],
+      "grids": {
+        "tian": 22,
+        "ren": 26,
+        "di": 20,
+        "wai": 16,
+        "zong": 41
+      }
+    },
+    {
+      "surname": [20, 7],
+      "given": [22],
+      "grids": {
+        "tian": 27,
+        "ren": 29,
+        "di": 23,
+        "wai": 21,
+        "zong": 49
+      }
+    },
+    {
+      "surname": [19, 23],
+      "given": [20],
+      "grids": {
+        "tian": 42,
+        "ren": 43,
+        "di": 21,
+        "wai": 20,
+        "zong": 62
+      }
+    },
+    {
+      "surname": [21, 7],
+      "given": [16],
+      "grids": {
+        "tian": 28,
+        "ren": 23,
+        "di": 17,
+        "wai": 22,
+        "zong": 44
+      }
+    },
+    {
+      "surname": [26, 19],
+      "given": [25],
+      "grids": {
+        "tian": 45,
+        "ren": 44,
+        "di": 26,
+        "wai": 27,
+        "zong": 70
+      }
+    },
+    {
+      "surname": [19, 26],
+      "given": [9],
+      "grids": {
+        "tian": 45,
+        "ren": 35,
+        "di": 10,
+        "wai": 20,
+        "zong": 54
+      }
+    },
+    {
+      "surname": [23, 23],
+      "given": [18],
+      "grids": {
+        "tian": 46,
+        "ren": 41,
+        "di": 19,
+        "wai": 24,
+        "zong": 64
+      }
+    },
+    {
+      "surname": [11, 10],
+      "given": [17],
+      "grids": {
+        "tian": 21,
+        "ren": 27,
+        "di": 18,
+        "wai": 12,
+        "zong": 38
+      }
+    },
+    {
+      "surname": [3, 26],
+      "given": [7],
+      "grids": {
+        "tian": 29,
+        "ren": 33,
+        "di": 8,
+        "wai": 4,
+        "zong": 36
+      }
+    },
+    {
+      "surname": [26, 27],
+      "given": [4],
+      "grids": {
+        "tian": 53,
+        "ren": 31,
+        "di": 5,
+        "wai": 27,
+        "zong": 57
+      }
+    },
+    {
+      "surname": [17, 24],
+      "given": [16],
+      "grids": {
+        "tian": 41,
+        "ren": 40,
+        "di": 17,
+        "wai": 18,
+        "zong": 57
+      }
+    },
+    {
+      "surname": [18, 21],
+      "given": [12],
+      "grids": {
+        "tian": 39,
+        "ren": 33,
+        "di": 13,
+        "wai": 19,
+        "zong": 51
+      }
+    },
+    {
+      "surname": [30, 14],
+      "given": [25],
+      "grids": {
+        "tian": 44,
+        "ren": 39,
+        "di": 26,
+        "wai": 31,
+        "zong": 69
+      }
+    },
+    {
+      "surname": [28, 16],
+      "given": [11],
+      "grids": {
+        "tian": 44,
+        "ren": 27,
+        "di": 12,
+        "wai": 29,
+        "zong": 55
+      }
+    },
+    {
+      "surname": [7, 30],
+      "given": [7, 2],
+      "grids": {
+        "tian": 37,
+        "ren": 37,
+        "di": 9,
+        "wai": 9,
+        "zong": 46
+      }
+    },
+    {
+      "surname": [12, 22],
+      "given": [15, 27],
+      "grids": {
+        "tian": 34,
+        "ren": 37,
+        "di": 42,
+        "wai": 39,
+        "zong": 76
+      }
+    },
+    {
+      "surname": [4, 22],
+      "given": [8, 25],
+      "grids": {
+        "tian": 26,
+        "ren": 30,
+        "di": 33,
+        "wai": 29,
+        "zong": 59
+      }
+    },
+    {
+      "surname": [7, 17],
+      "given": [18, 18],
+      "grids": {
+        "tian": 24,
+        "ren": 35,
+        "di": 36,
+        "wai": 25,
+        "zong": 60
+      }
+    },
+    {
+      "surname": [29, 26],
+      "given": [26, 19],
+      "grids": {
+        "tian": 55,
+        "ren": 52,
+        "di": 45,
+        "wai": 48,
+        "zong": 100
+      }
+    },
+    {
+      "surname": [12, 18],
+      "given": [20, 3],
+      "grids": {
+        "tian": 30,
+        "ren": 38,
+        "di": 23,
+        "wai": 15,
+        "zong": 53
+      }
+    },
+    {
+      "surname": [26, 22],
+      "given": [26, 28],
+      "grids": {
+        "tian": 48,
+        "ren": 48,
+        "di": 54,
+        "wai": 54,
+        "zong": 102
+      }
+    },
+    {
+      "surname": [15, 14],
+      "given": [18, 1],
+      "grids": {
+        "tian": 29,
+        "ren": 32,
+        "di": 19,
+        "wai": 16,
+        "zong": 48
+      }
+    },
+    {
+      "surname": [20, 11],
+      "given": [5, 29],
+      "grids": {
+        "tian": 31,
+        "ren": 16,
+        "di": 34,
+        "wai": 49,
+        "zong": 65
+      }
+    },
+    {
+      "surname": [23, 20],
+      "given": [6, 4],
+      "grids": {
+        "tian": 43,
+        "ren": 26,
+        "di": 10,
+        "wai": 27,
+        "zong": 53
+      }
+    },
+    {
+      "surname": [9, 12],
+      "given": [7, 8],
+      "grids": {
+        "tian": 21,
+        "ren": 19,
+        "di": 15,
+        "wai": 17,
+        "zong": 36
+      }
+    },
+    {
+      "surname": [2, 25],
+      "given": [23, 17],
+      "grids": {
+        "tian": 27,
+        "ren": 48,
+        "di": 40,
+        "wai": 19,
+        "zong": 67
+      }
+    },
+    {
+      "surname": [16, 13],
+      "given": [8, 18],
+      "grids": {
+        "tian": 29,
+        "ren": 21,
+        "di": 26,
+        "wai": 34,
+        "zong": 55
+      }
+    },
+    {
+      "surname": [22, 9],
+      "given": [18, 3],
+      "grids": {
+        "tian": 31,
+        "ren": 27,
+        "di": 21,
+        "wai": 25,
+        "zong": 52
+      }
+    },
+    {
+      "surname": [24, 9],
+      "given": [9, 23],
+      "grids": {
+        "tian": 33,
+        "ren": 18,
+        "di": 32,
+        "wai": 47,
+        "zong": 65
+      }
+    },
+    {
+      "surname": [19, 27],
+      "given": [8, 19],
+      "grids": {
+        "tian": 46,
+        "ren": 35,
+        "di": 27,
+        "wai": 38,
+        "zong": 73
+      }
+    },
+    {
+      "surname": [19, 3],
+      "given": [16, 18],
+      "grids": {
+        "tian": 22,
+        "ren": 19,
+        "di": 34,
+        "wai": 37,
+        "zong": 56
+      }
+    },
+    {
+      "surname": [27, 8],
+      "given": [14, 8],
+      "grids": {
+        "tian": 35,
+        "ren": 22,
+        "di": 22,
+        "wai": 35,
+        "zong": 57
+      }
+    },
+    {
+      "surname": [18, 15],
+      "given": [23, 9],
+      "grids": {
+        "tian": 33,
+        "ren": 38,
+        "di": 32,
+        "wai": 27,
+        "zong": 65
+      }
+    },
+    {
+      "surname": [7, 25],
+      "given": [21, 29],
+      "grids": {
+        "tian": 32,
+        "ren": 46,
+        "di": 50,
+        "wai": 36,
+        "zong": 82
+      }
+    },
+    {
+      "surname": [26, 29],
+      "given": [27, 23],
+      "grids": {
+        "tian": 55,
+        "ren": 56,
+        "di": 50,
+        "wai": 49,
+        "zong": 105
+      }
+    },
+    {
+      "surname": [7, 3],
+      "given": [17, 11],
+      "grids": {
+        "tian": 10,
+        "ren": 20,
+        "di": 28,
+        "wai": 18,
+        "zong": 38
+      }
+    },
+    {
+      "surname": [11, 2],
+      "given": [18, 2],
+      "grids": {
+        "tian": 13,
+        "ren": 20,
+        "di": 20,
+        "wai": 13,
+        "zong": 33
+      }
+    },
+    {
+      "surname": [1, 4],
+      "given": [9, 30],
+      "grids": {
+        "tian": 5,
+        "ren": 13,
+        "di": 39,
+        "wai": 31,
+        "zong": 44
+      }
+    },
+    {
+      "surname": [8, 13],
+      "given": [19, 4],
+      "grids": {
+        "tian": 21,
+        "ren": 32,
+        "di": 23,
+        "wai": 12,
+        "zong": 44
+      }
+    },
+    {
+      "surname": [16, 25],
+      "given": [26, 11],
+      "grids": {
+        "tian": 41,
+        "ren": 51,
+        "di": 37,
+        "wai": 27,
+        "zong": 78
+      }
+    },
+    {
+      "surname": [14, 3],
+      "given": [5, 29],
+      "grids": {
+        "tian": 17,
+        "ren": 8,
+        "di": 34,
+        "wai": 43,
+        "zong": 51
+      }
+    },
+    {
+      "surname": [6, 23],
+      "given": [6, 8],
+      "grids": {
+        "tian": 29,
+        "ren": 29,
+        "di": 14,
+        "wai": 14,
+        "zong": 43
+      }
+    },
+    {
+      "surname": [16, 8],
+      "given": [29, 7],
+      "grids": {
+        "tian": 24,
+        "ren": 37,
+        "di": 36,
+        "wai": 23,
+        "zong": 60
+      }
+    },
+    {
+      "surname": [10, 22],
+      "given": [29, 21],
+      "grids": {
+        "tian": 32,
+        "ren": 51,
+        "di": 50,
+        "wai": 31,
+        "zong": 82
+      }
+    },
+    {
+      "surname": [22, 16],
+      "given": [4, 27],
+      "grids": {
+        "tian": 38,
+        "ren": 20,
+        "di": 31,
+        "wai": 49,
+        "zong": 69
+      }
+    },
+    {
+      "surname": [7, 24],
+      "given": [25, 21],
+      "grids": {
+        "tian": 31,
+        "ren": 49,
+        "di": 46,
+        "wai": 28,
+        "zong": 77
+      }
+    },
+    {
+      "surname": [16, 14],
+      "given": [8, 14],
+      "grids": {
+        "tian": 30,
+        "ren": 22,
+        "di": 22,
+        "wai": 30,
+        "zong": 52
+      }
+    },
+    {
+      "surname": [2, 22],
+      "given": [15, 16],
+      "grids": {
+        "tian": 24,
+        "ren": 37,
+        "di": 31,
+        "wai": 18,
+        "zong": 55
+      }
+    },
+    {
+      "surname": [19, 17],
+      "given": [23, 4],
+      "grids": {
+        "tian": 36,
+        "ren": 40,
+        "di": 27,
+        "wai": 23,
+        "zong": 63
+      }
+    },
+    {
+      "surname": [27, 14],
+      "given": [7, 14],
+      "grids": {
+        "tian": 41,
+        "ren": 21,
+        "di": 21,
+        "wai": 41,
+        "zong": 62
+      }
+    },
+    {
+      "surname": [10, 26],
+      "given": [22, 8],
+      "grids": {
+        "tian": 36,
+        "ren": 48,
+        "di": 30,
+        "wai": 18,
+        "zong": 66
+      }
+    },
+    {
+      "surname": [17, 13],
+      "given": [23, 6],
+      "grids": {
+        "tian": 30,
+        "ren": 36,
+        "di": 29,
+        "wai": 23,
+        "zong": 59
+      }
+    },
+    {
+      "surname": [15, 5],
+      "given": [9, 25],
+      "grids": {
+        "tian": 20,
+        "ren": 14,
+        "di": 34,
+        "wai": 40,
+        "zong": 54
+      }
+    },
+    {
+      "surname": [16, 18],
+      "given": [14, 13],
+      "grids": {
+        "tian": 34,
+        "ren": 32,
+        "di": 27,
+        "wai": 29,
+        "zong": 61
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "n": 1,
+      "level": "吉",
+      "element": "木"
+    },
+    {
+      "n": 2,
+      "level": "凶",
+      "element": "木"
+    },
+    {
+      "n": 3,
+      "level": "大吉",
+      "element": "火"
+    },
+    {
+      "n": 4,
+      "level": "凶",
+      "element": "火"
+    },
+    {
+      "n": 5,
+      "level": "大吉",
+      "element": "土"
+    },
+    {
+      "n": 6,
+      "level": "吉",
+      "element": "土"
+    },
+    {
+      "n": 7,
+      "level": "吉",
+      "element": "金"
+    },
+    {
+      "n": 8,
+      "level": "吉",
+      "element": "金"
+    },
+    {
+      "n": 9,
+      "level": "大凶",
+      "element": "水"
+    },
+    {
+      "n": 10,
+      "level": "大凶",
+      "element": "水"
+    },
+    {
+      "n": 11,
+      "level": "大吉",
+      "element": "木"
+    },
+    {
+      "n": 12,
+      "level": "凶",
+      "element": "木"
+    },
+    {
+      "n": 13,
+      "level": "大吉",
+      "element": "火"
+    },
+    {
+      "n": 14,
+      "level": "大凶",
+      "element": "火"
+    },
+    {
+      "n": 15,
+      "level": "大吉",
+      "element": "土"
+    },
+    {
+      "n": 16,
+      "level": "大吉",
+      "element": "土"
+    },
+    {
+      "n": 17,
+      "level": "吉",
+      "element": "金"
+    },
+    {
+      "n": 18,
+      "level": "吉",
+      "element": "金"
+    },
+    {
+      "n": 19,
+      "level": "大凶",
+      "element": "水"
+    },
+    {
+      "n": 20,
+      "level": "大凶",
+      "element": "水"
+    },
+    {
+      "n": 21,
+      "level": "大吉",
+      "element": "木"
+    },
+    {
+      "n": 22,
+      "level": "凶",
+      "element": "木"
+    },
+    {
+      "n": 23,
+      "level": "大吉",
+      "element": "火"
+    },
+    {
+      "n": 24,
+      "level": "大吉",
+      "element": "火"
+    },
+    {
+      "n": 25,
+      "level": "吉",
+      "element": "土"
+    },
+    {
+      "n": 26,
+      "level": "凶",
+      "element": "土"
+    },
+    {
+      "n": 27,
+      "level": "半吉",
+      "element": "金"
+    },
+    {
+      "n": 28,
+      "level": "大凶",
+      "element": "金"
+    },
+    {
+      "n": 29,
+      "level": "大吉",
+      "element": "水"
+    },
+    {
+      "n": 30,
+      "level": "半吉",
+      "element": "水"
+    },
+    {
+      "n": 31,
+      "level": "大吉",
+      "element": "木"
+    },
+    {
+      "n": 32,
+      "level": "吉",
+      "element": "木"
+    },
+    {
+      "n": 33,
+      "level": "大吉",
+      "element": "火"
+    },
+    {
+      "n": 34,
+      "level": "大凶",
+      "element": "火"
+    },
+    {
+      "n": 35,
+      "level": "吉",
+      "element": "土"
+    },
+    {
+      "n": 36,
+      "level": "凶",
+      "element": "土"
+    },
+    {
+      "n": 37,
+      "level": "吉",
+      "element": "金"
+    },
+    {
+      "n": 38,
+      "level": "吉",
+      "element": "金"
+    },
+    {
+      "n": 39,
+      "level": "大吉",
+      "element": "水"
+    },
+    {
+      "n": 40,
+      "level": "半吉",
+      "element": "水"
+    },
+    {
+      "n": 41,
+      "level": "大吉",
+      "element": "木"
+    },
+    {
+      "n": 42,
+      "level": "半吉",
+      "element": "木"
+    },
+    {
+      "n": 43,
+      "level": "凶",
+      "element": "火"
+    },
+    {
+      "n": 44,
+      "level": "大凶",
+      "element": "火"
+    },
+    {
+      "n": 45,
+      "level": "吉",
+      "element": "土"
+    },
+    {
+      "n": 46,
+      "level": "大凶",
+      "element": "土"
+    },
+    {
+      "n": 47,
+      "level": "大吉",
+      "element": "金"
+    },
+    {
+      "n": 48,
+      "level": "大吉",
+      "element": "金"
+    },
+    {
+      "n": 49,
+      "level": "半吉",
+      "element": "水"
+    },
+    {
+      "n": 50,
+      "level": "半吉",
+      "element": "水"
+    },
+    {
+      "n": 51,
+      "level": "半吉",
+      "element": "木"
+    },
+    {
+      "n": 52,
+      "level": "大吉",
+      "element": "木"
+    },
+    {
+      "n": 53,
+      "level": "半吉",
+      "element": "火"
+    },
+    {
+      "n": 54,
+      "level": "大凶",
+      "element": "火"
+    },
+    {
+      "n": 55,
+      "level": "凶",
+      "element": "土"
+    },
+    {
+      "n": 56,
+      "level": "大凶",
+      "element": "土"
+    },
+    {
+      "n": 57,
+      "level": "吉",
+      "element": "金"
+    },
+    {
+      "n": 58,
+      "level": "吉",
+      "element": "金"
+    },
+    {
+      "n": 59,
+      "level": "大凶",
+      "element": "水"
+    },
+    {
+      "n": 60,
+      "level": "大凶",
+      "element": "水"
+    },
+    {
+      "n": 61,
+      "level": "大吉",
+      "element": "木"
+    },
+    {
+      "n": 62,
+      "level": "大凶",
+      "element": "木"
+    },
+    {
+      "n": 63,
+      "level": "大吉",
+      "element": "火"
+    },
+    {
+      "n": 64,
+      "level": "大凶",
+      "element": "火"
+    },
+    {
+      "n": 65,
+      "level": "吉",
+      "element": "土"
+    },
+    {
+      "n": 66,
+      "level": "大凶",
+      "element": "土"
+    },
+    {
+      "n": 67,
+      "level": "大吉",
+      "element": "金"
+    },
+    {
+      "n": 68,
+      "level": "大吉",
+      "element": "金"
+    },
+    {
+      "n": 69,
+      "level": "大凶",
+      "element": "水"
+    },
+    {
+      "n": 70,
+      "level": "大凶",
+      "element": "水"
+    },
+    {
+      "n": 71,
+      "level": "半吉",
+      "element": "木"
+    },
+    {
+      "n": 72,
+      "level": "凶",
+      "element": "木"
+    },
+    {
+      "n": 73,
+      "level": "吉",
+      "element": "火"
+    },
+    {
+      "n": 74,
+      "level": "大凶",
+      "element": "火"
+    },
+    {
+      "n": 75,
+      "level": "半吉",
+      "element": "土"
+    },
+    {
+      "n": 76,
+      "level": "大凶",
+      "element": "土"
+    },
+    {
+      "n": 77,
+      "level": "半吉",
+      "element": "金"
+    },
+    {
+      "n": 78,
+      "level": "半吉",
+      "element": "金"
+    },
+    {
+      "n": 79,
+      "level": "大凶",
+      "element": "水"
+    },
+    {
+      "n": 80,
+      "level": "大凶",
+      "element": "水"
+    },
+    {
+      "n": 81,
+      "level": "大吉",
+      "element": "木"
+    },
+    {
+      "n": 82,
+      "level": "凶",
+      "element": "木"
+    },
+    {
+      "n": 83,
+      "level": "大吉",
+      "element": "火"
+    },
+    {
+      "n": 84,
+      "level": "凶",
+      "element": "火"
+    },
+    {
+      "n": 85,
+      "level": "大吉",
+      "element": "土"
+    },
+    {
+      "n": 86,
+      "level": "吉",
+      "element": "土"
+    },
+    {
+      "n": 87,
+      "level": "吉",
+      "element": "金"
+    },
+    {
+      "n": 88,
+      "level": "吉",
+      "element": "金"
+    },
+    {
+      "n": 89,
+      "level": "大凶",
+      "element": "水"
+    },
+    {
+      "n": 90,
+      "level": "大凶",
+      "element": "水"
+    },
+    {
+      "n": 91,
+      "level": "大吉",
+      "element": "木"
+    },
+    {
+      "n": 92,
+      "level": "凶",
+      "element": "木"
+    },
+    {
+      "n": 93,
+      "level": "大吉",
+      "element": "火"
+    },
+    {
+      "n": 94,
+      "level": "大凶",
+      "element": "火"
+    },
+    {
+      "n": 95,
+      "level": "大吉",
+      "element": "土"
+    },
+    {
+      "n": 96,
+      "level": "大吉",
+      "element": "土"
+    },
+    {
+      "n": 97,
+      "level": "吉",
+      "element": "金"
+    },
+    {
+      "n": 98,
+      "level": "吉",
+      "element": "金"
+    },
+    {
+      "n": 99,
+      "level": "大凶",
+      "element": "水"
+    },
+    {
+      "n": 100,
+      "level": "大凶",
+      "element": "水"
+    },
+    {
+      "n": 101,
+      "level": "大吉",
+      "element": "木"
+    },
+    {
+      "n": 102,
+      "level": "凶",
+      "element": "木"
+    },
+    {
+      "n": 103,
+      "level": "大吉",
+      "element": "火"
+    },
+    {
+      "n": 104,
+      "level": "大吉",
+      "element": "火"
+    },
+    {
+      "n": 105,
+      "level": "吉",
+      "element": "土"
+    },
+    {
+      "n": 106,
+      "level": "凶",
+      "element": "土"
+    },
+    {
+      "n": 107,
+      "level": "半吉",
+      "element": "金"
+    },
+    {
+      "n": 108,
+      "level": "大凶",
+      "element": "金"
+    },
+    {
+      "n": 109,
+      "level": "大吉",
+      "element": "水"
+    },
+    {
+      "n": 110,
+      "level": "半吉",
+      "element": "水"
+    },
+    {
+      "n": 111,
+      "level": "大吉",
+      "element": "木"
+    },
+    {
+      "n": 112,
+      "level": "吉",
+      "element": "木"
+    },
+    {
+      "n": 113,
+      "level": "大吉",
+      "element": "火"
+    },
+    {
+      "n": 114,
+      "level": "大凶",
+      "element": "火"
+    },
+    {
+      "n": 115,
+      "level": "吉",
+      "element": "土"
+    },
+    {
+      "n": 116,
+      "level": "凶",
+      "element": "土"
+    },
+    {
+      "n": 117,
+      "level": "吉",
+      "element": "金"
+    },
+    {
+      "n": 118,
+      "level": "吉",
+      "element": "金"
+    },
+    {
+      "n": 119,
+      "level": "大吉",
+      "element": "水"
+    },
+    {
+      "n": 120,
+      "level": "半吉",
+      "element": "水"
+    }
+  ],
+  "sancai": [
+    {
+      "tian": 88,
+      "ren": 5,
+      "di": 57,
+      "combo": "金土金",
+      "level": "大吉"
+    },
+    {
+      "tian": 31,
+      "ren": 63,
+      "di": 79,
+      "combo": "木火水",
+      "level": "大凶"
+    },
+    {
+      "tian": 59,
+      "ren": 24,
+      "di": 16,
+      "combo": "水火土",
+      "level": "凶"
+    },
+    {
+      "tian": 6,
+      "ren": 82,
+      "di": 16,
+      "combo": "土木土",
+      "level": "凶"
+    },
+    {
+      "tian": 29,
+      "ren": 80,
+      "di": 68,
+      "combo": "水水金",
+      "level": "大吉"
+    },
+    {
+      "tian": 84,
+      "ren": 45,
+      "di": 47,
+      "combo": "火土金",
+      "level": "大吉"
+    },
+    {
+      "tian": 33,
+      "ren": 19,
+      "di": 76,
+      "combo": "火水土",
+      "level": "大凶"
+    },
+    {
+      "tian": 6,
+      "ren": 5,
+      "di": 90,
+      "combo": "土土水",
+      "level": "凶"
+    },
+    {
+      "tian": 24,
+      "ren": 82,
+      "di": 79,
+      "combo": "火木水",
+      "level": "吉"
+    },
+    {
+      "tian": 46,
+      "ren": 24,
+      "di": 72,
+      "combo": "土火木",
+      "level": "大吉"
+    },
+    {
+      "tian": 64,
+      "ren": 53,
+      "di": 87,
+      "combo": "火火金",
+      "level": "大凶"
+    },
+    {
+      "tian": 30,
+      "ren": 31,
+      "di": 16,
+      "combo": "水木土",
+      "level": "大吉"
+    },
+    {
+      "tian": 20,
+      "ren": 23,
+      "di": 33,
+      "combo": "水火火",
+      "level": "大凶"
+    },
+    {
+      "tian": 78,
+      "ren": 63,
+      "di": 39,
+      "combo": "金火水",
+      "level": "大凶"
+    },
+    {
+      "tian": 57,
+      "ren": 25,
+      "di": 24,
+      "combo": "金土火",
+      "level": "大吉"
+    },
+    {
+      "tian": 14,
+      "ren": 79,
+      "di": 1,
+      "combo": "火水木",
+      "level": "凶"
+    },
+    {
+      "tian": 43,
+      "ren": 32,
+      "di": 38,
+      "combo": "火木金",
+      "level": "凶"
+    },
+    {
+      "tian": 5,
+      "ren": 48,
+      "di": 78,
+      "combo": "土金金",
+      "level": "大吉"
+    },
+    {
+      "tian": 55,
+      "ren": 79,
+      "di": 32,
+      "combo": "土水木",
+      "level": "凶"
+    },
+    {
+      "tian": 74,
+      "ren": 83,
+      "di": 26,
+      "combo": "火火土",
+      "level": "大吉"
+    },
+    {
+      "tian": 1,
+      "ren": 3,
+      "di": 73,
+      "combo": "木火火",
+      "level": "吉"
+    },
+    {
+      "tian": 38,
+      "ren": 29,
+      "di": 30,
+      "combo": "金水水",
+      "level": "吉"
+    },
+    {
+      "tian": 10,
+      "ren": 18,
+      "di": 84,
+      "combo": "水金火",
+      "level": "凶"
+    },
+    {
+      "tian": 31,
+      "ren": 46,
+      "di": 18,
+      "combo": "木土金",
+      "level": "半吉"
+    },
+    {
+      "tian": 56,
+      "ren": 45,
+      "di": 65,
+      "combo": "土土土",
+      "level": "大吉"
+    },
+    {
+      "tian": 35,
+      "ren": 29,
+      "di": 80,
+      "combo": "土水水",
+      "level": "大凶"
+    },
+    {
+      "tian": 70,
+      "ren": 12,
+      "di": 68,
+      "combo": "水木金",
+      "level": "凶"
+    },
+    {
+      "tian": 54,
+      "ren": 25,
+      "di": 15,
+      "combo": "火土土",
+      "level": "大吉"
+    },
+    {
+      "tian": 85,
+      "ren": 70,
+      "di": 27,
+      "combo": "土水金",
+      "level": "半吉"
+    },
+    {
+      "tian": 1,
+      "ren": 57,
+      "di": 26,
+      "combo": "木金土",
+      "level": "凶"
+    },
+    {
+      "tian": 88,
+      "ren": 32,
+      "di": 77,
+      "combo": "金木金",
+      "level": "大凶"
+    },
+    {
+      "tian": 82,
+      "ren": 63,
+      "di": 89,
+      "combo": "木火水",
+      "level": "大凶"
+    },
+    {
+      "tian": 27,
+      "ren": 5,
+      "di": 16,
+      "combo": "金土土",
+      "level": "大吉"
+    },
+    {
+      "tian": 25,
+      "ren": 65,
+      "di": 77,
+      "combo": "土土金",
+      "level": "大吉"
+    },
+    {
+      "tian": 89,
+      "ren": 42,
+      "di": 74,
+      "combo": "水木火",
+      "level": "大吉"
+    },
+    {
+      "tian": 47,
+      "ren": 27,
+      "di": 37,
+      "combo": "金金金",
+      "level": "吉"
+    },
+    {
+      "tian": 6,
+      "ren": 81,
+      "di": 7,
+      "combo": "土木金",
+      "level": "大凶"
+    },
+    {
+      "tian": 10,
+      "ren": 19,
+      "di": 19,
+      "combo": "水水水",
+      "level": "吉"
+    },
+    {
+      "tian": 35,
+      "ren": 37,
+      "di": 54,
+      "combo": "土金火",
+      "level": "凶"
+    },
+    {
+      "tian": 88,
+      "ren": 37,
+      "di": 47,
+      "combo": "金金金",
+      "level": "吉"
+    },
+    {
+      "tian": 76,
+      "ren": 33,
+      "di": 86,
+      "combo": "土火土",
+      "level": "大吉"
+    },
+    {
+      "tian": 70,
+      "ren": 14,
+      "di": 5,
+      "combo": "水火土",
+      "level": "凶"
+    },
+    {
+      "tian": 47,
+      "ren": 88,
+      "di": 5,
+      "combo": "金金土",
+      "level": "大吉"
+    },
+    {
+      "tian": 89,
+      "ren": 71,
+      "di": 9,
+      "combo": "水木水",
+      "level": "大吉"
+    },
+    {
+      "tian": 70,
+      "ren": 20,
+      "di": 57,
+      "combo": "水水金",
+      "level": "大吉"
+    },
+    {
+      "tian": 50,
+      "ren": 45,
+      "di": 60,
+      "combo": "水土水",
+      "level": "大凶"
+    },
+    {
+      "tian": 15,
+      "ren": 17,
+      "di": 11,
+      "combo": "土金木",
+      "level": "凶"
+    },
+    {
+      "tian": 8,
+      "ren": 79,
+      "di": 78,
+      "combo": "金水金",
+      "level": "大吉"
+    },
+    {
+      "tian": 43,
+      "ren": 9,
+      "di": 20,
+      "combo": "火水水",
+      "level": "大凶"
+    },
+    {
+      "tian": 54,
+      "ren": 16,
+      "di": 70,
+      "combo": "火土水",
+      "level": "半吉"
+    },
+    {
+      "tian": 87,
+      "ren": 20,
+      "di": 79,
+      "combo": "金水水",
+      "level": "吉"
+    },
+    {
+      "tian": 23,
+      "ren": 37,
+      "di": 9,
+      "combo": "火金水",
+      "level": "大凶"
+    },
+    {
+      "tian": 89,
+      "ren": 33,
+      "di": 36,
+      "combo": "水火土",
+      "level": "凶"
+    },
+    {
+      "tian": 18,
+      "ren": 66,
+      "di": 2,
+      "combo": "金土木",
+      "level": "吉"
+    },
+    {
+      "tian": 47,
+      "ren": 76,
+      "di": 71,
+      "combo": "金土木",
+      "level": "吉"
+    },
+    {
+      "tian": 90,
+      "ren": 39,
+      "di": 24,
+      "combo": "水水火",
+      "level": "大凶"
+    },
+    {
+      "tian": 84,
+      "ren": 6,
+      "di": 21,
+      "combo": "火土木",
+      "level": "半吉"
+    },
+    {
+      "tian": 76,
+      "ren": 54,
+      "di": 79,
+      "combo": "土火水",
+      "level": "大凶"
+    },
+    {
+      "tian": 17,
+      "ren": 79,
+      "di": 78,
+      "combo": "金水金",
+      "level": "大吉"
+    },
+    {
+      "tian": 54,
+      "ren": 59,
+      "di": 84,
+      "combo": "火水火",
+      "level": "大凶"
+    },
+    {
+      "tian": 40,
+      "ren": 68,
+      "di": 8,
+      "combo": "水金金",
+      "level": "吉"
+    },
+    {
+      "tian": 70,
+      "ren": 36,
+      "di": 41,
+      "combo": "水土木",
+      "level": "大凶"
+    },
+    {
+      "tian": 85,
+      "ren": 8,
+      "di": 32,
+      "combo": "土金木",
+      "level": "凶"
+    },
+    {
+      "tian": 67,
+      "ren": 2,
+      "di": 28,
+      "combo": "金木金",
+      "level": "大凶"
+    },
+    {
+      "tian": 77,
+      "ren": 40,
+      "di": 34,
+      "combo": "金水火",
+      "level": "凶"
+    },
+    {
+      "tian": 36,
+      "ren": 52,
+      "di": 55,
+      "combo": "土木土",
+      "level": "凶"
+    },
+    {
+      "tian": 47,
+      "ren": 70,
+      "di": 16,
+      "combo": "金水土",
+      "level": "吉"
+    },
+    {
+      "tian": 57,
+      "ren": 88,
+      "di": 57,
+      "combo": "金金金",
+      "level": "吉"
+    },
+    {
+      "tian": 78,
+      "ren": 48,
+      "di": 14,
+      "combo": "金金火",
+      "level": "凶"
+    },
+    {
+      "tian": 15,
+      "ren": 2,
+      "di": 40,
+      "combo": "土木水",
+      "level": "凶"
+    },
+    {
+      "tian": 5,
+      "ren": 32,
+      "di": 21,
+      "combo": "土木木",
+      "level": "吉"
+    },
+    {
+      "tian": 23,
+      "ren": 22,
+      "di": 33,
+      "combo": "火木火",
+      "level": "大吉"
+    },
+    {
+      "tian": 24,
+      "ren": 44,
+      "di": 63,
+      "combo": "火火火",
+      "level": "吉"
+    },
+    {
+      "tian": 74,
+      "ren": 13,
+      "di": 10,
+      "combo": "火火水",
+      "level": "大凶"
+    },
+    {
+      "tian": 47,
+      "ren": 60,
+      "di": 28,
+      "combo": "金水金",
+      "level": "大吉"
+    },
+    {
+      "tian": 81,
+      "ren": 29,
+      "di": 59,
+      "combo": "木水水",
+      "level": "大吉"
+    },
+    {
+      "tian": 15,
+      "ren": 77,
+      "di": 34,
+      "combo": "土金火",
+      "level": "凶"
+    },
+    {
+      "tian": 87,
+      "ren": 86,
+      "di": 54,
+      "combo": "金土火",
+      "level": "大吉"
+    },
+    {
+      "tian": 16,
+      "ren": 21,
+      "di": 34,
+      "combo": "土木火",
+      "level": "吉"
+    },
+    {
+      "tian": 59,
+      "ren": 48,
+      "di": 50,
+      "combo": "水金水",
+      "level": "大吉"
+    },
+    {
+      "tian": 35,
+      "ren": 1,
+      "di": 75,
+      "combo": "土木土",
+      "level": "凶"
+    },
+    {
+      "tian": 4,
+      "ren": 20,
+      "di": 78,
+      "combo": "火水金",
+      "level": "大凶"
+    },
+    {
+      "tian": 54,
+      "ren": 70,
+      "di": 70,
+      "combo": "火水水",
+      "level": "大凶"
+    },
+    {
+      "tian": 32,
+      "ren": 81,
+      "di": 54,
+      "combo": "木木火",
+      "level": "大吉"
+    },
+    {
+      "tian": 2,
+      "ren": 1,
+      "di": 15,
+      "combo": "木木土",
+      "level": "大吉"
+    },
+    {
+      "tian": 49,
+      "ren": 67,
+      "di": 38,
+      "combo": "水金金",
+      "level": "吉"
+    },
+    {
+      "tian": 5,
+      "ren": 10,
+      "di": 29,
+      "combo": "土水水",
+      "level": "大凶"
+    },
+    {
+      "tian": 30,
+      "ren": 6,
+      "di": 31,
+      "combo": "水土木",
+      "level": "大凶"
+    },
+    {
+      "tian": 62,
+      "ren": 27,
+      "di": 21,
+      "combo": "木金木",
+      "level": "大凶"
+    },
+    {
+      "tian": 7,
+      "ren": 60,
+      "di": 87,
+      "combo": "金水金",
+      "level": "大吉"
+    },
+    {
+      "tian": 38,
+      "ren": 37,
+      "di": 52,
+      "combo": "金金木",
+      "level": "大凶"
+    },
+    {
+      "tian": 85,
+      "ren": 19,
+      "di": 26,
+      "combo": "土水土",
+      "level": "大凶"
+    },
+    {
+      "tian": 23,
+      "ren": 44,
+      "di": 66,
+      "combo": "火火土",
+      "level": "大吉"
+    },
+    {
+      "tian": 68,
+      "ren": 73,
+      "di": 8,
+      "combo": "金火金",
+      "level": "大凶"
+    },
+    {
+      "tian": 73,
+      "ren": 48,
+      "di": 79,
+      "combo": "火金水",
+      "level": "大凶"
+    },
+    {
+      "tian": 39,
+      "ren": 50,
+      "di": 24,
+      "combo": "水水火",
+      "level": "大凶"
+    },
+    {
+      "tian": 79,
+      "ren": 75,
+      "di": 58,
+      "combo": "水土金",
+      "level": "吉"
+    },
+    {
+      "tian": 88,
+      "ren": 32,
+      "di": 43,
+      "combo": "金木火",
+      "level": "凶"
+    },
+    {
+      "tian": 6,
+      "ren": 83,
+      "di": 81,
+      "combo": "土火木",
+      "level": "大吉"
+    },
+    {
+      "tian": 47,
+      "ren": 90,
+      "di": 83,
+      "combo": "金水火",
+      "level": "凶"
+    },
+    {
+      "tian": 21,
+      "ren": 2,
+      "di": 21,
+      "combo": "木木木",
+      "level": "大吉"
+    },
+    {
+      "tian": 20,
+      "ren": 36,
+      "di": 45,
+      "combo": "水土土",
+      "level": "吉"
+    },
+    {
+      "tian": 45,
+      "ren": 65,
+      "di": 85,
+      "combo": "土土土",
+      "level": "大吉"
+    },
+    {
+      "tian": 17,
+      "ren": 45,
+      "di": 12,
+      "combo": "金土木",
+      "level": "吉"
+    },
+    {
+      "tian": 61,
+      "ren": 89,
+      "di": 36,
+      "combo": "木水土",
+      "level": "凶"
+    },
+    {
+      "tian": 18,
+      "ren": 6,
+      "di": 80,
+      "combo": "金土水",
+      "level": "半吉"
+    },
+    {
+      "tian": 5,
+      "ren": 65,
+      "di": 88,
+      "combo": "土土金",
+      "level": "大吉"
+    },
+    {
+      "tian": 71,
+      "ren": 45,
+      "di": 28,
+      "combo": "木土金",
+      "level": "半吉"
+    },
+    {
+      "tian": 43,
+      "ren": 37,
+      "di": 45,
+      "combo": "火金土",
+      "level": "半吉"
+    },
+    {
+      "tian": 52,
+      "ren": 81,
+      "di": 70,
+      "combo": "木木水",
+      "level": "半吉"
+    },
+    {
+      "tian": 81,
+      "ren": 36,
+      "di": 42,
+      "combo": "木土木",
+      "level": "大凶"
+    },
+    {
+      "tian": 57,
+      "ren": 63,
+      "di": 55,
+      "combo": "金火土",
+      "level": "半吉"
+    },
+    {
+      "tian": 68,
+      "ren": 9,
+      "di": 4,
+      "combo": "金水火",
+      "level": "凶"
+    },
+    {
+      "tian": 75,
+      "ren": 53,
+      "di": 25,
+      "combo": "土火土",
+      "level": "大吉"
+    },
+    {
+      "tian": 6,
+      "ren": 12,
+      "di": 1,
+      "combo": "土木木",
+      "level": "吉"
+    },
+    {
+      "tian": 80,
+      "ren": 33,
+      "di": 11,
+      "combo": "水火木",
+      "level": "吉"
+    },
+    {
+      "tian": 64,
+      "ren": 43,
+      "di": 8,
+      "combo": "火火金",
+      "level": "大凶"
+    },
+    {
+      "tian": 58,
+      "ren": 15,
+      "di": 19,
+      "combo": "金土水",
+      "level": "半吉"
+    },
+    {
+      "tian": 59,
+      "ren": 46,
+      "di": 78,
+      "combo": "水土金",
+      "level": "吉"
+    },
+    {
+      "tian": 45,
+      "ren": 8,
+      "di": 22,
+      "combo": "土金木",
+      "level": "凶"
+    },
+    {
+      "tian": 30,
+      "ren": 50,
+      "di": 88,
+      "combo": "水水金",
+      "level": "大吉"
+    },
+    {
+      "tian": 3,
+      "ren": 77,
+      "di": 25,
+      "combo": "火金土",
+      "level": "半吉"
+    },
+    {
+      "tian": 12,
+      "ren": 68,
+      "di": 65,
+      "combo": "木金土",
+      "level": "凶"
+    },
+    {
+      "tian": 38,
+      "ren": 82,
+      "di": 15,
+      "combo": "金木土",
+      "level": "凶"
+    },
+    {
+      "tian": 25,
+      "ren": 2,
+      "di": 86,
+      "combo": "土木土",
+      "level": "凶"
+    },
+    {
+      "tian": 14,
+      "ren": 65,
+      "di": 27,
+      "combo": "火土金",
+      "level": "大吉"
+    },
+    {
+      "tian": 34,
+      "ren": 79,
+      "di": 12,
+      "combo": "火水木",
+      "level": "凶"
+    },
+    {
+      "tian": 79,
+      "ren": 81,
+      "di": 61,
+      "combo": "水木木",
+      "level": "大吉"
+    },
+    {
+      "tian": 37,
+      "ren": 55,
+      "di": 55,
+      "combo": "金土土",
+      "level": "大吉"
+    },
+    {
+      "tian": 41,
+      "ren": 89,
+      "di": 77,
+      "combo": "木水金",
+      "level": "大吉"
+    },
+    {
+      "tian": 26,
+      "ren": 83,
+      "di": 58,
+      "combo": "土火金",
+      "level": "半吉"
+    },
+    {
+      "tian": 39,
+      "ren": 61,
+      "di": 51,
+      "combo": "水木木",
+      "level": "大吉"
+    },
+    {
+      "tian": 42,
+      "ren": 21,
+      "di": 2,
+      "combo": "木木木",
+      "level": "大吉"
+    },
+    {
+      "tian": 27,
+      "ren": 37,
+      "di": 70,
+      "combo": "金金水",
+      "level": "吉"
+    },
+    {
+      "tian": 81,
+      "ren": 68,
+      "di": 48,
+      "combo": "木金金",
+      "level": "大凶"
+    },
+    {
+      "tian": 52,
+      "ren": 61,
+      "di": 26,
+      "combo": "木木土",
+      "level": "大吉"
+    },
+    {
+      "tian": 88,
+      "ren": 80,
+      "di": 26,
+      "combo": "金水土",
+      "level": "吉"
+    },
+    {
+      "tian": 1,
+      "ren": 25,
+      "di": 55,
+      "combo": "木土土",
+      "level": "吉"
+    },
+    {
+      "tian": 27,
+      "ren": 42,
+      "di": 87,
+      "combo": "金木金",
+      "level": "大凶"
+    },
+    {
+      "tian": 14,
+      "ren": 32,
+      "di": 25,
+      "combo": "火木土",
+      "level": "大吉"
+    },
+    {
+      "tian": 69,
+      "ren": 45,
+      "di": 2,
+      "combo": "水土木",
+      "level": "大凶"
+    },
+    {
+      "tian": 7,
+      "ren": 43,
+      "di": 41,
+      "combo": "金火木",
+      "level": "凶"
+    },
+    {
+      "tian": 14,
+      "ren": 62,
+      "di": 41,
+      "combo": "火木木",
+      "level": "大吉"
+    },
+    {
+      "tian": 22,
+      "ren": 67,
+      "di": 38,
+      "combo": "木金金",
+      "level": "大凶"
+    },
+    {
+      "tian": 33,
+      "ren": 31,
+      "di": 40,
+      "combo": "火木水",
+      "level": "吉"
+    },
+    {
+      "tian": 72,
+      "ren": 73,
+      "di": 60,
+      "combo": "木火水",
+      "level": "大凶"
+    },
+    {
+      "tian": 86,
+      "ren": 38,
+      "di": 15,
+      "combo": "土金土",
+      "level": "大吉"
+    },
+    {
+      "tian": 5,
+      "ren": 31,
+      "di": 49,
+      "combo": "土木水",
+      "level": "凶"
+    },
+    {
+      "tian": 40,
+      "ren": 38,
+      "di": 49,
+      "combo": "水金水",
+      "level": "大吉"
+    },
+    {
+      "tian": 50,
+      "ren": 44,
+      "di": 3,
+      "combo": "水火火",
+      "level": "大凶"
+    },
+    {
+      "tian": 10,
+      "ren": 62,
+      "di": 18,
+      "combo": "水木金",
+      "level": "凶"
+    },
+    {
+      "tian": 46,
+      "ren": 73,
+      "di": 46,
+      "combo": "土火土",
+      "level": "大吉"
+    },
+    {
+      "tian": 21,
+      "ren": 44,
+      "di": 25,
+      "combo": "木火土",
+      "level": "大吉"
+    },
+    {
+      "tian": 46,
+      "ren": 89,
+      "di": 11,
+      "combo": "土水木",
+      "level": "凶"
+    },
+    {
+      "tian": 13,
+      "ren": 12,
+      "di": 77,
+      "combo": "火木金",
+      "level": "凶"
+    },
+    {
+      "tian": 48,
+      "ren": 40,
+      "di": 16,
+      "combo": "金水土",
+      "level": "吉"
+    },
+    {
+      "tian": 40,
+      "ren": 36,
+      "di": 72,
+      "combo": "水土木",
+      "level": "大凶"
+    },
+    {
+      "tian": 10,
+      "ren": 53,
+      "di": 61,
+      "combo": "水火木",
+      "level": "吉"
+    },
+    {
+      "tian": 37,
+      "ren": 51,
+      "di": 68,
+      "combo": "金木金",
+      "level": "大凶"
+    },
+    {
+      "tian": 9,
+      "ren": 16,
+      "di": 47,
+      "combo": "水土金",
+      "level": "吉"
+    },
+    {
+      "tian": 43,
+      "ren": 30,
+      "di": 19,
+      "combo": "火水水",
+      "level": "大凶"
+    },
+    {
+      "tian": 20,
+      "ren": 9,
+      "di": 18,
+      "combo": "水水金",
+      "level": "大吉"
+    },
+    {
+      "tian": 45,
+      "ren": 18,
+      "di": 60,
+      "combo": "土金水",
+      "level": "大吉"
+    },
+    {
+      "tian": 82,
+      "ren": 14,
+      "di": 29,
+      "combo": "木火水",
+      "level": "大凶"
+    },
+    {
+      "tian": 16,
+      "ren": 55,
+      "di": 6,
+      "combo": "土土土",
+      "level": "大吉"
+    },
+    {
+      "tian": 86,
+      "ren": 57,
+      "di": 85,
+      "combo": "土金土",
+      "level": "大吉"
+    },
+    {
+      "tian": 86,
+      "ren": 28,
+      "di": 61,
+      "combo": "土金木",
+      "level": "凶"
+    },
+    {
+      "tian": 1,
+      "ren": 16,
+      "di": 33,
+      "combo": "木土火",
+      "level": "吉"
+    },
+    {
+      "tian": 12,
+      "ren": 68,
+      "di": 62,
+      "combo": "木金木",
+      "level": "大凶"
+    },
+    {
+      "tian": 44,
+      "ren": 90,
+      "di": 7,
+      "combo": "火水金",
+      "level": "大凶"
+    },
+    {
+      "tian": 2,
+      "ren": 4,
+      "di": 43,
+      "combo": "木火火",
+      "level": "吉"
+    },
+    {
+      "tian": 33,
+      "ren": 16,
+      "di": 78,
+      "combo": "火土金",
+      "level": "大吉"
+    },
+    {
+      "tian": 58,
+      "ren": 18,
+      "di": 75,
+      "combo": "金金土",
+      "level": "大吉"
+    },
+    {
+      "tian": 17,
+      "ren": 63,
+      "di": 48,
+      "combo": "金火金",
+      "level": "大凶"
+    },
+    {
+      "tian": 70,
+      "ren": 82,
+      "di": 76,
+      "combo": "水木土",
+      "level": "大吉"
+    },
+    {
+      "tian": 3,
+      "ren": 32,
+      "di": 28,
+      "combo": "火木金",
+      "level": "凶"
+    },
+    {
+      "tian": 51,
+      "ren": 26,
+      "di": 19,
+      "combo": "木土水",
+      "level": "大凶"
+    },
+    {
+      "tian": 29,
+      "ren": 41,
+      "di": 25,
+      "combo": "水木土",
+      "level": "大吉"
+    },
+    {
+      "tian": 6,
+      "ren": 66,
+      "di": 30,
+      "combo": "土土水",
+      "level": "凶"
+    },
+    {
+      "tian": 70,
+      "ren": 19,
+      "di": 12,
+      "combo": "水水木",
+      "level": "大吉"
+    },
+    {
+      "tian": 19,
+      "ren": 2,
+      "di": 44,
+      "combo": "水木火",
+      "level": "大吉"
+    },
+    {
+      "tian": 85,
+      "ren": 8,
+      "di": 17,
+      "combo": "土金金",
+      "level": "大吉"
+    },
+    {
+      "tian": 56,
+      "ren": 69,
+      "di": 57,
+      "combo": "土水金",
+      "level": "半吉"
+    },
+    {
+      "tian": 45,
+      "ren": 87,
+      "di": 88,
+      "combo": "土金金",
+      "level": "大吉"
+    },
+    {
+      "tian": 65,
+      "ren": 37,
+      "di": 46,
+      "combo": "土金土",
+      "level": "大吉"
+    },
+    {
+      "tian": 46,
+      "ren": 31,
+      "di": 10,
+      "combo": "土木水",
+      "level": "凶"
+    },
+    {
+      "tian": 22,
+      "ren": 46,
+      "di": 46,
+      "combo": "木土土",
+      "level": "吉"
+    },
+    {
+      "tian": 28,
+      "ren": 33,
+      "di": 74,
+      "combo": "金火火",
+      "level": "半吉"
+    },
+    {
+      "tian": 88,
+      "ren": 82,
+      "di": 57,
+      "combo": "金木金",
+      "level": "大凶"
+    },
+    {
+      "tian": 65,
+      "ren": 69,
+      "di": 59,
+      "combo": "土水水",
+      "level": "大凶"
+    },
+    {
+      "tian": 70,
+      "ren": 34,
+      "di": 43,
+      "combo": "水火火",
+      "level": "大凶"
+    },
+    {
+      "tian": 84,
+      "ren": 66,
+      "di": 16,
+      "combo": "火土土",
+      "level": "大吉"
+    },
+    {
+      "tian": 22,
+      "ren": 37,
+      "di": 52,
+      "combo": "木金木",
+      "level": "大凶"
+    },
+    {
+      "tian": 69,
+      "ren": 38,
+      "di": 19,
+      "combo": "水金水",
+      "level": "大吉"
+    },
+    {
+      "tian": 47,
+      "ren": 4,
+      "di": 74,
+      "combo": "金火火",
+      "level": "半吉"
+    },
+    {
+      "tian": 63,
+      "ren": 7,
+      "di": 46,
+      "combo": "火金土",
+      "level": "半吉"
+    },
+    {
+      "tian": 28,
+      "ren": 8,
+      "di": 61,
+      "combo": "金金木",
+      "level": "大凶"
+    },
+    {
+      "tian": 46,
+      "ren": 34,
+      "di": 56,
+      "combo": "土火土",
+      "level": "大吉"
+    },
+    {
+      "tian": 87,
+      "ren": 32,
+      "di": 67,
+      "combo": "金木金",
+      "level": "大凶"
+    },
+    {
+      "tian": 38,
+      "ren": 25,
+      "di": 87,
+      "combo": "金土金",
+      "level": "大吉"
+    }
+  ]
+}

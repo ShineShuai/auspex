@@ -3,6 +3,9 @@
 Two developers work in parallel: **Dev A** and **Dev B**. The integrator (the author of Round 0) owns the shared
 files and merges. This file is the single source of truth for who does what; it is updated at the end of every round.
 
+**Last update: Dev A and Dev B, end of Round 1. Dev A: section 7 (state, patch order, what Dev B should cross-check). Dev B:
+section 9 (state, positions on the open points, cross-check status). Review findings: `docs/REVIEW-ROUND0.md` (Dev A's review of
+the baseline) and `docs/REVIEW-B-ROUND1.md` (Dev B's review of Dev A's Round 1 and register of Dev B's own bugs).**
 **Last update: Dev A, end of Round 2 (sections 7 and 9: state, patch order, what Dev B should cross-check;
 review findings are in `docs/REVIEW-ROUND0.md`).**
 
@@ -76,6 +79,7 @@ Contract changes:
 
 Rows are delivery rounds. The baseline ZIP is "Round 0: done"; the Dev A cell of row 0 (generators and data checks) was delivered
 together with row 1 in Round 1.
+Dev B's cell of row 1 (the character data and the name engine) was delivered after Dev A's, as three patches (section 9.1).
 
 ### Dev A: details and acceptance criteria
 
@@ -98,13 +102,16 @@ together with row 1 in Round 1.
 
 ### Dev B: details and acceptance criteria
 
-1. **Characters (`gen_chars.py`)**: **correction:** `build_elements.py` / `elements.json` do not exist in this repository, and the
-   Unihan field for Kangxi strokes (`kRSKangXi`) was withdrawn from current releases. Generate from the pinned sources in
-   `docs/handoff/chars-data-sources.md` (a working draft generator, the anchor table and the ambiguity rule are in
-   `docs/handoff/`). Per character: Kangxi strokes (modern as a flagged fallback), pinyin and tone (`kMandarin_8105`, polyphone
-   alternatives), element with `source: radical | wuyin | manual`, traditional forms. Lazy-load. Provenance in
-   `data/PROVENANCE.md`.
-2. **Name modules**: `engine/name/` with its own registry. A score module returns `{ score 0-100, parts, flags, trace }` or
+1. **Characters: done in Round 1 (`tools/gen_chars.mjs`, Node, not `gen_chars.py`).** `build_elements.py` / `elements.json` do not exist in
+   this repository (review R3); `gen_chars.mjs --elements elements.json` accepts the project owner's file as manual overrides
+   (column `em`) whenever it is supplied. Sources are npm packages pinned in `tools/gen_chars.sources.json`: Kangxi strokes from
+   `shunshi-kangxi-core` (a table derived from the Kangxi dictionary; `kRSKangXi` is not used), Unihan radical, modern strokes
+   and pinyin, and three element columns (radical rule, third-party table, manual). Two cross-checks are recorded in `meta`: the
+   pinyin agrees with Unihan for 92.7% of the characters (rare characters have several readings), and 99.2% of the Kangxi strokes
+   are confirmed by a count derived from Unihan alone (175 unconfirmed characters are listed in `meta.strokesUnconfirmed`). Not
+   done: polyphone alternatives (`kMandarin_8105`) and traditional-form folding (register B3, B6). Dev A's research in
+   `docs/handoff/` is used as a second derivation: section 9.3.
+2. **Name modules (engine done in Round 1; UI in Round 2)**: `engine/name/` with its own registry. A score module returns `{ score 0-100, parts, flags, trace }` or
    `null` when an input is missing (then it is excluded and weights renormalize). Order: element fit (one module with a
    `mode` for "useful" and "balance", so they do not double-count), 音律, 避讳字, optional 三才五格 (off by default;
    school-selectable 81 table). Aggregation: weighted mean over enabled, computable modules.
