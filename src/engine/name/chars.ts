@@ -10,6 +10,9 @@ export interface CharDoc {
   er: number[];
   et: number[];
   em?: Record<string, number>;
+  /** GB 2312 level 1 (3755 most common) and level 2 (3008) characters, as strings. */
+  g1?: string;
+  g2?: string;
 }
 
 export interface CharRecord {
@@ -42,6 +45,10 @@ export interface ElementInfo {
 
 export interface CharTable {
   size: number;
+  /** 1 or 2: the GB 2312 level of a character (1 = most common); 0 = not in GB 2312. */
+  commonLevel(ch: string): 0 | 1 | 2;
+  /** The characters of a GB 2312 level that are in the table. */
+  common(level: 1 | 2): readonly string[];
   get(ch: string): CharRecord | null;
   element(ch: string, scheme: ElementScheme): ElementInfo;
 }
@@ -58,6 +65,11 @@ export function createCharTable(doc: CharDoc): CharTable {
   chars.forEach((ch, i) => {
     index.set(ch, i);
   });
+  const level = new Map<string, 1 | 2>();
+  const g1 = Array.from(doc.g1 ?? '');
+  const g2 = Array.from(doc.g2 ?? '');
+  for (const ch of g1) level.set(ch, 1);
+  for (const ch of g2) level.set(ch, 2);
   const get = (ch: string): CharRecord | null => {
     const i = index.get(ch);
     if (i === undefined) return null;
@@ -75,6 +87,8 @@ export function createCharTable(doc: CharDoc): CharTable {
   return {
     size: chars.length,
     get,
+    commonLevel: (ch) => level.get(ch) ?? 0,
+    common: (lv) => (lv === 1 ? g1 : g2),
     element(ch, scheme) {
       const r = get(ch);
       if (!r) return { element: null, source: null, contested: false };
@@ -95,8 +109,36 @@ export function createCharTable(doc: CharDoc): CharTable {
   };
 }
 
-/** Loads data/chars.json on demand (a separate chunk in the app). */
-export async function loadCharTable(): Promise<CharTable> {
-  const { default: doc } = await import('../../../data/chars.json');
-  return createCharTable(doc as CharDoc);
+export interface LoadedChars {
+  /** The raw document (kept so a worker can be handed a copy instead of fetching its own). */
+  doc: CharDoc;
+  table: CharTable;
 }
+
+/**
+ * A loader with a cache: the document is parsed once, a failed load is forgotten so that a retry
+ * can succeed (a lazy chunk can fail after a redeploy or on a bad network).
+ */
+export function createCharLoader(importDoc: () => Promise<CharDoc>) {
+  let cached: Promise<LoadedChars> | null = null;
+  return {
+    load(): Promise<LoadedChars> {
+      if (!cached) {
+        cached = importDoc().then((doc) => ({ doc, table: createCharTable(doc) }));
+        cached.catch(() => {
+          cached = null;
+        });
+      }
+      return cached;
+    },
+  };
+}
+
+/** The app's loader: data/chars.json as a separate chunk, loaded on first use. */
+export const charLoader = createCharLoader(async () => {
+  const { default: doc } = await import('../../../data/chars.json');
+  return doc as unknown as CharDoc;
+});
+
+export const loadChars = (): Promise<LoadedChars> => charLoader.load();
+export const loadCharTable = async (): Promise<CharTable> => (await loadChars()).table;

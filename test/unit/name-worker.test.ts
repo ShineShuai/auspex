@@ -1,0 +1,60 @@
+// The worker's message handling, run without a real Worker: `self` is stubbed before the module loads.
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import chars from '../../data/chars.json';
+import { type CharDoc, DEFAULT_NAME_SELECTION, DEFAULT_SUGGEST } from '../../src/engine/name';
+import type { WorkerRequest, WorkerResponse } from '../../src/worker/protocol';
+
+const posted: WorkerResponse[] = [];
+const stub = {
+  postMessage: (m: WorkerResponse) => void posted.push(m),
+  onmessage: null as null | ((e: { data: WorkerRequest }) => void),
+};
+const send = (data: WorkerRequest) => stub.onmessage?.({ data });
+const request = (surname: string, id = 1): WorkerRequest => ({
+  type: 'suggest',
+  id,
+  req: {
+    surname,
+    chart: { useful: [1, 2], avoid: [4], needs: [1], weighted: [3, 1, 2, 2, 2] },
+    avoid: [],
+    selection: DEFAULT_NAME_SELECTION,
+    options: { ...DEFAULT_SUGGEST, poolSize: 30, count: 3 },
+  },
+});
+
+beforeAll(async () => {
+  vi.stubGlobal('self', stub);
+  await import('../../src/worker/suggest.worker');
+});
+
+describe('suggest worker protocol', () => {
+  it('reports an error for a request that arrives before the table', () => {
+    send(request('李', 7));
+    expect(posted.at(-1)).toEqual({
+      type: 'error',
+      id: 7,
+      message: 'character table not initialised',
+    });
+  });
+
+  it('acknowledges the table, then answers a request with the best names and the time taken', () => {
+    send({ type: 'init', doc: chars as unknown as CharDoc });
+    expect(posted.at(-1)).toEqual({ type: 'ready' });
+    send(request('李', 8));
+    const reply = posted.at(-1);
+    expect(reply?.type).toBe('result');
+    if (reply?.type !== 'result') return;
+    expect(reply.id).toBe(8);
+    expect(reply.result.candidates).toHaveLength(3);
+    expect(reply.result.pool).toBe(30);
+    expect(reply.ms).toBeGreaterThanOrEqual(0);
+  });
+
+  it('answers an unusable surname with an empty result, not an error', () => {
+    send(request('', 9));
+    const reply = posted.at(-1);
+    expect(reply).toMatchObject({ type: 'result', id: 9 });
+    if (reply?.type === 'result')
+      expect(reply.result).toEqual({ candidates: [], pool: 0, evaluated: 0 });
+  });
+});

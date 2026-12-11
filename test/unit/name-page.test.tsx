@@ -1,0 +1,217 @@
+// @vitest-environment jsdom
+import { render } from 'preact';
+import { act } from 'preact/test-utils';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { DEFAULT_SELECTION } from '../../src/engine/modules';
+import { DEFAULT_NAME_SELECTION, DEFAULT_SUGGEST, nameRegistry } from '../../src/engine/name';
+import { DEFAULT_RULES } from '../../src/engine/profile';
+import { encodeShared } from '../../src/engine/share';
+import { en, zh } from '../../src/i18n/messages';
+import { birth, DEFAULT_BIRTH, modules, rules, updateBirth } from '../../src/ui/chartState';
+import { optionKey, paramKey } from '../../src/ui/components/NameLabels';
+import {
+  avoidText,
+  ensureTable,
+  nameInput,
+  nameSelection,
+  suggestOptions,
+  suggestView,
+  tableState,
+} from '../../src/ui/nameState';
+import { NamePage } from '../../src/ui/pages/NamePage';
+import { collectShared, loadFromHash } from '../../src/ui/shareHooks';
+import { lang } from '../../src/ui/state';
+
+const sleep = (ms: number) => act(() => new Promise<void>((r) => setTimeout(r, ms)));
+async function waitUntil(cond: () => boolean): Promise<void> {
+  for (let i = 0; i < 200 && !cond(); i++) await sleep(20);
+  expect(cond()).toBe(true);
+}
+const click = (el: Element | null) => act(() => (el as HTMLElement).click());
+const setValue = (el: Element | null, value: string) =>
+  act(() => {
+    (el as HTMLInputElement).value = value;
+    el?.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+/** The checkbox that switches a whole module on or off (not one of its parameters): 0 fit, 1 sound, 2 avoid-list, 3 wuge. */
+const moduleToggle = (root: ParentNode, i: number) =>
+  root.querySelectorAll('.module > label:first-child input')[i] ?? null;
+const byText = (root: ParentNode, selector: string, text: string) =>
+  Array.from(root.querySelectorAll(selector)).find((e) => e.textContent?.includes(text)) ?? null;
+
+describe('NamePage', () => {
+  let root: HTMLElement;
+
+  beforeEach(async () => {
+    document.body.replaceChildren();
+    root = document.createElement('div');
+    document.body.append(root);
+    lang.value = 'en';
+    birth.value = DEFAULT_BIRTH;
+    rules.value = DEFAULT_RULES;
+    modules.value = DEFAULT_SELECTION;
+    nameInput.value = { surname: '李', given: '沐宸' };
+    avoidText.value = '';
+    nameSelection.value = DEFAULT_NAME_SELECTION;
+    suggestOptions.value = { ...DEFAULT_SUGGEST, poolSize: 40, count: 5 };
+    suggestView.value = { status: 'idle' };
+    render(<NamePage />, root);
+    await waitUntil(() => tableState.value.status === 'ready');
+  });
+
+  it('shows the score of the default name with its three modules and three character cards', () => {
+    expect(root.querySelector('.name-total-num')?.textContent).toMatch(/^\d+\.\d$/);
+    expect(root.querySelectorAll('.name-char')).toHaveLength(3);
+    expect(root.querySelectorAll('.name-table tr')).toHaveLength(3); // element fit, sound, avoid-list
+    expect(root.textContent).toContain('Kangxi 8 strokes · modern 7'); // 沐
+    expect(root.textContent).toContain('Chart: useful');
+  });
+
+  it('rescoring follows the name; an invalid name shows the reason', async () => {
+    const before = root.querySelector('.name-total-num')?.textContent;
+    await setValue(root.querySelectorAll('.fields input')[1] ?? null, '轩');
+    expect(root.querySelectorAll('.name-char')).toHaveLength(2);
+    expect(root.querySelector('.name-total-num')?.textContent).not.toBe(before);
+    await setValue(root.querySelectorAll('.fields input')[1] ?? null, 'ab');
+    expect(root.textContent).toContain('Use Han characters only.');
+    expect(root.querySelector('.name-total-num')).toBeNull();
+  });
+
+  it('unticking a module removes it and renormalizes; a weight step changes the shares', async () => {
+    const shares = () =>
+      Array.from(root.querySelectorAll('.name-table td.muted')).map((e) => e.textContent);
+    expect(shares()).toEqual(['62% of the score', '23% of the score', '15% of the score']);
+    await click(moduleToggle(root, 1)); // sound off
+    expect(root.querySelectorAll('.name-table tr')).toHaveLength(2);
+    expect(shares()).toEqual(['80% of the score', '20% of the score']);
+    await click(root.querySelector('button[aria-label="Lower the weight"]')); // element fit 40 -> 35
+    expect(nameSelection.value.weights['element-fit']).toBe(35);
+  });
+
+  it('three talents / five grids is opt-in, shows its note and five parts', async () => {
+    expect(root.textContent).not.toContain('Kumasaki');
+    await click(moduleToggle(root, 3));
+    expect(root.textContent).toContain('Kumasaki');
+    const row = byText(root, '.name-table tr', 'Three talents');
+    expect(row?.textContent).toContain('人格');
+    expect(row?.textContent).toContain('三才');
+  });
+
+  it('a character on the avoid-list is flagged, and the total can be capped', async () => {
+    await setValue(root.querySelectorAll('.fields input')[2] ?? null, '宸');
+    expect(root.textContent).toContain('宸: on your avoid-list');
+    const free = Number(root.querySelector('.name-total-num')?.textContent);
+    expect(free).toBeGreaterThan(40);
+    const select = Array.from(root.querySelectorAll('select')).find((s) =>
+      s.textContent?.includes('Cap the total'),
+    );
+    await act(() => {
+      (select as HTMLSelectElement).value = 'cap';
+      select?.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(root.querySelector('.name-total-num')?.textContent).toBe('40.0');
+    expect(root.textContent).toContain('capped at 40');
+  });
+
+  it('flags characters outside the table and leaves out the modules that need them', async () => {
+    await setValue(root.querySelectorAll('.fields input')[1] ?? null, '龘龘');
+    expect(root.querySelectorAll('.name-char')).toHaveLength(3);
+    nameInput.value = { surname: '李', given: '𠀀' }; // a rare extension character, not in the table
+    await sleep(0);
+    expect(root.textContent).toContain('not in the character table');
+    expect(root.textContent).toContain('Left out');
+  });
+
+  it('without a chart the element module is left out, with the reason', async () => {
+    modules.value = { enabled: ['relations'], params: {} }; // no tally, fuyi or tiaohou
+    await sleep(0);
+    expect(root.textContent).toContain('No chart: the element module is skipped');
+    expect(root.textContent).toContain('needs a chart');
+    expect(root.textContent).toContain('Suggestions need a chart');
+  });
+
+  it('the receipt explains each step in the page language', async () => {
+    expect(root.querySelector('.receipt')?.textContent).toMatch(/carry the elements/);
+    lang.value = 'zh';
+    await sleep(0);
+    expect(root.querySelector('.receipt')?.textContent).toMatch(/的五行为/);
+    expect(root.textContent).toContain('姓名评分');
+    expect(root.textContent).not.toMatch(/undefined|NaN|\{\w+\}/);
+  });
+
+  it('suggests names, and "Use" puts one into the form', async () => {
+    const run = () => byText(root, 'button', 'Suggest') as HTMLButtonElement;
+    expect(run().disabled).toBe(false);
+    await click(run());
+    await waitUntil(() => suggestView.value.status === 'done');
+    const items = root.querySelectorAll('.name-suggest-list li');
+    expect(items).toHaveLength(5);
+    expect(root.textContent).toMatch(
+      /5 names from a pool of 40 characters \(1560 scored in \d+ ms\)/,
+    );
+    const given = items[0]?.querySelector('strong')?.textContent?.slice(1) ?? '';
+    await click(items[0]?.querySelector('button') ?? null);
+    expect(nameInput.value.given).toBe(given);
+    expect((root.querySelectorAll('.fields input')[1] as HTMLInputElement).value).toBe(given);
+  });
+
+  it('a failed table load shows an error and a retry that works', async () => {
+    tableState.value = { status: 'error', message: 'chunk failed to load' };
+    await sleep(0);
+    expect(root.textContent).toContain('The character table could not be loaded.');
+    expect(root.textContent).toContain('chunk failed to load');
+    await click(byText(root, 'button', 'Retry'));
+    await waitUntil(() => tableState.value.status === 'ready');
+    expect(root.querySelector('.name-total-num')).not.toBeNull();
+  });
+});
+
+describe('name state', () => {
+  it('shares the name only when the birth data is included', async () => {
+    nameInput.value = { surname: '王', given: '一' };
+    expect(collectShared({ includeBirth: false })?.name).toBeUndefined();
+    expect(collectShared({ includeBirth: true })?.name).toEqual({ surname: '王', given: '一' });
+    nameInput.value = { surname: '李', given: '' };
+    expect(collectShared({ includeBirth: true })?.name).toBeUndefined();
+  });
+
+  it('a link with a name restores it', async () => {
+    const token = await encodeShared({
+      v: 1,
+      rules: DEFAULT_RULES,
+      name: { surname: '张', given: '三' },
+    });
+    expect(await loadFromHash(`#/name?s=${token}`)).toBe(true);
+    expect(nameInput.value).toEqual({ surname: '张', given: '三' });
+  });
+
+  it('ensureTable is safe to call repeatedly', async () => {
+    ensureTable();
+    ensureTable();
+    await waitUntil(() => tableState.value.status === 'ready');
+    updateBirth({});
+    expect(tableState.value.status).toBe('ready');
+  });
+});
+
+describe('messages follow the naming convention for every name module', () => {
+  it('has a module name, every parameter and every option, in both languages', () => {
+    for (const m of nameRegistry.modules) {
+      const keys = [
+        `nameMod${m.id
+          .split('-')
+          .map((w) => w[0]?.toUpperCase() + w.slice(1))
+          .join('')}`,
+      ];
+      for (const [p, spec] of Object.entries(m.params)) {
+        keys.push(String(paramKey(m.id, p)));
+        if (spec.type === 'enum')
+          for (const o of spec.options) keys.push(String(optionKey(m.id, p, o)));
+      }
+      for (const key of keys) {
+        expect(key, `${m.id}: ${key}`).not.toBe('null');
+        expect(key in en && key in zh, `${m.id}: ${key}`).toBe(true);
+      }
+    }
+  });
+});

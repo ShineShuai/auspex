@@ -1,0 +1,50 @@
+# Dev A: design notes
+
+> Owner: Dev A. Only Dev A edits this file; reference it by ID (`docs/PROTOCOL.md`, section 7).
+> Moved here **unchanged** from `docs/NEXT.md` / `docs/DESIGN.md` / `docs/REVIEW-ROUND0.md` when documents became per developer. Where
+> the text says `docs/NEXT.md`, read `docs/PROTOCOL.md` (sections 1-6) or this file (plan and sections 7-9); `docs/handoff/` is now
+> `docs/handoff-A/`; `docs/REVIEW-ROUND0.md` is now `docs/review-A-round0.md`; the "Dev A" sections of `docs/DESIGN.md` are
+> `docs/design-A.md`. Section numbers 7-9 are kept so that references still work.
+
+## Dev A: cities, lunar calendar, luck `days` (Round 1)
+
+- **Cities** (`tools/gen_cities.py` -> `data/cities.json`, `src/data/cities.ts`, `ui/components/PlaceSearch.tsx`).
+  Source: GeoNames through PyPI `geonamescache` (geonames.org is not reachable from the sandbox). Selection: every CN, HK, MO,
+  TW city plus every other city of 100,000+ people: 7,793 rows, 399 kB raw (408 kB as a chunk), 196 kB gzipped, a lazy chunk (`import()` on
+  first search). Main bundle: +1.9 kB gzipped for the search itself, +1.2 kB for the Learn-page credits and the luck option (143.63 -> 150.69 kB
+  raw, 62.66 -> 65.72 kB gzipped in total). Format `{ meta, tz: [IANA...], rows: [[id, name, zh ("a|b"), cc,
+  lat, lon, tzIndex]] }`, sorted by population so a search that keeps file order ranks big cities first. **China rule:** every
+  CN row is `Asia/Shanghai` (GeoNames says `Asia/Urumqi`, UTC+6; birth records use Beijing time and solar time comes from
+  the true longitude). Chinese names: a name X whose X+市 also exists is the proper name (深圳, not the old districts 宝安 /
+  新安 that GeoNames also lists), otherwise the two shortest. 499 of 2,106 CN rows have no Chinese name (small counties):
+  English search still finds them. Place ids: the built-in list keeps its ids; a chosen city is `city:<geonameid>`
+  (`cityIdOf`), so `BirthInput` did not change. Search: accent-insensitive English prefix before substring, Chinese by
+  prefix before substring with a trailing 市 ignored. Checked by `test/data/cities.verify.test.ts` (shape, every zone known to
+  Intl, CN rule, standard offset within 35 degrees of the longitude for non-CN rows, a hand-written 20-city snapshot, size
+  budget) and `test/unit/place-search.test.tsx`.
+- **Lunar calendar** (`tools/gen_lunar.py` -> `data/lunar.json`, 3.4 kB; `engine/lunar/`). A month starts on the Beijing civil
+  day of the apparent new moon (Sun as in `gen_jieqi.py`, Moon from ERFA `moon98`, checked to the second against published
+  new moons); the month containing the winter solstice is month 11; with 13 months between two such months the first month
+  without a principal term (中气) is the leap month; a lunar year starts at month 1. API: `solarToLunar`, `lunarToSolar`,
+  `lunarYear`, `springFestival`, `nominalAge` (exact 虚岁: +1 at every 春节). Range: lunar years 1899-2100 (solar 1899-02-10
+  to 2101-01-28). **Verification:** all 73,414 days of 1900-2100 against lunar-typescript: identical except one lunation
+  (1906-04-23 .. 05-22: the new moon is at 23:52 local mean time / 00:06 UTC+8 and the historical almanac starts the month
+  a day later; pinned as `KNOWN_DIFFERENCES` in the test). **Beijing time before 1929:** local mean time (UTC+7:45:40) agrees
+  with the oracle far better than UTC+8 (30 differing days instead of 90, in 1 lunation instead of 3); from 1929 on all
+  dates agree. A month can hold two principal terms (4 times in 1899-2102) and the sequential numbering then differs from
+  the 中气 name in 5 months; the sequential rule is the official one and matches the oracle.
+- **Luck `days`** (`modules/luck.ts`): the traditional count by whole calendar days and 时辰 (1 day = 4 months, 1 时辰 = 10
+  days; 23:xx counts with 亥 so the index grows all day), both ends read on the clock of the birth record (offset
+  `localMs - utcMs`). Equals lunar-typescript sect 1 exactly on 1,600 random births (start age, start date, ten periods);
+  the test skips only births whose 节 lies within 15 s of a 时辰 boundary, where the 3 s table tolerance could flip a unit.
+  The default `start` is `days` since Round 2 (`docs/NEXT.md` section 9.2).
+
+## Dev A: lunar birth input, exact 虚岁, compare view (Round 2)
+
+- **Lunar input**: `BirthInput.calendar?/leap?`; `date` is a `YYYY-MM-DD` text in either calendar; `chartState.birthSolarDate()` resolves it
+  to a Gregorian date before `analyze()` (`engine/lunar/input.ts`: `lunarTextToSolarText`, `solarTextToLunarText`, verified against
+  lunar-typescript on 600 lunar dates and every day of 1990-2030 round trip). UI in `LunarDateField.tsx`; details in `docs/NEXT.md`
+  section 9.3.
+- **Luck**: default `start: 'days'`; `age: 'xu'` is exact 虚岁 through `nominalAge`.
+- **Compare view**: two sets of time rules on one birth (`ComparePage.tsx`); `chartState.analyzeWith(rules)` and `evaluateFor(a)` are the
+  shared entry points.

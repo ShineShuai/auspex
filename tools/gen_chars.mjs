@@ -7,6 +7,7 @@
  *                              third-party element table (a hybrid: radical first, then pronunciation)
  *   unicode-han-radical-stroke Unihan kRSUnicode radical and kTotalStrokes (modern strokes), Unicode 18
  *   unicode-pinyin             Unihan kMandarin, used only to cross-check the pinyin
+ *   unicode-simplified-traditional  Unihan variants, used only to cross-check the Kangxi strokes
  *   shunshi-naming-core        the 81-number and 三才 grade tables for data/numerology81.json
  *
  * Element columns (0 wood, 1 fire, 2 earth, 3 metal, 4 water, -1 unknown):
@@ -85,6 +86,7 @@ const load = (name) =>
   );
 const radicalStroke = await load('unicode-han-radical-stroke');
 const uPinyin = await load('unicode-pinyin');
+const variants = await load('unicode-simplified-traditional');
 const kc = JSON.parse(
   gunzipSync(readFileSync(join(pkgDir('shunshi-kangxi-core'), 'data', 'chars.json.gz'))).toString(
     'utf8',
@@ -137,6 +139,50 @@ for (const c of chars) {
   if (c in manual) em[c] = toIndex(manual[c]);
 }
 
+// --- cross-check of the Kangxi strokes against a count derived from Unihan alone ---
+// Kangxi strokes = strokes of the radical in its full form (氵 = 水 = 4) + the residual strokes of
+// kRSUnicode. For a simplified character the Kangxi count belongs to its traditional form, so a count
+// derived from any traditional variant also confirms it. The rest is "unconfirmed": a dictionary
+// difference (成 is 7 in the Kangxi dictionary), an estimator miss (万) or an error in the source (母).
+const radicalStrokes = [0];
+for (let n = 1; n <= 214; n++) {
+  const rc = String.fromCodePoint(0x2f00 + n - 1);
+  const full = radicalStroke.getEquivalentIdeograph(rc.codePointAt(0)) ?? rc;
+  radicalStrokes.push(radicalStroke.getTotalStrokes(full.codePointAt(0)) ?? 0);
+}
+const derivedKangxi = (c) => {
+  const rs = radicalStroke.getRadicalStroke(c.codePointAt(0));
+  return rs && rs.residualStrokes >= 0 ? radicalStrokes[rs.radical] + rs.residualStrokes : null;
+};
+let strokesCompared = 0;
+let strokesExact = 0;
+let strokesViaTraditional = 0;
+const strokesUnconfirmed = [];
+chars.forEach((c, i) => {
+  const own = derivedKangxi(c);
+  const candidates = new Set(own === null ? [] : [own]);
+  for (const v of variants.getTraditionalVariants(c.codePointAt(0))) {
+    const dv = derivedKangxi(v);
+    if (dv !== null) candidates.add(dv);
+  }
+  if (candidates.size === 0) return;
+  strokesCompared++;
+  if (own === col.k[i]) strokesExact++;
+  else if (candidates.has(col.k[i])) strokesViaTraditional++;
+  else strokesUnconfirmed.push(c);
+});
+
+// --- GB 2312-80: level 1 (3755 most common hanzi, rows 16-55) and level 2 (3008, rows 56-87), read
+// through the platform's own decoder. The suggest feature draws its candidates from these lists.
+const gb = new TextDecoder('gb2312');
+const gbLevels = { 1: [], 2: [] };
+for (let hi = 0xb0; hi <= 0xf7; hi++) {
+  for (let lo = 0xa1; lo <= 0xfe; lo++) {
+    const c = gb.decode(new Uint8Array([hi, lo]));
+    if (Array.from(c).length === 1 && set.has(c)) gbLevels[hi <= 0xd7 ? 1 : 2].push(c);
+  }
+}
+
 const doc = {
   meta: {
     generator: 'tools/gen_chars.mjs',
@@ -156,12 +202,24 @@ const doc = {
       er: 'element by radical rule (木 火 土 金 水 radicals only), -1 = none',
       et: 'element from the third-party table (radical first, then pronunciation), -1 = none',
       em: 'manual element overrides (sparse), absent unless --elements was given',
+      g1: 'GB 2312 level 1 characters (3755, the most common), a string',
+      g2: 'GB 2312 level 2 characters (3008), a string',
     },
     elements: ['wood', 'fire', 'earth', 'metal', 'water'],
     pinyinCrossCheck: { compared: pinyinCompared, agree: pinyinAgree },
+    strokeCrossCheck: {
+      compared: strokesCompared,
+      exact: strokesExact,
+      viaTraditional: strokesViaTraditional,
+      unconfirmed: strokesUnconfirmed.length,
+    },
+    strokesUnconfirmed: strokesUnconfirmed.join(''),
+    commonLevels: { g1: gbLevels[1].length, g2: gbLevels[2].length },
     manualOverrides: Object.keys(em).length,
   },
   c: chars.join(''),
+  g1: gbLevels[1].join(''),
+  g2: gbLevels[2].join(''),
   ...col,
   ...(Object.keys(em).length > 0 ? { em } : {}),
 };
@@ -217,5 +275,5 @@ console.log(
   `wrote data/numerology81.json: ${shuli.length} grades, ${Object.keys(sancai).length} 三才 combinations`,
 );
 console.log(
-  `wrote ${out}: ${chars.length} characters; pinyin agrees with Unihan for ${pinyinAgree}/${pinyinCompared}`,
+  `wrote ${out}: ${chars.length} characters; pinyin agrees with Unihan for ${pinyinAgree}/${pinyinCompared}; Kangxi strokes confirmed for ${strokesExact + strokesViaTraditional}/${strokesCompared}`,
 );
