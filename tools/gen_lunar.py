@@ -43,11 +43,21 @@ import numpy as np
 import gen_jieqi as gj
 
 warnings.filterwarnings("ignore", category=erfa.ErfaWarning)
-OUT = Path(__file__).resolve().parent.parent / "data" / "lunar.json"
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "data" / "lunar.json"
 FIRST_YEAR, LAST_YEAR = 1899, 2100
 SYNODIC = 29.530588861
 NEW_MOON_EPOCH_JD = 2451550.26  # 2000-01-06 18:14 UT, approximate
 SECONDS_BEIJING_LMT = 7 * 3600 + 45 * 60 + 40
+
+
+def oracle_version() -> str:
+    """Version of the lunar-typescript the data is verified against (from package-lock.json)."""
+    try:
+        lock = json.loads((ROOT / "package-lock.json").read_text(encoding="utf-8"))
+        return lock["packages"]["node_modules/lunar-typescript"]["version"]
+    except (OSError, KeyError, ValueError):
+        return "unknown"
 
 
 def moon_longitude_deg(jd_tt: float) -> float:
@@ -168,6 +178,11 @@ def main() -> None:
         "generator": "tools/gen_lunar.py",
         "method": "apparent new moons (ERFA moon98 + gen_jieqi Sun), civil day at UTC+8, 无中气 leap rule",
         "earlyOffset": args.early_offset,
+        "earlyOffsetRule": "months before 1929 start on the civil day at Beijing local mean time "
+        "(UTC+7:45:40); from 1929 on at UTC+8" if args.early_offset == "lmt"
+        else "UTC+8 in every year",
+        "verifiedAgainst": f"lunar-typescript {oracle_version()}: every day of 1900-2100 "
+        "(test/golden/lunar.test.ts); one known difference, the lunation of 1906-04-23",
         "fields": ["springFestivalDay (days since 1970-01-01)", "leapMonth (0 none)",
                    "lengthMask (bit i: month i has 30 days)"],
         "supportedSolar": "1899-02-10 .. 2101-01-28 (lunar years 1899-2100)",

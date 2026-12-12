@@ -13,6 +13,7 @@ import {
 } from '../engine/modules';
 import type { TimeRules } from '../engine/pillars';
 import { DEFAULT_RULES, type Profile } from '../engine/profile';
+import { parseBirth } from '../engine/share/birth';
 import { registerShareHook } from './shareHooks';
 
 export interface BirthInput {
@@ -57,13 +58,18 @@ export function birthSolarDate(b: BirthInput): string | null {
   return b.calendar === 'lunar' ? lunarTextToSolarText(b.date, b.leap === true) : b.date;
 }
 
-/** The birth analysed under any time rules (the chart uses `rules`; the compare view uses another set). */
-export function analyzeWith(r: TimeRules): Analysis {
+/** Any birth (the chart's or a relative's) analysed under any time rules. */
+export function analyzeBirth(b: BirthInput, r: TimeRules, pickIndex?: number): Analysis {
   // gender only matters to the luck module; calendar and leap are resolved into a Gregorian date here
-  const { gender: _gender, calendar: _calendar, leap: _leap, ...input } = birth.value;
-  const date = birthSolarDate(birth.value);
+  const { gender: _gender, calendar: _calendar, leap: _leap, ...input } = b;
+  const date = birthSolarDate(b);
   if (date === null) return { status: 'invalid', reason: 'date' };
-  return analyze({ ...input, date, pick: pick.value }, r);
+  return analyze({ ...input, date, pick: pickIndex }, r);
+}
+
+/** The chart's birth analysed under other time rules (the compare view uses this). */
+export function analyzeWith(r: TimeRules): Analysis {
+  return analyzeBirth(birth.value, r, pick.value);
 }
 
 export const analysis = computed<Analysis>(() => analyzeWith(rules.value));
@@ -122,25 +128,22 @@ export function updateRules(patch: Partial<TimeRules>): void {
 registerShareHook({
   collect: ({ includeBirth }) => {
     const b = birth.value;
+    const shared = {
+      date: b.date,
+      time: b.time,
+      hourKnown: b.hourKnown,
+      lon: b.lon,
+      tz: b.tz,
+      placeId: b.placeId,
+      ...(b.gender ? { gender: b.gender } : {}),
+      ...(b.calendar === 'lunar' ? { calendar: 'lunar' as const, leap: b.leap === true } : {}),
+    };
+    // A birth the link parser would refuse (a cleared longitude, a mistyped zone) is left out
+    // instead of producing a link that cannot be opened.
     return {
       rules: rules.value,
       modules: modules.value,
-      ...(includeBirth
-        ? {
-            birth: {
-              date: b.date,
-              time: b.time,
-              hourKnown: b.hourKnown,
-              lon: b.lon,
-              tz: b.tz,
-              placeId: b.placeId,
-              ...(b.gender ? { gender: b.gender } : {}),
-              ...(b.calendar === 'lunar'
-                ? { calendar: 'lunar' as const, leap: b.leap === true }
-                : {}),
-            },
-          }
-        : {}),
+      ...(includeBirth && parseBirth(shared) ? { birth: shared } : {}),
     };
   },
   apply: (state) => {

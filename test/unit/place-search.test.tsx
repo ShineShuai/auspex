@@ -2,12 +2,18 @@
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { cityIdOf, loadCities, normalize, searchCities } from '../../src/data/cities';
+import {
+  cityIdOf,
+  loadCities,
+  normalize,
+  searchCities,
+  setCityImporter,
+} from '../../src/data/cities';
 import { DEFAULT_RULES } from '../../src/engine/profile';
 import { encodeShared } from '../../src/engine/share';
 import { birth, DEFAULT_BIRTH, loadFromHash, rules } from '../../src/ui/chartState';
 import { InputPanel } from '../../src/ui/components/InputPanel';
-import { cityIndex } from '../../src/ui/components/PlaceSearch';
+import { cityIndex, cityLoad } from '../../src/ui/components/PlaceSearch';
 import { LearnPage } from '../../src/ui/pages/LearnPage';
 import { lang } from '../../src/ui/state';
 
@@ -153,5 +159,103 @@ describe('Learn page credits', () => {
     lang.value = 'zh';
     render(<LearnPage />, root);
     expect(root.textContent).toContain('数据来源与致谢');
+  });
+});
+
+describe('when the city list cannot be loaded (a dropped connection, or a chunk that no longer exists)', () => {
+  let root: HTMLElement;
+  let calls = 0;
+  let broken = true; // while true the import fails; flip it to simulate the network coming back
+  const flaky = () => {
+    calls++;
+    return broken
+      ? Promise.reject(new Error('Failed to fetch dynamically imported module'))
+      : import('../../data/cities.json');
+  };
+
+  beforeEach(() => {
+    document.body.replaceChildren();
+    root = document.createElement('div');
+    document.body.append(root);
+    lang.value = 'en';
+    birth.value = DEFAULT_BIRTH;
+    calls = 0;
+    broken = true;
+    cityIndex.value = null;
+    cityLoad.value = 'idle';
+    setCityImporter(flaky);
+  });
+
+  const type = async (text: string) => {
+    const input = root.querySelector('.city-search input');
+    if (!(input instanceof HTMLInputElement)) throw new Error('no search input');
+    await act(() => {
+      input.value = text;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await sleep(30);
+  };
+
+  it('data layer: a failed import is forgotten, so the next call can succeed', async () => {
+    await expect(loadCities()).rejects.toThrow('Failed to fetch');
+    broken = false; // same importer, no reset: the cache itself must not keep the failure
+    const idx = await loadCities();
+    expect(idx.cities.length).toBeGreaterThan(5000);
+    expect(calls).toBe(2);
+  });
+
+  it('shows the failure and a retry button, keeps the manual longitude and zone usable', async () => {
+    render(<InputPanel />, root);
+    await type('frank');
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('could not be loaded');
+    expect(root.textContent).not.toContain('No city found');
+    expect(root.querySelector('input[type="number"]')).not.toBeNull();
+    expect(root.querySelector('input[type="text"]')).not.toBeNull();
+    expect(cityLoad.value).toBe('failed');
+  });
+
+  it('retry loads the list again and shows the results', async () => {
+    render(<InputPanel />, root);
+    await type('frank');
+    broken = false;
+    const retry = root.querySelector('[role="alert"] button');
+    expect(retry).not.toBeNull();
+    await act(() => {
+      if (retry instanceof HTMLElement) retry.click();
+    });
+    await sleep(60);
+    expect(root.querySelector('[role="alert"]')).toBeNull();
+    expect(root.querySelector('.city-results button')?.textContent).toContain('Frankfurt am Main');
+  });
+
+  it('a city named by a link does not trigger a load on every render (no retry storm)', async () => {
+    birth.value = { ...DEFAULT_BIRTH, placeId: 'city:1815286' };
+    render(<InputPanel />, root);
+    await sleep(30);
+    for (let i = 0; i < 4; i++) {
+      await act(() => {
+        birth.value = { ...birth.value, time: `0${i}:00` };
+      });
+    }
+    expect(calls).toBe(1);
+    expect(root.textContent).toContain('City #1815286'); // the fallback label, no crash
+  });
+
+  it('focusing the search box starts loading before the first keystroke', async () => {
+    broken = false;
+    render(<InputPanel />, root);
+    const input = root.querySelector('.city-search input');
+    await act(() => {
+      if (input instanceof HTMLElement) input.dispatchEvent(new FocusEvent('focus'));
+    });
+    await sleep(60);
+    expect(cityIndex.value).not.toBeNull();
+  });
+
+  it('the Chinese interface says it too', async () => {
+    lang.value = 'zh';
+    render(<InputPanel />, root);
+    await type('成都');
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('城市列表加载失败');
   });
 });

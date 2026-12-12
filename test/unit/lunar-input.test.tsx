@@ -158,4 +158,16 @@ describe('lunar birth input', () => {
     expect(birth.value).toMatchObject({ calendar: 'lunar', leap: true, date: '2023-02-01' });
     expect(analysis.value.status).toBe('ok');
   });
+
+  it('a birth the link parser would refuse is left out of the link instead of breaking it', async () => {
+    birth.value = { ...DEFAULT_BIRTH, lon: Number.NaN }; // the longitude field was cleared
+    expect(collectShared({ includeBirth: true })?.birth).toBeUndefined();
+    birth.value = { ...DEFAULT_BIRTH, tz: 'Asia/Shanghai ' }; // a stray space
+    expect(collectShared({ includeBirth: true })?.birth).toBeUndefined();
+    birth.value = { ...DEFAULT_BIRTH, lon: 120 };
+    expect(collectShared({ includeBirth: true })?.birth?.lon).toBe(120);
+    // the rules still travel
+    birth.value = { ...DEFAULT_BIRTH, lon: Number.NaN };
+    expect(collectShared({ includeBirth: true })?.rules).toEqual(DEFAULT_RULES);
+  });
 });

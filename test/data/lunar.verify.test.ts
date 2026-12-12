@@ -54,6 +54,13 @@ describe('data/lunar.json', () => {
       expect((leaps[i] ?? 0) + (leaps[i - 1] ?? 0)).toBeLessThanOrEqual(1);
   });
 
+  it('records the rule for the years before 1929 and the oracle it was verified against', () => {
+    expect(lunar.meta.earlyOffset).toBe('lmt');
+    expect(lunar.meta.earlyOffsetRule).toContain('UTC+7:45:40');
+    expect(lunar.meta.verifiedAgainst).toMatch(/^lunar-typescript \d+\.\d+\.\d+/);
+    expect(lunar.meta.verifiedAgainst).toContain('1906-04-23');
+  });
+
   it('stays tiny (the whole calendar is a few kilobytes)', () => {
     expect(JSON.stringify(lunar).length).toBeLessThan(6000);
   });

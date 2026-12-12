@@ -14,3 +14,20 @@
   font-size: 22px;
   line-height: 1.2;
 }
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.tabs button.on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.family-person {
+  margin: 8px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}

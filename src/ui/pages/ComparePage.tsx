@@ -9,6 +9,8 @@ import { bandName, elementName, pillarName } from '../../i18n/glossary';
 import { analysis, analyzeWith, evaluateFor, rules } from '../chartState';
 import { altRules, CompareRules } from '../components/CompareRules';
 import '../components/compare.css';
+import { CompareFamily } from '../components/CompareFamily';
+import { compareMode } from '../components/CompareFamilyState';
 import { lang } from '../state';
 
 type Ok = Extract<Analysis, { status: 'ok' }>;
@@ -56,16 +58,16 @@ function luckLine(L: 'zh' | 'en', v: LuckValue | null): string {
   });
 }
 
-export function ComparePage() {
+function RulesCompare() {
   const L = lang.value;
   const a = analysis.value;
   const bResult = a.status === 'ok' ? analyzeWith(altRules.value) : null;
   if (a.status !== 'ok' || !bResult || bResult.status !== 'ok') {
     return (
-      <section class="card">
+      <div>
         <h2>{t(L, 'compareTitle')}</h2>
         <p class="muted">{t(L, 'compareNeedsBirth')}</p>
-      </section>
+      </div>
     );
   }
   const A = summarize(a);
@@ -80,7 +82,7 @@ export function ComparePage() {
   const cell = (same: boolean) => (same ? '' : 'diff');
 
   return (
-    <section class="card">
+    <div>
       <h2>{t(L, 'compareTitle')}</h2>
       <p class="muted small">{t(L, 'compareIntro')}</p>
       <CompareRules />
@@ -153,6 +155,32 @@ export function ComparePage() {
           </tbody>
         </table>
       </div>
+    </div>
+  );
+}
+
+/** The compare route: two sets of time rules on one birth, or the family (child and parents). */
+export function ComparePage() {
+  const L = lang.value;
+  const mode = compareMode.value;
+  return (
+    <section class="card">
+      <div class="tabs">
+        {(['rules', 'family'] as const).map((m) => (
+          <button
+            type="button"
+            key={m}
+            aria-pressed={mode === m}
+            class={mode === m ? 'on' : ''}
+            onClick={() => {
+              compareMode.value = m;
+            }}
+          >
+            {t(L, m === 'rules' ? 'compareTabRules' : 'compareTabFamily')}
+          </button>
+        ))}
+      </div>
+      {mode === 'rules' ? <RulesCompare /> : <CompareFamily />}
     </section>
   );
 }

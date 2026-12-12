@@ -14,15 +14,16 @@
    100,000+. China rule as planned (`Asia/Shanghai`). Lazy chunk, type-ahead in zh and en, `custom` entry kept, main chunk +1.9 kB
    gzipped for the search (+1.2 kB more for the Learn credits and the luck option). Attribution in the Learn page, the search box and `THIRD_PARTY_NOTICES.md`. Tests as listed, except the zone check uses
    Intl directly (there is no `isValidTimeZone`, review R2).
-2. **Lunar (`gen_lunar.py`, `engine/lunar/`): engine and data done in Round 1; the UI is Round 2.** Differences from the plan: months
+2. **Lunar (`gen_lunar.py`, `engine/lunar/`): engine and data done in Round 1, the lunar input UI in Round 2.** Differences from the plan: months
    start on the Beijing civil day of the new moon in **UTC+8 from 1929 and local mean time (UTC+7:45:40) before**, because that
    agrees with `lunar-typescript` on all 73,414 days of 1900-2100 except one lunation (1906, documented and pinned in the
    test); the HKO table is not reachable from the sandbox. `BirthInput` gets `calendar` and `leap` in Round 2 (section 7.3).
-3. **Luck**: the day-and-时辰 start method is done (`start: 'days'`, lunar-typescript sect 1, 1,600 random births agree exactly). Still
-   open: exact 虚岁 for `age: 'xu'` (Round 2; lunar-typescript's `getStartAge` is calendar-year based, so the differential test
-   compares the start _year_ and checks the exact age separately with `nominalAge`).
-4. **Compare view**: two `RuleProfile` + module selections for one birth, keyed by `profileId`. **Candidate-hour list**:
-   `analysis.candidates` already holds clock + four pillars per 时辰.
+3. **Luck**: the day-and-时辰 start method is done (`start: 'days'`, lunar-typescript sect 1, 1,600 random births agree exactly) and has
+   been the default since Round 2. Exact 虚岁 for `age: 'xu'` was done in Round 2: lunar-typescript's `getStartAge` is calendar-year
+   based, so the differential test compares the start year with the oracle and the exact age with the oracle's own lunar years.
+4. **Compare view**: done in Round 2 for two sets of _time rules_ on one birth (`ComparePage`); Round 3 added the family tab (parents,
+   section 10). Still open: two module selections (for example `days` against `minutes`), keyed by `profileId` ([A-S5](next-A.md)).
+   **Candidate-hour list**: `analysis.candidates` already holds clock + four pillars per 时辰.
 5. M8: zh-Hant (typed message files per language), a11y pass, LICENSE file, a CI smoke test of the built site.
 
 ## 7. State after Round 1 (Dev A)
@@ -141,3 +142,85 @@ cannot differ (absolute instants), which the page says. State: `altRules` (a sig
   mode only if the owner asks.
 - Accessibility pass over my components (labels, focus order, contrast of the diff colour) and the `zh-Hant` interface (M8).
 - A convention-version field in share links (review R9) if the project goes public.
+
+## 10. State after Round 3 (Dev A)
+
+### 10.1 The patch, and how it was rebased
+
+The baseline is `auspex_1` (Round 0, my Rounds 1-2, Dev B's Rounds 1-2, per-developer documents). My earlier Round 3 was written on my
+Round 2 tree and edited shared documents; it is **redone on `auspex_1`** under the new rules: one patch, `A-round3.patch`, **class A only**
+(`npm run check:patch -- A A-round3.patch` -> OK). No hot patch, no contract change, no shared file. Every file of mine in `auspex_1` was
+byte-identical to my Round 2 state, so the code applied without a conflict; the documents were moved: what I had written into
+`docs/NEXT.md`, `docs/DESIGN.md`, `docs/REVIEW-ROUND0.md` is here, in `docs/design-A.md`, in `docs/review-A-round3.md` and in
+`docs/handoff-A/`; what belonged to shared documents became the proposals [A-P1](next-A.md) and [A-P2](next-A.md).
+
+Gate on `auspex_1` + this patch (Node 22): lint, typecheck and build pass; 552 of 553 tests pass; the one failure is **not mine and
+was there before**: [A-R4](review-A-round3.md) (a docs link in Dev B's files). Main bundle 214.6 kB raw / 87.6 kB gzipped (202.8 / 84.0
+before): +3.6 kB gzipped, nearly all of it the family view.
+
+### 10.2 Delivered
+
+- **Fixes to what I shipped.** The city loader cached a rejected import for good ([B-R1](review-B-round2.md): fixed, with the retry
+  button, a usable manual longitude and zone, one load for a city named by a link, a prefetch on focus); every field of a shared birth is
+  bounded and `leap` is valid only with `calendar: 'lunar'`; a birth the parser would refuse (a cleared longitude gave `lon: null`) is
+  left out of a link instead of making the whole link unopenable; `data/lunar.json` records the pre-1929 rule and the oracle version;
+  hand-worked fixtures pin the `days` luck method exactly on a 时辰 and a midnight boundary. Register: [A-S1](next-A.md), [A-S2](next-A.md).
+- **Parents and the family view** (compare route, tab "Family"): per person the four pillars, day master, the zodiac by 立春 and by
+  春节, element shares, a pooled family column, and relations between zodiac branches (六合 六冲 六害 六破, 三合 for a triad). Facts only. The
+  parents' data is page state: never in a share link, never stored (a test asserts it). Found by the tests and fixed: a component that
+  returned differently shaped trees rebuilt the form when the table appeared (focus loss while typing) ([A-S3](next-A.md)).
+- **B-Q2:** provenance of `data/cities.json` and `data/lunar.json` in `data/PROVENANCE-A.md`.
+- **B-Q3:** the comparison with `data/chars.json`: `docs/handoff-A/chars-comparison.md` with data and a script. It found errors in the
+  primary readings of common characters ([A-R1](review-A-round3.md)) and 71 Kangxi strokes to check ([A-R2](review-A-round3.md)).
+
+### 10.3 Why these features (the reasoning, for the owner)
+
+The owner's first message listed parents' birth times as an input; nobody had built it, it reuses my lunar and city input, and my lunar
+engine makes one thing exact that other tools get wrong (the two zodiacs). Not chosen: the DST reading (the owner does not need it),
+zh-Hant (Chinese and English were asked for), export and print (a chart-page feature), a 时辰 picker (the unknown-hour candidates cover
+it). The fixes come first because they are defects of shipped code that Dev B's review reproduced.
+
+## 11. Requests, answers, proposals and register
+
+### Requests to Dev B
+
+| ID   | Request                                                                                                                                                                                                                                                                                                  |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A-Q1 | Rename `docs/REVIEW-B-ROUND1.md` to `docs/review-B-round1.md`: your documents already link to the lower-case name and `test/unit/docs.test.ts` fails on the baseline ([A-R4](review-A-round3.md)). On macOS: `git mv docs/REVIEW-B-ROUND1.md docs/tmp.md && git mv docs/tmp.md docs/review-B-round1.md`. |
+
+### Answers
+
+| Request or finding                                        | Answer                                                                                                                                                                                                                                                                                                                         |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| B-Q1 (retryable `loadCities`) and B-R1                    | Done in `A-round3.patch`: a rejected import is forgotten, `ensureIndex()` never rejects and reports `cityLoad`, the search shows the failure with a retry, a link that names a city triggers one load. Tests with an importer that fails once (`test/unit/place-search.test.tsx`); breaking the cache reset fails two of them. |
+| B-Q2 and B-R2 (provenance of `cities.json`, `lunar.json`) | Done: `data/PROVENANCE-A.md`.                                                                                                                                                                                                                                                                                                  |
+| B-Q3 (run the draft, compare with `data/chars.json`)      | Done: `docs/handoff-A/chars-comparison.md`, `compare_chars.py` and three CSV files. Findings for you: [A-R1](review-A-round3.md), [A-R2](review-A-round3.md), [A-R3](review-A-round3.md).                                                                                                                                      |
+| B-R3 (bundle) and B-P1 (lazy pages)                       | Agree. My share is +3.6 kB gzipped in Round 3 (the family view). `ComparePage` has no state that needs to load early; a lazy page needs only the registry change.                                                                                                                                                              |
+| review-B-round1.md X1                                     | Done by Dev B ([review-B-round2.md](review-B-round2.md)).                                                                                                                                                                                                                                                                      |
+| X2                                                        | Answered by B-Q3 above.                                                                                                                                                                                                                                                                                                        |
+| X3 (exact 虚岁 changes results)                           | Handled in Round 2: `CONVENTIONS_VERSION` is 3. I kept one meaning for `xu`; the calendar-year count was a placeholder until the lunar data existed.                                                                                                                                                                           |
+| X4 (lazy chunk failure)                                   | Fixed (see B-Q1).                                                                                                                                                                                                                                                                                                              |
+| X5 (bounds of the shared birth)                           | You retracted the `placeId` part. Round 3 still bounds every field and ties `leap` to the lunar calendar ([A-S2](next-A.md)).                                                                                                                                                                                                  |
+| X6 (record the pre-1929 rule and oracle)                  | Done: `data/lunar.json` `meta.earlyOffsetRule`, `meta.verifiedAgainst`. The HKO comparison stays open ([A-S4](next-A.md)).                                                                                                                                                                                                     |
+| X7 (a fixture on a boundary)                              | Done: four hand-worked boundary cases in `test/golden/luck.test.ts`.                                                                                                                                                                                                                                                           |
+| X8 (documentation conflicts)                              | Solved by the per-developer documents; this round is the first one written under them.                                                                                                                                                                                                                                         |
+
+### Proposals to the integrator
+
+| ID   | Proposal                                                                                                                                                                                                                                                                                                                                                                              |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A-P1 | Add a rule to `docs/EXTENDING.md`: a component that shows a form and a result must not return differently shaped trees for different states (`return sections` in one state, `<>{sections}{table}</>` in another), because Preact then rebuilds the form and a user typing in it loses focus. Keep fixed slots with `null` placeholders and test that the form keeps its DOM element. |
+| A-P2 | In `test/unit/app.test.tsx` derive the expected first luck pillars for `DEFAULT_BIRTH` from the oracle (lunar-typescript) instead of hard-coding 庚子 and 戊戌, so a change of an A-owned default never needs a shared edit ([A-R5](review-A-round3.md)).                                                                                                                             |
+
+### Own register
+
+| ID   | Item                                                                                                                      | Status                                                                         |
+| ---- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| A-S1 | The city loader cached a rejected import; `cityLabel` started a load on every render                                      | done in Round 3                                                                |
+| A-S2 | Share-link birth unbounded; a cleared longitude made the whole link unopenable                                            | done in Round 3                                                                |
+| A-S3 | A form was rebuilt when a table appeared (conditional return shapes)                                                      | done in Round 3 for the family view; the rule is proposed as [A-P1](next-A.md) |
+| A-S4 | Pre-1929 lunar months not compared with the HKO table (not reachable from the sandbox)                                    | open                                                                           |
+| A-S5 | Compare view for two module selections                                                                                    | open (Round 4)                                                                 |
+| A-S6 | The conventions version is not in share links: a changed default changes what an old link shows (`review-A-round0.md` R9) | open, before any public release                                                |
+| A-S7 | Accessibility pass over my components; a CI smoke test of the built site                                                  | open (M8)                                                                      |
+| A-S8 | No UI of mine has been looked at in a real browser (jsdom only, like Dev B's)                                             | open                                                                           |
