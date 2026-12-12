@@ -35,29 +35,52 @@ export function normalize(s: string): string {
     .trim();
 }
 
+interface CityFile {
+  tz: string[];
+  rows: unknown[];
+}
+
+const defaultImporter = (): Promise<CityFile> => import('../../data/cities.json');
+
+let importer: () => Promise<CityFile> = defaultImporter;
 let loading: Promise<CityIndex> | null = null;
 
-/** Fetch and index the dataset once; later calls share the same promise. */
+/** Test hook: replace the dataset import (null restores it) and forget what was loaded. */
+export function setCityImporter(fn: (() => Promise<CityFile>) | null): void {
+  importer = fn ?? defaultImporter;
+  loading = null;
+}
+
+/**
+ * Fetch and index the dataset once; later calls share the same promise. A failed import is
+ * forgotten, so the next call tries again (a chunk can fail after a new deployment or on a bad
+ * connection).
+ */
 export function loadCities(): Promise<CityIndex> {
-  loading ??= import('../../data/cities.json').then((data) => {
-    const zones = data.tz;
-    const cities = (data.rows as Row[]).map(
-      ([id, name, zh, country, lat, lon, tz]): City => ({
-        id,
-        name,
-        zh: zh === '' ? [] : zh.split('|'),
-        country,
-        lat,
-        lon,
-        tz: zones[tz] ?? 'UTC',
-      }),
-    );
-    return {
-      cities,
-      keys: cities.map((c) => normalize(c.name)),
-      byId: new Map(cities.map((c) => [c.id, c])),
-    };
-  });
+  loading ??= importer()
+    .then((data) => {
+      const zones = data.tz;
+      const cities = (data.rows as Row[]).map(
+        ([id, name, zh, country, lat, lon, tz]): City => ({
+          id,
+          name,
+          zh: zh === '' ? [] : zh.split('|'),
+          country,
+          lat,
+          lon,
+          tz: zones[tz] ?? 'UTC',
+        }),
+      );
+      return {
+        cities,
+        keys: cities.map((c) => normalize(c.name)),
+        byId: new Map(cities.map((c) => [c.id, c])),
+      };
+    })
+    .catch((error: unknown) => {
+      loading = null;
+      throw error;
+    });
   return loading;
 }
 

@@ -7,7 +7,7 @@ import {
   solarTextToLunarText,
 } from '../../engine/lunar';
 import { fmt, t } from '../../i18n';
-import { birth, updateBirth } from '../chartState';
+import { type BirthInput, birth, updateBirth } from '../chartState';
 import { lang } from '../state';
 import './input-lunar.css';
 
@@ -21,10 +21,19 @@ function monthLength(year: number, month: number, leap: boolean): number {
   return m?.length ?? 30;
 }
 
-/** The calendar selector plus the date field of the chosen calendar (Gregorian or lunar). */
+export interface DateFieldProps {
+  b: BirthInput;
+  update: (patch: Partial<BirthInput>) => void;
+}
+
+/** The chart's date field: the global birth. */
 export function DateField() {
+  return <DateFieldFor b={birth.value} update={updateBirth} />;
+}
+
+/** The calendar selector plus the date field of the chosen calendar, for any birth. */
+export function DateFieldFor({ b, update }: DateFieldProps) {
   const L = lang.value;
-  const b = birth.value;
   const isLunar = b.calendar === 'lunar';
   const parts = parseDateText(b.date) ?? {
     y: DEFAULT_LUNAR.y,
@@ -37,12 +46,10 @@ export function DateField() {
     if (next === (isLunar ? 'lunar' : 'solar')) return;
     if (next === 'lunar') {
       const l = solarTextToLunarText(b.date);
-      updateBirth(l ? { calendar: 'lunar', date: l.date, leap: l.leap } : { calendar: 'lunar' });
+      update(l ? { calendar: 'lunar', date: l.date, leap: l.leap } : { calendar: 'lunar' });
     } else {
       const s = lunarTextToSolarText(b.date, b.leap === true);
-      updateBirth(
-        s ? { calendar: 'solar', date: s, leap: false } : { calendar: 'solar', leap: false },
-      );
+      update(s ? { calendar: 'solar', date: s, leap: false } : { calendar: 'solar', leap: false });
     }
   };
 
@@ -53,7 +60,7 @@ export function DateField() {
     const canLeap = lunarYear(y)?.leapMonth === m;
     const leap = canLeap && (patch.leap ?? b.leap === true);
     const d = Math.min(patch.d ?? parts.d, monthLength(y, m, leap));
-    updateBirth({ date: formatDateText(y, m, d), leap });
+    update({ date: formatDateText(y, m, d), leap });
   };
 
   const solarText = isLunar ? lunarTextToSolarText(b.date, b.leap === true) : b.date;
@@ -147,7 +154,7 @@ export function DateField() {
             <input
               type="date"
               value={b.date}
-              onInput={(e) => updateBirth({ date: e.currentTarget.value })}
+              onInput={(e) => update({ date: e.currentTarget.value })}
             />
           </label>
           {lunarOfSolar ? (

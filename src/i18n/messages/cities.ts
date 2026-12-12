@@ -5,6 +5,9 @@ const en = {
   citySearchHint: 'Type a city name (English or 中文)',
   cityLoading: 'Loading the city list…',
   cityNone: 'No city found. Choose “Custom…” and enter the longitude and zone.',
+  cityLoadFailed:
+    'The city list could not be loaded. Check the connection and retry, or choose “Custom…” and enter the longitude and zone.',
+  cityRetry: 'Retry',
   cityChosen: 'City: {name}',
   cityFallback: 'City #{id}',
   cityAttribution: 'City data © GeoNames (CC BY 4.0).',
@@ -22,6 +25,8 @@ const zh: Record<keyof typeof en, string> = {
   citySearchHint: '输入城市名（中文或英文）',
   cityLoading: '正在加载城市列表…',
   cityNone: '没有找到城市。请选择“自定义…”并填写经度与时区。',
+  cityLoadFailed: '城市列表加载失败。请检查网络后重试，或选择“自定义…”并填写经度与时区。',
+  cityRetry: '重试',
   cityChosen: '城市：{name}',
   cityFallback: '城市 #{id}',
   cityAttribution: '城市数据 © GeoNames（CC BY 4.0）。',

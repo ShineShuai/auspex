@@ -48,3 +48,28 @@
 - **Luck**: default `start: 'days'`; `age: 'xu'` is exact 虚岁 through `nominalAge`.
 - **Compare view**: two sets of time rules on one birth (`ComparePage.tsx`); `chartState.analyzeWith(rules)` and `evaluateFor(a)` are the
   shared entry points.
+
+## Dev A: robustness, the family view (Round 3)
+
+- **Lazy data must be retryable.** `loadCities()` caches the promise but forgets a failure; `ensureIndex()` (UI) never rejects and
+  exposes `cityLoad: idle | loading | ready | failed`, so a label never starts a load while one is under way or has failed, and the
+  search box shows the failure with a retry. Test hook: `setCityImporter`. A test helper that restores the importer must not also clear
+  the cache, or it hides the bug (mutation checks must change the code and fail a test).
+- **Links are untrusted input, and also output.** `share/birth.ts` bounds every field (date, time, zone, place id, longitude) and ties
+  `leap` to the lunar calendar; the share hook leaves out a birth that the parser would refuse, so the app never produces a link it
+  cannot open (a cleared longitude gave `lon: null`).
+- **Family view** (`CompareFamily.tsx`; pure logic in `CompareFamilyLogic.ts`; page state in `CompareFamilyState.ts`). Facts only: per
+  person the four pillars, the day master, the zodiac by 立春 (the year pillar's branch) and by 春节 (the lunar year, from
+  `solarToLunar`), the share of each element from the tally module with the user's own tally parameters, a family column in which every
+  counted character weighs the same, and relations between zodiac branches (六合, 六冲, 六害, 六破 for pairs, 三合 when all three form a
+  triad) from the read-only tables of `modules/relations.ts`. A switch chooses which zodiac the relations use. A new parent starts with an
+  empty date and an unknown hour: nothing is assumed. Skipped or repeated clock times ask for a reading, as for the child.
+- **Privacy.** The parents are page state, outside `SharedState`: not in links, not stored. A test asserts it.
+- **Verification.** Zodiac against lunar-typescript's `getYearShengXiao` and `getYearShengXiaoExact` on 1,500 dates of 1930-2090 (a fixed
+  UTC+8 zone: the tz database has wartime DST in Shanghai that moves 立春 by an hour; the oracle is asked for the same 12:00); a
+  parent's pillars against the oracle's eight characters; pooled shares and relations by hand-worked cases.
+- **Stable slots.** The component returns `{needsBirth}{sections}{results}` in every state: returning different shapes rebuilt the
+  parent form when the table appeared. Proposed as a rule for shared recipes: [A-P1](next-A.md).
+- **`days` method at the boundaries.** The clock offset is chosen so that the 2024 立春 falls exactly on 17:00:00 or 16:59:59, 00:00:00 or
+  23:59:59, 23:00:00 and 01:00:00 of the birth's clock; expectations are worked by hand from the rule (day difference, 时辰 index
+  difference with a borrowed day, 23:xx counts with 亥).

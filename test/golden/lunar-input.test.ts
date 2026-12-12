@@ -102,7 +102,7 @@ describe('Gregorian text -> lunar text', () => {
   });
 });
 
-describe('share link birth: calendar and leap', () => {
+describe('share link birth: calendar, leap and bounds', () => {
   const base = {
     date: '2023-02-01',
     time: '12:00',
@@ -122,13 +122,61 @@ describe('share link birth: calendar and leap', () => {
       calendar: 'lunar',
       leap: false,
     });
-    expect(parseBirth({ ...base, calendar: 'solar', leap: true })).toEqual(base);
+    expect(parseBirth({ ...base, calendar: 'solar' })).toEqual(base);
     expect(parseBirth(base)).toEqual(base);
+  });
+
+  it('a leap flag is only valid with the lunar calendar', () => {
+    expect(parseBirth({ ...base, calendar: 'solar', leap: true })).toBeNull();
+    expect(parseBirth({ ...base, leap: true })).toBeNull();
+    expect(parseBirth({ ...base, leap: false })).toBeNull();
   });
 
   it('rejects other values (the whole link is refused)', () => {
     expect(parseBirth({ ...base, calendar: 'julian' })).toBeNull();
     expect(parseBirth({ ...base, calendar: 'lunar', leap: 'yes' })).toBeNull();
     expect(parseBirth({ ...base, leap: 1 })).toBeNull();
+  });
+
+  it('bounds every field: hostile and malformed values refuse the link', () => {
+    const bad: Record<string, unknown>[] = [
+      { date: '2024-2-1' },
+      { date: '2024-02-10T12:00:00Z' },
+      { date: '9'.repeat(5000) },
+      { time: '9:00' },
+      { time: '12:00:00' },
+      { tz: 'Asia/Shanghai; DROP TABLE' },
+      { tz: 'A'.repeat(65) },
+      { tz: '../../etc/passwd ' },
+      { lon: 181 },
+      { lon: -180.5 },
+      { lon: Number.POSITIVE_INFINITY },
+      { lon: '116' },
+      { placeId: '<script>alert(1)</script>' },
+      { placeId: 'x'.repeat(41) },
+      { placeId: '' },
+      { placeId: 'city 123' },
+      { hourKnown: 'true' },
+      { gender: 'x' },
+    ];
+    for (const patch of bad) {
+      expect(parseBirth({ ...base, ...patch }), JSON.stringify(patch).slice(0, 60)).toBeNull();
+    }
+  });
+
+  it('accepts the values the app itself produces', () => {
+    for (const patch of [
+      { placeId: 'city:1815286' },
+      { placeId: 'sanfrancisco' },
+      { placeId: 'custom' },
+      { tz: 'America/Argentina/Buenos_Aires' },
+      { tz: 'Etc/GMT-8' },
+      { tz: '' },
+      { lon: -180 },
+      { lon: 180 },
+      { lon: 0 },
+    ]) {
+      expect(parseBirth({ ...base, ...patch }), JSON.stringify(patch)).toMatchObject(patch);
+    }
   });
 });

@@ -8,7 +8,7 @@ import {
   type ModuleSelection,
   pillarName,
 } from '../../src/engine';
-import { jieAt } from '../../src/engine/time/terms';
+import { jieAt, termSeconds } from '../../src/engine/time/terms';
 
 const H = 3_600_000;
 const MIN = 60_000;
@@ -472,5 +472,66 @@ describe('luck: exact 虚岁 (age counted at each 春节)', () => {
   it('`zhou` is unaffected: completed years at the start of each period', () => {
     const v = periodsOf(NOON, { age: 'zhou' });
     expect(v?.periods[1]?.ageFrom).toBe((v?.startAge.years ?? 0) + 10);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// The `days` method exactly ON a 时辰 or midnight boundary. The random differential test skips these
+// (our 节 table and the oracle may differ by 3 s), so the rule at the boundary itself is pinned here
+// with hand-worked expectations. The clock offset is chosen so that the 2024 立春 falls exactly where
+// we want it on the birth's clock; the birth is 2024-01-25 12:00 (午, index 6) and the person is a woman
+// in a yin year (癸卯), so the count runs forward to 立春.
+// Rule: dayDiff = calendar days between the two clock readings; hourDiff = 时辰 index difference
+// (borrowing a day when negative; 23:xx counts as 亥 = 11); months = 4 * dayDiff + floor(10 * hourDiff / 30);
+// days = 10 * hourDiff - 30 * floor(10 * hourDiff / 30).
+// ---------------------------------------------------------------------------------------------
+describe("luck 'days': the rule exactly on a boundary (hand-worked)", () => {
+  const J = termSeconds(2024, 2) * 1000; // 立春 2024
+  const birthLocal = Date.UTC(2024, 0, 25, 12, 0, 0);
+  const pillars = {
+    year: { stem: 9, branch: 3 }, // 癸卯 (yin)
+    month: { stem: 1, branch: 1 }, // 乙丑
+    day: { stem: 0, branch: 0 },
+    hour: { stem: 0, branch: 0 },
+  };
+  /** Start age (years, months, days) when 立春 reads `jieClock` on the birth's clock. */
+  const startAgeWith = (jieClock: number): [number, number, number] => {
+    const offset = jieClock - J; // localMs - utcMs
+    const utcMs = birthLocal - offset;
+    expect(jieAt(utcMs / 1000).end * 1000).toBe(J); // the count really runs to this 立春
+    const r = evaluate(
+      { pillars, hourKnown: true, birth: { utcMs, localMs: birthLocal, gender: 'f' } },
+      sel({ start: 'days' }),
+    );
+    const v = r.results.luck?.value as LuckValue | undefined;
+    expect(v?.forward).toBe(true);
+    return [v?.startAge.years ?? -1, v?.startAge.months ?? -1, v?.startAge.days ?? -1];
+  };
+  const at = (d: number, h: number, mi: number, sec: number) => Date.UTC(2024, 1, d, h, mi, sec);
+
+  it('17:00:00 starts 酉 (9), 16:59:59 is still 申 (8): one 时辰 = 10 days of life apart', () => {
+    // 10 days, hourDiff 9-6 = 3 -> 40 + 1 = 41 months, 0 days
+    expect(startAgeWith(at(4, 17, 0, 0))).toEqual([3, 5, 0]);
+    // 10 days, hourDiff 8-6 = 2 -> 40 + 0 months, 20 days
+    expect(startAgeWith(at(4, 16, 59, 59))).toEqual([3, 4, 20]);
+  });
+
+  it('midnight starts a new day: 00:00:00 vs 23:59:59 the evening before', () => {
+    // Feb 5 00:00:00: 11 days, hourDiff 0-6 = -6 -> 6 and 10 days: 40 + 2 = 42 months, 0 days
+    expect(startAgeWith(at(5, 0, 0, 0))).toEqual([3, 6, 0]);
+    // Feb 4 23:59:59 counts as 亥 (11): 10 days, hourDiff 5 -> 40 + 1 = 41 months, 20 days
+    expect(startAgeWith(at(4, 23, 59, 59))).toEqual([3, 5, 20]);
+  });
+
+  it('23:00:00 is not a boundary of the index (23:xx counts with 亥): same result as 22:59:59', () => {
+    expect(startAgeWith(at(4, 23, 0, 0))).toEqual([3, 5, 20]);
+    expect(startAgeWith(at(4, 22, 59, 59))).toEqual([3, 5, 20]);
+  });
+
+  it('01:00:00 starts 丑 (1) and 00:59:59 is still 子 (0)', () => {
+    // 01:00:00: 11 days, hourDiff 1-6 = -5 -> 7, 10 days: 40 + floor(70/30)=2 -> 42 months, 70 - 60 = 10 days
+    expect(startAgeWith(at(5, 1, 0, 0))).toEqual([3, 6, 10]);
+    // 00:59:59: hourDiff 0-6 -> 6, 10 days: 40 + 2 = 42 months, 0 days
+    expect(startAgeWith(at(5, 0, 59, 59))).toEqual([3, 6, 0]);
   });
 });
