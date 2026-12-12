@@ -4,7 +4,7 @@ import { act } from 'preact/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { analyze } from '../../src/engine/analysis';
 import { pillarName } from '../../src/engine/ganzhi';
-import { DEFAULT_SELECTION } from '../../src/engine/modules';
+import { DEFAULT_SELECTION, normalizeSelection } from '../../src/engine/modules';
 import { DEFAULT_PROFILE, DEFAULT_RULES, profileId } from '../../src/engine/profile';
 import { decodeShared, encodeShared } from '../../src/engine/share';
 import { App } from '../../src/ui/app';
@@ -229,7 +229,12 @@ describe('App', () => {
     const token = (): string => new URLSearchParams(linkValue().split('?')[1]).get('s') ?? '';
     await waitUntil(() => token() !== '');
     const rulesOnly = await decodeShared(token());
-    expect(rulesOnly).toEqual({ v: 1, rules: DEFAULT_RULES, modules: DEFAULT_SELECTION });
+    // The link spells out every parameter (a later change of a default must not change an old link),
+    // so compare the meaning: the same active modules and the same non-default parameters.
+    expect(rulesOnly?.rules).toEqual(DEFAULT_RULES);
+    expect(rulesOnly?.modules && normalizeSelection(rulesOnly.modules)).toEqual(
+      normalizeSelection(DEFAULT_SELECTION),
+    );
     await act(() => {
       shareMode.value = 'birth';
     });
