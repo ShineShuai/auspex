@@ -12,7 +12,7 @@ export interface LuckParams {
    * (1 day = 4 months, 1 时辰 = 10 days; lunar-typescript sect 1).
    */
   start: 'minutes' | 'precise' | 'days';
-  /** `xu`: nominal age (calendar-year difference + 1). `zhou`: completed years at the start of the period. */
+  /** `xu`: exact nominal age (虚岁: 1 at birth, +1 at each 春节; the calendar-year count after 2101-01-28). `zhou`: completed years at the start of the period. */
   age: 'xu' | 'zhou';
   count: number;
 }

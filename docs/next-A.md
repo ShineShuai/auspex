@@ -211,16 +211,55 @@ it). The fixes come first because they are defects of shipped code that Dev B's 
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A-P1 | Add a rule to `docs/EXTENDING.md`: a component that shows a form and a result must not return differently shaped trees for different states (`return sections` in one state, `<>{sections}{table}</>` in another), because Preact then rebuilds the form and a user typing in it loses focus. Keep fixed slots with `null` placeholders and test that the form keeps its DOM element. |
 | A-P2 | In `test/unit/app.test.tsx` derive the expected first luck pillars for `DEFAULT_BIRTH` from the oracle (lunar-typescript) instead of hard-coding 庚子 and 戊戌, so a change of an A-owned default never needs a shared edit ([A-R5](review-A-round3.md)).                                                                                                                             |
+| A-P3 | Apply `A-round4-shared.patch` (class integrator, one test): `test/unit/app.test.tsx` compares the meaning of the default link's modules (`normalizeSelection`) instead of its spelling, because links now spell out every parameter ([A-S10](next-A.md)). Without it the gate has one more red test.                                                                                  |
+| A-P4 | A CI smoke test of the built site (open `dist/index.html` in a headless browser, check that the page renders and that a share link opens): needs the workflow and `package.json`, so it is the integrator's ([A-S7](next-A.md)).                                                                                                                                                      |
 
 ### Own register
 
-| ID   | Item                                                                                                                      | Status                                                                         |
-| ---- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| A-S1 | The city loader cached a rejected import; `cityLabel` started a load on every render                                      | done in Round 3                                                                |
-| A-S2 | Share-link birth unbounded; a cleared longitude made the whole link unopenable                                            | done in Round 3                                                                |
-| A-S3 | A form was rebuilt when a table appeared (conditional return shapes)                                                      | done in Round 3 for the family view; the rule is proposed as [A-P1](next-A.md) |
-| A-S4 | Pre-1929 lunar months not compared with the HKO table (not reachable from the sandbox)                                    | open                                                                           |
-| A-S5 | Compare view for two module selections                                                                                    | open (Round 4)                                                                 |
-| A-S6 | The conventions version is not in share links: a changed default changes what an old link shows (`review-A-round0.md` R9) | open, before any public release                                                |
-| A-S7 | Accessibility pass over my components; a CI smoke test of the built site                                                  | open (M8)                                                                      |
-| A-S8 | No UI of mine has been looked at in a real browser (jsdom only, like Dev B's)                                             | open                                                                           |
+| ID    | Item                                                                                                                                | Status                                                                                                                                                                                                                                                                                |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A-S1  | The city loader cached a rejected import; `cityLabel` started a load on every render                                                | done in Round 3                                                                                                                                                                                                                                                                       |
+| A-S2  | Share-link birth unbounded; a cleared longitude made the whole link unopenable                                                      | done in Round 3                                                                                                                                                                                                                                                                       |
+| A-S3  | A form was rebuilt when a table appeared (conditional return shapes)                                                                | done in Round 3 for the family view; the rule is proposed as [A-P1](next-A.md)                                                                                                                                                                                                        |
+| A-S4  | Pre-1929 lunar months not compared with the HKO table (not reachable from the sandbox)                                              | open                                                                                                                                                                                                                                                                                  |
+| A-S5  | Compare view for two module selections                                                                                              | done in Round 4 for the part that matters and is mine: the luck conventions tab (every start method and age counting side by side). A generic two-selection editor would need the parameter labels of the shared modules panel, which are not exported; not planned                   |
+| A-S6  | The conventions version is not in share links: a changed default changes what an old link shows (`review-A-round0.md` R9)           | half done in Round 4: links spell out every parameter, so a later change of a default no longer changes an old link. Still open: a change of a module's algorithm changes old links silently; a version field in `SharedState` is a contract change, wanted before any public release |
+| A-S7  | Accessibility pass over my components; a CI smoke test of the built site                                                            | half done in Round 4: structure checks of my interface in both languages (names, legends, table headers, unique ids). Open: colour contrast and focus need a real browser ([A-S8](next-A.md)); the CI smoke test needs shared files ([A-P4](next-A.md))                               |
+| A-S8  | No UI of mine has been looked at in a real browser (jsdom only, like Dev B's)                                                       | open                                                                                                                                                                                                                                                                                  |
+| A-S9  | The family table had an empty header cell (a screen reader announced nothing for the row-header column)                             | done in Round 4, found by the new accessibility test                                                                                                                                                                                                                                  |
+| A-S10 | A shared test pins the spelling of the default link (`modules: DEFAULT_SELECTION`), so spelling parameters out needed a shared edit | the edit is proposed as [A-P3](next-A.md)                                                                                                                                                                                                                                             |
+
+## 12. State after Round 4 (Dev A)
+
+### 12.1 The patches
+
+On top of my Round 3 (which is on `auspex_1`): `A-round4.patch` (class A, `npm run check:patch -- A` OK) and `A-round4-shared.patch` (class
+integrator: one line of one shared test, [A-P3](next-A.md)). Gate with both patches and the rename of [A-Q1](next-A.md) applied: lint,
+typecheck, build and all tests pass. Main bundle +1.1 kB gzipped (88.7 kB).
+
+### 12.2 Delivered, and why these
+
+The open register decided it (section 11), in this order:
+
+1. **Links reproduce the chart** ([A-S6](next-A.md), half). The app's difference from other tools is the receipt: what was computed, under
+   which conventions. A link that omits a parameter means "whatever the default is when somebody opens it": my own Round 2 changed
+   the luck default and would have changed every link made before. `resolvedSelection()` now writes every parameter of every active
+   module (dependencies included) into the link; old links without parameters still open and take the defaults. No contract change: the
+   parser already accepted explicit parameters. A link of rules and modules stays under 400 characters (tested). What remains is the
+   change of an algorithm, which needs a version field (contract).
+2. **Luck conventions tab** ([A-S5](next-A.md)). The luck start is where conventions disagree and the module is mine, so the labels and
+   the oracle are mine too. One birth, every start method (`days`, `minutes`, `precise`) and both age countings side by side, the current
+   setting marked, differing cells highlighted. The `days` and `minutes` rows are checked against lunar-typescript's `Yun` (sect 1 and 2).
+   Also corrected: the doc comment of `age: 'xu'` in `luck.ts`, stale since Round 2.
+3. **Accessibility smoke test** ([A-S7](next-A.md), half) of my interface in both languages: every control has a name, groups have
+   legends, tables have header cells and row headers, ids are unique. It found a real defect on its first run ([A-S9](next-A.md)).
+
+Not chosen, with reasons: a real-browser check ([A-S8](next-A.md): no browser in the sandbox, nothing to install from the allowed hosts);
+the HKO comparison ([A-S4](next-A.md): unreachable); the DST reading (the owner does not need it); the version field (contract change,
+nobody has asked for a public release).
+
+### 12.3 Mutation checks
+
+Each of these failed a named test, and each change was confirmed by a diff before running: link written without parameters (5 tests),
+parameters of disabled modules written (2), a panel row that ignores its own method (1, after the test was strengthened: the first
+version did not notice), the highlight removed (1), the empty header cell (2).

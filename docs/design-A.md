@@ -73,3 +73,16 @@
 - **`days` method at the boundaries.** The clock offset is chosen so that the 2024 立春 falls exactly on 17:00:00 or 16:59:59, 00:00:00 or
   23:59:59, 23:00:00 and 01:00:00 of the birth's clock; expectations are worked by hand from the rule (day difference, 时辰 index
   difference with a borrowed day, 23:xx counts with 亥).
+
+## Dev A: links that reproduce the chart, luck conventions, accessibility checks (Round 4)
+
+- **A link spells out every parameter.** `resolvedSelection(modules)` (in `chartState.ts`) expands the selection with `resolveParams` for each
+  active module, dependencies included, so an omitted parameter can never mean "the default of the day". Parsing is unchanged (it
+  always accepted explicit values), old links still open. The profile ID keeps hashing only non-default parameters, so equivalent
+  selections keep one ID. A changed module algorithm is not caught by this: that needs a conventions version in the link (a contract change).
+- **Luck conventions tab** (`CompareLuck.tsx`): `evaluate()` of the `luck` module alone, once per option of `start` (read from the module's
+  own schema, so a new option appears without a code change; the label falls back to the option id) and once per option of `age`, with
+  the chart's other luck parameters. Rows show the start age (hours only when non-zero), the start date on the recorded clock and the
+  first pillar with its years; ages show the first three pillars. Labels are the keys of `messages/luck.ts`.
+- **Accessibility checks** (`test/unit/compare-a11y.test.tsx`): an in-house check of structure, no new dependency. It does not replace
+  a real-browser check of contrast, focus order and screen-reader output.

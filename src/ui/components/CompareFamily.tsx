@@ -154,7 +154,9 @@ function FamilyResults({ people }: { people: { who: Who; a: Ok }[] }) {
         <table class="compare-table family-table">
           <thead>
             <tr>
-              <th />
+              <th>
+                <span class="sr-only">{t(L, 'familyRowHead')}</span>
+              </th>
               {rows.map((r) => (
                 <th key={r.who}>{t(L, WHO_KEYS[r.who].long)}</th>
               ))}

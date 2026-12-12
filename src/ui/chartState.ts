@@ -9,6 +9,8 @@ import {
   evaluate,
   hourRange,
   type ModuleSelection,
+  registry,
+  resolveParams,
   strengthSpread,
 } from '../engine/modules';
 import type { TimeRules } from '../engine/pillars';
@@ -124,7 +126,21 @@ export function updateRules(patch: Partial<TimeRules>): void {
   rules.value = { ...rules.value, ...patch };
 }
 
-/** The chart's share hook: rules, module selection, and (opt-in) the birth data. */
+/**
+ * The selection with every parameter of every active module written out, defaults included. A link
+ * made today must show the same chart after a default changes: only explicit values are safe, an
+ * omitted parameter means "whatever the default is when the link is opened".
+ */
+export function resolvedSelection(sel: ModuleSelection): ModuleSelection {
+  const { order } = registry.plan(sel);
+  const params: ModuleSelection['params'] = {};
+  for (const m of registry.modules) {
+    if (order.includes(m.id)) params[m.id] = resolveParams(m.params, sel.params[m.id]);
+  }
+  return { enabled: sel.enabled, params };
+}
+
+/** The chart's share hook: rules, module selection (all parameters explicit), and (opt-in) the birth data. */
 registerShareHook({
   collect: ({ includeBirth }) => {
     const b = birth.value;
@@ -142,7 +158,7 @@ registerShareHook({
     // instead of producing a link that cannot be opened.
     return {
       rules: rules.value,
-      modules: modules.value,
+      modules: resolvedSelection(modules.value),
       ...(includeBirth && parseBirth(shared) ? { birth: shared } : {}),
     };
   },

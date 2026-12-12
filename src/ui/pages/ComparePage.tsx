@@ -11,6 +11,7 @@ import { altRules, CompareRules } from '../components/CompareRules';
 import '../components/compare.css';
 import { CompareFamily } from '../components/CompareFamily';
 import { compareMode } from '../components/CompareFamilyState';
+import { CompareLuck } from '../components/CompareLuck';
 import { lang } from '../state';
 
 type Ok = Extract<Analysis, { status: 'ok' }>;
@@ -166,7 +167,7 @@ export function ComparePage() {
   return (
     <section class="card">
       <div class="tabs">
-        {(['rules', 'family'] as const).map((m) => (
+        {(['rules', 'luck', 'family'] as const).map((m) => (
           <button
             type="button"
             key={m}
@@ -176,11 +177,18 @@ export function ComparePage() {
               compareMode.value = m;
             }}
           >
-            {t(L, m === 'rules' ? 'compareTabRules' : 'compareTabFamily')}
+            {t(
+              L,
+              m === 'rules'
+                ? 'compareTabRules'
+                : m === 'luck'
+                  ? 'compareTabLuck'
+                  : 'compareTabFamily',
+            )}
           </button>
         ))}
       </div>
-      {mode === 'rules' ? <RulesCompare /> : <CompareFamily />}
+      {mode === 'rules' ? <RulesCompare /> : mode === 'luck' ? <CompareLuck /> : <CompareFamily />}
     </section>
   );
 }
