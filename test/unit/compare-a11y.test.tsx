@@ -101,6 +101,20 @@ describe.each(['en', 'zh'] as const)('accessibility smoke test (%s)', (L) => {
     expect(problems(root)).toEqual([]);
   });
 
+  it('the pillar finder, open', async () => {
+    render(<InputPanel />, root);
+    await act(() => {
+      const d = root.querySelector('details.finder');
+      if (d instanceof HTMLDetailsElement) {
+        d.open = true;
+        d.dispatchEvent(new Event('toggle'));
+      }
+    });
+    expect(root.querySelectorAll('.finder-pillars select')).toHaveLength(4);
+    expect(root.querySelector('.finder-results')).not.toBeNull();
+    expect(problems(root)).toEqual([]);
+  });
+
   it('compare: time rules, luck conventions', async () => {
     compareMode.value = 'rules';
     render(<ComparePage />, root);

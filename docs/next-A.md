@@ -184,10 +184,11 @@ it). The fixes come first because they are defects of shipped code that Dev B's 
 
 ### Requests to Dev B
 
-| ID   | Request                                                                                                                                                                                                                                                                                                       |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A-Q1 | Rename `docs/REVIEW-B-ROUND1.md` to `docs/review-B-round1.md`: your documents already link to the lower-case name and `test/unit/docs.test.ts` fails on the baseline ([A-R4](review-A-round3.md)). On macOS: `git mv docs/REVIEW-B-ROUND1.md docs/tmp.md && git mv docs/tmp.md docs/review-B-round1.md`.      |
-| A-Q2 | Fix the name page in a phone and a desktop window: it scrolls sideways by 328 px and 72 px ([A-R6](review-A-round5.md)), and two of its texts are below AA contrast ([A-R7](review-A-round5.md)). The check that found it is `docs/handoff-A/browser-check/check.mjs` (README next to it); it takes a minute. |
+| ID   | Request                                                                                                                                                                                                                                                                                                               |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A-Q1 | Rename `docs/REVIEW-B-ROUND1.md` to `docs/review-B-round1.md`: your documents already link to the lower-case name and `test/unit/docs.test.ts` fails on the baseline ([A-R4](review-A-round3.md)). On macOS: `git mv docs/REVIEW-B-ROUND1.md docs/tmp.md && git mv docs/tmp.md docs/review-B-round1.md`.              |
+| A-Q2 | Fix the name page in a phone and a desktop window: it scrolls sideways by 328 px and 72 px ([A-R6](review-A-round5.md)), and two of its texts are below AA contrast ([A-R7](review-A-round5.md)). The check that found it is `docs/handoff-A/browser-check/check.mjs` (README next to it); it takes a minute.         |
+| A-Q3 | Export the relation detection of `modules/relations.ts` as a function over any list of pillar slots (`detectRelations(slots, params)`), so that luck and annual pillars can reuse it instead of the copy in `luck.ts` ([A-S12](next-A.md)). The differential test stays as the check that nothing drifted until then. |
 
 ### Answers
 
@@ -216,6 +217,7 @@ it). The fixes come first because they are defects of shipped code that Dev B's 
 | A-P4 | A CI smoke test of the built site: the script exists now (`docs/handoff-A/browser-check/check.mjs`, README next to it). What is left for the integrator is the workflow step: `npm run build`, install the two packages outside the repository (`npm i --no-save` in a temporary directory), run the script, upload `out/` as an artifact. It exits 1 on a FAIL.                      |
 | A-P5 | Harden the shared stylesheet so that one long label or sentence cannot break a phone page: `.stack > .card { min-width: 0 }`, `select { max-width: 100% }`, `.fields label { min-width: 0 }`, no blanket `white-space: nowrap` on table cells, and a 24 px minimum height for inputs, selects, buttons and `summary` ([A-R9](review-A-round5.md), [A-R10](review-A-round5.md)).       |
 | A-P6 | Text-safe element colours (`--wood-text`, `--earth-text`, `--metal-text`, `--fire-text`) for every place where an element name or character is text on a light card ([A-R8](review-A-round5.md); values in the finding). The dark scheme already passes.                                                                                                                              |
+| A-P7 | Ownership: add `src/engine/modules/luck*`, `test/golden/luck*` and `test/golden/lunar*` to Dev A's patterns (`docs/ownership.json`), so that luck code and tests can be split into files without a shared edit; today everything about luck lives in `luck.ts` and `luck.test.ts`.                                                                                                    |
 
 ### Own register
 
@@ -232,6 +234,8 @@ it). The fixes come first because they are defects of shipped code that Dev B's 
 | A-S9  | The family table had an empty header cell (a screen reader announced nothing for the row-header column)                                                                         | done in Round 4, found by the new accessibility test                                                                                                                                                                                                                                  |
 | A-S10 | A shared test pins the spelling of the default link (`modules: DEFAULT_SELECTION`), so spelling parameters out needed a shared edit                                             | the edit is proposed as [A-P3](next-A.md)                                                                                                                                                                                                                                             |
 | A-S11 | A 46-character option label (`optLuckAgeXu`, Round 2) and an 18-character Chinese one made the chart page scroll sideways on a phone: a select is as wide as its longest option | done in Round 5: labels shortened to 30 characters (English) and 16 (Chinese), explanation moved into the luck conventions tab, `test/unit/input-labels.test.ts` guards it                                                                                                            |
+| A-S12 | `interactionsOf` (luck.ts) re-implements the pair and group detection of `relationsModule` for one external pillar; the two can drift apart                                     | guarded by a differential test (20,000 random charts, with and without 半合) in `test/golden/luck.test.ts`; the clean fix is [A-Q3](next-A.md)                                                                                                                                        |
+| A-S13 | The finder assumes the chart's current place and time rules; a birth recorded under other conventions finds other dates                                                         | by design and said in the panel ("Searched at …"); a place field inside the finder is possible later                                                                                                                                                                                  |
 
 ## 12. State after Round 4 (Dev A)
 
@@ -293,3 +297,37 @@ Round 5 is the first look at the real site: `docs/handoff-A/browser-check/check.
 
 The conventions version in links (needs a contract change and nobody has asked for a public release), the HKO comparison (unreachable), the
 DST reading (not needed).
+
+## 14. State after Round 6 (Dev A): features first
+
+### 14.1 The patch, and the owner's instruction
+
+The owner asked for functionality and features before UI work, unless UI is requested. Round 6 is therefore two new functions, with only the
+minimum of interface they need to be usable. `A-round6.patch` on top of Round 5: class A (`npm run check:patch -- A` OK), no shared file, no
+contract change. Gate: lint, typecheck, build and all tests pass (with the rename of [A-Q1](next-A.md) and the shared test patch of [A-P3](next-A.md), as before).
+
+### 14.2 Delivered, and why these two
+
+Chosen from what a BaZi user can do in other tools and cannot yet do here, inside my lane (input, calendar, luck):
+
+1. **Date from pillars (八字反推).** Pick the four pillars (the hour optional) and list every clock reading between 1900 and 2100 whose chart
+   has them, under the place and the time rules of the chart; "Use this date" puts one into the input. Why: many people have their chart
+   from a fortune teller or an older app and no birth date, and a chart can be checked against its own date. It starts on the current
+   chart, so it also shows the other dates with the same pillars (a chart repeats about every 60 years). Engine: `engine/lunar/finder.ts`,
+   built on the same pure `computePillars` as the forward direction: only the BaZi years that carry the year pillar, only the month window
+   from the solar-term table, sampling every 30 minutes, every edge bisected to the minute, each result confirmed by `analyze`; about 45 ms
+   per search. Impossible combinations (a month stem that does not follow the year stem, an hour stem that does not follow the day stem)
+   are reported with the reason instead of an empty list. Verified: against lunar-typescript on 120 random dates; round trip with `analyze`
+   for all 3 x 2 time rules in four places including three DST zones (40 charts); the minute before and after each range does not match (15
+   charts, edges); 3 mutations caught.
+2. **How luck periods and years meet the chart (大运和流年 × 原局).** Each luck period and each annual pillar now carries its relations with
+   the natal pillars: 五合 and 相冲 of stems; 六合 六冲 六害 六破 刑 自刑 of branches; 三合 (and 半合), 三会 and 三刑 groups that the new pillar
+   completes. Why: this is the part of a chart reading that looks forward, and the data was already there (the annual pillars) without
+   their meaning. Verified against `relationsModule` of Dev B as an oracle: the luck pillar is placed as the fourth pillar of a chart and
+   the two lists must be equal, on 20,000 random charts (with and without 半合); three mutations caught; 2032 壬子, 2029, 2030 and the first period were worked out by hand for the default chart and are asserted in the card.
+   Facts only, no verdict (as the family view).
+
+### 14.3 Not done, on purpose
+
+Partner compatibility (合婚) between any two charts (the family view could be generalised; it would need a second person form and a decision
+about which relations count), saved profiles (personal data), the conventions version in links (contract change), UI polish (not requested).

@@ -3,10 +3,21 @@ import { Solar } from 'lunar-typescript';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';
+import type { LuckValue } from '../../src/engine/modules';
 import { DEFAULT_SELECTION } from '../../src/engine/modules';
 import { DEFAULT_RULES } from '../../src/engine/profile';
-import { birth, DEFAULT_BIRTH, modules, rules, setModuleParam } from '../../src/ui/chartState';
+import { relationKindName } from '../../src/i18n/glossary';
+import {
+  analysis,
+  birth,
+  DEFAULT_BIRTH,
+  evaluateFor,
+  modules,
+  rules,
+  setModuleParam,
+} from '../../src/ui/chartState';
 import { compareMode } from '../../src/ui/components/CompareFamilyState';
+import { Luck } from '../../src/ui/components/Luck';
 import { ComparePage } from '../../src/ui/pages/ComparePage';
 import { lang } from '../../src/ui/state';
 
@@ -145,5 +156,95 @@ describe('luck conventions tab', () => {
     expect(row('传统').textContent).toContain('（当前）');
     expect(root.textContent).toContain('年龄计法');
     expect(root.textContent).toMatch(/顺行|逆行|forward|reverse|顺|逆/);
+  });
+});
+
+// The luck card: how each luck period and each year meets the chart. Expectations worked out by hand for
+// 2026-12-01 12:00 Beijing, true solar time: 丙午 己亥 己酉 庚午, a man (forward), first pillar 庚子.
+describe('luck card: how the pillars meet the chart', () => {
+  let root: HTMLElement;
+
+  beforeEach(() => {
+    document.body.replaceChildren();
+    root = document.createElement('div');
+    document.body.append(root);
+    lang.value = 'en';
+    birth.value = { ...DEFAULT_BIRTH, gender: 'm' };
+    rules.value = DEFAULT_RULES;
+    modules.value = DEFAULT_SELECTION;
+  });
+
+  const card = (): LuckValue => {
+    const a = analysis.value;
+    if (a.status !== 'ok') throw new Error(a.status);
+    const v = evaluateFor(a).results.luck?.value as LuckValue | undefined;
+    if (!v) throw new Error('no luck value');
+    return v;
+  };
+  const yearLine = (year: number): string => {
+    const li = [...root.querySelectorAll('ul.annual li')].find((x) =>
+      x.textContent?.trim().startsWith(String(year)),
+    );
+    return li?.textContent ?? '';
+  };
+
+  const kind = (k: Parameters<typeof relationKindName>[1]) => relationKindName('en', k);
+
+  it('the first period 庚子 clashes both 午 and breaks 酉', () => {
+    render(<Luck v={card()} />, root);
+    expect(root.querySelector('ol.luck > li')?.textContent).toContain('庚子 2028–2037');
+    const first = root.querySelector('ol.luck > li > div > .inter')?.textContent ?? ''; // the period's own line
+    // 子午 clash with the year and the hour branch, 子酉 break with the day branch; 庚 meets no stem
+    expect(first).toContain(`${kind('six-clash')}: Year branch`);
+    expect(first).toContain(`${kind('six-clash')}: Hour branch`);
+    expect(first).toContain(`${kind('break')}: Day branch`);
+    expect(first).not.toContain('stem');
+  });
+
+  it('2032 壬子 is met in four ways: it clashes the year stem 丙 and both 午, and breaks 酉', () => {
+    render(<Luck v={card()} />, root);
+    const line = yearLine(2032);
+    expect(line).toContain('壬子');
+    const parts = line
+      .slice(line.indexOf('子') + 1)
+      .trim()
+      .split('; ');
+    expect(parts.sort()).toEqual(
+      [
+        `${kind('stem-clash')}: Year stem`,
+        `${kind('six-clash')}: Year branch`,
+        `${kind('break')}: Day branch`,
+        `${kind('six-clash')}: Hour branch`,
+      ].sort(),
+    );
+  });
+
+  it('2029 己酉 repeats 酉 (self-punishment); 2030 庚戌 harms 酉 and half-combines with 午 (fire)', () => {
+    render(<Luck v={card()} />, root);
+    expect(yearLine(2029)).toContain(`${kind('self-punish')}: Day branch`);
+    expect(yearLine(2030)).toContain(`${kind('harm')}: Day branch`);
+    expect(yearLine(2030)).toContain(`${kind('half-combine')}: Year branch → Fire`);
+    expect(yearLine(2028)).toContain(`${kind('harm')}: Month branch`); // 申亥
+  });
+
+  it('a pillar without any relation shows no line at all', () => {
+    const v = card();
+    const p = v.periods[0];
+    if (!p) throw new Error('no period');
+    const quiet: LuckValue = {
+      ...v,
+      periods: [
+        { ...p, interactions: [], annual: p.annual.map((y) => ({ ...y, interactions: [] })) },
+      ],
+    };
+    render(<Luck v={quiet} />, root);
+    expect(root.querySelector('.inter')).toBeNull();
+  });
+
+  it('the Chinese interface names the relations in Chinese', () => {
+    lang.value = 'zh';
+    render(<Luck v={card()} />, root);
+    expect(yearLine(2032)).toContain('六冲');
+    expect(yearLine(2032)).toContain('年干');
   });
 });

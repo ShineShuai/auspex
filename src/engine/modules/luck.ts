@@ -2,6 +2,21 @@ import { type Pillar, pillarFromIndex, pillarIndex, yearPillar } from '../ganzhi
 import { nominalAge } from '../lunar';
 import { jieAt } from '../time/terms';
 import { defineModule } from './registry';
+import {
+  BREAK,
+  HARM,
+  MEETING,
+  PUNISH_GROUPS,
+  PUNISH_PAIRS,
+  type RelationKind,
+  type RelationPillar,
+  SELF_PUNISH,
+  SIX_CLASH,
+  SIX_COMBINE,
+  STEM_CLASH,
+  STEM_COMBINE,
+  TRI_COMBINE,
+} from './relations';
 
 export interface LuckParams {
   /** `auto`: by year-stem polarity and gender. `forward` / `reverse` override (needed without gender). */
@@ -17,9 +32,20 @@ export interface LuckParams {
   count: number;
 }
 
+/** One way a luck or annual pillar meets the natal chart (合冲刑害 of a pillar from outside the chart). */
+export interface Interaction {
+  kind: RelationKind;
+  /** The natal members involved; the luck or annual pillar itself is the other side and is not listed. */
+  with: { pillar: RelationPillar; part: 'stem' | 'branch' }[];
+  /** Element the combination would transform to (0 wood .. 4 water); null when none or disputed. */
+  element: number | null;
+}
+
 export interface AnnualPillar {
   year: number;
   pillar: Pillar;
+  /** How this year's pillar meets the natal chart. */
+  interactions: Interaction[];
 }
 
 export interface LuckPeriod {
@@ -33,6 +59,8 @@ export interface LuckPeriod {
   ageTo: number;
   /** 流年: the ten annual pillars inside the period. */
   annual: AnnualPillar[];
+  /** How the period's pillar meets the natal chart. */
+  interactions: Interaction[];
 }
 
 export interface LuckValue {
@@ -88,6 +116,94 @@ const wallOf = (ms: number): LuckValue['start'] => {
  * years. Direction: forward for yang years and men or yin years and women, else backward. The
  * first pillar starts after (distance to the next/previous 节) / 3 days = years of life.
  */
+const NATAL_KEYS: readonly RelationPillar[] = ['year', 'month', 'day', 'hour'];
+const pairIs = (x: number, y: number, u: number, v: number): boolean =>
+  (u === x && v === y) || (u === y && v === x);
+
+/**
+ * The relations a pillar from outside the chart (a luck or an annual pillar) has with the natal pillars:
+ * 五合 and 相冲 of stems; 六合 六冲 六害 六破 刑 自刑 of branches; and the 三合 (半合 when `half`), 三会 and
+ * 三刑 groups that the pillar completes. Same tables and the same rules as `relationsModule`; the
+ * differential test in `test/golden/luck.test.ts` checks them against it. `natal` is year, month, day
+ * (and hour when known), in that order.
+ */
+export function interactionsOf(x: Pillar, natal: readonly Pillar[], half = true): Interaction[] {
+  const slots = natal.map((p, i) => ({
+    key: NATAL_KEYS[i] ?? 'year',
+    stem: p.stem,
+    branch: p.branch,
+  }));
+  const out: Interaction[] = [];
+  const add = (
+    kind: RelationKind,
+    rel: { pillar: RelationPillar; part: 'stem' | 'branch' }[],
+    element: number | null,
+  ) => out.push({ kind, with: rel, element });
+  const natalHas = (b: number) => slots.some((s) => s.branch === b);
+  const firstNatal = (b: number) => slots.find((s) => s.branch === b);
+  const inAll = (b: number) => b === x.branch || natalHas(b);
+  const completeIn = (g: readonly number[]) => g.every(inAll);
+
+  for (const s of slots) {
+    const st = [{ pillar: s.key, part: 'stem' as const }];
+    const br = [{ pillar: s.key, part: 'branch' as const }];
+    for (const [a, b, el] of STEM_COMBINE)
+      if (pairIs(a, b, x.stem, s.stem)) add('stem-combine', st, el);
+    for (const [a, b] of STEM_CLASH) if (pairIs(a, b, x.stem, s.stem)) add('stem-clash', st, null);
+    for (const [a, b, el] of SIX_COMBINE)
+      if (pairIs(a, b, x.branch, s.branch)) add('six-combine', br, el);
+    for (const [a, b] of SIX_CLASH)
+      if (pairIs(a, b, x.branch, s.branch)) add('six-clash', br, null);
+    for (const [a, b] of HARM) if (pairIs(a, b, x.branch, s.branch)) add('harm', br, null);
+    for (const [a, b] of BREAK) if (pairIs(a, b, x.branch, s.branch)) add('break', br, null);
+    for (const [a, b] of PUNISH_PAIRS)
+      if (pairIs(a, b, x.branch, s.branch)) add('punish', br, null);
+    for (const g of PUNISH_GROUPS) {
+      if (completeIn(g)) continue; // a complete group is reported once, as a triple
+      for (const [u, v] of [
+        [g[0], g[1]],
+        [g[1], g[2]],
+        [g[0], g[2]],
+      ] as const) {
+        if (pairIs(u, v, x.branch, s.branch)) add('punish', br, null);
+      }
+    }
+    if (x.branch === s.branch && SELF_PUNISH.includes(x.branch)) add('self-punish', br, null);
+  }
+
+  // Groups: only those that this pillar completes (its branch is new to the natal chart).
+  const others = (g: readonly number[]) =>
+    g
+      .filter((b) => b !== x.branch)
+      .flatMap((b) => {
+        const s = firstNatal(b);
+        return s ? [{ pillar: s.key, part: 'branch' as const }] : [];
+      });
+  if (!natalHas(x.branch)) {
+    for (const g of PUNISH_GROUPS) {
+      if (g.includes(x.branch) && completeIn(g)) add('punish', others(g), null);
+    }
+    for (const [first, strong, last, el] of TRI_COMBINE) {
+      const g = [first, strong, last];
+      if (!g.includes(x.branch)) continue;
+      if (completeIn(g)) {
+        add('tri-combine', others(g), el);
+      } else if (half) {
+        // 半合: the strong (旺) branch with one of the other two; one of the pair is the new pillar
+        const end = natalHas(first) ? first : natalHas(last) ? last : -1;
+        if (x.branch === strong && end >= 0) add('half-combine', others([end, strong]), el);
+        else if (x.branch !== strong && natalHas(strong))
+          add('half-combine', others([x.branch, strong]), el);
+      }
+    }
+    for (const [a, b, c, el] of MEETING) {
+      const g = [a, b, c];
+      if (g.includes(x.branch) && completeIn(g)) add('meeting', others(g), el);
+    }
+  }
+  return out;
+}
+
 export const luckModule = defineModule<LuckParams, LuckValue>({
   id: 'luck',
   kind: 'analysis',
@@ -173,6 +289,9 @@ export const luckModule = defineModule<LuckParams, LuckValue>({
     };
     const birthDay = dayOf(birth.localMs);
     const monthIndex = pillarIndex(ctx.pillars.month);
+    const natal = ctx.hourKnown
+      ? [ctx.pillars.year, ctx.pillars.month, ctx.pillars.day, ctx.pillars.hour]
+      : [ctx.pillars.year, ctx.pillars.month, ctx.pillars.day];
     const periods: LuckPeriod[] = [];
     for (let i = 1; i <= p.count; i++) {
       const startYear = start.y + (i - 1) * 10;
@@ -183,17 +302,19 @@ export const luckModule = defineModule<LuckParams, LuckValue>({
         p.age === 'xu'
           ? (nominalAge(birthDay, dayOf(periodStart)) ?? startYear - birthYear + 1)
           : years + (i - 1) * 10;
+      const periodPillar = pillarFromIndex(monthIndex + (forward ? i : -i));
       periods.push({
         index: i,
-        pillar: pillarFromIndex(monthIndex + (forward ? i : -i)),
+        pillar: periodPillar,
+        interactions: interactionsOf(periodPillar, natal),
         startYear,
         endYear: startYear + 9,
         ageFrom,
         ageTo: ageFrom + 9,
-        annual: Array.from({ length: 10 }, (_, k) => ({
-          year: startYear + k,
-          pillar: yearPillar(startYear + k),
-        })),
+        annual: Array.from({ length: 10 }, (_, k) => {
+          const pillar = yearPillar(startYear + k);
+          return { year: startYear + k, pillar, interactions: interactionsOf(pillar, natal) };
+        }),
       });
     }
     return {
