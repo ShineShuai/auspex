@@ -513,6 +513,41 @@ const expect = (area, ok, msg) => note(ok ? 'ok' : 'FAIL', area, ok ? msg : `exp
   await page.close();
 }
 
+// luck months on a phone: a man's luck card, the first period's annual list, the first year's months
+{
+  const page = await newPage('phone');
+  await page.goto(`${BASE}#/chart`, { waitUntil: 'networkidle0' });
+  await selectByLabel(page, 'Gender', 'm');
+  await sleep(300);
+  await click(page, 'ol.luck details > summary', '');
+  await click(page, 'ul.annual details > summary', '');
+  await sleep(200);
+  const m = await page.evaluate(() => ({
+    rows: document.querySelectorAll('ul.months > li').length,
+    over: document.documentElement.scrollWidth - innerWidth,
+    first: (document.querySelector('ul.months > li')?.textContent ?? '').replace(/\s+/g, ' '),
+  }));
+  expect(
+    'flow luck months',
+    m.rows === 12,
+    `twelve months listed for the first year (got ${m.rows})`,
+  );
+  expect(
+    'flow luck months',
+    m.over <= 0,
+    `the phone page does not scroll sideways (by ${m.over}px)`,
+  );
+  expect(
+    'flow luck months',
+    /^Start of Spring \(立春\) 2028-02-0\d \d\d:\d\d 甲寅/.test(m.first),
+    `the first month of 2028 is 甲寅 from 立春 (got "${m.first.slice(0, 60)}")`,
+  );
+  const luckList = await page.$('ol.luck > li');
+  await luckList?.screenshot({ path: path.join(OUT, 'flow-luck-months-phone.png') });
+  for (const p of page.problems) note('FAIL', 'flow luck months', p);
+  await page.close();
+}
+
 await browser.close();
 server.close();
 

@@ -5,9 +5,17 @@ import type { CardDef } from './types';
 export const card: CardDef = {
   id: 'luck',
   order: 60,
-  render: ({ ev, val }) => {
+  render: ({ a, ev, val }) => {
     const luck = val<LuckValue>('luck');
-    if (luck) return <Luck v={luck} />;
+    if (luck) {
+      const p = a.result.pillars;
+      return (
+        <Luck
+          v={luck}
+          natal={a.hourKnown ? [p.year, p.month, p.day, p.hour] : [p.year, p.month, p.day]}
+        />
+      );
+    }
     return ev?.order.includes('luck') ? <LuckHint /> : null; // enabled but unavailable: say why
   },
 };

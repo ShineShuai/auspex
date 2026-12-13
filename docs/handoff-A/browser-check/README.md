@@ -25,7 +25,7 @@ too, for the pages that carry Dev A's UI):
 
 Then real flows on the desktop viewport: the default chart; the lunar input; the pillar finder (opens on the current chart and lists its dates); the lazy city chunk fetched on first search and a city chosen;
 a share link made with the birth data and opened in a fresh browser; the compare tabs; typing a date into a parent's form while the result
-table appears (the field must keep focus); language and theme.
+table appears (the field must keep focus); the months of the first year of the first luck period on a phone (twelve rows, no sideways scrolling); language and theme.
 
 Limits: one engine (Chromium), no Safari or Firefox, no screen reader, no real touch device. Screenshots are written to the output
 directory; look at them. The first run found the problems recorded in `docs/review-A-round5.md`.

@@ -108,3 +108,19 @@
   tables and rules as `relationsModule`. Groups (三合, 三会, 三刑, 半合) are reported only when the new pillar's branch is new to the natal
   chart and completes the group (a repeated branch does not complete anything). `half` is fixed to true (the relations module's default); a
   luck parameter for it would need a label in the shared modules panel.
+
+## Dev A: months of a year (Round 7)
+
+- **`monthlyPillars(year, natal, half)`** (`engine/lunar/months.ts`, not exported from `engine/lunar/index.ts`: it imports `interactionsOf` from `modules/luck`, which
+  imports that index). For BaZi year `year` (1900-2100) it returns the twelve months, oldest first: the stem by 五虎遁 from the year stem
+  (`monthStem`), the branch from 寅, the opening 节 (立春, 惊蛰, ..., 大雪 of `year`, then 小寒 of the next January) with its unix second and the second the next
+  month opens, and `interactionsOf(pillar, natal)`. Outside the table or for a non-integer year it returns an empty list.
+- **Why a function and not a field of `LuckValue`**: 80 years x 12 months would put about 960 interaction lists into every evaluation, the receipt and the JSON round
+  trip of the fuzz test, for something that is read one year at a time. The luck module's value is unchanged.
+- **UI** (`Luck.tsx`): a `details` under each annual pillar, built only while open (`useState` fed by `toggle`), so the card keeps its DOM small. The card passes
+  the natal pillars (three when the hour is unknown: with the noon assumption the hour pillar would be invented). Without `natal` the component shows no months
+  (the older tests of the card render it that way).
+- **Time**: Beijing time, from the unix second (`+ 8 h`), see `docs/next-A.md` section 15.4. Month rows show `YYYY-MM-DD HH:mm`, so the 丑 month's January is
+  unambiguous.
+- **Not the oracle's job to share a bug**: the month and year pillars are compared with lunar-typescript at mid-month, and the instants with its 节 table; the
+  forward engine is a second, independent reading (`jieAt`, `computePillars`).

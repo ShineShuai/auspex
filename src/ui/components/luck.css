@@ -38,3 +38,8 @@
 .inter {
   color: var(--muted);
 }
+
+/* 流月 under an annual pillar: nested one level, so the lines stay narrow on a phone. */
+.luck .annual .months {
+  margin-left: 12px;
+}

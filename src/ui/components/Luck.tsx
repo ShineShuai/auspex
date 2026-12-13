@@ -1,6 +1,14 @@
-import { BRANCH_ELEMENT, branchChar, stemChar, stemElement } from '../../engine/ganzhi';
+import { useState } from 'preact/hooks';
+import {
+  BRANCH_ELEMENT,
+  branchChar,
+  type Pillar,
+  stemChar,
+  stemElement,
+} from '../../engine/ganzhi';
+import { MONTHS_LAST_YEAR, monthlyPillars } from '../../engine/lunar/months';
 import type { Interaction, LuckValue } from '../../engine/modules';
-import { fmt, t } from '../../i18n';
+import { fmt, type MessageKey, t } from '../../i18n';
 import { elementName, memberName, relationKindName } from '../../i18n/glossary';
 import { lang } from '../state';
 import './luck.css';
@@ -43,7 +51,54 @@ export function Interactions({ items }: { items: Interaction[] }) {
   );
 }
 
-export function Luck({ v }: { v: LuckValue }) {
+const JIE_KEYS = [
+  'luckJie0',
+  'luckJie1',
+  'luckJie2',
+  'luckJie3',
+  'luckJie4',
+  'luckJie5',
+  'luckJie6',
+  'luckJie7',
+  'luckJie8',
+  'luckJie9',
+  'luckJie10',
+  'luckJie11',
+] as const satisfies readonly MessageKey[];
+
+/** A unix-seconds instant as `YYYY-MM-DD HH:mm` on the Beijing clock (UTC+8, the almanac convention). */
+function beijing(sec: number): string {
+  const d = new Date((sec + 8 * 3600) * 1000);
+  const day = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+  return `${day} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+}
+
+/** 流月 of one year: built only while the section is open (80 years would otherwise be 960 rows). */
+function YearMonths({ year, natal }: { year: number; natal: readonly Pillar[] }) {
+  const L = lang.value;
+  const [open, setOpen] = useState(false);
+  const months = open ? monthlyPillars(year, natal) : [];
+  return (
+    <details onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
+      <summary class="muted small">{t(L, 'luckMonths')}</summary>
+      {open ? <p class="muted small">{t(L, 'luckMonthsNote')}</p> : null}
+      <ul class="small annual months">
+        {months.map((m) => (
+          <li key={m.index}>
+            <span class="muted">
+              {t(L, JIE_KEYS[m.index] ?? 'luckJie0')} {beijing(m.startSec)}
+            </span>{' '}
+            <ColoredPillar stem={m.pillar.stem} branch={m.pillar.branch} />{' '}
+            <Interactions items={m.interactions} />
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/** `natal` (year, month, day and, when known, hour) adds the monthly pillars under each annual pillar. */
+export function Luck({ v, natal }: { v: LuckValue; natal?: readonly Pillar[] }) {
   const L = lang.value;
   const a = v.startAge;
   const age =
@@ -83,6 +138,9 @@ export function Luck({ v }: { v: LuckValue }) {
                   <li key={y.year}>
                     {y.year} <ColoredPillar stem={y.pillar.stem} branch={y.pillar.branch} />{' '}
                     <Interactions items={y.interactions} />
+                    {natal && y.year <= MONTHS_LAST_YEAR ? (
+                      <YearMonths year={y.year} natal={natal} />
+                    ) : null}
                   </li>
                 ))}
               </ul>
