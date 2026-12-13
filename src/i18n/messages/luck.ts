@@ -21,6 +21,21 @@ const en = {
   luckNeedGender: 'Luck pillars need a gender, or choose a direction in the module settings.',
   luckAnnual: 'Annual pillars (流年)',
   luckAge: 'age {a}–{b}',
+  luckMonths: 'Months (流月)',
+  luckMonthsNote:
+    'Each month opens at its 节, in Beijing time (UTC+8). The annual pillar changes at 立春, not on 1 January.',
+  luckJie0: 'Start of Spring (立春)',
+  luckJie1: 'Awakening of Insects (惊蛰)',
+  luckJie2: 'Clear and Bright (清明)',
+  luckJie3: 'Start of Summer (立夏)',
+  luckJie4: 'Grain in Ear (芒种)',
+  luckJie5: 'Minor Heat (小暑)',
+  luckJie6: 'Start of Autumn (立秋)',
+  luckJie7: 'White Dew (白露)',
+  luckJie8: 'Cold Dew (寒露)',
+  luckJie9: 'Start of Winter (立冬)',
+  luckJie10: 'Major Snow (大雪)',
+  luckJie11: 'Minor Cold (小寒)',
 } as const;
 
 const zh: Record<keyof typeof en, string> = {
@@ -45,6 +60,20 @@ const zh: Record<keyof typeof en, string> = {
   luckNeedGender: '大运需要性别；也可在模块设置中直接选择顺逆。',
   luckAnnual: '流年',
   luckAge: '{a}–{b} 岁',
+  luckMonths: '流月',
+  luckMonthsNote: '每月自“节”起，按北京时间（UTC+8）。流年于立春换，不是 1 月 1 日。',
+  luckJie0: '立春',
+  luckJie1: '惊蛰',
+  luckJie2: '清明',
+  luckJie3: '立夏',
+  luckJie4: '芒种',
+  luckJie5: '小暑',
+  luckJie6: '立秋',
+  luckJie7: '白露',
+  luckJie8: '寒露',
+  luckJie9: '立冬',
+  luckJie10: '大雪',
+  luckJie11: '小寒',
 };
 
 export const luck = { en, zh };
