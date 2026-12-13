@@ -7,5 +7,6 @@ export * from './modules/wuge';
 export * from './modules/yinlv';
 export * from './pinyin';
 export * from './registry';
+export * from './schools';
 export * from './suggest';
 export * from './types';

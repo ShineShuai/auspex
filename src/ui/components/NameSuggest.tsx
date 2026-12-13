@@ -58,6 +58,14 @@ export function NameSuggest() {
         />
         {t(L, 'suggestWider')}
       </label>
+      <label class="inline">
+        <input
+          type="checkbox"
+          checked={!opts.nameCharsOnly}
+          onChange={(e) => set({ nameCharsOnly: !e.currentTarget.checked })}
+        />
+        {t(L, 'suggestAnyChar')}
+      </label>
       {!chart && <p class="muted small">{t(L, 'suggestNeedChart')}</p>}
       {!surnameOk && <p class="muted small">{t(L, 'suggestNeedSurname')}</p>}
       <p>

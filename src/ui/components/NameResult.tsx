@@ -1,5 +1,11 @@
 import { resolveParams } from '../../engine/modules';
-import type { ElementScheme, Flag, NameContext, ScoreReport } from '../../engine/name';
+import type {
+  ElementInfo,
+  ElementScheme,
+  Flag,
+  NameContext,
+  ScoreReport,
+} from '../../engine/name';
 import { nameRegistry, VETO_CAP } from '../../engine/name';
 import { fmt, type Lang, type MessageKey, t } from '../../i18n';
 import { elementName } from '../../i18n/glossary';
@@ -7,6 +13,7 @@ import { nameSelection, nameView } from '../nameState';
 import { lang } from '../state';
 import { explainNameStep } from './NameExplain';
 import { flagKey, keyOf, moduleKey, partKey, skipKey } from './NameLabels';
+import { NameSchools, schoolName } from './NameSchools';
 import './name.css';
 
 const ELEMENT_VARS = ['wood', 'fire', 'earth', 'metal', 'water'] as const;
@@ -31,46 +38,55 @@ function Chars({ ctx }: { ctx: NameContext }) {
   const scheme = (
     fit ? resolveParams(fit.params, nameSelection.value.params['element-fit']).scheme : 'auto'
   ) as ElementScheme;
-  const source = {
-    radical: 'nameCharSourceRadical',
-    table: 'nameCharSourceTable',
-    manual: 'nameCharSourceManual',
-  } as const;
+  const sourceName = (source: NonNullable<ElementInfo['source']>): string => {
+    if (source === 'radical') return t(L, 'nameCharSourceRadical');
+    if (source === 'table') return t(L, 'nameCharSourceTable');
+    if (source === 'manual') return t(L, 'nameCharSourceManual');
+    return schoolName(L, source);
+  };
   return (
-    <div class="name-chars">
-      {ctx.chars.map((c, i) => {
-        const info = c.record ? ctx.table.element(c.ch, scheme) : null;
-        return (
-          <div class="name-char" key={`${c.ch}${i}`}>
-            <span class="big-char">{c.ch}</span>
-            <span class="muted small">
-              {t(L, c.role === 'surname' ? 'nameRoleSurname' : 'nameRoleGiven')}
-            </span>
-            {c.record ? (
-              <>
-                <div>{c.record.pinyin}</div>
-                <div class="small">
-                  {fmt(t(L, 'nameCharStrokes'), { k: c.record.kangxi, m: c.record.modern })}
-                </div>
-                {info?.element != null && info.source ? (
-                  <div class="small" style={{ color: `var(--${ELEMENT_VARS[info.element]})` }}>
-                    {fmt(t(L, 'nameCharElement'), {
-                      element: elementName(L, info.element),
-                      source: t(L, source[info.source]),
+    <>
+      <div class="name-chars">
+        {ctx.chars.map((c, i) => {
+          const info = c.record ? ctx.table.element(c.ch, scheme) : null;
+          return (
+            <div class="name-char" key={`${c.ch}${i}`}>
+              <span class="big-char">{c.ch}</span>
+              <span class="muted small">
+                {t(L, c.role === 'surname' ? 'nameRoleSurname' : 'nameRoleGiven')}
+              </span>
+              {c.record ? (
+                <>
+                  <div>{c.record.pinyin}</div>
+                  <div class="small">
+                    {fmt(t(L, 'nameCharStrokes'), {
+                      k: c.record.kangxi || '?',
+                      m: c.record.modern || '?',
                     })}
                   </div>
-                ) : (
-                  <div class="small muted">{t(L, 'nameCharNoElement')}</div>
-                )}
-                {info?.contested && <span class="badge warn">{t(L, 'nameCharContested')}</span>}
-              </>
-            ) : (
-              <div class="small error">{t(L, 'nameCharNotFound')}</div>
-            )}
-          </div>
-        );
-      })}
-    </div>
+                  {info?.element != null && info.source ? (
+                    <div class="small" style={{ color: `var(--${ELEMENT_VARS[info.element]})` }}>
+                      {fmt(t(L, 'nameCharElement'), {
+                        element: (info.elements ?? [info.element])
+                          .map((e) => elementName(L, e))
+                          .join('/'),
+                        source: sourceName(info.source),
+                      })}
+                    </div>
+                  ) : (
+                    <div class="small muted">{t(L, 'nameCharNoElement')}</div>
+                  )}
+                  {info?.contested && <span class="badge warn">{t(L, 'nameCharContested')}</span>}
+                </>
+              ) : (
+                <div class="small error">{t(L, 'nameCharNotFound')}</div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <NameSchools ctx={ctx} scheme={scheme} />
+    </>
   );
 }
 
@@ -89,13 +105,15 @@ function Modules({ report }: { report: ScoreReport }) {
                 {fmt(t(L, 'nameShare'), { weight: Math.round(m.share * 100) })}
               </td>
               <td class="name-parts">
-                {m.parts
-                  .map((p) => {
-                    const k = partKey(p.id);
-                    const text = k ? t(L, k) : p.id.startsWith('char:') ? p.id.slice(5) : p.id;
-                    return `${text} ${p.score.toFixed(0)}`;
-                  })
-                  .join(' · ')}
+                {m.parts.map((p) => {
+                  const k = partKey(p.id);
+                  const text = k ? t(L, k) : p.id.startsWith('char:') ? p.id.slice(5) : p.id;
+                  return (
+                    <span class="name-part" key={p.id}>
+                      {`${text} ${p.score.toFixed(0)}`}
+                    </span>
+                  );
+                })}
               </td>
             </tr>
           );

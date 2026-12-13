@@ -18,12 +18,14 @@ import {
 const table = createCharTable(chars as unknown as CharDoc);
 // fire and earth are useful, fire is what the season asks for, water is to be avoided
 const chart: NameChart = { useful: [1, 2], avoid: [4], needs: [1], weighted: [3, 1, 2, 2, 2] };
+// These tests are about element and tone steering, so they search all of GB 2312.
+const WIDE = { ...DEFAULT_SUGGEST, nameCharsOnly: false };
 const req = (over: Partial<SuggestRequest> = {}): SuggestRequest => ({
   surname: '李',
   chart,
   avoid: [],
   selection: DEFAULT_NAME_SELECTION,
-  options: { ...DEFAULT_SUGGEST, poolSize: 80 },
+  options: { ...WIDE, poolSize: 80 },
   ...over,
 });
 
@@ -43,7 +45,7 @@ describe('buildPool', () => {
   });
 
   it('never admits an avoided element, however large the pool; neutral elements come after the favorable ones', () => {
-    const all = buildPool(table, req({ options: { ...DEFAULT_SUGGEST, poolSize: 6000 } }));
+    const all = buildPool(table, req({ options: { ...WIDE, poolSize: 6000 } }));
     const elements = all.map((c) => table.element(c, 'auto').element);
     expect(elements).not.toContain(4); // water is avoided
     expect(elements.some((e) => e === 0 || e === 3 || e === null)).toBe(true); // neutral ones are there
@@ -76,11 +78,11 @@ describe('buildPool', () => {
   });
 
   it('leaves out the surname, the avoid-list and the built-in avoid-list', () => {
-    const wide = buildPool(table, req({ options: { ...DEFAULT_SUGGEST, poolSize: 400 } }));
+    const wide = buildPool(table, req({ options: { ...WIDE, poolSize: 400 } }));
     expect(wide).not.toContain('李');
     const without = buildPool(
       table,
-      req({ avoid: [pool[0] ?? ''], options: { ...DEFAULT_SUGGEST, poolSize: 400 } }),
+      req({ avoid: [pool[0] ?? ''], options: { ...WIDE, poolSize: 400 } }),
     );
     expect(without).not.toContain(pool[0]);
     expect(wide.some((c) => c in taboo.chars)).toBe(false);
@@ -89,11 +91,11 @@ describe('buildPool', () => {
   it('level 2 characters join only when asked', () => {
     const more = buildPool(
       table,
-      req({ options: { ...DEFAULT_SUGGEST, poolSize: 3000, commonOnly: false } }),
+      req({ options: { ...WIDE, poolSize: 3000, commonOnly: false } }),
     );
     expect(more.some((c) => table.commonLevel(c) === 2)).toBe(true);
     expect(
-      buildPool(table, req({ options: { ...DEFAULT_SUGGEST, poolSize: 3000 } })).every(
+      buildPool(table, req({ options: { ...WIDE, poolSize: 3000 } })).every(
         (c) => table.commonLevel(c) === 1,
       ),
     ).toBe(true);

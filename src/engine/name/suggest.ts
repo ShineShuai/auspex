@@ -1,10 +1,13 @@
 /**
  * Name suggestions. A full search over the table (about 20,000 characters, hundreds of millions of
  * pairs) is out of the question, so the candidates come from a small pool: GB 2312 characters (level 1,
- * optionally level 2) that fit the chart, spread over the four tones, ranked by element fit, how common
- * they are and a typical stroke count. Every pair of the pool is then scored with the real modules,
- * so a suggestion's score is the score `scoreName` gives that name.
+ * optionally level 2), by default only those that given names use (data/chars-names.json), that fit the
+ * chart, spread over the four tones, ranked by element fit, how many traditions back that fit and how
+ * much names use them. Every pair of the pool is then scored with the real modules, so a suggestion's
+ * score is the score `scoreName` gives that name. Equal scores are ordered by the same backing and use,
+ * and the list does not repeat a character.
  */
+import nameChars from '../../../data/chars-names.json';
 import taboo from '../../../data/chars-taboo.json';
 import { resolveParams } from '../modules/registry';
 import { nameRegistry, scoreName } from './all';
@@ -12,6 +15,7 @@ import type { CharTable, ElementScheme } from './chars';
 import type { NameChart } from './chart';
 import { parsePinyin } from './pinyin';
 import type { NameSelection } from './registry';
+import type { School } from './schools';
 import type { NameChar, NameContext } from './types';
 
 export interface SuggestOptions {
@@ -23,6 +27,8 @@ export interface SuggestOptions {
   poolSize: number;
   /** Only GB 2312 level 1 (3755 most common characters); false adds level 2 (3008 more). */
   commonOnly: boolean;
+  /** Only characters that given names use: element fit alone also offers 剖, 凄 and their like. */
+  nameCharsOnly: boolean;
 }
 
 export const DEFAULT_SUGGEST: SuggestOptions = {
@@ -30,6 +36,7 @@ export const DEFAULT_SUGGEST: SuggestOptions = {
   count: 10,
   poolSize: 200,
   commonOnly: true,
+  nameCharsOnly: true,
 };
 
 export interface SuggestRequest {
@@ -57,6 +64,10 @@ const BUILTIN_TABOO: Record<string, string> = taboo.chars;
 const TYPICAL_STROKES = 11;
 const TONES = [1, 2, 3, 4] as const;
 
+const NAME_RANK = new Map(Array.from(nameChars.c).map((ch, i) => [ch, i]));
+/** 0 = the character given names use most; characters they do not use share the last place. */
+const nameRank = (ch: string): number => NAME_RANK.get(ch) ?? NAME_RANK.size;
+
 const NEUTRAL = 50;
 const FAVORABLE = 100;
 const AVOIDED = 0;
@@ -67,6 +78,33 @@ interface Ranked {
   points: number;
   level: 1 | 2;
   strokes: number;
+  support: number;
+}
+
+/**
+ * Traditions that can back a character's element. Stroke numbers are left out: they agree with the
+ * others no more often than chance (about 20% for five elements).
+ */
+const TRADITIONS: readonly (readonly School[])[] = [
+  ['radicalFull'],
+  ['sound'],
+  ['meaningBaidu', 'meaningZidian'],
+];
+
+/** How many traditions give the character a favorable element (0..3). */
+export function support(table: CharTable, ch: string, favorable: ReadonlySet<number>): number {
+  return TRADITIONS.filter((schools) =>
+    schools.some((s) => table.school(ch, s).some((e) => favorable.has(e))),
+  ).length;
+}
+
+/** The elements the chart wants; empty when the element module does not count. */
+function favorableElements({ chart, selection }: SuggestRequest): Set<number> {
+  const counts =
+    selection.enabled.includes('element-fit') && selection.weights['element-fit'] !== 0;
+  if (!chart || !counts) return new Set();
+  const tiaohou = selection.params['element-fit']?.useTiaohou !== false;
+  return new Set([...chart.useful, ...(tiaohou ? chart.needs : [])]);
 }
 
 /** The candidate characters, best first within each tone, interleaved so that every tone is present. */
@@ -75,14 +113,10 @@ export function buildPool(table: CharTable, req: SuggestRequest): string[] {
   const fitSpec = nameRegistry.modules.find((m) => m.id === 'element-fit');
   const fit = fitSpec ? resolveParams(fitSpec.params, selection.params['element-fit']) : {};
   const scheme = (fit.scheme ?? 'auto') as ElementScheme;
-  const useTiaohou = fit.useTiaohou !== false;
   const tabooOn = selection.enabled.includes('taboo') && selection.params.taboo?.builtin !== false;
   // The chart steers the pool only when the element module counts (enabled, weight above zero).
-  const fitCounts =
-    selection.enabled.includes('element-fit') && selection.weights['element-fit'] !== 0;
-  const steer = fitCounts ? chart : null;
-  const favorable = new Set(steer ? [...steer.useful, ...(useTiaohou ? steer.needs : [])] : []);
-  const avoidedElements = new Set(steer?.avoid ?? []);
+  const favorable = favorableElements(req);
+  const avoidedElements = new Set(favorable.size > 0 ? chart?.avoid : []);
   const excluded = new Set([...Array.from(req.surname), ...req.avoid]);
 
   const levels: (1 | 2)[] = options.commonOnly ? [1] : [1, 2];
@@ -90,11 +124,12 @@ export function buildPool(table: CharTable, req: SuggestRequest): string[] {
   for (const level of levels) {
     for (const ch of table.common(level)) {
       if (excluded.has(ch) || (tabooOn && ch in BUILTIN_TABOO)) continue;
+      if (options.nameCharsOnly && !NAME_RANK.has(ch)) continue;
       const record = table.get(ch);
       const syllable = record ? parsePinyin(record.pinyin) : null;
       if (!record || !syllable || record.kangxi <= 0) continue;
       let points = NEUTRAL;
-      if (steer) {
+      if (favorable.size > 0) {
         const { element } = table.element(ch, scheme);
         if (element !== null) {
           if (favorable.has(element)) points = FAVORABLE;
@@ -102,12 +137,22 @@ export function buildPool(table: CharTable, req: SuggestRequest): string[] {
         }
       }
       if (points === AVOIDED) continue;
-      ranked.push({ ch, tone: syllable.tone, points, level, strokes: record.kangxi });
+      const backing = support(table, ch, favorable);
+      ranked.push({
+        ch,
+        tone: syllable.tone,
+        points,
+        level,
+        strokes: record.kangxi,
+        support: backing,
+      });
     }
   }
   const better = (a: Ranked, b: Ranked): number =>
     b.points - a.points ||
+    b.support - a.support ||
     a.level - b.level ||
+    nameRank(a.ch) - nameRank(b.ch) ||
     Math.abs(a.strokes - TYPICAL_STROKES) - Math.abs(b.strokes - TYPICAL_STROKES) ||
     (a.ch.codePointAt(0) ?? 0) - (b.ch.codePointAt(0) ?? 0);
   ranked.sort(better);
@@ -125,6 +170,24 @@ export function buildPool(table: CharTable, req: SuggestRequest): string[] {
   for (let i = 0; i < quota; i++) for (const g of groups) take(g[i]);
   for (const r of ranked) take(r); // top up when a tone has fewer than its quota
   return out;
+}
+
+/** The best names that share no character; repeats fill the list only when it would run short. */
+function distinct(sorted: readonly Candidate[], count: number): Candidate[] {
+  const used = new Set<string>();
+  const picked: Candidate[] = [];
+  const repeats: Candidate[] = [];
+  for (const candidate of sorted) {
+    if (picked.length >= count) break;
+    const chars = Array.from(candidate.given);
+    if (chars.some((ch) => used.has(ch))) {
+      repeats.push(candidate);
+      continue;
+    }
+    picked.push(candidate);
+    for (const ch of chars) used.add(ch);
+  }
+  return picked.concat(repeats.slice(0, count - picked.length));
 }
 
 /** Scores every one- or two-character given name from the pool and returns the best `count`. */
@@ -162,9 +225,20 @@ export function suggestNames(table: CharTable, req: SuggestRequest): SuggestResu
   } else {
     for (const a of records) for (const b of records) if (a.ch !== b.ch) score([a, b]);
   }
-  scored.sort((x, y) => y.total - x.total || (x.given < y.given ? -1 : x.given > y.given ? 1 : 0));
+  const favorable = favorableElements(req);
+  const backing = new Map(pool.map((ch) => [ch, support(table, ch, favorable)]));
+  const backed = (given: string): number =>
+    Array.from(given).reduce((a, ch) => a + (backing.get(ch) ?? 0), 0);
+  const usage = (given: string): number =>
+    Array.from(given).reduce((a, ch) => a + nameRank(ch), 0);
+  const order = (x: Candidate, y: Candidate): number =>
+    y.total - x.total ||
+    backed(y.given) - backed(x.given) ||
+    usage(x.given) - usage(y.given) ||
+    (x.given < y.given ? -1 : x.given > y.given ? 1 : 0);
+  scored.sort(order);
   return {
-    candidates: scored.slice(0, Math.max(0, req.options.count)),
+    candidates: distinct(scored, Math.max(0, req.options.count)).sort(order),
     pool: pool.length,
     evaluated,
   };
