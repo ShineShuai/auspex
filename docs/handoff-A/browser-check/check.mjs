@@ -1,0 +1,518 @@
+// Real-browser check of the built site (Dev A). Not part of the build: needs two npm packages that are NOT
+// dependencies of the repository, installed next to a copy of this file (see README.md in this directory).
+//   node check.mjs --dist /path/to/dist --out /path/to/output
+// Checks, per route x {phone, desktop} x {light, dark}: console errors, failed requests, horizontal overflow,
+// text contrast (WCAG AA 4.5, large text 3), tap targets (24 px), keyboard focus indicators; then real flows:
+// lunar input, lazy city search, parents' form focus, luck tab, share link round trip, language, theme.
+// Exit code 1 when a FAIL was recorded.
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { parseArgs } from 'node:util';
+import chromium from '@sparticuz/chromium';
+import puppeteer from 'puppeteer-core';
+
+const { values: args } = parseArgs({
+  options: {
+    dist: { type: 'string', default: 'dist' },
+    out: { type: 'string', default: 'browser-check-out' },
+  },
+});
+const DIST = path.resolve(args.dist);
+const OUT = path.resolve(args.out);
+fs.mkdirSync(OUT, { recursive: true });
+
+const MIME = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+};
+const requests = [];
+const server = http
+  .createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (p.endsWith('/')) p += 'index.html';
+    const f = path.join(DIST, p);
+    requests.push(p);
+    if (!f.startsWith(DIST) || !fs.existsSync(f)) {
+      res.writeHead(404);
+      res.end('not found');
+      return;
+    }
+    res.writeHead(200, { 'content-type': MIME[path.extname(f)] ?? 'application/octet-stream' });
+    fs.createReadStream(f).pipe(res);
+  })
+  .listen(0);
+const BASE = `http://localhost:${server.address().port}/`;
+
+const results = [];
+const note = (level, area, msg) => {
+  results.push({ level, area, msg });
+  if (level !== 'ok') console.log(`${level.padEnd(4)} ${area}: ${msg}`);
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const browser = await puppeteer.launch({
+  args: [...chromium.args, '--no-sandbox'],
+  executablePath: await chromium.executablePath(),
+  headless: 'shell',
+});
+
+const VIEWPORTS = {
+  phone: { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
+  desktop: { width: 1280, height: 900, deviceScaleFactor: 1 },
+};
+const ROUTES = ['chart', 'name', 'compare', 'rules', 'learn'];
+
+async function newPage(vp, scheme = 'light', language = 'en') {
+  const page = await browser.newPage();
+  await page.evaluateOnNewDocument((l) => {
+    if (location.protocol === 'http:') localStorage.setItem('auspex.lang', l); // not on about:blank
+  }, language);
+  const problems = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error' || m.type() === 'warning')
+      problems.push(`console ${m.type()}: ${m.text()}`);
+  });
+  page.on('pageerror', (e) => problems.push(`uncaught: ${e.message}`));
+  page.on('requestfailed', (r) => problems.push(`request failed: ${r.url()}`));
+  page.on('response', (r) => {
+    if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`);
+  });
+  await page.setViewport(VIEWPORTS[vp]);
+  await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }]);
+  page.problems = problems;
+  return page;
+}
+
+// ---- in-page audits ---------------------------------------------------------------------------------
+const AUDIT = () => {
+  const out = { overflow: [], contrast: [], targets: [], unknownBg: 0 };
+  const sel = (e) => {
+    let s = e.tagName.toLowerCase();
+    if (e.id) s += `#${e.id}`;
+    const c = e.getAttribute('class');
+    if (c) s += `.${c.trim().split(/\s+/).join('.')}`;
+    return s;
+  };
+  const vw = document.documentElement.clientWidth;
+  if (document.documentElement.scrollWidth > vw + 1) {
+    out.overflowPx = document.documentElement.scrollWidth - vw;
+    for (const e of document.querySelectorAll('body *')) {
+      const b = e.getBoundingClientRect();
+      if (b.width > 0 && b.right > vw + 1 && !e.closest('.scroll'))
+        out.overflow.push(`${sel(e)} right=${Math.round(b.right)}`);
+    }
+    out.overflow = out.overflow.slice(0, 6);
+  }
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const cache = new Map();
+  const rgba = (css) => {
+    if (cache.has(css)) return cache.get(css);
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = '#000';
+    ctx.fillStyle = css;
+    ctx.fillRect(0, 0, 1, 1);
+    const d = ctx.getImageData(0, 0, 1, 1).data;
+    const a = d[3] / 255;
+    const v = a === 0 ? [0, 0, 0, 0] : [d[0] / a, d[1] / a, d[2] / a, a]; // un-premultiply
+    cache.set(css, v);
+    return v;
+  };
+  const over = (fg, bg) => [0, 1, 2].map((i) => fg[i] * fg[3] + bg[i] * (1 - fg[3])).concat(1);
+  const lum = ([r, g, b]) => {
+    const f = (c) => (c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  const background = (el) => {
+    const chain = [];
+    for (let e = el; e; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.backgroundImage !== 'none') return null; // gradient or image: cannot be judged here
+      const c = rgba(cs.backgroundColor);
+      chain.push(c);
+      if (c[3] >= 0.999) break;
+    }
+    let acc =
+      chain.length && chain[chain.length - 1][3] >= 0.999 ? chain.pop() : [255, 255, 255, 1];
+    while (chain.length) acc = over(chain.pop(), acc);
+    return acc;
+  };
+  const visible = (e) => {
+    const cs = getComputedStyle(e);
+    const b = e.getBoundingClientRect();
+    return (
+      cs.visibility !== 'hidden' &&
+      cs.display !== 'none' &&
+      b.width > 0 &&
+      b.height > 0 &&
+      b.width > 1 &&
+      b.height > 1
+    );
+  };
+  for (const el of document.querySelectorAll('body *')) {
+    if (!visible(el) || el.closest(':disabled, .sr-only')) continue;
+    const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim() !== '');
+    if (!own) continue;
+    const cs = getComputedStyle(el);
+    const svg = el instanceof SVGElement;
+    const fgCss = svg ? cs.fill : cs.color;
+    if (!fgCss || fgCss === 'none') continue;
+    let opacity = 1;
+    for (let e = el; e; e = e.parentElement) opacity *= Number(getComputedStyle(e).opacity);
+    const bg = background(el);
+    if (!bg) {
+      out.unknownBg++;
+      continue;
+    }
+    const f = rgba(fgCss);
+    const fg = over([f[0], f[1], f[2], f[3] * opacity], bg);
+    const [l1, l2] = [lum(fg), lum(bg)].sort((a, b) => b - a);
+    const ratio = (l1 + 0.05) / (l2 + 0.05);
+    const px = Number.parseFloat(cs.fontSize);
+    const large = px >= 24 || (px >= 18.66 && Number(cs.fontWeight) >= 700);
+    if (ratio < (large ? 3 : 4.5)) {
+      out.contrast.push({
+        el: sel(el),
+        text: el.textContent.trim().slice(0, 28),
+        ratio: Math.round(ratio * 100) / 100,
+        px,
+      });
+    }
+  }
+  for (const el of document.querySelectorAll(
+    'a, button, input:not([type=hidden]), select, textarea, summary',
+  )) {
+    if (!visible(el) || el.disabled) continue;
+    const target = el.matches('input[type=checkbox], input[type=radio]')
+      ? (el.closest('label') ?? el)
+      : el;
+    const b = target.getBoundingClientRect();
+    if (b.width < 24 || b.height < 24)
+      out.targets.push(`${sel(el)} ${Math.round(b.width)}x${Math.round(b.height)}`);
+  }
+  out.targets = [...new Set(out.targets)].slice(0, 8);
+  out.scrolling = [...document.querySelectorAll('.scroll')]
+    .filter((e) => e.scrollWidth > e.clientWidth + 1)
+    .map((e) => `${sel(e)} needs ${e.scrollWidth}px in ${e.clientWidth}px`)
+    .slice(0, 4);
+  return out;
+};
+
+const FOCUS = () => {
+  const el = document.activeElement;
+  if (!el || el === document.body) return null;
+  const cs = getComputedStyle(el);
+  const outline = cs.outlineStyle !== 'none' && Number.parseFloat(cs.outlineWidth) > 0;
+  const shadow = cs.boxShadow !== 'none';
+  const b = el.getBoundingClientRect();
+  return {
+    tag: `${el.tagName.toLowerCase()}${el.type ? `[${el.type}]` : ''}`,
+    text: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 24),
+    visibleRing: outline || shadow,
+    onScreen: b.width > 0 && b.height > 0,
+  };
+};
+
+// biome-ignore lint/performance/useDomNodeTextContent: the rendered text (innerText) is what a user sees
+const text = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ''));
+const click = (page, selector, contains) =>
+  page.evaluate(
+    (s, c) => {
+      const el = [...document.querySelectorAll(s)].find(
+        (e) => !c || (e.textContent ?? '').includes(c),
+      );
+      if (!el) return false;
+      el.click();
+      return true;
+    },
+    selector,
+    contains,
+  );
+const setValue = (page, selector, value, nth = 0) =>
+  page.evaluate(
+    (s, v, n) => {
+      const el = document.querySelectorAll(s)[n];
+      if (!el) return false;
+      el.value = v;
+      el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+      return true;
+    },
+    selector,
+    value,
+    nth,
+  );
+const selectByLabel = (page, label, value) =>
+  page.evaluate(
+    (l, v) => {
+      const el = [...document.querySelectorAll('label')]
+        .find((x) => (x.textContent ?? '').trim().startsWith(l))
+        ?.querySelector('select');
+      if (!el) return false;
+      el.value = v;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    },
+    label,
+    value,
+  );
+async function enterState(page, state) {
+  if (state === 'luck' || state === 'family') {
+    await page.evaluate(
+      (i) => document.querySelectorAll('.tabs button')[i]?.click(),
+      state === 'luck' ? 1 : 2,
+    );
+    if (state === 'family') {
+      await page.evaluate(() => [...document.querySelectorAll('.card > button')][0]?.click());
+      await setValue(page, 'fieldset.family-person input[type=date]', '1988-03-04');
+      await page.evaluate(() => [...document.querySelectorAll('.card > button')][0]?.click());
+      await setValue(page, 'fieldset.family-person input[type=date]', '1990-09-20', 1);
+    }
+    await sleep(250);
+  }
+}
+
+async function audit(vp, scheme, route, state = '', language = 'en') {
+  const page = await newPage(vp, scheme, language);
+  const tag = `${vp}/${scheme}${language === 'en' ? '' : `/${language}`}/${route}${state ? `:${state}` : ''}`;
+  if (route === 'compare' && state) {
+    // a man (the luck pillars need a direction), set on the chart page; the state survives the route change
+    await page.goto(`${BASE}#/chart`, { waitUntil: 'networkidle0' });
+    await page.evaluate(() => {
+      const el = [...document.querySelectorAll('select')].find(
+        (x) =>
+          [...x.options].some((o) => o.value === 'f') &&
+          [...x.options].some((o) => o.value === 'm'),
+      );
+      if (el) {
+        el.value = 'm';
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      location.hash = '#/compare';
+    });
+  } else {
+    await page.goto(`${BASE}#/${route}`, { waitUntil: 'networkidle0' });
+  }
+  await sleep(250);
+  await enterState(page, state);
+  await page.screenshot({
+    path: path.join(
+      OUT,
+      `${vp}-${scheme}${language === 'en' ? '' : `-${language}`}-${route}${state ? `-${state}` : ''}.png`,
+    ),
+    fullPage: true,
+  });
+  const r = await page.evaluate(AUDIT);
+  for (const p of page.problems) note('FAIL', tag, p);
+  if (r.overflowPx)
+    note(
+      'FAIL',
+      tag,
+      `page scrolls sideways by ${r.overflowPx}px; widest: ${r.overflow.join(', ')}`,
+    );
+  if (r.contrast.length) {
+    const worst = r.contrast
+      .sort((a, b) => a.ratio - b.ratio)
+      .slice(0, 5)
+      .map((c) => `${c.el} "${c.text}" ${c.ratio}:1 (${c.px}px)`);
+    note(
+      'FAIL',
+      tag,
+      `${r.contrast.length} text elements below WCAG AA contrast; worst: ${worst.join('; ')}`,
+    );
+  }
+  if (r.targets.length) note('WARN', tag, `tap targets under 24px: ${r.targets.join(', ')}`);
+  if (r.scrolling.length && vp === 'phone')
+    note('WARN', tag, `a table needs sideways scrolling on a phone: ${r.scrolling.join('; ')}`);
+  if (route === 'chart' && scheme === 'light') {
+    const rings = [];
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press('Tab');
+      const f = await page.evaluate(FOCUS);
+      // date and time fields: the browser draws the ring (checked by eye in Chromium 158), computed styles lie
+      if (
+        f?.onScreen &&
+        !f.visibleRing &&
+        !/\[(date|time|datetime-local|month|week)\]/.test(f.tag)
+      ) {
+        rings.push(`${f.tag} "${f.text}"`);
+      }
+    }
+    if (rings.length)
+      note(
+        'FAIL',
+        tag,
+        `no visible keyboard focus on: ${[...new Set(rings)].slice(0, 6).join(', ')}`,
+      );
+  }
+  await page.close();
+  return r;
+}
+
+for (const route of ['chart', 'compare']) await audit('phone', 'light', route, '', 'zh');
+for (const state of ['luck', 'family']) await audit('phone', 'light', 'compare', state, 'zh');
+for (const vp of Object.keys(VIEWPORTS)) {
+  for (const scheme of ['light', 'dark']) {
+    for (const route of ROUTES) await audit(vp, scheme, route);
+    for (const state of ['luck', 'family']) await audit(vp, scheme, 'compare', state);
+  }
+}
+
+// ---- flows (desktop) -----------------------------------------------------------------------------------
+// innerText puts the stem and the branch of a pillar on two lines; compare without white space
+const expect = (area, ok, msg) => note(ok ? 'ok' : 'FAIL', area, ok ? msg : `expected: ${msg}`);
+
+{
+  const page = await newPage('desktop');
+  await page.goto(`${BASE}#/chart`, { waitUntil: 'networkidle0' });
+  let t = await text(page);
+  await sleep(300);
+  t = await text(page);
+  expect(
+    'flow chart',
+    t.includes('丙午') && t.includes('己亥'),
+    'default chart shows the 2026-12-01 pillars 丙午 and 己亥',
+  );
+
+  // lunar input
+  expect('flow lunar', await selectByLabel(page, 'Calendar', 'lunar'), 'calendar selector found');
+  await sleep(150);
+  t = await text(page);
+  expect(
+    'flow lunar',
+    t.includes('=2026-12-01(Gregorian)'),
+    'lunar mode shows the Gregorian date 2026-12-01',
+  );
+  expect('flow lunar', t.includes('丙午'), 'the chart is unchanged after switching the calendar');
+  await selectByLabel(page, 'Calendar', 'solar');
+
+  // lazy city search: the chunk must really be fetched
+  const before = requests.filter((r) => /cities-/.test(r)).length;
+  await page.focus('.city-search input');
+  await page.type('.city-search input', 'frank', { delay: 20 });
+  await page.waitForSelector('.city-results button', { timeout: 8000 }).catch(() => {});
+  const found = await page.evaluate(
+    () => document.querySelector('.city-results button')?.textContent ?? '',
+  );
+  expect(
+    'flow cities',
+    requests.filter((r) => /cities-/.test(r)).length > before,
+    'the city chunk is fetched on first use',
+  );
+  expect(
+    'flow cities',
+    found.includes('Frankfurt'),
+    `search "frank" lists Frankfurt (got "${found.slice(0, 40)}")`,
+  );
+  await click(page, '.city-results button', 'Frankfurt');
+  await sleep(250);
+  t = await text(page);
+  expect(
+    'flow cities',
+    await page.evaluate(
+      () =>
+        document.querySelector('input[type=number]')?.value === '8.68' ||
+        Number(document.querySelector('input[type=number]')?.value) > 8,
+    ),
+    'choosing Frankfurt sets its longitude',
+  );
+  await page.goto(`${BASE}#/chart`, { waitUntil: 'networkidle0' });
+
+  // share link round trip (rules and birth data)
+  await selectByLabel(page, 'Gender', 'm');
+  await click(page, 'input[type=radio]', '');
+  await page.evaluate(() => [...document.querySelectorAll('input[type=radio]')][1]?.click());
+  await sleep(500);
+  const link = await page.evaluate(() => document.querySelector('input.link')?.value ?? '');
+  expect(
+    'flow share',
+    /#\/chart\?s=/.test(link),
+    `share link produced (${link.length} characters)`,
+  );
+  const page2 = await newPage('desktop');
+  await page2.goto(link, { waitUntil: 'networkidle0' });
+  await sleep(300);
+  t = await text(page2);
+  expect(
+    'flow share',
+    t.includes('丙午') && t.includes('己亥'),
+    'opening the link in a fresh browser shows the same pillars',
+  );
+  expect(
+    'flow share',
+    (await page2.evaluate(() => document.querySelector('select option:checked')?.textContent)) !==
+      undefined,
+    'link opens without errors',
+  );
+  await page2.close();
+
+  // compare: luck tab, family tab with real typing and focus
+  await page.goto(`${BASE}#/compare`, { waitUntil: 'networkidle0' });
+  await click(page, '.tabs button', 'Luck conventions');
+  await sleep(150);
+  t = await text(page);
+  expect(
+    'flow luck tab',
+    t.includes('Daysand时辰') && t.includes('Minutes(') && t.includes('Exactfraction'),
+    'three start methods listed (gender was set to male)',
+  );
+  await click(page, '.tabs button', 'Family');
+  await click(page, 'button', 'Add the father');
+  await sleep(150);
+  await page.click('fieldset.family-person input[type=date]');
+  await page.keyboard.type('03041988', { delay: 15 }); // US locale: mm dd yyyy
+  await sleep(300);
+  const focus = await page.evaluate(() => ({
+    tag: document.activeElement?.tagName,
+    type: document.activeElement?.type,
+    inForm: !!document.activeElement?.closest('fieldset.family-person'),
+  }));
+  expect(
+    'flow family',
+    focus.tag === 'INPUT' && focus.type === 'date' && focus.inForm,
+    `the date field keeps focus while the table appears (active: ${focus.tag}/${focus.type})`,
+  );
+  t = await text(page);
+  expect(
+    'flow family',
+    t.includes('戊辰') && (await page.$('table.family-table')) !== null,
+    'father born 1988-03-04: year 戊辰 and the table is shown',
+  );
+  await page.screenshot({ path: path.join(OUT, 'flow-family.png'), fullPage: true });
+
+  // language and theme
+  await click(page, 'header button', '中文');
+  await sleep(150);
+  t = await text(page);
+  expect(
+    'flow language',
+    t.includes('家庭') || t.includes('命盘'),
+    'switching to Chinese changes the interface',
+  );
+  await click(page, 'header button', 'English');
+  await click(page, 'header button', 'Theme');
+  const theme1 = await page.evaluate(() => document.documentElement.dataset.theme ?? 'auto');
+  expect('flow theme', theme1 !== 'auto', `the theme button changes the theme (now ${theme1})`);
+
+  for (const p of page.problems) note('FAIL', 'flows', p);
+  await page.close();
+}
+
+await browser.close();
+server.close();
+
+const fails = results.filter((r) => r.level === 'FAIL').length;
+const warns = results.filter((r) => r.level === 'WARN').length;
+const oks = results.filter((r) => r.level === 'ok').length;
+fs.writeFileSync(
+  path.join(OUT, 'report.md'),
+  `# Browser check\n\n${fails} FAIL, ${warns} WARN, ${oks} checks passed (flows).\n\n` +
+    results.map((r) => `- ${r.level} ${r.area}: ${r.msg}`).join('\n') +
+    '\n',
+);
+console.log(
+  `\n${fails} FAIL, ${warns} WARN, ${oks} flow checks passed; report and screenshots in ${OUT}`,
+);
+process.exit(fails ? 1 : 0);

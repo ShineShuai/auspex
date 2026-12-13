@@ -86,3 +86,12 @@
   first pillar with its years; ages show the first three pillars. Labels are the keys of `messages/luck.ts`.
 - **Accessibility checks** (`test/unit/compare-a11y.test.tsx`): an in-house check of structure, no new dependency. It does not replace
   a real-browser check of contrast, focus order and screen-reader output.
+
+## Dev A: what the real browser changed (Round 5)
+
+- **Option labels are short** (30 characters in English, 16 in Chinese; `test/unit/input-labels.test.ts`): a `select` is as wide as its longest
+  option and the module panel puts it next to its label, so one long label widens the whole phone page. Explanations belong to the text
+  of the tab (`luckConvIntro`), not to the option.
+- **Tables with sentences override the shared `white-space: nowrap`** and wrap at word boundaries; pillars (`.cell-big`) stay on one line; on a
+  phone the font and padding shrink. A relative's form uses as many columns as fit.
+- **A real-browser check exists** (`docs/handoff-A/browser-check/`): contrast and focus are computed there, not guessed in jsdom.

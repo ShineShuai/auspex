@@ -1,10 +1,10 @@
 # Comparison of Dev A's draft character data with `data/chars.json` (answer to B-Q3)
 
 Method: `docs/handoff-A/gen_chars.draft.py` is the draft (Unihan snapshot, `kMandarin_8105` and `pinyin.txt` of pinyin-data, hand-made
-radical table). Its output was exported as `chars-draft-columns.json` (10,967 characters; sent with the delivery, not in the
-repository) and compared with `data/chars.json` by `compare_chars.py` (arguments in its docstring). The comparison covers the **10,646
-characters present in both**. Data files next to this one: `chars-compare-strokes.csv` (307 rows), `chars-compare-pinyin.csv` (279),
-`chars-polyphones.csv` (2,630 characters with all readings).
+radical table). It never writes into the repository: its output is `chars-draft.json` in the current directory. `compare_chars.py`
+compares that output with `data/chars.json` over the **10,646 characters present in both** (commands in its docstring; the draft's
+output is not committed, it is reproduced in a minute from the pinned sources). Data files next to this one:
+`chars-compare-strokes.csv` (307 rows), `chars-compare-pinyin.csv` (279), `chars-polyphones.csv` (2,630 characters with all readings).
 
 The two derivations are independent in method, not in source: both lean on Unihan, so agreement is evidence, not proof. I did not
 adjudicate every row by hand; the lists say which side I would suspect, and why.
