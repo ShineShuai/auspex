@@ -27,3 +27,18 @@ Added in Rounds 1.1 and 2 (same file, `data/chars.json`):
   Verified by `test/data/chars-table.test.ts`, which enumerates the standard independently.
 - `meta.strokeCrossCheck` and `meta.strokesUnconfirmed`: a second derivation of the Kangxi strokes from Unihan (`unicode-han-radical-stroke`,
   `unicode-simplified-traditional`, MIT; Unicode License), recorded at generation time (99.2% confirmed).
+
+## Element schools and name characters (Round 3)
+
+| File                                                       | Source                                                                                                    | Generator                     | License / terms                                                                                   | Verified by                                                 |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `data/chars-elements.csv.gz`                               | Supplied by the project owner (2026-12) as `五行_综合总表.csv`, stored unchanged and gzipped              | none                          | **Not stated.** Contains columns attributed to Baidu Hanyu and 字典网 ([B-D3](../docs/next-B.md)) | `test/data/chars-elements.test.ts` (sound and stroke rules) |
+| `data/chars-elements.json`, `data/chars-elements-ext.json` | the table above                                                                                           | `tools/gen_chars_elements.py` | as the source                                                                                     | the same test, cell by cell against the source              |
+| `data/chars-elements-radicals.json`                        | Supplied with the table (`五行_部首映射表.json`): the radicals of the `radicalFull` school, for reference | none                          | as the source                                                                                     | not read by the app                                         |
+| `data/chars-names.json`                                    | zh_CN given names of `@faker-js/faker` 10.6.0 (278 names, 217 characters)                                 | `tools/gen_chars_names.py`    | MIT                                                                                               | `test/golden/name-schools.test.ts`                          |
+
+The upload's per-school, per-charset JSON files are not committed: all 1,026,901 entries agree with the table.
+
+The schools are conventions, not facts. Stroke numbers: last digit 1-2 木, 3-4 火, 5-6 土, 7-8 金, 9-0 水. Initial sound: b p m f 水,
+d t n l 火, g k h 木, j q x zh ch sh r z c s 金, y w and vowels 土; the variants move h to 土, j q x to 木 or r to 火. The two 字义
+columns are not independent evidence: 字典网 equals "radical, else sound" for 72% of its characters.

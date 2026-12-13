@@ -14,7 +14,7 @@ let table: CharTable | null = null;
 scope.onmessage = (e) => {
   const msg = e.data;
   if (msg.type === 'init') {
-    table = createCharTable(msg.doc);
+    table = createCharTable(msg.doc, msg.elements);
     scope.postMessage({ type: 'ready' });
     return;
   }

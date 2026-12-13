@@ -1,4 +1,5 @@
 /** The character table (data/chars.json): strokes, radical, pinyin and element per character. */
+import { createElementData, type ElementDoc, isSchool, type School } from './schools';
 
 /** Columnar document written by tools/gen_chars.mjs. */
 export interface CharDoc {
@@ -32,13 +33,16 @@ export interface CharRecord {
 
 /**
  * auto: manual override, else the radical rule, else the table. radical: only the radical rule (and
- * overrides). table: the third-party table (and overrides).
+ * overrides). table: the third-party table (and overrides). A school name: what that school says
+ * (and overrides). `auto` falls back to the extended radical and then the sound school.
  */
-export type ElementScheme = 'auto' | 'radical' | 'table';
+export type ElementScheme = 'auto' | 'radical' | 'table' | School;
 
 export interface ElementInfo {
   element: number | null;
-  source: 'manual' | 'radical' | 'table' | null;
+  /** Every element, set only when the school gives more than one. */
+  elements?: number[];
+  source: 'manual' | 'radical' | 'table' | School | null;
   /** The radical rule and the table both give an element and disagree. */
   contested: boolean;
 }
@@ -50,12 +54,15 @@ export interface CharTable {
   /** The characters of a GB 2312 level that are in the table. */
   common(level: 1 | 2): readonly string[];
   get(ch: string): CharRecord | null;
+  /** The elements one school gives; empty when it has no entry or the data is not loaded. */
+  school(ch: string, school: School): number[];
   element(ch: string, scheme: ElementScheme): ElementInfo;
 }
 
 const known = (n: number | undefined): number | null => (n !== undefined && n >= 0 ? n : null);
 
-export function createCharTable(doc: CharDoc): CharTable {
+export function createCharTable(doc: CharDoc, elementDocs: readonly ElementDoc[] = []): CharTable {
+  const schools = createElementData(elementDocs);
   const chars = Array.from(doc.c);
   for (const col of [doc.k, doc.m, doc.r, doc.p, doc.er, doc.et]) {
     if (col.length !== chars.length)
@@ -72,7 +79,20 @@ export function createCharTable(doc: CharDoc): CharTable {
   for (const ch of g2) level.set(ch, 2);
   const get = (ch: string): CharRecord | null => {
     const i = index.get(ch);
-    if (i === undefined) return null;
+    if (i === undefined) {
+      // A character only the element data knows: no radical rule, table element or override.
+      const extra = schools.extra(ch);
+      return (
+        extra && {
+          ch,
+          ...extra,
+          radical: 0,
+          elementRadical: null,
+          elementTable: null,
+          elementManual: null,
+        }
+      );
+    }
     return {
       ch,
       kangxi: doc.k[i] ?? 0,
@@ -84,14 +104,27 @@ export function createCharTable(doc: CharDoc): CharTable {
       elementManual: known(doc.em?.[ch]),
     };
   };
+  const fromSchool = (ch: string, school: School): ElementInfo | null => {
+    const all = schools.elements(ch, school);
+    // With several readings, the primary reading's element leads.
+    const primary = school === 'soundAll' ? schools.elements(ch, 'sound')[0] : undefined;
+    const element = primary ?? all[0];
+    if (element === undefined) return null;
+    const info: ElementInfo = { element, source: school, contested: false };
+    return all.length > 1 ? { ...info, elements: all } : info;
+  };
   return {
     size: chars.length,
+    school: (ch, school) => schools.elements(ch, school),
     get,
     commonLevel: (ch) => level.get(ch) ?? 0,
     common: (lv) => (lv === 1 ? g1 : g2),
     element(ch, scheme) {
       const r = get(ch);
       if (!r) return { element: null, source: null, contested: false };
+      if (isSchool(scheme) && r.elementManual === null) {
+        return fromSchool(ch, scheme) ?? { element: null, source: null, contested: false };
+      }
       const contested =
         r.elementRadical !== null &&
         r.elementTable !== null &&
@@ -104,14 +137,17 @@ export function createCharTable(doc: CharDoc): CharTable {
       if (scheme !== 'radical' && r.elementTable !== null) {
         return { element: r.elementTable, source: 'table', contested };
       }
-      return { element: null, source: null, contested };
+      const fallback =
+        scheme === 'auto' ? (fromSchool(ch, 'radicalFull') ?? fromSchool(ch, 'sound')) : null;
+      return fallback ?? { element: null, source: null, contested };
     },
   };
 }
 
 export interface LoadedChars {
-  /** The raw document (kept so a worker can be handed a copy instead of fetching its own). */
+  /** The raw documents (kept so a worker can be handed copies instead of fetching its own). */
   doc: CharDoc;
+  elements: ElementDoc[];
   table: CharTable;
 }
 
@@ -119,12 +155,18 @@ export interface LoadedChars {
  * A loader with a cache: the document is parsed once, a failed load is forgotten so that a retry
  * can succeed (a lazy chunk can fail after a redeploy or on a bad network).
  */
-export function createCharLoader(importDoc: () => Promise<CharDoc>) {
+export function createCharLoader(
+  importDoc: () => Promise<CharDoc>,
+  importElements?: () => Promise<ElementDoc>,
+) {
   let cached: Promise<LoadedChars> | null = null;
   return {
     load(): Promise<LoadedChars> {
       if (!cached) {
-        cached = importDoc().then((doc) => ({ doc, table: createCharTable(doc) }));
+        cached = Promise.all([importDoc(), importElements?.()]).then(([doc, core]) => {
+          const elements = core ? [core] : [];
+          return { doc, elements, table: createCharTable(doc, elements) };
+        });
         cached.catch(() => {
           cached = null;
         });
@@ -134,11 +176,23 @@ export function createCharLoader(importDoc: () => Promise<CharDoc>) {
   };
 }
 
-/** The app's loader: data/chars.json as a separate chunk, loaded on first use. */
-export const charLoader = createCharLoader(async () => {
-  const { default: doc } = await import('../../../data/chars.json');
-  return doc as unknown as CharDoc;
-});
+/** The app's loader: the character data as separate chunks, loaded on first use. */
+export const charLoader = createCharLoader(
+  async () => {
+    const { default: doc } = await import('../../../data/chars.json');
+    return doc as unknown as CharDoc;
+  },
+  async () => {
+    const { default: doc } = await import('../../../data/chars-elements.json');
+    return doc as unknown as ElementDoc;
+  },
+);
+
+/** Rare characters (CJK extensions): fetched only when one is typed. */
+export const loadElementsExt = async (): Promise<ElementDoc> => {
+  const { default: doc } = await import('../../../data/chars-elements-ext.json');
+  return doc as unknown as ElementDoc;
+};
 
 export const loadChars = (): Promise<LoadedChars> => charLoader.load();
 export const loadCharTable = async (): Promise<CharTable> => (await loadChars()).table;

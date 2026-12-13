@@ -20,3 +20,11 @@ research in `docs/handoff-A/chars-data-sources.md` is a second, independent deri
 
 `gen_chars.mjs` also writes the GB 2312 lists (`g1`, `g2`) and the Kangxi stroke cross-check into `meta`. The suggest search has a
 benchmark that `npm test` never runs: `npx vitest run --config bench/vitest.config.ts` (a `bench` script is proposed as [B-P2](../docs/next-B.md)).
+
+Two generators are Python (standard library only) and deterministic:
+
+```
+python3 tools/gen_chars_elements.py                     # data/chars-elements*.json from the committed .csv.gz
+python3 tools/gen_chars_elements.py --import TABLE.csv  # replace the source with a new export, then build
+python3 tools/gen_chars_names.py                        # data/chars-names.json (needs npm and the network)
+```

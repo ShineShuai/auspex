@@ -1,0 +1,152 @@
+// Element schools in the engine: lookup, fallback, element fit and suggestion ranking.
+import { describe, expect, it } from 'vitest';
+import chars from '../../data/chars.json';
+import core from '../../data/chars-elements.json';
+import ext from '../../data/chars-elements-ext.json';
+import names from '../../data/chars-names.json';
+import {
+  buildNameContext,
+  buildPool,
+  type CharDoc,
+  createCharLoader,
+  createCharTable,
+  DEFAULT_NAME_SELECTION,
+  DEFAULT_SUGGEST,
+  type ElementDoc,
+  type NameChart,
+  scoreName,
+  suggestNames,
+  support,
+} from '../../src/engine/name';
+
+const WOOD = 0;
+const FIRE = 1;
+const METAL = 3;
+const WATER = 4;
+
+const doc = chars as unknown as CharDoc;
+const table = createCharTable(doc, [core as ElementDoc]);
+const chart: NameChart = {
+  useful: [METAL, WATER, WOOD],
+  needs: [FIRE],
+  avoid: [2, FIRE],
+  weighted: [1, 1, 1, 1, 1],
+};
+
+describe('element schools', () => {
+  it('answers per school', () => {
+    expect(table.element('子', 'strokesKangxi').element).toBe(FIRE); // 3 strokes
+    expect(table.element('子', 'sound').element).toBe(METAL); // z
+    expect(table.element('子', 'meaningZidian')).toEqual({
+      element: WATER,
+      source: 'meaningZidian',
+      contested: false,
+    });
+    expect(table.element('子', 'radicalFull').element).toBeNull();
+  });
+
+  it('lists every element of a character with several readings, the primary one first', () => {
+    const info = table.element('单', 'soundAll');
+    expect(info.element).toBe(FIRE); // dān
+    expect(info.elements).toEqual([FIRE, METAL]); // and chán, shàn
+  });
+
+  it('keeps auto as it was and only fills gaps from the radical and sound schools', () => {
+    const before = createCharTable(doc);
+    let filled = 0;
+    for (const ch of Array.from(doc.c)) {
+      const old = before.element(ch, 'auto');
+      if (old.element !== null) expect(table.element(ch, 'auto')).toEqual(old);
+      else if (table.element(ch, 'auto').element !== null) filled++;
+    }
+    expect(filled).toBeGreaterThan(0);
+  });
+
+  it('lets a manual override win over a school', () => {
+    const manual = createCharTable({ ...doc, em: { 子: WOOD } }, [core as ElementDoc]);
+    expect(manual.element('子', 'sound')).toMatchObject({ element: WOOD, source: 'manual' });
+  });
+
+  it('knows a rare character once the extension is loaded', () => {
+    const rare = '\u{200EB}'; // 𠃫
+    expect(table.get(rare)).toBeNull();
+    const all = createCharTable(doc, [core, ext] as ElementDoc[]);
+    expect(all.get(rare)).toMatchObject({ kangxi: 7, modern: 7, pinyin: 'shēn' });
+    expect(all.element(rare, 'auto')).toMatchObject({ element: 2, source: 'radicalFull' });
+  });
+
+  it('averages the points of a character with several elements', () => {
+    // 单: fire (dān, avoided here) and metal (useful) average to neutral.
+    const mixed: NameChart = { ...chart, useful: [METAL], needs: [], avoid: [FIRE] };
+    const built = buildNameContext({ surname: '李', given: '单' }, table, mixed, []);
+    if (!built.ok) throw new Error('bad name');
+    const report = scoreName(built.ctx, {
+      ...DEFAULT_NAME_SELECTION,
+      params: { 'element-fit': { scheme: 'soundAll' } },
+    });
+    expect(report.modules.find((m) => m.id === 'element-fit')?.score).toBe(50);
+  });
+
+  it('loads the element data together with the characters', async () => {
+    const loader = createCharLoader(
+      async () => doc,
+      async () => core as ElementDoc,
+    );
+    const loaded = await loader.load();
+    expect(loaded.elements).toHaveLength(1);
+    expect(loaded.table.school('子', 'sound')).toEqual([METAL]);
+  });
+});
+
+describe('suggestions', () => {
+  const request = {
+    surname: '李',
+    chart,
+    avoid: [],
+    selection: DEFAULT_NAME_SELECTION,
+    options: DEFAULT_SUGGEST,
+  };
+  const favorable = new Set([...chart.useful, ...chart.needs]);
+  const result = suggestNames(table, request);
+  const given = result.candidates.flatMap((c) => Array.from(c.given));
+
+  it('offers only characters that given names use, unless widened', () => {
+    const used = new Set(Array.from(names.c));
+    // Ask the pool: ranking alone already puts name characters first in the list.
+    expect(buildPool(table, request).filter((ch) => !used.has(ch))).toEqual([]);
+    expect(given.filter((ch) => !used.has(ch))).toEqual([]);
+    const any = buildPool(table, {
+      ...request,
+      options: { ...DEFAULT_SUGGEST, nameCharsOnly: false },
+    });
+    expect(any.some((ch) => !used.has(ch))).toBe(true);
+  });
+
+  it('does not repeat a character across the list', () => {
+    expect(result.candidates).toHaveLength(10);
+    expect(new Set(given).size).toBe(given.length);
+  });
+
+  it('puts the names that several traditions back first', () => {
+    // Every name here scores 100, so the order is by backing alone.
+    expect(new Set(result.candidates.map((c) => c.total))).toEqual(new Set([100]));
+    expect(given.map((ch) => support(table, ch, favorable))).toEqual(given.map(() => 3));
+  });
+
+  it('orders equal scores by backing even when the pool holds weakly backed characters', () => {
+    const wide = suggestNames(table, {
+      ...request,
+      options: { ...DEFAULT_SUGGEST, givenLength: 1, poolSize: 2000 },
+    });
+    const backing = wide.candidates.map((c) => support(table, c.given, favorable));
+    expect(backing).toEqual(backing.map(() => 3));
+  });
+
+  it('still fills the list when the pool is too small to avoid repeats', () => {
+    const small = suggestNames(table, {
+      ...request,
+      options: { ...DEFAULT_SUGGEST, poolSize: 6, count: 10 },
+    });
+    expect(small.candidates).toHaveLength(10);
+  });
+});

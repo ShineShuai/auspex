@@ -1,12 +1,15 @@
 /** State of the name page: the name, the scoring selection, the character table and the suggest search. */
-import { computed, signal } from '@preact/signals';
+import { computed, effect, signal } from '@preact/signals';
 import {
   buildNameContext,
   type CharDoc,
   type CharTable,
+  createCharTable,
   DEFAULT_NAME_SELECTION,
   DEFAULT_SUGGEST,
+  type ElementDoc,
   loadChars,
+  loadElementsExt,
   type NameChart,
   type NameContext,
   type NameInput,
@@ -36,7 +39,7 @@ export const avoidChars = computed(() =>
 export type TableState =
   | { status: 'idle' }
   | { status: 'loading' }
-  | { status: 'ready'; table: CharTable; doc: CharDoc }
+  | { status: 'ready'; table: CharTable; doc: CharDoc; elements: ElementDoc[] }
   | { status: 'error'; message: string };
 
 export const tableState = signal<TableState>({ status: 'idle' });
@@ -47,8 +50,8 @@ export function ensureTable(): void {
   if (s === 'loading' || s === 'ready') return;
   tableState.value = { status: 'loading' };
   loadChars().then(
-    ({ doc, table }) => {
-      tableState.value = { status: 'ready', table, doc };
+    ({ doc, elements, table }) => {
+      tableState.value = { status: 'ready', table, doc, elements };
     },
     (err: unknown) => {
       tableState.value = {
@@ -58,6 +61,34 @@ export function ensureTable(): void {
     },
   );
 }
+
+// --- rare characters ---
+let ext: Promise<ElementDoc> | null = null;
+
+function addExtension(): void {
+  if (ext) return;
+  ext = loadElementsExt();
+  ext.then(
+    (more) => {
+      const s = tableState.value;
+      if (s.status !== 'ready') return;
+      const elements = [...s.elements, more];
+      tableState.value = { ...s, elements, table: createCharTable(s.doc, elements) };
+    },
+    () => {
+      ext = null; // the next edit of the name tries again
+    },
+  );
+}
+
+// A typed Han character the loaded data lacks is most likely in the extension.
+effect(() => {
+  const s = tableState.value;
+  if (s.status !== 'ready') return;
+  const typed = [nameInput.value.surname, nameInput.value.given, ...avoidChars.value].join('');
+  const rare = Array.from(typed).some((c) => /\p{Script=Han}/u.test(c) && !s.table.get(c));
+  if (rare) addExtension();
+});
 
 // --- the chart the name is scored against ---
 export const nameChart = computed<NameChart | null>(() => {
@@ -127,9 +158,12 @@ export const suggestView = signal<SuggestView>({ status: 'idle' });
 
 let worker: Worker | null = null;
 let workerReady: Promise<void> | null = null;
+let workerTable: CharTable | null = null;
 let nextId = 1;
 
-function getWorker(doc: CharDoc): { worker: Worker; ready: Promise<void> } {
+type Loaded = Extract<TableState, { status: 'ready' }>;
+
+function getWorker({ doc, elements, table }: Loaded): { worker: Worker; ready: Promise<void> } {
   if (!worker || !workerReady) {
     worker = new Worker(new URL('../worker/suggest.worker.ts', import.meta.url), {
       type: 'module',
@@ -144,16 +178,22 @@ function getWorker(doc: CharDoc): { worker: Worker; ready: Promise<void> } {
       };
       w.addEventListener('message', onMessage);
     });
-    w.postMessage({ type: 'init', doc } satisfies WorkerRequest);
+    workerTable = null;
+  }
+  // The data grows when a rare character is typed. Messages are handled in order, so a new `init`
+  // reaches the worker before the next request, and a search already running is not disturbed.
+  if (workerTable !== table) {
+    workerTable = table;
+    worker.postMessage({ type: 'init', doc, elements } satisfies WorkerRequest);
   }
   return { worker, ready: workerReady };
 }
 
 function inWorker(
-  doc: CharDoc,
+  loaded: Loaded,
   req: WorkerRequest & { type: 'suggest' },
 ): Promise<{ result: SuggestResult; ms: number }> {
-  const { worker: w, ready } = getWorker(doc);
+  const { worker: w, ready } = getWorker(loaded);
   return ready.then(
     () =>
       new Promise((resolve, reject) => {
@@ -189,7 +229,7 @@ export async function runSuggest(): Promise<void> {
       const result = suggestNames(s.table, req);
       suggestView.value = { status: 'done', result, ms: performance.now() - t0 };
     } else {
-      const { result, ms } = await inWorker(s.doc, { type: 'suggest', id: nextId++, req });
+      const { result, ms } = await inWorker(s, { type: 'suggest', id: nextId++, req });
       suggestView.value = { status: 'done', result, ms };
     }
   } catch (err) {

@@ -1,5 +1,6 @@
 import type { ElementScheme } from '../chars';
 import { defineScoreModule } from '../registry';
+import { SCHOOLS } from '../schools';
 import { step } from '../step';
 import type { Flag, NameContext } from '../types';
 
@@ -37,7 +38,11 @@ export const elementFitModule = defineScoreModule<ElementFitParams>({
   defaultWeight: 40,
   params: {
     mode: { type: 'enum', options: ['useful', 'balance'], default: 'useful' },
-    scheme: { type: 'enum', options: ['auto', 'radical', 'table'], default: 'auto' },
+    scheme: {
+      type: 'enum',
+      options: ['auto', 'radical', 'table', ...SCHOOLS],
+      default: 'auto',
+    },
     includeSurname: { type: 'boolean', default: false },
     useTiaohou: { type: 'boolean', default: true },
     charWeight: { type: 'number', min: 0.5, max: 3, step: 0.5, default: 1 },
@@ -46,7 +51,7 @@ export const elementFitModule = defineScoreModule<ElementFitParams>({
     const chart = ctx.chart;
     if (!chart) return null;
     const flags: Flag[] = [];
-    const known: { index: number; ch: string; element: number }[] = [];
+    const known: { index: number; ch: string; element: number; elements: number[] }[] = [];
     ctx.chars.forEach((c, index) => {
       if (c.role === 'surname' && !p.includeSurname) return;
       const info = ctx.table.element(c.ch, p.scheme);
@@ -67,7 +72,8 @@ export const elementFitModule = defineScoreModule<ElementFitParams>({
           data: { ch: c.ch },
         });
       }
-      known.push({ index, ch: c.ch, element: info.element });
+      const elements = info.elements ?? [info.element];
+      known.push({ index, ch: c.ch, element: info.element, elements });
     });
     if (known.length === 0) return null;
 
@@ -75,7 +81,10 @@ export const elementFitModule = defineScoreModule<ElementFitParams>({
       const w = chart.weighted;
       if (w?.length !== 5) return null;
       const after = [...w];
-      for (const k of known) after[k.element] = (after[k.element] ?? 0) + p.charWeight;
+      // A character with several elements splits its weight between them.
+      for (const k of known) {
+        for (const e of k.elements) after[e] = (after[e] ?? 0) + p.charWeight / k.elements.length;
+      }
       const before = 100 * (1 - imbalance(w));
       const score = 100 * (1 - imbalance(after));
       return {
@@ -103,9 +112,12 @@ export const elementFitModule = defineScoreModule<ElementFitParams>({
 
     const favorable = new Set([...chart.useful, ...(p.useTiaohou ? chart.needs : [])]);
     const avoided = new Set(chart.avoid);
+    const points = (e: number): number =>
+      favorable.has(e) ? FAVORABLE : avoided.has(e) ? AVOIDED : NEUTRAL;
+    // Several elements: the average, since the data does not say which one the family will use.
     const parts = known.map((k) => ({
       id: `char:${k.ch}`,
-      score: favorable.has(k.element) ? FAVORABLE : avoided.has(k.element) ? AVOIDED : NEUTRAL,
+      score: k.elements.reduce((a, e) => a + points(e), 0) / k.elements.length,
     }));
     const score = parts.reduce((a, x) => a + x.score, 0) / parts.length;
     return {

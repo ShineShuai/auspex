@@ -73,3 +73,16 @@ listed in `meta.strokesUnconfirmed` (a dictionary difference such as 成 = 7, an
   gzipped before this patch and 202.8 kB / 84.0 kB after it ([B-P1](next-B.md)).
 - **Known gaps.** The worker is tested by its protocol with a stubbed `self` but never ran in a real browser; four GB 2312 characters
   (酚 嗯 肀 鲼) are missing from the source table; there is no frequency data ([B-S11, B-S12](next-B.md)).
+
+## Dev B: element schools and suggestion ranking (Round 3, patch 1)
+
+- **One source.** The table is a superset of the uploaded per-school JSON files, so it alone is committed (gzipped, unchanged).
+- **Encoding.** A character stores two code characters pointing at one of the distinct ten-school tuples; a mask holds several
+  elements. This is 147 kB against 279 kB for one column per school (about 85 kB gzipped either way).
+- **Loading.** 21,111 likely characters load with the name page; the other 80,873 only when one of them is typed.
+- **Several elements** (`soundAll`): element fit averages their points; balance splits the character's weight.
+- **`auto`** is unchanged where it already gave an element; it fills gaps from the radical and then the sound school (8,303 characters, 305 of them in GB 2312).
+- **Suggestions.** The first attempt ordered ties by the number of traditions behind the element and offered 凋剐 and 剖剿: the
+  extended radical list maps 刂 and 冫 to useful elements whatever the word means. The pool is therefore limited to characters that
+  given names use (checkbox to widen); ties then go by traditions, name use and code point, and a character appears once.
+- **Worker.** New data is sent as another `init` to the running worker, so a search in progress still answers.

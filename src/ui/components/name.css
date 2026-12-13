@@ -25,9 +25,37 @@
   vertical-align: top;
 }
 
-.name-parts {
+/* The base table style keeps cells on one line, which pushed the card off a phone screen. */
+.name-table .name-parts {
   color: var(--muted);
   font-size: 12px;
+  white-space: normal;
+}
+
+.name-part {
+  display: inline-block;
+  margin-right: 8px;
+  white-space: nowrap;
+}
+
+.name-schools {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.name-schools th[scope="row"] {
+  font-weight: normal;
+  white-space: normal;
+}
+
+.name-schools td span + span::before {
+  content: "/";
+  color: var(--muted);
+}
+
+.name-schools tr.chosen {
+  background: var(--bg);
+  font-weight: 600;
 }
 
 .name-chars {
@@ -73,4 +101,28 @@
 
 .name-suggest-list li {
   margin: 4px 0;
+}
+
+/* Narrow screens: each module's parts go on their own line. */
+@media (max-width: 480px) {
+  .name-table,
+  .name-table tbody {
+    display: block;
+  }
+
+  .name-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    border-top: 1px solid var(--border);
+  }
+
+  .name-table th,
+  .name-table td {
+    border: 0;
+  }
+
+  .name-table .name-parts {
+    flex-basis: 100%;
+  }
 }
