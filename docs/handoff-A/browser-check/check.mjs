@@ -388,6 +388,19 @@ const expect = (area, ok, msg) => note(ok ? 'ok' : 'FAIL', area, ok ? msg : `exp
   expect('flow lunar', t.includes('丙午'), 'the chart is unchanged after switching the calendar');
   await selectByLabel(page, 'Calendar', 'solar');
 
+  // pillar finder: opens on the current chart and lists the dates that give the same pillars
+  await click(page, 'details.finder summary', '');
+  await sleep(500);
+  t = await text(page);
+  expect(
+    'flow finder',
+    /2026-12-01\d\d:\d\dto2026-12-01\d\d:\d\d/.test(t),
+    'the finder lists a range on 2026-12-01 for the default chart',
+  );
+  const ranges = await page.evaluate(() => document.querySelectorAll('.finder-results li').length);
+  expect('flow finder', ranges >= 1, `the finder lists ${ranges} range(s)`);
+  await click(page, 'details.finder summary', '');
+
   // lazy city search: the chunk must really be fetched
   const before = requests.filter((r) => /cities-/.test(r)).length;
   await page.focus('.city-search input');

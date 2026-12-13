@@ -8,6 +8,9 @@ import {
   type ModuleSelection,
   pillarName,
 } from '../../src/engine';
+import { type Pillar, pillarFromIndex } from '../../src/engine/ganzhi';
+import { interactionsOf } from '../../src/engine/modules/luck';
+import type { Relation } from '../../src/engine/modules/relations';
 import { jieAt, termSeconds } from '../../src/engine/time/terms';
 
 const H = 3_600_000;
@@ -533,5 +536,127 @@ describe("luck 'days': the rule exactly on a boundary (hand-worked)", () => {
     expect(startAgeWith(at(5, 1, 0, 0))).toEqual([3, 6, 10]);
     // 00:59:59: hourDiff 0-6 -> 6, 10 days: 40 + 2 = 42 months, 0 days
     expect(startAgeWith(at(5, 0, 59, 59))).toEqual([3, 6, 0]);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Luck and annual pillars against the natal chart. Oracle: `relationsModule` (Dev B), fed a chart whose
+// fourth pillar is the pillar from outside: every relation of that module that involves the fourth
+// pillar must be one of `interactionsOf`, and the other way round.
+// ---------------------------------------------------------------------------------------------
+describe('luck: interactions of a pillar from outside with the natal chart', () => {
+  const key = (i: {
+    kind: string;
+    with: { pillar: string; part: string }[];
+    element: number | null;
+  }): string =>
+    `${i.kind}|${i.with
+      .map((w) => `${w.pillar}.${w.part}`)
+      .sort()
+      .join(',')}|${i.element}`;
+  const jiazi = (rand: () => number) => pillarFromIndex(Math.floor(rand() * 60));
+
+  it('equals the relations module on 20,000 random charts, with and without 半合', () => {
+    const rand = mulberry32(4242);
+    for (const half of [true, false]) {
+      for (let n = 0; n < 10_000; n++) {
+        const natal = [jiazi(rand), jiazi(rand), jiazi(rand)];
+        const x = jiazi(rand);
+        const pillars = {
+          year: natal[0] as Pillar,
+          month: natal[1] as Pillar,
+          day: natal[2] as Pillar,
+          hour: x,
+        };
+        const ev = evaluate(
+          { pillars, hourKnown: true },
+          { enabled: ['relations'], params: { relations: { half, adjacentOnly: false } } },
+        );
+        const theirs = ((ev.results.relations?.value ?? []) as Relation[])
+          .filter((r) => r.members.some((m) => m.pillar === 'hour'))
+          .map((r) => ({
+            kind: r.kind,
+            with: r.members
+              .filter((m) => m.pillar !== 'hour')
+              .map((m) => ({ pillar: m.pillar, part: m.part })),
+            element: r.element,
+          }))
+          .map(key)
+          .sort();
+        const mine = interactionsOf(x, natal, half).map(key).sort();
+        expect(mine, `${natal.map(pillarName).join(' ')} + ${pillarName(x)} half=${half}`).toEqual(
+          theirs,
+        );
+      }
+    }
+  });
+
+  it('hand-worked: 庚子 against 壬申 甲午 丁酉', () => {
+    // stems: 庚 clashes 甲 (month); branches: 子 clashes 午 (month), breaks 酉 (day), and with 申 (year) makes a
+    // 半合 of the water triad 申子辰 (子 is its strong branch). 庚 meets 壬 and 丁 in no relation.
+    const natal = [
+      { stem: 8, branch: 8 }, // 壬申
+      { stem: 0, branch: 6 }, // 甲午
+      { stem: 3, branch: 9 }, // 丁酉
+    ];
+    expect(interactionsOf({ stem: 6, branch: 0 }, natal).map(key).sort()).toEqual([
+      'break|day.branch|null',
+      'half-combine|year.branch|4',
+      'six-clash|month.branch|null',
+      'stem-clash|month.stem|null',
+    ]);
+    expect(interactionsOf({ stem: 6, branch: 0 }, natal, false).map(key)).not.toContain(
+      'half-combine|year.branch|4',
+    );
+  });
+
+  it('a 辰 completes the water triad 申子辰 when the chart already has 申 and 子', () => {
+    const natal = [
+      { stem: 8, branch: 8 }, // 壬申
+      { stem: 0, branch: 0 }, // 甲子
+      { stem: 2, branch: 2 }, // 丙寅
+    ];
+    const r = interactionsOf({ stem: 4, branch: 4 }, natal); // 戊辰
+    expect(r.map(key)).toContain('tri-combine|month.branch,year.branch|4');
+    expect(r.some((i) => i.kind === 'half-combine')).toBe(false);
+  });
+
+  it('a pillar whose branch the chart already has creates no group relation (it repeats, it does not complete)', () => {
+    const natal = [
+      { stem: 8, branch: 8 }, // 申
+      { stem: 0, branch: 0 }, // 子
+      { stem: 4, branch: 4 }, // 辰: the triad is already complete in the chart
+    ];
+    const r = interactionsOf({ stem: 8, branch: 8 }, natal); // another 申
+    expect(r.filter((i) => i.kind === 'tri-combine' || i.kind === 'half-combine')).toEqual([]);
+  });
+
+  it('the module attaches them to every luck period and every annual pillar', () => {
+    const inp = input(NOON, 'm');
+    const natal = [inp.pillars.year, inp.pillars.month, inp.pillars.day, inp.pillars.hour];
+    const v = luck(NOON, 'm', { start: 'days', count: 8 });
+    expect(v?.periods).toHaveLength(8);
+    let withSomething = 0;
+    for (const p of v?.periods ?? []) {
+      expect(p.interactions).toEqual(interactionsOf(p.pillar, natal));
+      expect(p.annual).toHaveLength(10);
+      for (const y of p.annual) {
+        expect(y.interactions).toEqual(interactionsOf(y.pillar, natal));
+        if (y.interactions.length > 0) withSomething++;
+      }
+    }
+    expect(withSomething).toBeGreaterThan(10); // a chart is met by many of its years
+  });
+
+  it('with an unknown hour only the three natal pillars are used', () => {
+    const inp = input(NOON, 'm', false);
+    const v = evaluate({ ...inp, hourKnown: false }, sel({ start: 'days' })).results.luck?.value as
+      | LuckValue
+      | undefined;
+    const natal = [inp.pillars.year, inp.pillars.month, inp.pillars.day];
+    for (const p of v?.periods ?? []) {
+      expect(p.interactions).toEqual(interactionsOf(p.pillar, natal));
+      expect(p.interactions.every((i) => i.with.every((w) => w.pillar !== 'hour'))).toBe(true);
+    }
   });
 });

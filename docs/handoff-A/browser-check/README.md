@@ -23,7 +23,7 @@ too, for the pages that carry Dev A's UI):
 | tap targets           | WARN  | interactive elements smaller than 24 x 24 px (WCAG 2.2, 2.5.8)                                               |
 | table needs scrolling | WARN  | a `.scroll` table is wider than a phone                                                                      |
 
-Then real flows on the desktop viewport: the default chart; the lunar input; the lazy city chunk fetched on first search and a city chosen;
+Then real flows on the desktop viewport: the default chart; the lunar input; the pillar finder (opens on the current chart and lists its dates); the lazy city chunk fetched on first search and a city chosen;
 a share link made with the birth data and opened in a fresh browser; the compare tabs; typing a date into a parent's form while the result
 table appears (the field must keep focus); language and theme.
 

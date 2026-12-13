@@ -4,6 +4,7 @@ import { t } from '../../i18n';
 import { birth, updateBirth } from '../chartState';
 import { lang } from '../state';
 import { DateField } from './LunarDateField';
+import { LunarPillarFinder } from './LunarPillarFinder';
 import { cityLabel, PlaceSearch } from './PlaceSearch';
 import { RulesEditor } from './RulesEditor';
 
@@ -89,6 +90,7 @@ export function InputPanel() {
       <p class="muted small">{t(L, 'placeNote')}</p>
       <h2>{t(L, 'rulesTitle')}</h2>
       <RulesEditor />
+      <LunarPillarFinder />
     </section>
   );
 }

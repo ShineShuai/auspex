@@ -1,7 +1,7 @@
 import { BRANCH_ELEMENT, branchChar, stemChar, stemElement } from '../../engine/ganzhi';
-import type { LuckValue } from '../../engine/modules';
+import type { Interaction, LuckValue } from '../../engine/modules';
 import { fmt, t } from '../../i18n';
-import { elementName } from '../../i18n/glossary';
+import { elementName, memberName, relationKindName } from '../../i18n/glossary';
 import { lang } from '../state';
 import './luck.css';
 
@@ -25,6 +25,23 @@ export function ColoredPillar({ stem, branch }: { stem: number; branch: number }
 }
 
 const pad = (n: number): string => String(n).padStart(2, '0');
+
+/** How a luck or annual pillar meets the natal chart, as short text: "Six clash: Month branch, Hour branch". */
+export function Interactions({ items }: { items: Interaction[] }) {
+  const L = lang.value;
+  if (items.length === 0) return null;
+  return (
+    <span class="inter small">
+      {items
+        .map((i) => {
+          const who = i.with.map((w) => memberName(L, w.pillar, w.part)).join(', ');
+          const el = i.element === null ? '' : ` → ${elementName(L, i.element)}`;
+          return `${relationKindName(L, i.kind)}: ${who}${el}`;
+        })
+        .join('; ')}
+    </span>
+  );
+}
 
 export function Luck({ v }: { v: LuckValue }) {
   const L = lang.value;
@@ -54,15 +71,21 @@ export function Luck({ v }: { v: LuckValue }) {
             </span>
             {' · '}
             <span class="muted">{fmt(t(L, 'luckAge'), { a: p.ageFrom, b: p.ageTo })}</span>
+            {p.interactions.length > 0 && (
+              <div>
+                <Interactions items={p.interactions} />
+              </div>
+            )}
             <details>
               <summary class="muted small">{t(L, 'luckAnnual')}</summary>
-              <p class="small annual">
+              <ul class="small annual">
                 {p.annual.map((y) => (
-                  <span key={y.year}>
+                  <li key={y.year}>
                     {y.year} <ColoredPillar stem={y.pillar.stem} branch={y.pillar.branch} />{' '}
-                  </span>
+                    <Interactions items={y.interactions} />
+                  </li>
                 ))}
-              </p>
+              </ul>
             </details>
           </li>
         ))}

@@ -8,3 +8,29 @@
 .lunar-field .lunar-note {
   grid-column: 1 / -1;
 }
+
+.finder {
+  margin-top: 12px;
+}
+
+.finder summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 24px;
+  padding: 2px 0;
+}
+
+.finder-pillars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.finder-results {
+  padding-left: 18px;
+  margin: 6px 0;
+}
+
+.finder-results li {
+  margin-bottom: 4px;
+}

@@ -95,3 +95,16 @@
 - **Tables with sentences override the shared `white-space: nowrap`** and wrap at word boundaries; pillars (`.cell-big`) stay on one line; on a
   phone the font and padding shrink. A relative's form uses as many columns as fit.
 - **A real-browser check exists** (`docs/handoff-A/browser-check/`): contrast and focus are computed there, not guessed in jsdom.
+
+## Dev A: reverse lookup and interactions of luck pillars (Round 6)
+
+- **`findBirths(query, place, rules)`** (`engine/lunar/finder.ts`, not exported from `engine/lunar/index.ts`: it imports `analyze`, which would
+  close an import cycle through the modules). For each BaZi year with the year pillar it takes the window of the month pillar from
+  `termSeconds`, samples `computePillars` every 30 minutes (day and hour pillars last at least 2 hours; the window edges are sampled, so no
+  interval can fall between samples), bisects each transition to the minute and checks the middle of every range with `analyze`
+  (`check`: ok, clock = skipped or repeated by DST, mismatch). The result is in the local wall clock of the place. `impossibleReason` knows
+  that the month stem follows the year stem (五虎遁) and the hour stem the day stem (五鼠遁), and that with a midnight rollover the late 子 hour takes the next day's stem.
+- **`interactionsOf(pillar, natal, half)`** (`modules/luck.ts`): relations of a pillar from outside the chart with the natal pillars, same
+  tables and rules as `relationsModule`. Groups (三合, 三会, 三刑, 半合) are reported only when the new pillar's branch is new to the natal
+  chart and completes the group (a repeated branch does not complete anything). `half` is fixed to true (the relations module's default); a
+  luck parameter for it would need a label in the shared modules panel.
