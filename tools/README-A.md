@@ -12,10 +12,15 @@ Both generators are deterministic for the same library versions; the rules and t
 (`data/lunar.json`: `earlyOffsetRule`, `verifiedAgainst`, the latter read from `package-lock.json`). Provenance and verification:
 `data/PROVENANCE-A.md`.
 
-The comparison of Dev A's draft character data with Dev B's `data/chars.json` (B-Q3) is reproducible:
+The comparison of Dev A's draft character data with Dev B's `data/chars.json` (B-Q3) is reproducible and writes nothing into the repository
+(the draft's sources go to `$TMPDIR`, its output to the current directory):
 
 ```
-python3 docs/handoff-A/compare_chars.py DRAFT_COLUMNS.json PINYIN_DATA_DIR OUT_DIR
+python3 docs/handoff-A/gen_chars.draft.py --fetch     # once
+python3 docs/handoff-A/gen_chars.draft.py             # ./chars-draft.json
+python3 docs/handoff-A/compare_chars.py chars-draft.json OUT_DIR
 ```
 
-(arguments and sources in the script's docstring; results in `docs/handoff-A/chars-comparison.md`).
+Results and what they mean: `docs/handoff-A/chars-comparison.md`.
+
+The real-browser check of the built site (layout, console, contrast, focus, flows) is in `docs/handoff-A/browser-check/` (README there).

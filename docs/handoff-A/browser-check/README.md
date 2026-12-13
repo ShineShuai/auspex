@@ -1,0 +1,33 @@
+# Real-browser check of the built site
+
+Everything in the test suite runs in jsdom, which has no layout, no CSS, no fonts and no focus rendering. `check.mjs` opens the built site
+in a real Chromium and checks what jsdom cannot. It is **not part of the build**: it needs two npm packages that are not dependencies of
+the repository (a headless Chromium is bundled inside `@sparticuz/chromium`, so nothing is downloaded from outside the npm registry).
+
+```
+mkdir /tmp/browser-check && cd /tmp/browser-check
+npm init -y && npm i puppeteer-core @sparticuz/chromium
+cp /path/to/repo/docs/handoff-A/browser-check/check.mjs .
+node check.mjs --dist /path/to/repo/dist --out ./out        # exit code 1 when a FAIL is recorded
+```
+
+What it checks, for every route on a phone (390 px) and a desktop (1280 px) viewport, in the light and the dark scheme (the Chinese interface
+too, for the pages that carry Dev A's UI):
+
+| Check                 | Level | Meaning                                                                                                      |
+| --------------------- | ----- | ------------------------------------------------------------------------------------------------------------ |
+| console and requests  | FAIL  | an error or warning in the console, an uncaught exception, a failed request, an HTTP status of 400 or more   |
+| sideways scrolling    | FAIL  | the page is wider than the viewport; names the widest elements (tables inside `.scroll` are allowed)         |
+| text contrast         | FAIL  | text below WCAG AA (4.5:1, large text 3:1), computed from the real colours; gradients and images are skipped |
+| keyboard focus        | FAIL  | a focusable element on the chart page shows no ring (date and time fields are skipped: the browser draws it) |
+| tap targets           | WARN  | interactive elements smaller than 24 x 24 px (WCAG 2.2, 2.5.8)                                               |
+| table needs scrolling | WARN  | a `.scroll` table is wider than a phone                                                                      |
+
+Then real flows on the desktop viewport: the default chart; the lunar input; the lazy city chunk fetched on first search and a city chosen;
+a share link made with the birth data and opened in a fresh browser; the compare tabs; typing a date into a parent's form while the result
+table appears (the field must keep focus); language and theme.
+
+Limits: one engine (Chromium), no Safari or Firefox, no screen reader, no real touch device. Screenshots are written to the output
+directory; look at them. The first run found the problems recorded in `docs/review-A-round5.md`.
+
+Adopting it in CI is a proposal to the integrator (`docs/next-A.md`, A-P4).

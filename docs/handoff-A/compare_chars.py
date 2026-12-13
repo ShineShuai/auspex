@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """Compare Dev A's draft character data with Dev B's data/chars.json (B-Q3).
 
-Usage:  python3 docs/handoff-A/compare_chars.py DRAFT_COLUMNS.json PINYIN_DATA_DIR [OUT_DIR]
+Usage:  python3 docs/handoff-A/gen_chars.draft.py --fetch      # once: sources to $TMPDIR/auspex-chars-draft
+        python3 docs/handoff-A/gen_chars.draft.py              # writes ./chars-draft.json
+        python3 docs/handoff-A/compare_chars.py chars-draft.json [OUT_DIR] [PINYIN_DATA_DIR]
 
-DRAFT_COLUMNS.json  the draft's output (docs/handoff-A/gen_chars.draft.py, exported with fields
-                    strokes / tones / strokesAmbiguous / strokesFromModernForm)
-PINYIN_DATA_DIR     a directory with kMandarin_8105.txt and pinyin.txt of mozillazg/pinyin-data
-                    (commit 056e333e26926c3f532519264ec32a6c71aafed2)
-Writes chars-compare-strokes.csv, chars-compare-pinyin.csv and chars-polyphones.csv in OUT_DIR and
-prints the numbers quoted in chars-comparison.md. Owner: Dev A.
+chars-draft.json  the draft's own output ({meta, chars: {char: [strokes, tones, element, source, flags]}})
+OUT_DIR           where the three CSV files go (default: the current directory)
+PINYIN_DATA_DIR   a directory with kMandarin_8105.txt and pinyin.txt of mozillazg/pinyin-data (commit
+                  056e333e26926c3f532519264ec32a6c71aafed2); default: the draft's cache
+Writes chars-compare-strokes.csv, chars-compare-pinyin.csv and chars-polyphones.csv and prints the numbers
+quoted in chars-comparison.md. Owner: Dev A.
 """
 import csv
 import json
+import os
 import re
 import sys
 import unicodedata
@@ -36,12 +39,25 @@ def readings(path: Path) -> dict[str, list[str]]:
     return out
 
 
+def draft_entry(v: list) -> dict:
+    """The draft's compact entry as named fields (flags: 1 ambiguous strokes, 2 modern strokes)."""
+    strokes, tones, _element, _source, flags = v
+    out = {"strokes": strokes, "tones": tones}
+    if flags & 1:
+        out["strokesAmbiguous"] = True
+    if flags & 2:
+        out["strokesFromModernForm"] = True
+    return out
+
+
 def main() -> None:
-    draft_path, pin_dir = Path(sys.argv[1]), Path(sys.argv[2])
-    out_dir = Path(sys.argv[3]) if len(sys.argv) > 3 else Path(".")
+    draft_path = Path(sys.argv[1])
+    out_dir = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(".")
+    pin_dir = (Path(sys.argv[3]) if len(sys.argv) > 3
+               else Path(os.environ.get("TMPDIR", "/tmp")) / "auspex-chars-draft")
     root = Path(__file__).resolve().parents[2]
     b = json.loads((root / "data" / "chars.json").read_text(encoding="utf-8"))
-    mine = json.loads(draft_path.read_text(encoding="utf-8"))["chars"]
+    mine = {ch: draft_entry(v) for ch, v in json.loads(draft_path.read_text(encoding="utf-8"))["chars"].items()}
     primary8105 = readings(pin_dir / "kMandarin_8105.txt")
     allread = readings(pin_dir / "pinyin.txt")
     chars, kangxi, modern, pinyin = b["c"], b["k"], b["m"], b["p"]

@@ -21,7 +21,7 @@ const en = {
   compareTabFamily: 'Family',
   compareTabLuck: 'Luck conventions',
   luckConvIntro:
-    'The same birth, the same direction and the same 节: only the way the start of the luck pillars is counted differs. The row of your current setting is marked; differing cells are highlighted.',
+    'The same birth, the same direction and the same 节: only the way the start of the luck pillars is counted differs. The row of your current setting is marked; differing cells are highlighted. Nominal age (虚岁) is 1 at birth and grows by 1 at every Spring Festival; completed years (周岁) grow on the birthday.',
   luckConvMethod: 'Counting method',
   luckConvStartsAt: 'Starts at',
   luckConvStartDate: 'Start date',
@@ -83,7 +83,7 @@ const zh: Record<keyof typeof en, string> = {
   compareTabFamily: '家庭',
   compareTabLuck: '大运算法',
   luckConvIntro:
-    '同一个生辰，顺逆与节相同：只有起运的计算方式不同。当前设置所在的行已标出，有差异的单元格会高亮。',
+    '同一个生辰，顺逆与节相同：只有起运的计算方式不同。当前设置所在的行已标出，有差异的单元格会高亮。虚岁出生时为 1 岁，每逢春节加一岁；周岁按生日计算。',
   luckConvMethod: '算法',
   luckConvStartsAt: '起运年龄',
   luckConvStartDate: '起运日期',

@@ -1,6 +1,8 @@
-# DRAFT by Dev A for Dev B (not part of the build; B owns tools/gen_chars*). Tested by hand only:
-# it ran against the pinned sources below and passed the anchor table in docs/handoff/chars-data-sources.md.
-# Move to tools/gen_chars.py, adapt the output schema to engine/name/, add tests, then delete this copy.
+# DRAFT by Dev A, a second and independent derivation of the character data (not part of the build; B owns
+# tools/gen_chars*). It ran against the pinned sources below and passed the anchor table in
+# docs/handoff-A/chars-data-sources.md. It NEVER writes into the repository: the output is `chars-draft.json`
+# in the current directory (or --out) and the downloaded sources go to $TMPDIR (or --cache). Its schema is not
+# the schema of data/chars.json; compare with docs/handoff-A/compare_chars.py.
 #!/usr/bin/env python3
 """Generate data/chars.json: Kangxi stroke counts, tones and elements for naming.
 
@@ -15,22 +17,24 @@ Strokes   Kangxi total = Kangxi radical's strokes + residual strokes (kRSKangXi)
 Tones     default reading from kMandarin_8105.txt; other readings of polyphones from pinyin.txt.
 Element   curated radical table, else the 五音 rule (pinyin initial), else manual overrides.
 
-Usage:  python tools/gen_chars.py --fetch      (downloads the pinned sources to tools/.cache)
-        python tools/gen_chars.py              (uses tools/.cache)
+Usage:  python3 docs/handoff-A/gen_chars.draft.py --fetch     (downloads the pinned sources to the cache)
+        python3 docs/handoff-A/gen_chars.draft.py             (uses the cache; writes ./chars-draft.json)
+        options: --out FILE, --cache DIR, --overrides FILE (manual element overrides, optional)
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import unicodedata
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-CACHE = ROOT / "tools" / ".cache"
-OUT = ROOT / "data" / "chars.json"
+HERE = Path(__file__).resolve().parent
+CACHE = Path(os.environ.get("TMPDIR", "/tmp")) / "auspex-chars-draft"  # outside the repository
+OUT = Path("chars-draft.json")  # in the current directory, never data/chars.json
 UNIHAN = "https://raw.githubusercontent.com/elixir-unicode/unicode_unihan/5ec9580d56f1b2f9e08deb917e6228866818d418/priv/unihan/"
 PINYIN = "https://raw.githubusercontent.com/mozillazg/pinyin-data/056e333e26926c3f532519264ec32a6c71aafed2/"
 SOURCES = {
@@ -103,9 +107,15 @@ def parse_all_readings(path: Path) -> dict[str, list[str]]:
 
 
 def main() -> None:
+    global CACHE, OUT
     ap = argparse.ArgumentParser()
     ap.add_argument("--fetch", action="store_true")
-    if ap.parse_args().fetch:
+    ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--cache", type=Path, default=CACHE)
+    ap.add_argument("--overrides", type=Path, default=None, help="JSON {overrides: {char: element}}")
+    args = ap.parse_args()
+    CACHE, OUT = args.cache, args.out
+    if args.fetch:
         fetch()
     rs = read_fields(CACHE / "Unihan_RadicalStrokeCounts.txt", "kRSKangXi")
     total = read_fields(CACHE / "Unihan_IRGSources.txt", "kTotalStrokes")
@@ -149,8 +159,8 @@ def main() -> None:
     default = parse_8105(CACHE / "kMandarin_8105.txt")
     readings = parse_all_readings(CACHE / "pinyin.txt")
     radical_element = {int(k): v for k, v in
-                       json.loads((ROOT / "tools" / "radical_elements.json").read_text())["elements"].items()}
-    overrides = json.loads((ROOT / "data" / "element-overrides.json").read_text())["overrides"]
+                       json.loads((HERE / "radical_elements.draft.json").read_text())["elements"].items()}
+    overrides = json.loads(args.overrides.read_text())["overrides"] if args.overrides else {}
 
     # character -> (strokes, radical, flags, source reading character)
     chars: dict[str, list] = {}
@@ -202,12 +212,12 @@ def main() -> None:
             add(t, c)
 
     meta = {
-        "generator": "tools/gen_chars.py",
+        "generator": "docs/handoff-A/gen_chars.draft.py",
         "sources": {
             "opencc": "opencc-python-reimplemented STCharacters.txt (Apache-2.0): order of traditional candidates",
             "unihan": "elixir-unicode/unicode_unihan@5ec9580 (Unicode 15.0 data; kRSKangXi, kTotalStrokes, kTraditionalVariant)",
             "pinyin": "mozillazg/pinyin-data@056e333 (MIT): kMandarin_8105.txt, pinyin.txt",
-            "radicalElements": "tools/radical_elements.json (hand-curated, unreviewed)",
+            "radicalElements": "radical_elements.draft.json (hand-curated, unreviewed)",
         },
         "fields": ["strokes", "tones (default reading first; 5 = neutral)", "element 0-4",
                    "source 0 radical, 1 wuyin, 2 manual", "flags 1 ambiguous strokes, 2 modern strokes"],
