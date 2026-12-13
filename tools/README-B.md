@@ -14,7 +14,8 @@ node tools/gen_chars_oracle.mjs                    # test/fixtures/chars-oracle.
 `gen_chars.mjs` installs the pinned packages into a cache outside the repo (`$TMPDIR/auspex-chars-src`, or
 `--cache DIR`) and needs the network only to fill it. It formats its own output with the repo's Biome (no `npm run format`
 needed after it) and is idempotent: a re-run leaves the files byte-identical. It cross-checks the pinyin and the Kangxi strokes
-against Unihan-derived values and records the result in `meta` (asserted by `test/data/chars-table.test.ts`). Dev A's
+against Unihan-derived values, takes a reading from Unihan where the third-party one is not among those in
+`data/chars-elements.csv.gz`, and records the checks in `meta` (asserted by `test/data/chars-table.test.ts`). Dev A's
 research in `docs/handoff-A/chars-data-sources.md` is a second, independent derivation to compare against
 (`docs/review-B-round1.md`, X2).
 

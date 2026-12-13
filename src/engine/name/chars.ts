@@ -1,5 +1,12 @@
 /** The character table (data/chars.json): strokes, radical, pinyin and element per character. */
-import { createElementData, type ElementDoc, isSchool, type School } from './schools';
+import {
+  createElementData,
+  type ElementDoc,
+  isSchool,
+  isSoundSchool,
+  type School,
+  soundElement,
+} from './schools';
 
 /** Columnar document written by tools/gen_chars.mjs. */
 export interface CharDoc {
@@ -54,9 +61,12 @@ export interface CharTable {
   /** The characters of a GB 2312 level that are in the table. */
   common(level: 1 | 2): readonly string[];
   get(ch: string): CharRecord | null;
-  /** The elements one school gives; empty when it has no entry or the data is not loaded. */
-  school(ch: string, school: School): number[];
-  element(ch: string, scheme: ElementScheme): ElementInfo;
+  /**
+   * The elements one school gives; empty when it has no entry or the data is not loaded.
+   * `reading` replaces the character's own for the sound schools (surname readings).
+   */
+  school(ch: string, school: School, reading?: string): number[];
+  element(ch: string, scheme: ElementScheme, reading?: string): ElementInfo;
 }
 
 const known = (n: number | undefined): number | null => (n !== undefined && n >= 0 ? n : null);
@@ -104,10 +114,18 @@ export function createCharTable(doc: CharDoc, elementDocs: readonly ElementDoc[]
       elementManual: known(doc.em?.[ch]),
     };
   };
-  const fromSchool = (ch: string, school: School): ElementInfo | null => {
-    const all = schools.elements(ch, school);
+  const elementsOf = (ch: string, school: School, reading?: string): number[] => {
+    const listed = schools.elements(ch, school);
+    if (!reading || !isSoundSchool(school)) return listed;
+    const own = soundElement(reading, school);
+    // All readings: keep the others, with this one first.
+    return school === 'soundAll' ? [own, ...listed.filter((e) => e !== own)] : [own];
+  };
+  const fromSchool = (ch: string, school: School, reading?: string): ElementInfo | null => {
+    const all = elementsOf(ch, school, reading);
     // With several readings, the primary reading's element leads.
-    const primary = school === 'soundAll' ? schools.elements(ch, 'sound')[0] : undefined;
+    const primary =
+      school === 'soundAll' && !reading ? schools.elements(ch, 'sound')[0] : undefined;
     const element = primary ?? all[0];
     if (element === undefined) return null;
     const info: ElementInfo = { element, source: school, contested: false };
@@ -115,15 +133,17 @@ export function createCharTable(doc: CharDoc, elementDocs: readonly ElementDoc[]
   };
   return {
     size: chars.length,
-    school: (ch, school) => schools.elements(ch, school),
+    school: elementsOf,
     get,
     commonLevel: (ch) => level.get(ch) ?? 0,
     common: (lv) => (lv === 1 ? g1 : g2),
-    element(ch, scheme) {
+    element(ch, scheme, reading) {
       const r = get(ch);
       if (!r) return { element: null, source: null, contested: false };
       if (isSchool(scheme) && r.elementManual === null) {
-        return fromSchool(ch, scheme) ?? { element: null, source: null, contested: false };
+        return (
+          fromSchool(ch, scheme, reading) ?? { element: null, source: null, contested: false }
+        );
       }
       const contested =
         r.elementRadical !== null &&
@@ -138,7 +158,9 @@ export function createCharTable(doc: CharDoc, elementDocs: readonly ElementDoc[]
         return { element: r.elementTable, source: 'table', contested };
       }
       const fallback =
-        scheme === 'auto' ? (fromSchool(ch, 'radicalFull') ?? fromSchool(ch, 'sound')) : null;
+        scheme === 'auto'
+          ? (fromSchool(ch, 'radicalFull') ?? fromSchool(ch, 'sound', reading))
+          : null;
       return fallback ?? { element: null, source: null, contested };
     },
   };

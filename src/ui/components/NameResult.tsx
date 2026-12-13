@@ -48,7 +48,7 @@ function Chars({ ctx }: { ctx: NameContext }) {
     <>
       <div class="name-chars">
         {ctx.chars.map((c, i) => {
-          const info = c.record ? ctx.table.element(c.ch, scheme) : null;
+          const info = c.record ? ctx.table.element(c.ch, scheme, c.reading) : null;
           return (
             <div class="name-char" key={`${c.ch}${i}`}>
               <span class="big-char">{c.ch}</span>

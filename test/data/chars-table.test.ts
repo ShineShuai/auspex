@@ -44,10 +44,19 @@ describe('chars.json: structure', () => {
     expect(below / list.length).toBeLessThan(0.01);
   });
 
-  it('agrees with Unihan on the primary reading for at least 90% of characters (generator cross-check; rare characters have several readings)', () => {
-    const c = doc.meta.pinyinCrossCheck as { compared: number; agree: number };
-    expect(c.compared).toBeGreaterThan(20_000);
-    expect(c.agree / c.compared).toBeGreaterThan(0.9);
+  // Each of these was wrong before, or is where a neighbouring source would get it wrong.
+  it.each([
+    ['子', 'zǐ'],
+    ['甲', 'jiǎ'],
+    ['颖', 'yǐng'],
+    ['爽', 'shuǎng'],
+    ['娘', 'niáng'],
+    ['了', 'liǎo'],
+    ['珩', 'héng'],
+    ['兴', 'xīng'],
+    ['拓', 'tuò'],
+  ])('reads %s as %s', (ch, reading) => {
+    expect(table.get(ch)?.pinyin).toBe(reading);
   });
 });
 

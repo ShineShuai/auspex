@@ -1,6 +1,7 @@
 import type { Step } from '../receipt';
 import type { CharRecord, CharTable } from './chars';
 import type { NameChart } from './chart';
+import { surnameChars } from './surname';
 
 export interface NameInput {
   surname: string;
@@ -12,6 +13,8 @@ export interface NameChar {
   role: 'surname' | 'given';
   /** Null when the character is not in the table. */
   record: CharRecord | null;
+  /** Set when a surname is read differently from the character's usual reading. */
+  reading?: string;
 }
 
 export interface NameContext {
@@ -59,7 +62,7 @@ export function buildNameContext(
     return { ok: false, issue: 'not-han' };
   }
   const chars: NameChar[] = [
-    ...surname.map((ch) => ({ ch, role: 'surname' as const, record: table.get(ch) })),
+    ...surnameChars(name.surname, table),
     ...given.map((ch) => ({ ch, role: 'given' as const, record: table.get(ch) })),
   ];
   return { ok: true, ctx: { name, chars, table, chart, avoid: [...avoid] } };

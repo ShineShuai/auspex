@@ -19,6 +19,28 @@ export type School = (typeof SCHOOLS)[number];
 
 export const isSchool = (s: string): s is School => (SCHOOLS as readonly string[]).includes(s);
 
+export type SoundSchool = Extract<School, `sound${string}`>;
+export const isSoundSchool = (s: School): s is SoundSchool => s.startsWith('sound');
+
+const WOOD = 0;
+const FIRE = 1;
+const EARTH = 2;
+const METAL = 3;
+const WATER = 4;
+
+/** Element of a reading's initial (唇水 舌火 牙木 齿金 喉土), with each variant's one change. */
+export function soundElement(reading: string, school: SoundSchool): number {
+  const plain = reading.normalize('NFD').replace(/[^a-z]/g, '');
+  if (school === 'soundHEarth' && plain.startsWith('h')) return EARTH;
+  if (school === 'soundJqxWood' && /^[jqx]/.test(plain)) return WOOD;
+  if (school === 'soundRFire' && plain.startsWith('r')) return FIRE;
+  if (/^[bpmf]/.test(plain)) return WATER;
+  if (/^[dtnl]/.test(plain)) return FIRE;
+  if (/^[gkh]/.test(plain)) return WOOD;
+  if (/^[jqxrzcs]/.test(plain)) return METAL;
+  return EARTH;
+}
+
 /** Columnar document: see the generator for the encoding. */
 export interface ElementDoc {
   schools: string[];

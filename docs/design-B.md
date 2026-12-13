@@ -86,3 +86,14 @@ listed in `meta.strokesUnconfirmed` (a dictionary difference such as 成 = 7, an
   extended radical list maps 刂 and 冫 to useful elements whatever the word means. The pool is therefore limited to characters that
   given names use (checkbox to widen); ties then go by traditions, name use and code point, and a character appears once.
 - **Worker.** New data is sent as another `init` to the running worker, so a search in progress still answers.
+
+## Dev B: readings and surnames (Round 3, patch 2)
+
+- **Rule.** Keep the third-party reading if the character has it (per the element table), else take Unihan's; 了, 卜 and 珩 are
+  overridden. Measured against the 8105 list (`pinyin-data` `kMandarin_8105`, toned entries, all / GB 2312): old data 188 / 114
+  differ, Unihan first 170 / 101, this rule 106 / 61 (one of them the 珩 héng override). The list is a yardstick, not truth (it has 茸 rōng, 颇 pǒ).
+- **Surnames.** A separate table applies to the surname position only; a compound surname (单于, 令狐) is looked up first.
+- **Sound schools** of a surname are computed from its reading by the initial rule, which matches the table's five sound columns
+  for every character it lists. `auto` and the third-party table keep their own element, so 单 can differ between schools.
+- **Known gap.** For 11 GB 2312 characters the reading's initial differs in element from the table's sound column (e.g. 呷 gā
+  here, xiā there).

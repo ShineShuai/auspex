@@ -3,10 +3,11 @@
  * Generates data/chars.json: the character table of the name-scoring engine.
  *
  * Sources (pinned in tools/gen_chars.sources.json, installed into a cache outside the repo):
- *   shunshi-kangxi-core        Kangxi strokes (康熙笔画), the character list, primary pinyin, a
- *                              third-party element table (a hybrid: radical first, then pronunciation)
+ *   shunshi-kangxi-core        Kangxi strokes (康熙笔画), the character list, a third-party element
+ *                              table (a hybrid: radical first, then pronunciation), primary pinyin
  *   unicode-han-radical-stroke Unihan kRSUnicode radical and kTotalStrokes (modern strokes), Unicode 18
- *   unicode-pinyin             Unihan kMandarin, used only to cross-check the pinyin
+ *   unicode-pinyin             Unihan kMandarin: the reading where the one above is not a reading
+ *   data/chars-elements.csv.gz (committed) lists every reading a character has
  *   unicode-simplified-traditional  Unihan variants, used only to cross-check the Kangxi strokes
  *   shunshi-naming-core        the 81-number and 三才 grade tables for data/numerology81.json
  *
@@ -110,6 +111,20 @@ const chars = [...set].sort((a, b) => a.codePointAt(0) - b.codePointAt(0));
 // Unihan writes a few readings with single-storey letters (ɑ U+0251, ɡ U+0261): normalize to ASCII.
 const normalizePinyin = (py) => py.replaceAll('ɑ', 'a').replaceAll('ɡ', 'g').replace(/X/g, 'x');
 
+// Names take the full reading where the sources give a neutral or a rarer one.
+const NAME_READINGS = { 了: 'liǎo', 卜: 'bǔ', 珩: 'héng' };
+
+// Every reading of each character (the multi-school table; no field of it is quoted).
+const [header, ...table] = gunzipSync(readFileSync(join(root, 'data', 'chars-elements.csv.gz')))
+  .toString('utf8')
+  .replace(/^\uFEFF/, '')
+  .trim()
+  .split(/\r?\n/)
+  .map((line) => line.split(','));
+const [CH, READINGS] = ['字', '读音'].map((name) => header.indexOf(name));
+const readingsOf = new Map(table.map((row) => [row[CH], row[READINGS].split(' ')]));
+const firstReading = (py) => normalizePinyin(py ?? '').split(/[ ,]/)[0];
+
 const manual = elementsFile ? JSON.parse(readFileSync(elementsFile, 'utf8')) : {};
 const toIndex = (v) =>
   typeof v === 'number'
@@ -133,7 +148,10 @@ for (const c of chars) {
   col.k.push(e.kx);
   col.m.push(radicalStroke.getTotalStrokes(cp) ?? 0);
   col.r.push(rs?.radical ?? 0);
-  col.p.push(normalizePinyin(e.py ?? reading ?? ''));
+  // Keep the third-party reading only if the character has it: hundreds were wrong (子 zì, 甲 jiá).
+  const third = firstReading(e.py);
+  const known = readingsOf.get(c)?.includes(third);
+  col.p.push(NAME_READINGS[c] ?? (known ? third : firstReading(reading ?? e.py)));
   col.er.push(RADICAL_ELEMENT[rs?.radical ?? 0] ?? -1);
   col.et.push(WX[e.wx] ?? -1);
   if (c in manual) em[c] = toIndex(manual[c]);
@@ -198,7 +216,7 @@ const doc = {
       k: 'Kangxi strokes (康熙笔画), counting the radical in its full form (氵=水 4)',
       m: 'modern total strokes (Unihan kTotalStrokes), 0 = unknown',
       r: 'Kangxi radical number 1-214 (Unihan kRSUnicode), 0 = unknown',
-      p: 'primary Mandarin reading with tone mark',
+      p: 'primary Mandarin reading with tone mark, checked against the readings the character has',
       er: 'element by radical rule (木 火 土 金 水 radicals only), -1 = none',
       et: 'element from the third-party table (radical first, then pronunciation), -1 = none',
       em: 'manual element overrides (sparse), absent unless --elements was given',

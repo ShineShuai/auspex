@@ -4,7 +4,14 @@ import chars from '../../data/chars.json';
 import source from '../../data/chars-elements.csv.gz?url&inline';
 import core from '../../data/chars-elements.json';
 import ext from '../../data/chars-elements-ext.json';
-import { createElementData, type ElementDoc, SCHOOLS, type School } from '../../src/engine/name';
+import {
+  createElementData,
+  type ElementDoc,
+  isSoundSchool,
+  SCHOOLS,
+  type School,
+  soundElement,
+} from '../../src/engine/name';
 
 const packed = Uint8Array.from(atob(source.slice(source.indexOf(',') + 1)), (c) =>
   c.charCodeAt(0),
@@ -112,6 +119,32 @@ describe('data/chars-elements*.json', () => {
       const strokes = Number(cell(row, column('康熙笔画')));
       const numerology = cell(row, COLUMNS.strokesKangxi);
       if (numerology && elements(numerology)[0] !== strokeElement(strokes)) wrong.push(ch);
+    }
+    expect(wrong.slice(0, 5)).toEqual([]);
+  });
+
+  it('lists the reading chars.json gives every GB 2312 character, radical forms aside', () => {
+    const readings = new Map(
+      rows.map((row) => [cell(row, CH), cell(row, column('读音')).split(' ')]),
+    );
+    const reading = new Map(Array.from(chars.c).map((ch, i) => [ch, chars.p[i] ?? '']));
+    const unlisted = Array.from(chars.g1 + chars.g2).filter(
+      (ch) => !readings.get(ch)?.includes(reading.get(ch) ?? ''),
+    );
+    expect(unlisted.sort()).toEqual(['忄', '扌', '氵', '艹'].sort());
+  });
+
+  it('has the sound rule the engine applies to surname readings', () => {
+    const wrong: string[] = [];
+    const sound = SCHOOLS.filter(isSoundSchool).filter((s) => s !== 'soundAll');
+    for (const row of rows) {
+      const reading = cell(row, column('读音')).split(' ')[0] ?? '';
+      for (const school of sound) {
+        const listed = elements(cell(row, COLUMNS[school]))[0];
+        if (reading && listed !== undefined && soundElement(reading, school) !== listed) {
+          wrong.push(`${cell(row, CH)} ${school}`);
+        }
+      }
     }
     expect(wrong.slice(0, 5)).toEqual([]);
   });

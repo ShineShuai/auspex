@@ -9,4 +9,5 @@ export * from './pinyin';
 export * from './registry';
 export * from './schools';
 export * from './suggest';
+export * from './surname';
 export * from './types';
