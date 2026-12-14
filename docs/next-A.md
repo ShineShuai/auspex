@@ -184,11 +184,12 @@ it). The fixes come first because they are defects of shipped code that Dev B's 
 
 ### Requests to Dev B
 
-| ID   | Request                                                                                                                                                                                                                                                                                                               |
-| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A-Q1 | Rename `docs/REVIEW-B-ROUND1.md` to `docs/review-B-round1.md`: your documents already link to the lower-case name and `test/unit/docs.test.ts` fails on the baseline ([A-R4](review-A-round3.md)). On macOS: `git mv docs/REVIEW-B-ROUND1.md docs/tmp.md && git mv docs/tmp.md docs/review-B-round1.md`.              |
-| A-Q2 | Fix the name page in a phone and a desktop window: it scrolls sideways by 328 px and 72 px ([A-R6](review-A-round5.md)), and two of its texts are below AA contrast ([A-R7](review-A-round5.md)). The check that found it is `docs/handoff-A/browser-check/check.mjs` (README next to it); it takes a minute.         |
-| A-Q3 | Export the relation detection of `modules/relations.ts` as a function over any list of pillar slots (`detectRelations(slots, params)`), so that luck and annual pillars can reuse it instead of the copy in `luck.ts` ([A-S12](next-A.md)). The differential test stays as the check that nothing drifted until then. |
+| ID   | Request                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A-Q1 | Rename `docs/REVIEW-B-ROUND1.md` to `docs/review-B-round1.md`: your documents already link to the lower-case name and `test/unit/docs.test.ts` fails on the baseline ([A-R4](review-A-round3.md)). On macOS: `git mv docs/REVIEW-B-ROUND1.md docs/tmp.md && git mv docs/tmp.md docs/review-B-round1.md`.                                                                                                                                                               |
+| A-Q2 | Fix the name page in a phone and a desktop window: it scrolls sideways by 328 px and 72 px ([A-R6](review-A-round5.md)), and two of its texts are below AA contrast ([A-R7](review-A-round5.md)). The check that found it is `docs/handoff-A/browser-check/check.mjs` (README next to it); it takes a minute.                                                                                                                                                          |
+| A-Q3 | Export the relation detection of `modules/relations.ts` as a function over any list of pillar slots (`detectRelations(slots, params)`), so that luck and annual pillars can reuse it instead of the copy in `luck.ts` ([A-S12](next-A.md)). The differential test stays as the check that nothing drifted until then.                                                                                                                                                  |
+| A-Q4 | Deliver Round 3, patch 2 (the readings of [A-R1](review-A-round3.md)) before more name features: with the readings as merged, 王颖 scores 60 and 李颖 100 for sound where the correct readings give 100 and 60 ([A-R11](review-A-round10.md)). Acceptance: every one of the 100 "not a reading" rows of `docs/handoff-A/chars-compare-pinyin.csv` gets a reading that is in its "all readings" column, and the six scores of A-R11 come out as the "corrected" values. |
 
 ### Answers
 
@@ -247,6 +248,7 @@ it). The fixes come first because they are defects of shipped code that Dev B's 
 | A-S13 | The finder assumes the chart's current place and time rules; a birth recorded under other conventions finds other dates                                                                                           | by design and said in the panel ("Searched at …"); a place field inside the finder is possible later                                                                                                                                                                                  |
 | A-S14 | The annual list is labelled by Gregorian year ("2028 戊申") but the pillar runs from 立春 (2028-02-04) to the next 立春: January and early February belong to the previous pillar, and the list could not show it | done in Round 7: the months under each year show every 节 and a note says it; the list itself is unchanged (it is the usual convention)                                                                                                                                               |
 | A-S15 | Month instants are shown in Beijing time (UTC+8), not in the zone of the birth place                                                                                                                              | by design (section 15.4); the place zone is possible later and would need a zone parameter for `monthlyPillars` callers                                                                                                                                                               |
+| A-S16 | The lunar year field cannot be emptied (clearing shows 0) and a year typed with too many digits resets to 2026                                                                                                    | cosmetic, found in Round 11; not changed (UI only when the owner asks)                                                                                                                                                                                                                |
 
 ## 12. State after Round 4 (Dev A)
 
@@ -444,3 +446,20 @@ Decision [A-D3](next-A.md) was yes. Two patches on top of Round 8:
 `test/unit/contrast.test.ts` computes the WCAG ratio of every text token in the three theme blocks of the stylesheet and checks that the height rules exist; five
 mutations (old earth, old water, a lighter `--muted`, a dark `--metal` in the dark scheme, each rule removed) each fail a named test. Browser check on the build:
 0 FAIL, 0 WARN, 20 flow checks passed (before: 8 FAIL, 17 WARN).
+
+## 18. State after Round 10 (Dev A): what the open reading errors cost
+
+No code. [A-R11](review-A-round10.md) measures the open finding [A-R1](review-A-round3.md) on real names (the sound score of 王颖 and 李颖 is wrong, in opposite
+directions), and [A-Q4](next-A.md) asks Dev B to deliver the readings patch first. The suggestion pool is nearly clean (two of 217 characters), so the effect is
+on typed names with one of the 100 characters.
+
+## 19. State after Round 11 (Dev A): an exploratory pass over the birth form
+
+`docs/handoff-A/browser-check/explore.mjs` (new; usage in its header and in the README next to it) drives the birth form in a real browser and exits with 1 when an
+expectation fails: 28 checks, all pass on the merged tree plus Rounds 9 and 10. It covers the edges of the date range and empty fields (with their messages), the lunar
+year field typed key by key, a custom place with a bad longitude and a bad time zone, a clock time that did not exist and one that happened twice (New York), luck
+for a woman in a yang year (reverse), an unknown hour, a share link with birth data opened in a new page (gender, unknown hour and pillars come back), and 60
+random births on the Beijing civil clock against lunar-typescript (year, month and day pillars and the hour branch; not 1940-1949, when Shanghai kept daylight
+saving and the "civil clock (standard time)" reading removes it by design). One mutation (the month stem rule shifted by one) turns four of the checks red.
+
+No functional defect in my area. One cosmetic finding, [A-S16](next-A.md). No console error or uncaught exception in any scenario.
