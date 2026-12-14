@@ -8,11 +8,12 @@
   --muted: #6c6a62;
   --border: #dcd8cc;
   --accent: #b3322b;
-  --wood: #2f8f4e;
-  --fire: #d2433d;
-  --earth: #b9852a;
-  --metal: #7a8696;
-  --water: #2f78c0;
+  /* Element colours are also text colours: each is at least 4.5:1 on --card and on --bg (WCAG AA). */
+  --wood: #287a42;
+  --fire: #bd3c37;
+  --earth: #8b6420;
+  --metal: #626b78;
+  --water: #2b6cb0;
   color-scheme: light dark;
 }
 
@@ -146,6 +147,15 @@ button {
   cursor: pointer;
 }
 
+/* Tap targets are at least 24 px high (WCAG 2.2, 2.5.8). Checkboxes and radios are sized by their label. */
+button,
+select,
+input:not([type="checkbox"], [type="radio"]),
+summary {
+  box-sizing: border-box;
+  min-height: 24px;
+}
+
 .pillar {
   font-size: 28px;
   color: var(--accent);
@@ -188,6 +198,7 @@ label.inline {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-height: 24px; /* a checkbox or radio is tapped through its label */
 }
 
 select {
