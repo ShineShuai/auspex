@@ -34,7 +34,11 @@ export const avoidText = signal('');
 export const nameSelection = signal<NameSelection>(DEFAULT_NAME_SELECTION);
 
 export const avoidChars = computed(() =>
-  Array.from(new Set(Array.from(avoidText.value).filter((c) => /^\p{Script=Han}$/u.test(c)))),
+  Array.from(
+    new Set(
+      Array.from(avoidText.value.normalize('NFC')).filter((c) => /^\p{Script=Han}$/u.test(c)),
+    ),
+  ),
 );
 
 // --- the character table (lazy chunk) ---
@@ -87,7 +91,9 @@ function addExtension(): void {
 effect(() => {
   const s = tableState.value;
   if (s.status !== 'ready') return;
-  const typed = [nameInput.value.surname, nameInput.value.given, ...avoidChars.value].join('');
+  const typed = [nameInput.value.surname, nameInput.value.given, ...avoidChars.value]
+    .join('')
+    .normalize('NFC');
   const rare = Array.from(typed).some((c) => /\p{Script=Han}/u.test(c) && !s.table.get(c));
   if (rare) addExtension();
 });

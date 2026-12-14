@@ -194,7 +194,8 @@ function distinct(sorted: readonly Candidate[], count: number): Candidate[] {
 }
 
 /** Scores every one- or two-character given name from the pool and returns the best `count`. */
-export function suggestNames(table: CharTable, req: SuggestRequest): SuggestResult {
+export function suggestNames(table: CharTable, request: SuggestRequest): SuggestResult {
+  const req = { ...request, surname: request.surname.normalize('NFC') };
   const surname = Array.from(req.surname);
   const family = applyReadings(surnameChars(req.surname, table), req.readings ?? {});
   if (surname.length < 1 || surname.length > 2 || family.some((c) => !c.record)) {

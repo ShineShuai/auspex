@@ -28,6 +28,9 @@ const EARTH = 2;
 const METAL = 3;
 const WATER = 4;
 
+/** Element of a stroke count by its last digit: 12 wood, 34 fire, 56 earth, 78 metal, 90 water. */
+export const strokeElement = (strokes: number): number => Math.floor(((strokes + 9) % 10) / 2);
+
 /** Element of a reading's initial (唇水 舌火 牙木 齿金 喉土), with each variant's one change. */
 export function soundElement(reading: string, school: SoundSchool): number {
   const plain = reading.normalize('NFD').replace(/[^a-z]/g, '');

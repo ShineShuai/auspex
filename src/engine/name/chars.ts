@@ -1,4 +1,5 @@
 /** The character table (data/chars.json): strokes, radical, pinyin and element per character. */
+import strokeFixes from '../../../data/chars-strokes.json';
 import {
   createElementData,
   type ElementDoc,
@@ -6,6 +7,7 @@ import {
   isSoundSchool,
   type School,
   soundElement,
+  strokeElement,
 } from './schools';
 
 /** Columnar document written by tools/gen_chars.mjs. */
@@ -120,6 +122,9 @@ export function createCharTable(doc: CharDoc, elementDocs: readonly ElementDoc[]
     };
   };
   const elementsOf = (ch: string, school: School, reading?: string): number[] => {
+    // Where the stroke count was corrected, the element table still has the old count or none.
+    const fixed = (strokeFixes.kangxi as Record<string, number>)[ch];
+    if (school === 'strokesKangxi' && fixed !== undefined) return [strokeElement(fixed)];
     const listed = schools.elements(ch, school);
     if (!reading || !isSoundSchool(school) || listed.length === 0) return listed;
     const own = soundElement(reading, school);

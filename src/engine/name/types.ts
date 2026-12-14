@@ -66,8 +66,9 @@ export function buildNameContext(
   avoid: readonly string[] = [],
   readings: ReadingChoices = {},
 ): { ok: true; ctx: NameContext } | { ok: false; issue: NameInputIssue } {
-  const surname = Array.from(name.surname);
-  const given = Array.from(name.given);
+  // NFC folds compatibility ideographs (pasted 樂 U+F914) to the character they stand for.
+  const surname = Array.from(name.surname.normalize('NFC'));
+  const given = Array.from(name.given.normalize('NFC'));
   if (surname.length < 1 || surname.length > 2) return { ok: false, issue: 'surname-length' };
   if (given.length < 1 || given.length > 2) return { ok: false, issue: 'given-length' };
   if (![...surname, ...given].every((c) => /^\p{Script=Han}$/u.test(c))) {
@@ -75,10 +76,13 @@ export function buildNameContext(
   }
   const chars = applyReadings(
     [
-      ...surnameChars(name.surname, table),
+      ...surnameChars(surname.join(''), table),
       ...given.map((ch) => ({ ch, role: 'given' as const, record: table.get(ch) })),
     ],
     readings,
   );
-  return { ok: true, ctx: { name, chars, table, chart, avoid: [...avoid] } };
+  return {
+    ok: true,
+    ctx: { name, chars, table, chart, avoid: avoid.map((c) => c.normalize('NFC')) },
+  };
 }

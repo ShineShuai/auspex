@@ -9,6 +9,7 @@
  *   unicode-pinyin             Unihan kMandarin: the reading where the one above is not a reading
  *   data/chars-elements.csv.gz (committed) lists every reading a character has
  *   data/chars-readings-8105.txt (pinyin-data v0.16.2, MIT, unchanged) the default reading
+ *   data/chars-strokes.json      Kangxi stroke counts the first package has wrong
  *   unicode-simplified-traditional  Unihan variants, used only to cross-check the Kangxi strokes
  *   shunshi-naming-core        the 81-number and 三才 grade tables for data/numerology81.json
  *
@@ -145,6 +146,10 @@ const toIndex = (v) =>
     ? v
     : (WX[v] ?? { wood: 0, fire: 1, earth: 2, metal: 3, water: 4 }[v] ?? -1);
 
+const strokeFixes = JSON.parse(
+  readFileSync(join(root, 'data', 'chars-strokes.json'), 'utf8'),
+).kangxi;
+
 const col = { k: [], m: [], r: [], p: [], er: [], et: [] };
 const em = {};
 const other = {};
@@ -160,7 +165,8 @@ for (const c of chars) {
     if (normalizePinyin(e.py).split(/[ ,]/)[0] === normalizePinyin(reading).split(/[ ,]/)[0])
       pinyinAgree++;
   }
-  col.k.push(e.kx);
+  if (strokeFixes[c] === e.kx) throw new Error(`chars-strokes.json: ${c} is already ${e.kx}`);
+  col.k.push(strokeFixes[c] ?? e.kx);
   col.m.push(radicalStroke.getTotalStrokes(cp) ?? 0);
   col.r.push(rs?.radical ?? 0);
   const third = firstReading(e.py);
