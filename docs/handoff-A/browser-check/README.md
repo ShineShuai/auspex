@@ -23,6 +23,8 @@ too, for the pages that carry Dev A's UI):
 | tap targets           | WARN  | interactive elements smaller than 24 x 24 px (WCAG 2.2, 2.5.8)                                               |
 | table needs scrolling | WARN  | a `.scroll` table is wider than a phone                                                                      |
 
+The luck card with a year's months open is audited as its own state (`chart:months`: everything else on the page is removed, so the card is checked alone). A failing contrast lists how many elements fail at each ratio: one colour token usually explains most of them.
+
 Then real flows on the desktop viewport: the default chart; the lunar input; the pillar finder (opens on the current chart and lists its dates); the lazy city chunk fetched on first search and a city chosen;
 a share link made with the birth data and opened in a fresh browser; the compare tabs; typing a date into a parent's form while the result
 table appears (the field must keep focus); the months of the first year of the first luck period on a phone (twelve rows, no sideways scrolling); language and theme.
