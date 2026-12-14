@@ -30,12 +30,14 @@
 
 ## State: what was delivered, and the patch order
 
-| Round      | Patch (class)                     | Content                                                                                                                                             | Verified on                                                                                                     |
-| ---------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| 1          | `auspex-b-round1.patch` (B)       | character data, name engine (registry, `element-fit`, `yinlv`, `taboo`, `wuge`), tests                                                              | applied in the tree `auspex_946299`                                                                             |
-| 1.1 and 2  | `auspex-b-code-r1.1-r2.patch` (B) | Kangxi stroke cross-check; GB 2312 lists; cached loader; suggest search, worker, benchmark; `NamePage`, `nameState.ts`, share hook, messages; tests | `auspex_946299` plus this patch: lint 195 files, typecheck, 510 tests, build                                    |
-| docs       | `auspex-b-docs.patch` (B)         | this file, `docs/design-B.md`, `docs/review-B-round2.md`, `data/PROVENANCE-B.md`, `tools/README-B.md`                                               | after `auspex-docs-restructure.patch`                                                                           |
-| 3, patch 1 | `auspex-b-round3-p1.patch` (B)    | ten element schools for 101,984 characters; suggestions from given-name characters, no repeats; phone overflow on the name page; tests              | the uploaded baseline plus this patch: lint, typecheck, 595 tests, build (Node 22); Chromium at 375 and 1280 px |
+| Round      | Patch (class)                     | Content                                                                                                                                             | Verified on                                                                                                      |
+| ---------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 1          | `auspex-b-round1.patch` (B)       | character data, name engine (registry, `element-fit`, `yinlv`, `taboo`, `wuge`), tests                                                              | applied in the tree `auspex_946299`                                                                              |
+| 1.1 and 2  | `auspex-b-code-r1.1-r2.patch` (B) | Kangxi stroke cross-check; GB 2312 lists; cached loader; suggest search, worker, benchmark; `NamePage`, `nameState.ts`, share hook, messages; tests | `auspex_946299` plus this patch: lint 195 files, typecheck, 510 tests, build                                     |
+| docs       | `auspex-b-docs.patch` (B)         | this file, `docs/design-B.md`, `docs/review-B-round2.md`, `data/PROVENANCE-B.md`, `tools/README-B.md`                                               | after `auspex-docs-restructure.patch`                                                                            |
+| 3, patch 1 | `auspex-b-round3-p1.patch` (B)    | ten element schools for 101,984 characters; suggestions from given-name characters, no repeats; phone overflow on the name page; tests              | the uploaded baseline plus this patch: lint, typecheck, 595 tests, build (Node 22); Chromium at 375 and 1280 px  |
+| 3, patch 2 | `auspex-b-round3-p2.patch` (B)    | 1,302 character readings corrected; surname readings; tests                                                                                         | patch 1, `hotfiles.patch` and this patch: lint, typecheck, 618 tests, build (Node 22 and 24); Chromium at 375 px |
+| 3, patch 3 | `auspex-b-round3-p3.patch` (B)    | 8105 list as default reading; every reading kept and selectable; tests                                                                              | the earlier patches and this one: lint, typecheck, 629 tests, build (Node 22 and 24); Chromium at 375 px         |
 
 **Order:** `auspex-docs-restructure.patch` first (it creates the per-developer files), then the code patch and the docs patch in any
 order. The code patch touches no document, so it applies before or after the restructure.
@@ -66,9 +68,9 @@ Dev A's requests have no IDs (they predate the rule); they are cited by file and
 | 9.2: luck default `days`, exact 虚岁, `CONVENTIONS_VERSION` 3                | Agree, and my earlier recommendation of `days` (review-B-round1.md) is moot. Confirmed: `CONVENTIONS_VERSION` is 3 in the tree.                                                                                                                                            |
 | 7.2: `docs/handoff/chars-data-sources.md` for `gen_chars.py`                 | Read. My generator is `tools/gen_chars.mjs` (npm sources, deterministic); your research is used for the comparison in [B-Q3](next-B.md).                                                                                                                                   |
 | [A-Q1](next-A.md)                                                            | Done: the file is `review-B-round1.md` in the tree and the gate is green.                                                                                                                                                                                                  |
-| [A-R1](review-A-round3.md)                                                   | Confirmed; fix in Round 3 patch 2. One change to the proposed rule: `kMandarin_8105` gives 26 characters a neutral tone (子 among them), so a toned reading must win for names.                                                                                            |
+| [A-R1](review-A-round3.md)                                                   | Fixed in Round 3 patches 2 and 3. The default now follows `kMandarin_8105`, as you proposed, except neutral entries and ones it marks `->` or that stand alone. My patch 2 note that this would break 兴 was wrong: the list says xīng.                                    |
 | [A-R2](review-A-round3.md)                                                   | The list has 71 entries, confirmed. The new multi-school table leaves 68 of them empty and doubtful; override table to follow ([B-S5](next-B.md)).                                                                                                                         |
-| [A-R3](review-A-round3.md)                                                   | Accepted for the polyphone chooser ([B-S3](next-B.md)).                                                                                                                                                                                                                    |
+| [A-R3](review-A-round3.md)                                                   | Done in Round 3 patch 3: every reading is selectable ([B-S3](next-B.md)).                                                                                                                                                                                                  |
 
 ## Proposals to the integrator
 
@@ -77,7 +79,7 @@ Dev A's requests have no IDs (they predate the rule); they are cited by file and
 | B-P1 | Load pages lazily in the shared page registry (`import()` per page, one chunk each): the main bundle grew from 165.0 to 202.8 kB raw with the name engine and page, and `ComparePage` is the other large one. I will measure the saving once the registry is changed. |
 | B-P2 | Add `"bench": "vitest run --config bench/vitest.config.ts"` to `package.json` (the suggest benchmark is run by hand today).                                                                                                                                           |
 | B-P3 | Apply `hotfiles.patch` (`biome.json`): lift `files.maxSize` for `data/**`. Biome's 1 MiB default only warns, but it then **skips** the file, so large data would go unchecked.                                                                                        |
-| B-P4 | Optional: the build warns that the rare-character chunk (826 kB, loaded only on demand) exceeds Vite's 500 kB. Raising `build.chunkSizeWarningLimit` would also hide growth of app code, so I suggest leaving it.                                                     |
+| B-P4 | Optional: the build warns that the character chunk (510 kB since patch 3, name page only) and the rare-character chunk (826 kB, on demand) exceed Vite's 500 kB. Raising `build.chunkSizeWarningLimit` would also hide growth of app code, so I suggest leaving it.   |
 
 ## Decisions needed from the project owner
 
@@ -96,7 +98,7 @@ The register itself is in [review-B-round1.md](review-B-round1.md) (legacy IDs B
 | ----- | ------ | ---------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | B-S1  | B1     | `loadCharTable()` not cached                                     | done in Round 2 (`createCharLoader`: cached, retry after failure)           |
 | B-S2  | B2     | lazy chunk size unmeasured                                       | done: 120.7 kB gzipped                                                      |
-| B-S3  | B3     | one reading per character (polyphones)                           | open (Round 3)                                                              |
+| B-S3  | B3     | one reading per character (polyphones)                           | done in Round 3 patch 3                                                     |
 | B-S4  | B4     | element data quality                                             | done in Round 3: ten schools, selectable and shown per character            |
 | B-S5  | B5     | 175 unconfirmed Kangxi strokes                                   | open, needs [B-Q3](next-B.md)                                               |
 | B-S6  | B6     | no folding of variant forms                                      | open (Round 3)                                                              |
@@ -112,6 +114,5 @@ The register itself is in [review-B-round1.md](review-B-round1.md) (legacy IDs B
 
 ## Next (Round 3)
 
-Patch 2: readings ([B-S3](next-B.md), A-R1) and surname readings (18 of 20 special surnames are read wrong, e.g. 单 as dān). Then the
-Kangxi overrides, the polyphone chooser and variant folding. The per-stem 调候 table and strength calibration wait for a sourced text
-and classic cases.
+Patch 4: Kangxi stroke overrides ([B-S5](next-B.md)) and variant folding, then my review of your Rounds 3 and 4. The per-stem
+调候 table and strength calibration wait for a sourced text and classic cases.

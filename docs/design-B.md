@@ -86,3 +86,15 @@ listed in `meta.strokesUnconfirmed` (a dictionary difference such as 成 = 7, an
   extended radical list maps 刂 and 冫 to useful elements whatever the word means. The pool is therefore limited to characters that
   given names use (checkbox to widen); ties then go by traditions, name use and code point, and a character appears once.
 - **Worker.** New data is sent as another `init` to the running worker, so a search in progress still answers.
+
+## Dev B: readings and surnames (Round 3, patch 2)
+
+- **Default reading** (patch 3, replaces patch 2's rule): the 8105 list's (`pinyin-data` v0.16.2 `kMandarin_8105`). Not followed
+  where it is unsure (marked `->`) and both other sources agree on something else (茸 róng, not rōng), where no other source has
+  its reading (瘩 dā), or where it is neutral (子). Elsewhere: the third-party reading if the character has it, else Unihan's.
+  了, 卜 and 珩 are overridden.
+- **All readings** are kept in `chars.json` (`a`, 1,661 characters) and picked per position on the character card. A pick changes
+  the tone checks and the sound schools; it is not saved in share links ([B-D2](next-B.md)). Rare extension characters show one.
+- **Surnames.** A separate table applies to the surname position only; a compound surname (单于, 令狐) is looked up first.
+- **Sound schools** are computed from the reading in use by the initial rule, which matches the table's five sound columns for
+  every character it lists, so card and element always agree. `auto` and the third-party table keep their own element.

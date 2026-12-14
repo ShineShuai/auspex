@@ -33,7 +33,7 @@ export function NameSchools({ ctx, scheme }: { ctx: NameContext; scheme: Element
             <tr key={school} class={school === scheme ? 'chosen' : undefined}>
               <th scope="row">{schoolName(L, school)}</th>
               {ctx.chars.map((c, i) => {
-                const elements = ctx.table.school(c.ch, school);
+                const elements = ctx.table.school(c.ch, school, c.record?.pinyin);
                 return (
                   <td key={`${c.ch}${i}`}>
                     {elements.length === 0 && <span class="muted">—</span>}

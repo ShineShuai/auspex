@@ -9,7 +9,7 @@ import type {
 import { nameRegistry, VETO_CAP } from '../../engine/name';
 import { fmt, type Lang, type MessageKey, t } from '../../i18n';
 import { elementName } from '../../i18n/glossary';
-import { nameSelection, nameView } from '../nameState';
+import { chooseReading, nameSelection, nameView } from '../nameState';
 import { lang } from '../state';
 import { explainNameStep } from './NameExplain';
 import { flagKey, keyOf, moduleKey, partKey, skipKey } from './NameLabels';
@@ -48,7 +48,7 @@ function Chars({ ctx }: { ctx: NameContext }) {
     <>
       <div class="name-chars">
         {ctx.chars.map((c, i) => {
-          const info = c.record ? ctx.table.element(c.ch, scheme) : null;
+          const info = c.record ? ctx.table.element(c.ch, scheme, c.record.pinyin) : null;
           return (
             <div class="name-char" key={`${c.ch}${i}`}>
               <span class="big-char">{c.ch}</span>
@@ -57,7 +57,22 @@ function Chars({ ctx }: { ctx: NameContext }) {
               </span>
               {c.record ? (
                 <>
-                  <div>{c.record.pinyin}</div>
+                  {c.record.readings ? (
+                    <select
+                      class="name-reading"
+                      aria-label={`${t(L, 'nameCharReading')} ${c.ch}`}
+                      value={c.record.pinyin}
+                      onChange={(e) => chooseReading(i, c.ch, e.currentTarget.value)}
+                    >
+                      {c.record.readings.map((r) => (
+                        <option key={r} value={r}>
+                          {r}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <div>{c.record.pinyin}</div>
+                  )}
                   <div class="small">
                     {fmt(t(L, 'nameCharStrokes'), {
                       k: c.record.kangxi || '?',

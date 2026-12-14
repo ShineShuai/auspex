@@ -16,6 +16,8 @@ import {
   type NameInputIssue,
   type NameSelection,
   nameChartFrom,
+  type ReadingChoices,
+  readingKey,
   type ScoreReport,
   type SuggestOptions,
   type SuggestResult,
@@ -111,10 +113,23 @@ export const nameView = computed<NameView>(() => {
   const s = tableState.value;
   if (s.status === 'idle' || s.status === 'loading') return { kind: 'loading' };
   if (s.status === 'error') return { kind: 'error', message: s.message };
-  const built = buildNameContext(nameInput.value, s.table, nameChart.value, avoidChars.value);
+  const built = buildNameContext(
+    nameInput.value,
+    s.table,
+    nameChart.value,
+    avoidChars.value,
+    readingChoices.value,
+  );
   if (!built.ok) return { kind: 'invalid', issue: built.issue };
   return { kind: 'ok', ctx: built.ctx, report: scoreName(built.ctx, nameSelection.value) };
 });
+
+/** Readings the user picked for characters that have several. */
+export const readingChoices = signal<ReadingChoices>({});
+
+export function chooseReading(index: number, ch: string, reading: string): void {
+  readingChoices.value = { ...readingChoices.value, [readingKey(index, ch)]: reading };
+}
 
 export const setSurname = (surname: string): void => {
   nameInput.value = { ...nameInput.value, surname };
@@ -217,6 +232,7 @@ export async function runSuggest(): Promise<void> {
   suggestView.value = { status: 'running' };
   const req = {
     surname: nameInput.value.surname,
+    readings: readingChoices.value,
     chart: nameChart.value,
     avoid: avoidChars.value,
     selection: nameSelection.value,
@@ -242,6 +258,11 @@ export async function runSuggest(): Promise<void> {
 
 /** Use a suggested given name. */
 export function adoptGiven(given: string): void {
+  // A suggestion was scored with the default readings of its characters: keep only the surname's.
+  const family = Array.from(nameInput.value.surname).length;
+  readingChoices.value = Object.fromEntries(
+    Object.entries(readingChoices.value).filter(([key]) => Number.parseInt(key, 10) < family),
+  );
   setGiven(given);
 }
 
