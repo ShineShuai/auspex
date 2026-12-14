@@ -98,3 +98,12 @@ listed in `meta.strokesUnconfirmed` (a dictionary difference such as 成 = 7, an
 - **Surnames.** A separate table applies to the surname position only; a compound surname (单于, 令狐) is looked up first.
 - **Sound schools** are computed from the reading in use by the initial rule, which matches the table's five sound columns for
   every character it lists, so card and element always agree. `auto` and the third-party table keep their own element.
+
+## Dev B: strokes and variant forms (Round 3, patch 4)
+
+- **Overrides**, not a new source: `data/chars-strokes.json` lists 22 counts the third-party table has wrong. There is no
+  independent Kangxi source on hand, so only entries where the arithmetic is unambiguous are in it. No automatic rule is safe:
+  "lower than the modern count" would have changed 熙 (13, correct), and "simplified differs from traditional" changes 线 and 节.
+- The stroke school of an overridden character is computed from the corrected count.
+- **Variants.** Traditional forms have their own records. Compatibility ideographs (459, e.g. U+F914 for 樂) had none: names and
+  the avoid list are NFC-normalised.

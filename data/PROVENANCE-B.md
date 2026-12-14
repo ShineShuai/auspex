@@ -60,3 +60,9 @@ Every reading but 能 nài is among those the element table lists for the charac
 
 It is a community list of the most common reading of the 8105 standard characters, not part of the official standard (which
 gives no readings). 410 of its entries are marked `->` (to be verified).
+
+## Stroke corrections (Round 3, patch 4)
+
+| File                      | Source                                                                                                         | Generator | License / terms | Verified by                                                                  |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------- | --------- | --------------- | ---------------------------------------------------------------------------- |
+| `data/chars-strokes.json` | Dev B, from radical + remaining strokes (Unihan). `reviewed: false`; none checked against a printed dictionary | none      | none needed     | `test/golden/name-strokes.test.ts` (radical + remaining strokes written out) |

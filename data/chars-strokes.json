@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "reviewed": false,
+    "note": "Kangxi stroke counts that replace shunshi-kangxi-core's. Each is the radical in full form plus the remaining strokes, the same in two Unihan derivations. Left out: 熙 姬 颐 (𦣞 has six strokes there: 熙 is 13, zdic.net), 碱 朊 芈 (another form or radical could be meant) and 鼗 (the element table has two sources agreeing on 14)."
+  },
+  "kangxi": {
+    "剩": 12,
+    "哌": 9,
+    "唿": 11,
+    "嚯": 19,
+    "垧": 9,
+    "孵": 14,
+    "嵴": 13,
+    "憷": 17,
+    "曹": 11,
+    "服": 8,
+    "柿": 9,
+    "母": 5,
+    "畲": 12,
+    "癯": 23,
+    "肭": 10,
+    "藁": 20,
+    "觜": 13,
+    "采": 8,
+    "黻": 17,
+    "萬": 15,
+    "谱": 19,
+    "鹰": 24
+  }
+}

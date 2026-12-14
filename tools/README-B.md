@@ -15,7 +15,7 @@ node tools/gen_chars_oracle.mjs                    # test/fixtures/chars-oracle.
 `--cache DIR`) and needs the network only to fill it. It formats its own output with the repo's Biome (no `npm run format`
 needed after it) and is idempotent: a re-run leaves the files byte-identical. It cross-checks the pinyin and the Kangxi strokes
 against Unihan-derived values, takes default readings from `data/chars-readings-8105.txt` (rule in `docs/design-B.md`), keeps every other
-reading in `a`, and records the checks in `meta` (asserted by `test/data/chars-table.test.ts`). Dev A's
+reading in `a`, applies the stroke counts of `data/chars-strokes.json`, and records the checks in `meta` (asserted by `test/data/chars-table.test.ts`). Dev A's
 research in `docs/handoff-A/chars-data-sources.md` is a second, independent derivation to compare against
 (`docs/review-B-round1.md`, X2).
 
