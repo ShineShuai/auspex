@@ -13,8 +13,19 @@ export interface NameChar {
   role: 'surname' | 'given';
   /** Null when the character is not in the table. */
   record: CharRecord | null;
-  /** Set when a surname is read differently from the character's usual reading. */
-  reading?: string;
+}
+
+/** Readings the user picked for characters that have several, by `readingKey`. */
+export type ReadingChoices = Readonly<Record<string, string>>;
+export const readingKey = (index: number, ch: string): string => `${index}:${ch}`;
+
+/** The characters with the picked readings; a reading the character does not have is ignored. */
+export function applyReadings(chars: NameChar[], choices: ReadingChoices): NameChar[] {
+  return chars.map((c, i) => {
+    const pick = choices[readingKey(i, c.ch)];
+    if (!pick || !c.record?.readings?.includes(pick)) return c;
+    return { ...c, record: { ...c.record, pinyin: pick } };
+  });
 }
 
 export interface NameContext {
@@ -53,6 +64,7 @@ export function buildNameContext(
   table: CharTable,
   chart: NameChart | null,
   avoid: readonly string[] = [],
+  readings: ReadingChoices = {},
 ): { ok: true; ctx: NameContext } | { ok: false; issue: NameInputIssue } {
   const surname = Array.from(name.surname);
   const given = Array.from(name.given);
@@ -61,9 +73,12 @@ export function buildNameContext(
   if (![...surname, ...given].every((c) => /^\p{Script=Han}$/u.test(c))) {
     return { ok: false, issue: 'not-han' };
   }
-  const chars: NameChar[] = [
-    ...surnameChars(name.surname, table),
-    ...given.map((ch) => ({ ch, role: 'given' as const, record: table.get(ch) })),
-  ];
+  const chars = applyReadings(
+    [
+      ...surnameChars(name.surname, table),
+      ...given.map((ch) => ({ ch, role: 'given' as const, record: table.get(ch) })),
+    ],
+    readings,
+  );
   return { ok: true, ctx: { name, chars, table, chart, avoid: [...avoid] } };
 }

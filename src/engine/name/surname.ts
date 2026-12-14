@@ -13,6 +13,7 @@ export function surnameChars(surname: string, table: CharTable): NameChar[] {
     const record = table.get(ch);
     const reading = compound ? compound[i] : READINGS.get(ch);
     if (!record || !reading || reading === record.pinyin) return { ch, role: 'surname', record };
-    return { ch, role: 'surname', record: { ...record, pinyin: reading }, reading };
+    const readings = [...new Set([reading, ...(record.readings ?? [record.pinyin])])];
+    return { ch, role: 'surname', record: { ...record, pinyin: reading, readings } };
   });
 }

@@ -18,6 +18,8 @@ export interface CharDoc {
   er: number[];
   et: number[];
   em?: Record<string, number>;
+  /** Other readings of characters that have several, space separated. */
+  a?: Record<string, string>;
   /** GB 2312 level 1 (3755 most common) and level 2 (3008) characters, as strings. */
   g1?: string;
   g2?: string;
@@ -32,6 +34,8 @@ export interface CharRecord {
   /** Kangxi radical number 1-214; 0 = unknown. */
   radical: number;
   pinyin: string;
+  /** Set when the character has several readings: the default first. */
+  readings?: string[];
   /** Element by the radical rule, the third-party table, or a manual override (0 wood .. 4 water). */
   elementRadical: number | null;
   elementTable: number | null;
@@ -109,6 +113,7 @@ export function createCharTable(doc: CharDoc, elementDocs: readonly ElementDoc[]
       modern: doc.m[i] ?? 0,
       radical: doc.r[i] ?? 0,
       pinyin: doc.p[i] ?? '',
+      ...(doc.a?.[ch] && { readings: [doc.p[i] ?? '', ...doc.a[ch].split(' ')] }),
       elementRadical: known(doc.er[i]),
       elementTable: known(doc.et[i]),
       elementManual: known(doc.em?.[ch]),
@@ -116,7 +121,7 @@ export function createCharTable(doc: CharDoc, elementDocs: readonly ElementDoc[]
   };
   const elementsOf = (ch: string, school: School, reading?: string): number[] => {
     const listed = schools.elements(ch, school);
-    if (!reading || !isSoundSchool(school)) return listed;
+    if (!reading || !isSoundSchool(school) || listed.length === 0) return listed;
     const own = soundElement(reading, school);
     // All readings: keep the others, with this one first.
     return school === 'soundAll' ? [own, ...listed.filter((e) => e !== own)] : [own];

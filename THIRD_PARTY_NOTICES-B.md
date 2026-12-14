@@ -8,3 +8,4 @@ unicode-han-radical-stroke, unicode-pinyin and unicode-simplified-traditional (M
 Include their MIT license texts in the release notices.
 @faker-js/faker (MIT, (c) Faker contributors): its Chinese given names give `data/chars-names.json`.
 The element schools (`data/chars-elements*`) were supplied by the project owner without a licence statement.
+pinyin-data (MIT, (c) 2016 mozillazg): `data/chars-readings-8105.txt`.

@@ -89,11 +89,12 @@ listed in `meta.strokesUnconfirmed` (a dictionary difference such as 成 = 7, an
 
 ## Dev B: readings and surnames (Round 3, patch 2)
 
-- **Rule.** Keep the third-party reading if the character has it (per the element table), else take Unihan's; 了, 卜 and 珩 are
-  overridden. Measured against the 8105 list (`pinyin-data` `kMandarin_8105`, toned entries, all / GB 2312): old data 188 / 114
-  differ, Unihan first 170 / 101, this rule 106 / 61 (one of them the 珩 héng override). The list is a yardstick, not truth (it has 茸 rōng, 颇 pǒ).
+- **Default reading** (patch 3, replaces patch 2's rule): the 8105 list's (`pinyin-data` v0.16.2 `kMandarin_8105`). Not followed
+  where it is unsure (marked `->`) and both other sources agree on something else (茸 róng, not rōng), where no other source has
+  its reading (瘩 dā), or where it is neutral (子). Elsewhere: the third-party reading if the character has it, else Unihan's.
+  了, 卜 and 珩 are overridden.
+- **All readings** are kept in `chars.json` (`a`, 1,661 characters) and picked per position on the character card. A pick changes
+  the tone checks and the sound schools; it is not saved in share links ([B-D2](next-B.md)). Rare extension characters show one.
 - **Surnames.** A separate table applies to the surname position only; a compound surname (单于, 令狐) is looked up first.
-- **Sound schools** of a surname are computed from its reading by the initial rule, which matches the table's five sound columns
-  for every character it lists. `auto` and the third-party table keep their own element, so 单 can differ between schools.
-- **Known gap.** For 11 GB 2312 characters the reading's initial differs in element from the table's sound column (e.g. 呷 gā
-  here, xiā there).
+- **Sound schools** are computed from the reading in use by the initial rule, which matches the table's five sound columns for
+  every character it lists, so card and element always agree. `auto` and the third-party table keep their own element.

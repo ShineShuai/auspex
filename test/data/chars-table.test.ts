@@ -44,6 +44,10 @@ describe('chars.json: structure', () => {
     expect(below / list.length).toBeLessThan(0.01);
   });
 
+  it('keeps both readings of 兴', () => {
+    expect(table.get('兴')?.readings).toEqual(['xīng', 'xìng']);
+  });
+
   // Each of these was wrong before, or is where a neighbouring source would get it wrong.
   it.each([
     ['子', 'zǐ'],
@@ -53,6 +57,9 @@ describe('chars.json: structure', () => {
     ['娘', 'niáng'],
     ['了', 'liǎo'],
     ['珩', 'héng'],
+    ['茸', 'róng'],
+    ['颇', 'pō'],
+    ['似', 'shì'],
     ['兴', 'xīng'],
     ['拓', 'tuò'],
   ])('reads %s as %s', (ch, reading) => {

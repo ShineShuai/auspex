@@ -10,6 +10,7 @@ import { en, zh } from '../../src/i18n/messages';
 import { birth, DEFAULT_BIRTH, modules, rules, updateBirth } from '../../src/ui/chartState';
 import { optionKey, paramKey } from '../../src/ui/components/NameLabels';
 import {
+  adoptGiven,
   avoidText,
   ensureTable,
   nameInput,
@@ -163,6 +164,25 @@ describe('NamePage', () => {
     await click(byText(root, 'button', 'Retry'));
     await waitUntil(() => tableState.value.status === 'ready');
     expect(root.querySelector('.name-total-num')).not.toBeNull();
+  });
+
+  it('lets the user pick between the readings of a character', async () => {
+    nameInput.value = { surname: '王', given: '兴' };
+    await waitUntil(() => root.querySelectorAll('select.name-reading').length > 0);
+    const select = () =>
+      Array.from(root.querySelectorAll('select.name-reading')).find((e) =>
+        e.getAttribute('aria-label')?.endsWith('兴'),
+      ) as HTMLSelectElement;
+    expect(Array.from(select().options, (o) => o.value)).toEqual(['xīng', 'xìng']);
+    await act(() => {
+      select().value = 'xìng';
+      select().dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await sleep(20);
+    expect(select().value).toBe('xìng');
+    adoptGiven('兴');
+    await sleep(20);
+    expect(select().value).toBe('xīng');
   });
 });
 

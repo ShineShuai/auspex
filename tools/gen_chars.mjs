@@ -4,10 +4,11 @@
  *
  * Sources (pinned in tools/gen_chars.sources.json, installed into a cache outside the repo):
  *   shunshi-kangxi-core        Kangxi strokes (康熙笔画), the character list, a third-party element
- *                              table (a hybrid: radical first, then pronunciation), primary pinyin
+ *                              table (a hybrid: radical first, then pronunciation), fallback pinyin
  *   unicode-han-radical-stroke Unihan kRSUnicode radical and kTotalStrokes (modern strokes), Unicode 18
  *   unicode-pinyin             Unihan kMandarin: the reading where the one above is not a reading
  *   data/chars-elements.csv.gz (committed) lists every reading a character has
+ *   data/chars-readings-8105.txt (pinyin-data v0.16.2, MIT, unchanged) the default reading
  *   unicode-simplified-traditional  Unihan variants, used only to cross-check the Kangxi strokes
  *   shunshi-naming-core        the 81-number and 三才 grade tables for data/numerology81.json
  *
@@ -125,6 +126,19 @@ const [CH, READINGS] = ['字', '读音'].map((name) => header.indexOf(name));
 const readingsOf = new Map(table.map((row) => [row[CH], row[READINGS].split(' ')]));
 const firstReading = (py) => normalizePinyin(py ?? '').split(/[ ,]/)[0];
 
+// The default reading for the 8105 standard characters. The list marks unsure entries with "->".
+const standard = new Map();
+for (const line of readFileSync(join(root, 'data', 'chars-readings-8105.txt'), 'utf8').split(
+  '\n',
+)) {
+  const [, hex, py, note] = line.match(/^U\+([0-9A-F]+):\s*([^\s#,]+)[^#]*#(.*)$/) ?? [];
+  if (hex) {
+    const ch = String.fromCodePoint(Number.parseInt(hex, 16));
+    standard.set(ch, { py: firstReading(py), unsure: note.includes('->') });
+  }
+}
+const toned = (py) => /[\u0304\u0301\u030c\u0300]/.test(py.normalize('NFD'));
+
 const manual = elementsFile ? JSON.parse(readFileSync(elementsFile, 'utf8')) : {};
 const toIndex = (v) =>
   typeof v === 'number'
@@ -133,6 +147,7 @@ const toIndex = (v) =>
 
 const col = { k: [], m: [], r: [], p: [], er: [], et: [] };
 const em = {};
+const other = {};
 let pinyinAgree = 0;
 let pinyinCompared = 0;
 for (const c of chars) {
@@ -148,10 +163,21 @@ for (const c of chars) {
   col.k.push(e.kx);
   col.m.push(radicalStroke.getTotalStrokes(cp) ?? 0);
   col.r.push(rs?.radical ?? 0);
-  // Keep the third-party reading only if the character has it: hundreds were wrong (子 zì, 甲 jiá).
   const third = firstReading(e.py);
-  const known = readingsOf.get(c)?.includes(third);
-  col.p.push(NAME_READINGS[c] ?? (known ? third : firstReading(reading ?? e.py)));
+  const unihan = firstReading(reading);
+  const has = (readingsOf.get(c) ?? []).map(normalizePinyin);
+  // Without the list: the third-party reading if the character has it (it gave 子 zì, 甲 jiá).
+  let primary = has.includes(third) ? third : unihan || third;
+  // Follow the list, except: no other source has its reading (瘩 dā), or it is unsure and the two
+  // other sources agree on something else.
+  const std = standard.get(c);
+  const backed = has.length === 0 || has.includes(std?.py);
+  if (std && toned(std.py) && backed && !(std.unsure && third === unihan)) primary = std.py;
+  primary = NAME_READINGS[c] ?? primary;
+  col.p.push(primary);
+  // Every other reading stays available: the user chooses.
+  const rest = [...new Set([...(std ? [std.py] : []), ...has])].filter((r) => r && r !== primary);
+  if (rest.length > 0) other[c] = rest.join(' ');
   col.er.push(RADICAL_ELEMENT[rs?.radical ?? 0] ?? -1);
   col.et.push(WX[e.wx] ?? -1);
   if (c in manual) em[c] = toIndex(manual[c]);
@@ -216,7 +242,8 @@ const doc = {
       k: 'Kangxi strokes (康熙笔画), counting the radical in its full form (氵=水 4)',
       m: 'modern total strokes (Unihan kTotalStrokes), 0 = unknown',
       r: 'Kangxi radical number 1-214 (Unihan kRSUnicode), 0 = unknown',
-      p: 'primary Mandarin reading with tone mark, checked against the readings the character has',
+      p: 'default Mandarin reading with tone mark (the 8105 list; see tools/gen_chars.mjs)',
+      a: 'other readings, space separated (sparse)',
       er: 'element by radical rule (木 火 土 金 水 radicals only), -1 = none',
       et: 'element from the third-party table (radical first, then pronunciation), -1 = none',
       em: 'manual element overrides (sparse), absent unless --elements was given',
@@ -239,6 +266,7 @@ const doc = {
   g1: gbLevels[1].join(''),
   g2: gbLevels[2].join(''),
   ...col,
+  a: other,
   ...(Object.keys(em).length > 0 ? { em } : {}),
 };
 writeFileSync(out, `${JSON.stringify(doc)}\n`);

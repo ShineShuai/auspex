@@ -17,7 +17,7 @@ import { parsePinyin } from './pinyin';
 import type { NameSelection } from './registry';
 import type { School } from './schools';
 import { surnameChars } from './surname';
-import type { NameContext } from './types';
+import { applyReadings, type NameContext, type ReadingChoices } from './types';
 
 export interface SuggestOptions {
   /** One or two characters in the given name. */
@@ -42,6 +42,8 @@ export const DEFAULT_SUGGEST: SuggestOptions = {
 
 export interface SuggestRequest {
   surname: string;
+  /** Picked readings; only the surname's apply to suggestions. */
+  readings?: ReadingChoices;
   chart: NameChart | null;
   avoid: string[];
   selection: NameSelection;
@@ -194,7 +196,7 @@ function distinct(sorted: readonly Candidate[], count: number): Candidate[] {
 /** Scores every one- or two-character given name from the pool and returns the best `count`. */
 export function suggestNames(table: CharTable, req: SuggestRequest): SuggestResult {
   const surname = Array.from(req.surname);
-  const family = surnameChars(req.surname, table);
+  const family = applyReadings(surnameChars(req.surname, table), req.readings ?? {});
   if (surname.length < 1 || surname.length > 2 || family.some((c) => !c.record)) {
     return { candidates: [], pool: 0, evaluated: 0 };
   }

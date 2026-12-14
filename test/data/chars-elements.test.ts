@@ -4,6 +4,7 @@ import chars from '../../data/chars.json';
 import source from '../../data/chars-elements.csv.gz?url&inline';
 import core from '../../data/chars-elements.json';
 import ext from '../../data/chars-elements-ext.json';
+import standard from '../../data/chars-readings-8105.txt?raw';
 import {
   createElementData,
   type ElementDoc,
@@ -132,6 +133,37 @@ describe('data/chars-elements*.json', () => {
       (ch) => !readings.get(ch)?.includes(reading.get(ch) ?? ''),
     );
     expect(unlisted.sort()).toEqual(['忄', '扌', '氵', '艹'].sort());
+  });
+
+  it('has every reading the table lists on offer in chars.json', () => {
+    const others: Record<string, string> = chars.a;
+    const offered = new Map(
+      Array.from(chars.c).map((ch, i) => [ch, [chars.p[i], ...(others[ch]?.split(' ') ?? [])]]),
+    );
+    const missing = rows.flatMap((row) => {
+      const have = offered.get(cell(row, CH));
+      const listed = cell(row, column('读音')).split(' ').filter(Boolean);
+      return have && !listed.every((r) => have.includes(r)) ? [cell(row, CH)] : [];
+    });
+    expect(missing.slice(0, 5)).toEqual([]);
+  });
+
+  it('departs from the 8105 list only where it is unsure (->) or stands alone', () => {
+    const listed = new Map(
+      rows.map((row) => [cell(row, CH), cell(row, column('读音')).split(' ')]),
+    );
+    const reading = new Map(Array.from(chars.c).map((ch, i) => [ch, chars.p[i] ?? '']));
+    const entries = [...standard.matchAll(/^U\+([0-9A-F]+):\s*([^\s#,]+)[^#\n]*#(.*)$/gm)];
+    expect(entries.length).toBeGreaterThan(8000);
+    const departures = entries.flatMap(([, hex = '', wanted = '', note = '']) => {
+      const ch = String.fromCodePoint(Number.parseInt(hex, 16));
+      const usual = reading.get(ch);
+      const toned = /[\u0304\u0301\u030c\u0300]/.test(wanted.normalize('NFD'));
+      if (!usual || !toned || usual === wanted) return [];
+      return [{ ch, excused: note.includes('->') || !listed.get(ch)?.includes(wanted) }];
+    });
+    expect(departures.filter((d) => !d.excused)).toEqual([]);
+    expect(departures.length).toBeLessThan(90);
   });
 
   it('has the sound rule the engine applies to surname readings', () => {

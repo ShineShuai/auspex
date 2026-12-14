@@ -54,7 +54,7 @@ export const elementFitModule = defineScoreModule<ElementFitParams>({
     const known: { index: number; ch: string; element: number; elements: number[] }[] = [];
     ctx.chars.forEach((c, index) => {
       if (c.role === 'surname' && !p.includeSurname) return;
-      const info = ctx.table.element(c.ch, p.scheme, c.reading);
+      const info = ctx.table.element(c.ch, p.scheme, c.record?.pinyin);
       if (info.element === null) {
         flags.push({
           id: 'element-unknown',
