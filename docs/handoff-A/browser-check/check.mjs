@@ -259,6 +259,35 @@ const selectByLabel = (page, label, value) =>
     value,
   );
 async function enterState(page, state) {
+  if (state === 'months') {
+    // chart page, a man (luck needs a direction): open the first period's annual list and the first year's
+    // months, then keep only the luck card so that the audit looks at the new markup alone
+    await page.evaluate(() => {
+      const el = [...document.querySelectorAll('select')].find(
+        (x) =>
+          [...x.options].some((o) => o.value === 'f') &&
+          [...x.options].some((o) => o.value === 'm'),
+      );
+      if (el) {
+        el.value = 'm';
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+    await sleep(300);
+    await page.evaluate(() => document.querySelector('ol.luck details > summary')?.click());
+    await page.evaluate(() => document.querySelector('ul.annual details > summary')?.click());
+    await sleep(250);
+    await page.evaluate(() => {
+      let n = document.querySelector('ol.luck')?.closest('section');
+      while (n && n !== document.body) {
+        const parent = n.parentElement;
+        if (!parent) break;
+        for (const c of [...parent.children]) if (c !== n) c.remove();
+        n = parent;
+      }
+    });
+    return;
+  }
   if (state === 'luck' || state === 'family') {
     await page.evaluate(
       (i) => document.querySelectorAll('.tabs button')[i]?.click(),
@@ -317,10 +346,14 @@ async function audit(vp, scheme, route, state = '', language = 'en') {
       .sort((a, b) => a.ratio - b.ratio)
       .slice(0, 5)
       .map((c) => `${c.el} "${c.text}" ${c.ratio}:1 (${c.px}px)`);
+    // how many elements fail at each ratio: one colour token usually explains most of them
+    const byRatio = new Map();
+    for (const c of r.contrast) byRatio.set(c.ratio, (byRatio.get(c.ratio) ?? 0) + 1);
+    const hist = [...byRatio].map(([ratio, n]) => `${ratio}:1 x${n}`).join(', ');
     note(
       'FAIL',
       tag,
-      `${r.contrast.length} text elements below WCAG AA contrast; worst: ${worst.join('; ')}`,
+      `${r.contrast.length} text elements below WCAG AA contrast (${hist}); worst: ${worst.join('; ')}`,
     );
   }
   if (r.targets.length) note('WARN', tag, `tap targets under 24px: ${r.targets.join(', ')}`);
@@ -352,11 +385,13 @@ async function audit(vp, scheme, route, state = '', language = 'en') {
 }
 
 for (const route of ['chart', 'compare']) await audit('phone', 'light', route, '', 'zh');
+await audit('phone', 'light', 'chart', 'months', 'zh');
 for (const state of ['luck', 'family']) await audit('phone', 'light', 'compare', state, 'zh');
 for (const vp of Object.keys(VIEWPORTS)) {
   for (const scheme of ['light', 'dark']) {
     for (const route of ROUTES) await audit(vp, scheme, route);
     for (const state of ['luck', 'family']) await audit(vp, scheme, 'compare', state);
+    await audit(vp, scheme, 'chart', 'months');
   }
 }
 
