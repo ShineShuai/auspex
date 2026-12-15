@@ -54,9 +54,9 @@ Every reading but 能 nài is among those the element table lists for the charac
 
 ## 8105 reading list (Round 3, patch 3)
 
-| File                           | Source                                                                                                            | Generator | License / terms | Verified by                                                     |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------- | --------- | --------------- | --------------------------------------------------------------- |
-| `data/chars-readings-8105.txt` | `kMandarin_8105.txt` from https://github.com/mozillazg/pinyin-data, tag v0.16.2, unchanged (sha256 `3538219d...`) | none      | MIT             | `test/data/chars-elements.test.ts` (every departure is excused) |
+| File                           | Source                                                                                                            | Generator | License / terms | Verified by                                                       |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------- | --------- | --------------- | ----------------------------------------------------------------- |
+| `data/chars-readings-8105.txt` | `kMandarin_8105.txt` from https://github.com/mozillazg/pinyin-data, tag v0.16.2, unchanged (sha256 `3538219d...`) | none      | MIT             | `test/data/chars-readings.test.ts` (every departure is explained) |
 
 It is a community list of the most common reading of the 8105 standard characters, not part of the official standard (which
 gives no readings). 410 of its entries are marked `->` (to be verified).
@@ -66,3 +66,11 @@ gives no readings). 410 of its entries are marked `->` (to be verified).
 | File                      | Source                                                                                                         | Generator | License / terms | Verified by                                                                  |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------- | --------- | --------------- | ---------------------------------------------------------------------------- |
 | `data/chars-strokes.json` | Dev B, from radical + remaining strokes (Unihan). `reviewed: false`; none checked against a printed dictionary | none      | none needed     | `test/golden/name-strokes.test.ts` (radical + remaining strokes written out) |
+
+## Dictionary readings (Round 3, patch 5)
+
+| File                               | Source                                                                                                     | Generator | License / terms        | Verified by                        |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------- | ---------------------- | ---------------------------------- |
+| `data/chars-readings-tghz2013.txt` | `kTGHZ2013.txt` of pinyin-data v0.16.2, unchanged (sha256 `83be5ecd...`): 通用规范汉字字典 (2013) readings | none      | MIT (data from Unihan) | `test/data/chars-readings.test.ts` |
+| `data/chars-readings-xhc1983.txt`  | `kXHC1983.txt` of pinyin-data v0.16.2, unchanged (sha256 `7ade5b57...`): 现代汉语词典 (1983) readings      | none      | MIT (data from Unihan) | `test/data/chars-readings.test.ts` |
+| `data/chars-readings-all.txt`      | `pinyin.txt` of pinyin-data v0.16.2, unchanged (sha256 `5242bb4f...`): every reading on record             | none      | MIT (data from Unihan) | `test/data/chars-readings.test.ts` |
