@@ -89,11 +89,11 @@ listed in `meta.strokesUnconfirmed` (a dictionary difference such as 成 = 7, an
 
 ## Dev B: readings and surnames (Round 3, patch 2)
 
-- **Default reading** (patch 3, replaces patch 2's rule): the 8105 list's (`pinyin-data` v0.16.2 `kMandarin_8105`). Not followed
-  where it is unsure (marked `->`) and both other sources agree on something else (茸 róng, not rōng), where no other source has
-  its reading (瘩 dā), or where it is neutral (子). Elsewhere: the third-party reading if the character has it, else Unihan's.
-  了, 卜 and 珩 are overridden.
-- **All readings** are kept in `chars.json` (`a`, 1,661 characters) and picked per position on the character card. A pick changes
+- **Default reading** (patch 5, replaces patch 3's two exceptions): the 8105 list's, only where an official dictionary
+  (kTGHZ2013, kXHC1983) has that reading; the list gives 茸 rōng, 颇 pǒ and 碡 dú, which neither has. Not followed either where it
+  is unsure (`->`) and both other sources agree on something else, or is neutral (子). Else the third-party reading if the
+  character has it, else Unihan's, always checked against the dictionaries. 了, 卜 and 珩 are overridden.
+- **All readings** are kept in `chars.json` (`a`, 2,074 characters) and picked per position on the character card. A pick changes
   the tone checks and the sound schools; it is not saved in share links ([B-D2](next-B.md)). Rare extension characters show one.
 - **Surnames.** A separate table applies to the surname position only; a compound surname (单于, 令狐) is looked up first.
 - **Sound schools** are computed from the reading in use by the initial rule, which matches the table's five sound columns for
@@ -107,3 +107,10 @@ listed in `meta.strokesUnconfirmed` (a dictionary difference such as 成 = 7, an
 - The stroke school of an overridden character is computed from the corrected count.
 - **Variants.** Traditional forms have their own records. Compatibility ideographs (459, e.g. U+F914 for 樂) had none: names and
   the avoid list are NFC-normalised.
+
+## Dev B: what counts as a reading (Round 3, patch 5)
+
+- **Cause.** Patch 2 judged "is a reading" by the element table, which lists too few: 392 valid readings the data had first
+  were no longer selectable (埡 yà, 厄 ě). Patch 3 kept what patch 2 showed, so it did not notice.
+- **Now.** Official reading: kTGHZ2013 and kXHC1983. Any reading: `pinyin.txt` of the same release. `pinyin.txt` contains the
+  8105 list itself, so it cannot judge that list.

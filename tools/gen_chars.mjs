@@ -10,6 +10,8 @@
  *   data/chars-elements.csv.gz (committed) lists every reading a character has
  *   data/chars-readings-8105.txt (pinyin-data v0.16.2, MIT, unchanged) the default reading
  *   data/chars-strokes.json      Kangxi stroke counts the first package has wrong
+ *   data/chars-readings-{tghz2013,xhc1983}.txt (pinyin-data v0.16.2) the official dictionaries
+ *   data/chars-readings-all.txt  (the same release's pinyin.txt) every reading on record
  *   unicode-simplified-traditional  Unihan variants, used only to cross-check the Kangxi strokes
  *   shunshi-naming-core        the 81-number and 三才 grade tables for data/numerology81.json
  *
@@ -140,6 +142,29 @@ for (const line of readFileSync(join(root, 'data', 'chars-readings-8105.txt'), '
 }
 const toned = (py) => /[\u0304\u0301\u030c\u0300]/.test(py.normalize('NFD'));
 
+/** `U+XXXX: a,b  # 字` lines of a pinyin-data file, as character -> readings. */
+const readingFile = (name) =>
+  new Map(
+    [
+      ...readFileSync(join(root, 'data', name), 'utf8').matchAll(/^U\+([0-9A-F]+):\s*([^#\n]+)/gm),
+    ].map(([, hex, list]) => [
+      String.fromCodePoint(Number.parseInt(hex, 16)),
+      list.trim().split(',').map(normalizePinyin),
+    ]),
+  );
+const [tghz, xhc, onRecord] = ['tghz2013', 'xhc1983', 'all'].map((n) =>
+  readingFile(`chars-readings-${n}.txt`),
+);
+/** What the official dictionaries read a character as; empty when they do not have it. */
+const official = (c) => [...new Set([...(tghz.get(c) ?? []), ...(xhc.get(c) ?? [])])];
+const onAnyRecord = (c, py) => onRecord.get(c)?.includes(py) || official(c).includes(py);
+/** The dictionaries decide where they have the character, the full record elsewhere. */
+const isReading = (c, py) => {
+  const listed = official(c);
+  if (listed.length > 0) return listed.includes(py);
+  return !onRecord.has(c) || onRecord.get(c).includes(py);
+};
+
 const manual = elementsFile ? JSON.parse(readFileSync(elementsFile, 'utf8')) : {};
 const toIndex = (v) =>
   typeof v === 'number'
@@ -172,18 +197,32 @@ for (const c of chars) {
   const third = firstReading(e.py);
   const unihan = firstReading(reading);
   const has = (readingsOf.get(c) ?? []).map(normalizePinyin);
-  // Without the list: the third-party reading if the character has it (it gave 子 zì, 甲 jiá).
-  let primary = has.includes(third) ? third : unihan || third;
-  // Follow the list, except: no other source has its reading (瘩 dā), or it is unsure and the two
-  // other sources agree on something else.
   const std = standard.get(c);
-  const backed = has.length === 0 || has.includes(std?.py);
-  if (std && toned(std.py) && backed && !(std.unsure && third === unihan)) primary = std.py;
-  primary = NAME_READINGS[c] ?? primary;
+  // The list is followed unless it is unsure and the two other sources agree on something else.
+  const listed = std && toned(std.py) && !(std.unsure && third === unihan) ? std.py : undefined;
+  // In order of preference; the first that really is a reading wins (the list has 茸 rōng, 颇 pǒ).
+  const candidates = [
+    listed,
+    has.includes(third) ? third : undefined,
+    unihan,
+    third,
+    ...official(c).filter(toned),
+    ...official(c),
+    ...(onRecord.get(c) ?? []).filter(toned),
+  ].filter(Boolean);
+  const primary =
+    NAME_READINGS[c] ?? candidates.find((py) => isReading(c, py)) ?? candidates[0] ?? '';
   col.p.push(primary);
-  // Every other reading stays available: the user chooses.
-  const rest = [...new Set([...(std ? [std.py] : []), ...has])].filter((r) => r && r !== primary);
-  if (rest.length > 0) other[c] = rest.join(' ');
+  // Every other reading stays available: the user chooses. Those of the other sources are kept if
+  // any record has them (埡 yà, 厄 ě), whatever the dictionaries prefer.
+  const rest = [
+    ...(std ? [std.py] : []),
+    ...has,
+    ...official(c),
+    ...[third, unihan].filter((py) => py && onAnyRecord(c, py)),
+  ];
+  const more = [...new Set(rest)].filter((r) => r && r !== primary);
+  if (more.length > 0) other[c] = more.join(' ');
   col.er.push(RADICAL_ELEMENT[rs?.radical ?? 0] ?? -1);
   col.et.push(WX[e.wx] ?? -1);
   if (c in manual) em[c] = toIndex(manual[c]);

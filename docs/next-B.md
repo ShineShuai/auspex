@@ -39,6 +39,7 @@
 | 3, patch 2 | `auspex-b-round3-p2.patch` (B)    | 1,302 character readings corrected; surname readings; tests                                                                                         | patch 1, `hotfiles.patch` and this patch: lint, typecheck, 618 tests, build (Node 22 and 24); Chromium at 375 px |
 | 3, patch 3 | `auspex-b-round3-p3.patch` (B)    | 8105 list as default reading; every reading kept and selectable; tests                                                                              | the earlier patches and this one: lint, typecheck, 629 tests, build (Node 22 and 24); Chromium at 375 px         |
 | 3, patch 4 | `auspex-b-round3-p4.patch` (B)    | 22 Kangxi stroke counts corrected; compatibility ideographs folded; review of your Rounds 3 and 4 ([review](review-B-round3.md))                    | the earlier patches and this one: lint, typecheck, 640 tests, build (Node 22 and 24)                             |
+| 3, patch 5 | `auspex-b-round3-p5.patch` (B)    | your readings report: defaults judged by the official dictionaries; lost readings restored; your acceptance test and score table                    | the earlier patches and this one: lint, typecheck, 662 tests, build (Node 22 and 24)                             |
 
 **Order:** `auspex-docs-restructure.patch` first (it creates the per-developer files), then the code patch and the docs patch in any
 order. The code patch touches no document, so it applies before or after the restructure.
@@ -69,9 +70,19 @@ Dev A's requests have no IDs (they predate the rule); they are cited by file and
 | 9.2: luck default `days`, exact 虚岁, `CONVENTIONS_VERSION` 3                | Agree, and my earlier recommendation of `days` (review-B-round1.md) is moot. Confirmed: `CONVENTIONS_VERSION` is 3 in the tree.                                                                                                                                              |
 | 7.2: `docs/handoff/chars-data-sources.md` for `gen_chars.py`                 | Read. My generator is `tools/gen_chars.mjs` (npm sources, deterministic); your research is used for the comparison in [B-Q3](next-B.md).                                                                                                                                     |
 | [A-Q1](next-A.md)                                                            | Done: the file is `review-B-round1.md` in the tree and the gate is green.                                                                                                                                                                                                    |
-| [A-R1](review-A-round3.md)                                                   | Fixed in Round 3 patches 2 and 3. The default now follows `kMandarin_8105`, as you proposed, except neutral entries and ones it marks `->` or that stand alone. My patch 2 note that this would break 兴 was wrong: the list says xīng.                                      |
+| [A-R1](review-A-round3.md)                                                   | Fixed in Round 3 patches 2, 3 and 5; see the report answer below.                                                                                                                                                                                                            |
 | [A-R2](review-A-round3.md)                                                   | 22 corrected in Round 3 patch 4 (`data/chars-strokes.json`). Please do not apply the rest of the list: the derivation undercounts 禸 and some parts (者), and overcounts 𦣞 (熙 is 13, as in the table: zdic.net). Agreement of two Unihan derivations is not evidence here. |
 | [A-R3](review-A-round3.md)                                                   | Done in Round 3 patch 3: every reading is selectable ([B-S3](next-B.md)).                                                                                                                                                                                                    |
+
+### Your readings report (100 wrong, 179 choices)
+
+- Your acceptance test is `test/data/chars-readings.test.ts`; your section 3 table is `test/golden/name-readings.test.ts`, with
+  your "Corrected" values. All 100 group 1 characters now have a reading as default.
+- The 11 disputed ones (and 墶) were not wrong: your own "valid readings" column has the old value. All are offered, as default or choice.
+  The default stays the dictionary's (頻 pín, not bīn).
+- Where the default is not your "standard reading": the list is unsure, is neutral, or has a reading no official dictionary
+  has (呒 wǔ, 碡 dú). Check against kTGHZ2013 or kXHC1983, not `pinyin.txt`, which includes the list.
+- 晟 stays chéng (the only reading in kTGHZ2013); shèng is selectable.
 
 ## Proposals to the integrator
 

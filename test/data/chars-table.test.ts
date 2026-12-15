@@ -60,6 +60,8 @@ describe('chars.json: structure', () => {
     ['茸', 'róng'],
     ['颇', 'pō'],
     ['似', 'shì'],
+    ['碡', 'zhóu'], // the 8105 list says dú
+    ['嵴', 'jí'],
     ['兴', 'xīng'],
     ['拓', 'tuò'],
   ])('reads %s as %s', (ch, reading) => {
