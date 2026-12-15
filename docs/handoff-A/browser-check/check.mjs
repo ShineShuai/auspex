@@ -305,11 +305,15 @@ async function enterState(page, state) {
     });
     return;
   }
-  if (state === 'luck' || state === 'family') {
+  if (state === 'luck' || state === 'family' || state === 'partner') {
     await page.evaluate(
       (i) => document.querySelectorAll('.tabs button')[i]?.click(),
-      state === 'luck' ? 1 : 2,
+      state === 'luck' ? 1 : state === 'family' ? 2 : 3,
     );
+    if (state === 'partner') {
+      await page.evaluate(() => [...document.querySelectorAll('.card > button')][0]?.click());
+      await setValue(page, 'fieldset.partner-person input[type=date]', '1990-06-15');
+    }
     if (state === 'family') {
       await page.evaluate(() => [...document.querySelectorAll('.card > button')][0]?.click());
       await setValue(page, 'fieldset.family-person input[type=date]', '1988-03-04');
@@ -403,11 +407,12 @@ async function audit(vp, scheme, route, state = '', language = 'en') {
 
 for (const route of ['chart', 'compare']) await audit('phone', 'light', route, '', 'zh');
 await audit('phone', 'light', 'chart', 'months', 'zh');
-for (const state of ['luck', 'family']) await audit('phone', 'light', 'compare', state, 'zh');
+for (const state of ['luck', 'family', 'partner'])
+  await audit('phone', 'light', 'compare', state, 'zh');
 for (const vp of Object.keys(VIEWPORTS)) {
   for (const scheme of ['light', 'dark']) {
     for (const route of ROUTES) await audit(vp, scheme, route);
-    for (const state of ['luck', 'family']) await audit(vp, scheme, 'compare', state);
+    for (const state of ['luck', 'family', 'partner']) await audit(vp, scheme, 'compare', state);
     await audit(vp, scheme, 'chart', 'months');
   }
 }
@@ -597,6 +602,36 @@ const expect = (area, ok, msg) => note(ok ? 'ok' : 'FAIL', area, ok ? msg : `exp
   const luckList = await page.$('ol.luck > li');
   await luckList?.screenshot({ path: path.join(OUT, 'flow-luck-months-phone.png') });
   for (const p of page.problems) note('FAIL', 'flow luck months', p);
+  await page.close();
+}
+
+// the partner view on a phone: add a partner, enter a date, read the tables and the relations
+{
+  const page = await newPage('phone');
+  await page.goto(`${BASE}#/compare`, { waitUntil: 'networkidle0' });
+  await page.evaluate(() => document.querySelectorAll('.tabs button')[3]?.click());
+  await sleep(200);
+  await page.evaluate(() => [...document.querySelectorAll('.card > button')][0]?.click());
+  await setValue(page, 'fieldset.partner-person input[type=date]', '1990-06-15');
+  await sleep(300);
+  const m = await page.evaluate(() => ({
+    rows: document.querySelectorAll('.partner-table tbody tr').length,
+    relations: document.querySelectorAll('.partner-relations > li').length,
+    firstYear: (document.querySelector('.partner-table tbody tr td')?.textContent ?? '').trim(),
+    over: document.documentElement.scrollWidth - innerWidth,
+    kept: document.activeElement?.tagName ?? '',
+  }));
+  expect(
+    'flow partner',
+    m.rows >= 10 && m.relations === 3 && m.firstYear === '丙午',
+    `the tables and three relation lines appear (rows ${m.rows}, relations ${m.relations}, first cell ${m.firstYear})`,
+  );
+  expect('flow partner', m.over <= 0, `the phone page does not scroll sideways (by ${m.over}px)`);
+  const card = await page.evaluateHandle(() =>
+    document.querySelector('.partner-person')?.closest('section'),
+  );
+  await card.asElement()?.screenshot({ path: path.join(OUT, 'flow-partner-phone.png') });
+  for (const p of page.problems) note('FAIL', 'flow partner', p);
   await page.close();
 }
 
