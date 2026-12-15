@@ -13,6 +13,7 @@ export const card: CardDef = {
         <Luck
           v={luck}
           natal={a.hourKnown ? [p.year, p.month, p.day, p.hour] : [p.year, p.month, p.day]}
+          now={{ ms: Date.now(), offsetMin: -new Date().getTimezoneOffset() }}
         />
       );
     }

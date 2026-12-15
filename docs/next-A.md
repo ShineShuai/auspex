@@ -463,3 +463,21 @@ random births on the Beijing civil clock against lunar-typescript (year, month a
 saving and the "civil clock (standard time)" reading removes it by design). One mutation (the month stem rule shifted by one) turns four of the checks red.
 
 No functional defect in my area. One cosmetic finding, [A-S16](next-A.md). No console error or uncaught exception in any scenario.
+
+## 20. State after Round 12 (Dev A): "now" in the luck card
+
+The luck card now says where the chart stands today. Engine `engine/lunar/now.ts` (`luckNow`, not exported from `engine/lunar/index.ts`: same import cycle as
+`months.ts`); two additive fields of the luck value: `LuckPeriod.start` (the exact start of every period) and `LuckValue.birth`.
+
+- **A "Now" block** above the list: the luck pillar in force (dates, 虚岁 now, its relations with the natal chart), the BaZi year (from its 立春) with its relations, the
+  year against the luck pillar in force (岁运: 半合, 六冲 and so on, named as luck stem or luck branch), and the month (from its 节). Before the first luck pillar it says
+  when that starts; after the last listed one it says so and tells you to raise the number of pillars.
+- **Marks and open lists:** a "now" badge on the period, the year and the month in force; the period's annual list and that year's months are open when the page loads.
+- **Every period shows the date it starts** ("from 2038-11-21"), not only the first.
+- **Conventions:** today is the viewer's calendar date (device clock and time zone). A luck pillar changes on its start date, which is a date on the birth record's clock,
+  so for a viewer far from the birth place the change can come a day early or late. The year changes at 立春 and the month at its 节, both to the second. The annual
+  rows keep their Gregorian labels; the badge goes to the row of the BaZi year in force, so in January and early February it is on the previous year's row.
+- **Checks:** engine, 300 births x 8 period starts and 600 moments (period in force, year and month pillars, 虚岁) against lunar-typescript, plus hand-worked dates
+  (the pillar changes on 2028-11-21, the year on the second of 立春) and 5 mutations; UI, 9 tests with the clock pinned and 5 mutations; real browser, a new flow at a
+  pinned 2030-05-10 on a phone. The browser check now pins every page's clock (`DEFAULT_NOW` in `check.mjs`), because the card reads it. Gate: lint, typecheck,
+  build, 669 tests; browser check 0 FAIL, 0 WARN, 23 flows; `explore.mjs` 28 of 28.

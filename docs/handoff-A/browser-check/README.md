@@ -40,3 +40,8 @@ Adopting it in CI is a proposal to the integrator (`docs/next-A.md`, A-P4).
 `node explore.mjs --dist <repo>/dist --repo <repo>`. It prints `ok` or `FAIL` for each of 28 checks (edge dates, the lunar year field, custom places, daylight saving,
 luck, an unknown hour, a share link round trip, 60 random births against the oracle) and exits with 1 on a failure. Run it after a change to the form, the
 calendar or the share link.
+
+## The clock
+
+The luck card marks what is in force today, so `check.mjs` gives every page a fixed clock (`DEFAULT_NOW`, 2026-12-14 12:00 UTC, a fortnight after the default birth). A flow that
+needs another day passes it as the fourth argument of `newPage` (the "luck now" flow uses 2030-05-10). `explore.mjs` does not depend on the clock.

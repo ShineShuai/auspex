@@ -43,3 +43,37 @@
 .luck .annual .months {
   margin-left: 12px;
 }
+
+/* Where the chart stands today, above the list of luck pillars. */
+.luck-now {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.luck-now h3 {
+  margin: 0 0 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.luck-now ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  line-height: 1.8;
+}
+
+.luck-now .cp {
+  font-size: 20px;
+}
+
+.now-badge {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  font-size: 11px;
+  color: var(--accent);
+}
