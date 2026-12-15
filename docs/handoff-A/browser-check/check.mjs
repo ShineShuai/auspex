@@ -66,8 +66,25 @@ const VIEWPORTS = {
 };
 const ROUTES = ['chart', 'name', 'compare', 'rules', 'learn'];
 
-async function newPage(vp, scheme = 'light', language = 'en') {
+// The pages read the clock (the luck card marks what is in force today), so every page gets a fixed one:
+// 2026-12-14 12:00 UTC, a fortnight after the default birth, unless a flow asks for another moment.
+const DEFAULT_NOW = Date.UTC(2026, 11, 14, 12);
+
+async function newPage(vp, scheme = 'light', language = 'en', now = DEFAULT_NOW) {
   const page = await browser.newPage();
+  await page.evaluateOnNewDocument((fixed) => {
+    const RealDate = Date;
+    class FixedDate extends RealDate {
+      constructor(...args) {
+        if (args.length === 0) super(fixed);
+        else super(...args);
+      }
+      static now() {
+        return fixed;
+      }
+    }
+    globalThis.Date = FixedDate;
+  }, now);
   await page.evaluateOnNewDocument((l) => {
     if (location.protocol === 'http:') localStorage.setItem('auspex.lang', l); // not on about:blank
   }, language);
@@ -580,6 +597,43 @@ const expect = (area, ok, msg) => note(ok ? 'ok' : 'FAIL', area, ok ? msg : `exp
   const luckList = await page.$('ol.luck > li');
   await luckList?.screenshot({ path: path.join(OUT, 'flow-luck-months-phone.png') });
   for (const p of page.problems) note('FAIL', 'flow luck months', p);
+  await page.close();
+}
+
+// luck "now" on a phone, at 2030-05-10: inside the first luck pillar (庚子 from 2028-11-21), the year 庚戌, the month 辛巳
+{
+  const page = await newPage('phone', 'light', 'en', Date.UTC(2030, 4, 10, 12));
+  await page.goto(`${BASE}#/chart`, { waitUntil: 'networkidle0' });
+  await selectByLabel(page, 'Gender', 'm');
+  await sleep(400);
+  const m = await page.evaluate(() => {
+    const now = document.querySelector('.luck-now');
+    return {
+      now: (now?.textContent ?? '').replace(/\s+/g, ' '),
+      badges: document.querySelectorAll('.luck .now-badge').length,
+      open: document.querySelectorAll('.luck details[open]').length,
+      months: document.querySelectorAll('ul.months > li').length,
+      over: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+  expect(
+    'flow luck now',
+    /Luck pillar 庚子 2028-11-21 → 2038-11-21/.test(m.now) &&
+      /Year 庚戌/.test(m.now) &&
+      /Month 辛巳/.test(m.now),
+    `the block names the luck pillar, the year and the month (got "${m.now.slice(0, 120)}")`,
+  );
+  expect(
+    'flow luck now',
+    m.badges === 3 && m.open === 2 && m.months === 12,
+    `three marks, two lists opened, twelve months (got ${m.badges}, ${m.open}, ${m.months})`,
+  );
+  expect('flow luck now', m.over <= 0, `the phone page does not scroll sideways (by ${m.over}px)`);
+  const card = await page.evaluateHandle(() =>
+    document.querySelector('ol.luck')?.closest('section'),
+  );
+  await card.asElement()?.screenshot({ path: path.join(OUT, 'flow-luck-now-phone.png') });
+  for (const p of page.problems) note('FAIL', 'flow luck now', p);
   await page.close();
 }
 

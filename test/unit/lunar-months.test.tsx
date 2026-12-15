@@ -2,7 +2,7 @@
 import { Solar } from 'lunar-typescript';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LuckValue } from '../../src/engine/modules';
 import { DEFAULT_SELECTION } from '../../src/engine/modules';
 import { DEFAULT_RULES } from '../../src/engine/profile';
@@ -26,6 +26,9 @@ describe('luck card: months of a year', () => {
   let root: HTMLElement;
 
   beforeEach(() => {
+    // the card marks and opens what is in force today: pin the day (the chart is a baby before its first luck pillar)
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-14T12:00:00Z'));
     document.body.replaceChildren();
     root = document.createElement('div');
     document.body.append(root);
@@ -33,6 +36,10 @@ describe('luck card: months of a year', () => {
     birth.value = { ...DEFAULT_BIRTH, gender: 'm' };
     rules.value = DEFAULT_RULES;
     modules.value = DEFAULT_SELECTION;
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   /** The luck card as the chart page renders it (it passes the natal pillars). */

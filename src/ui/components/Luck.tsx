@@ -7,6 +7,7 @@ import {
   stemElement,
 } from '../../engine/ganzhi';
 import { MONTHS_LAST_YEAR, monthlyPillars } from '../../engine/lunar/months';
+import { type Day, type LuckNow, type LuckRelation, luckNow } from '../../engine/lunar/now';
 import type { Interaction, LuckValue } from '../../engine/modules';
 import { fmt, type MessageKey, t } from '../../i18n';
 import { elementName, memberName, relationKindName } from '../../i18n/glossary';
@@ -73,13 +74,30 @@ function beijing(sec: number): string {
   return `${day} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
 }
 
+const dayText = (d: Day): string => `${d.y}-${pad(d.m)}-${pad(d.d)}`;
+const Now = () => <span class="now-badge">{t(lang.value, 'luckNowBadge')}</span>;
+
 /** 流月 of one year: built only while the section is open (80 years would otherwise be 960 rows). */
-function YearMonths({ year, natal }: { year: number; natal: readonly Pillar[] }) {
+function YearMonths({
+  year,
+  natal,
+  nowMonth,
+  defaultOpen,
+}: {
+  year: number;
+  natal: readonly Pillar[];
+  /** The index of the month in force, when this is the year in force. */
+  nowMonth: number | null;
+  defaultOpen: boolean;
+}) {
   const L = lang.value;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const months = open ? monthlyPillars(year, natal) : [];
   return (
-    <details onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
+    <details
+      open={defaultOpen}
+      onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}
+    >
       <summary class="muted small">{t(L, 'luckMonths')}</summary>
       {open ? <p class="muted small">{t(L, 'luckMonthsNote')}</p> : null}
       <ul class="small annual months">
@@ -89,7 +107,7 @@ function YearMonths({ year, natal }: { year: number; natal: readonly Pillar[] })
               {t(L, JIE_KEYS[m.index] ?? 'luckJie0')} {beijing(m.startSec)}
             </span>{' '}
             <ColoredPillar stem={m.pillar.stem} branch={m.pillar.branch} />{' '}
-            <Interactions items={m.interactions} />
+            {m.index === nowMonth ? <Now /> : null} <Interactions items={m.interactions} />
           </li>
         ))}
       </ul>
@@ -97,9 +115,119 @@ function YearMonths({ year, natal }: { year: number; natal: readonly Pillar[] })
   );
 }
 
-/** `natal` (year, month, day and, when known, hour) adds the monthly pillars under each annual pillar. */
-export function Luck({ v, natal }: { v: LuckValue; natal?: readonly Pillar[] }) {
+/** How a year's pillar meets the luck pillar in force: "Half combination: luck branch → Water". */
+function WithLuck({ items }: { items: LuckRelation[] }) {
   const L = lang.value;
+  return (
+    <span class="inter small">
+      {t(L, 'luckNowWithLuck')}{' '}
+      {items
+        .map((i) => {
+          const who = i.parts.map((x) => t(L, x === 'stem' ? 'luckWithStem' : 'luckWithBranch'));
+          const el = i.element === null ? '' : ` → ${elementName(L, i.element)}`;
+          return `${relationKindName(L, i.kind)}: ${who.join(', ')}${el}`;
+        })
+        .join('; ')}
+    </span>
+  );
+}
+
+/** Where the chart stands today: the luck pillar in force, the year and the month. */
+function NowBlock({ n, firstStart }: { n: LuckNow; firstStart: LuckValue['start'] }) {
+  const L = lang.value;
+  const period = n.period;
+  const age = n.ageNow === null ? '–' : String(n.ageNow);
+  return (
+    <div class="luck-now">
+      <h3>{fmt(t(L, 'luckNowTitle'), { date: dayText(n.today) })}</h3>
+      <ul class="small">
+        <li>
+          {period ? (
+            <>
+              <span class="muted">{t(L, 'luckNowPeriod')}</span>{' '}
+              <ColoredPillar stem={period.pillar.stem} branch={period.pillar.branch} />{' '}
+              <span class="muted">
+                {fmt(t(L, 'luckNowRange'), {
+                  from: dayText({ y: period.start.y, m: period.start.mo, d: period.start.d }),
+                  to: n.periodEnd ? dayText(n.periodEnd) : '',
+                  age,
+                })}
+              </span>
+              {period.interactions.length > 0 ? (
+                <div>
+                  <Interactions items={period.interactions} />
+                </div>
+              ) : null}
+            </>
+          ) : n.phase === 'after' ? (
+            <span class="muted">
+              {fmt(t(L, 'luckNowAfter'), { date: n.periodEnd ? dayText(n.periodEnd) : '' })}
+            </span>
+          ) : (
+            <span class="muted">
+              {fmt(t(L, 'luckNowBefore'), {
+                date: dayText({ y: firstStart.y, m: firstStart.mo, d: firstStart.d }),
+              })}{' '}
+              {fmt(t(L, 'luckNowAge'), { age })}
+            </span>
+          )}
+        </li>
+        {n.year ? (
+          <li>
+            <span class="muted">{t(L, 'luckNowYear')}</span>{' '}
+            <ColoredPillar stem={n.year.pillar.stem} branch={n.year.pillar.branch} />{' '}
+            <span class="muted">
+              {fmt(t(L, 'luckNowYearFrom'), {
+                year: n.year.year,
+                date: beijing(n.year.startSec).slice(0, 10),
+              })}
+            </span>
+            {n.year.interactions.length > 0 ? (
+              <div>
+                <Interactions items={n.year.interactions} />
+              </div>
+            ) : null}
+            {n.year.withLuck.length > 0 ? (
+              <div>
+                <WithLuck items={n.year.withLuck} />
+              </div>
+            ) : null}
+          </li>
+        ) : null}
+        {n.month ? (
+          <li>
+            <span class="muted">{t(L, 'luckNowMonth')}</span>{' '}
+            <ColoredPillar stem={n.month.pillar.stem} branch={n.month.pillar.branch} />{' '}
+            <span class="muted">
+              {t(L, JIE_KEYS[n.month.index] ?? 'luckJie0')} {beijing(n.month.startSec)}
+            </span>
+            {n.month.interactions.length > 0 ? (
+              <div>
+                <Interactions items={n.month.interactions} />
+              </div>
+            ) : null}
+          </li>
+        ) : null}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * `natal` (year, month, day and, when known, hour) adds the monthly pillars under each annual pillar; with
+ * `now` as well it adds where the chart stands at that moment and marks the pillar, year and month in force.
+ */
+export function Luck({
+  v,
+  natal,
+  now,
+}: {
+  v: LuckValue;
+  natal?: readonly Pillar[];
+  now?: { ms: number; offsetMin: number };
+}) {
+  const L = lang.value;
+  const n = natal && now ? luckNow(v, natal, now) : null;
   const a = v.startAge;
   const age =
     L === 'zh'
@@ -117,6 +245,7 @@ export function Luck({ v, natal }: { v: LuckValue; natal?: readonly Pillar[] }) 
         })}
       </p>
       {v.approximate && <span class="badge warn">{t(L, 'luckApprox')}</span>}
+      {n ? <NowBlock n={n} firstStart={v.start} /> : null}
       <ol class="luck">
         {v.periods.map((p) => (
           <li key={p.index}>
@@ -126,20 +255,33 @@ export function Luck({ v, natal }: { v: LuckValue; natal?: readonly Pillar[] }) 
             </span>
             {' · '}
             <span class="muted">{fmt(t(L, 'luckAge'), { a: p.ageFrom, b: p.ageTo })}</span>
+            {' · '}
+            <span class="muted">
+              {fmt(t(L, 'luckFrom'), {
+                date: `${p.start.y}-${pad(p.start.mo)}-${pad(p.start.d)}`,
+              })}
+            </span>{' '}
+            {n?.period?.index === p.index ? <Now /> : null}
             {p.interactions.length > 0 && (
               <div>
                 <Interactions items={p.interactions} />
               </div>
             )}
-            <details>
+            <details open={p.annual.some((y) => y.year === n?.year?.year)}>
               <summary class="muted small">{t(L, 'luckAnnual')}</summary>
               <ul class="small annual">
                 {p.annual.map((y) => (
                   <li key={y.year}>
                     {y.year} <ColoredPillar stem={y.pillar.stem} branch={y.pillar.branch} />{' '}
+                    {y.year === n?.year?.year ? <Now /> : null}{' '}
                     <Interactions items={y.interactions} />
                     {natal && y.year <= MONTHS_LAST_YEAR ? (
-                      <YearMonths year={y.year} natal={natal} />
+                      <YearMonths
+                        year={y.year}
+                        natal={natal}
+                        nowMonth={y.year === n?.year?.year ? (n.month?.index ?? null) : null}
+                        defaultOpen={y.year === n?.year?.year}
+                      />
                     ) : null}
                   </li>
                 ))}

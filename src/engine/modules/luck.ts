@@ -52,6 +52,8 @@ export interface LuckPeriod {
   /** 1-based. */
   index: number;
   pillar: Pillar;
+  /** The calendar moment the period starts, on the recorded clock: the first start plus ten years each. */
+  start: { y: number; mo: number; d: number; h: number; mi: number };
   /** Gregorian years the period spans (10 calendar years from the start year). */
   startYear: number;
   endYear: number;
@@ -74,6 +76,8 @@ export interface LuckValue {
   start: { y: number; mo: number; d: number; h: number; mi: number };
   /** True when the birth hour is unknown and noon was assumed, so the start is only approximate. */
   approximate: boolean;
+  /** The birth date on the recorded clock (what the nominal age at any later date counts from). */
+  birth: { y: number; mo: number; d: number };
   periods: LuckPeriod[];
 }
 
@@ -307,6 +311,7 @@ export const luckModule = defineModule<LuckParams, LuckValue>({
         index: i,
         pillar: periodPillar,
         interactions: interactionsOf(periodPillar, natal),
+        start: wallOf(periodStart),
         startYear,
         endYear: startYear + 9,
         ageFrom,
@@ -325,6 +330,7 @@ export const luckModule = defineModule<LuckParams, LuckValue>({
         startAge: { years, months, days, hours },
         start,
         approximate: !ctx.hourKnown,
+        birth: { y: birthDay.y, mo: birthDay.m, d: birthDay.d },
         periods,
       },
       trace: [
