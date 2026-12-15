@@ -11,6 +11,11 @@ import {
   parents,
   updateParent,
 } from '../../src/ui/components/CompareFamilyState';
+import {
+  addPartner,
+  removePartner,
+  updatePartner,
+} from '../../src/ui/components/ComparePartnerState';
 import { InputPanel } from '../../src/ui/components/InputPanel';
 import { ComparePage } from '../../src/ui/pages/ComparePage';
 import { lang } from '../../src/ui/state';
@@ -139,12 +144,28 @@ describe.each(['en', 'zh'] as const)('accessibility smoke test (%s)', (L) => {
     expect(problems(root)).toEqual([]);
   });
 
+  it('compare: partner, empty and with a partner and its tables', async () => {
+    compareMode.value = 'partner';
+    render(<ComparePage />, root);
+    expect(problems(root)).toEqual([]);
+    await act(() => {
+      addPartner();
+      updatePartner({ date: '1988-03-04' });
+    });
+    expect(root.querySelector('fieldset.partner-person')).not.toBeNull();
+    expect(root.querySelector('table.partner-table')).not.toBeNull();
+    expect(problems(root)).toEqual([]);
+    await act(() => {
+      removePartner();
+    });
+  });
+
   it('the tab buttons say which one is pressed', () => {
     compareMode.value = 'luck';
     render(<ComparePage />, root);
     const pressed = [...root.querySelectorAll('.tabs button')].map((b) =>
       b.getAttribute('aria-pressed'),
     );
-    expect(pressed).toEqual(['false', 'true', 'false']);
+    expect(pressed).toEqual(['false', 'true', 'false', 'false']);
   });
 });

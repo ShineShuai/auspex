@@ -60,6 +60,31 @@ const en = {
   familyNoRelations: 'No relations between these branches.',
   familyParentOf: 'Birth of the {who}',
   familyPending: 'Enter the date to see the chart.',
+  compareTabPartner: 'Partner (合婚)',
+  partnerIntro:
+    'Add a partner’s birth data to see the two charts side by side: pillars, day masters, the five elements, and every relation between the pillars of the two charts. Everything shown is a fact of the charts, not a verdict or a score.',
+  partnerPrivacy:
+    'The partner’s data stays on this page: it is not put into share links and not stored.',
+  partnerNeedsBirth: 'Enter a valid birth on the Chart page first.',
+  partnerAdd: 'Add a partner',
+  partnerLegend: 'Birth of the partner',
+  partnerYou: 'You (the chart)',
+  partnerOther: 'Partner',
+  partnerTogether: 'Together (all characters pooled)',
+  partnerGods:
+    'Seen from your day master {mine}, the partner’s day master {theirs} is {godA}. Seen from the partner’s, yours is {godB}.',
+  partnerUsefulInOther: 'The partner’s share of your useful elements: {list}',
+  partnerUsefulInSelf: 'Your share of the partner’s useful elements: {list}',
+  partnerMissing: 'Elements with no character in the chart',
+  partnerNone: 'none',
+  partnerRelations: 'Relations between the two charts',
+  partnerRelationsNote:
+    'Each line takes one of the partner’s pillars against all of yours. A pair of pillars is listed once.',
+  partnerNoRelations: 'No relations between these two charts.',
+  partnerPillarOf: 'Partner’s {pillar} pillar',
+  partnerYour: 'your {what}',
+  partnerSpouse: 'Day branches (the spouse palace, 夫妻宫)',
+  partnerSpouseNone: 'No relation between the two day branches.',
 } as const;
 
 const zh: Record<keyof typeof en, string> = {
@@ -121,6 +146,28 @@ const zh: Record<keyof typeof en, string> = {
   familyNoRelations: '这些地支之间没有关系。',
   familyParentOf: '{who}的生辰',
   familyPending: '请输入日期以查看命盘。',
+  compareTabPartner: '合婚',
+  partnerIntro:
+    '加入对方的生辰，并排查看两张命盘：四柱、日主、五行，以及两张命盘各柱之间的所有关系。所示皆为命盘事实，不作评判，也不打分。',
+  partnerPrivacy: '对方的资料只留在本页：不会写入分享链接，也不会保存。',
+  partnerNeedsBirth: '请先在“命盘”页输入有效的生辰。',
+  partnerAdd: '添加对方',
+  partnerLegend: '对方的生辰',
+  partnerYou: '你（当前命盘）',
+  partnerOther: '对方',
+  partnerTogether: '双方（所有字合并）',
+  partnerGods: '以你的日主{mine}看，对方日主{theirs}是{godA}；以对方日主看，你的日主是{godB}。',
+  partnerUsefulInOther: '对方命盘中你的喜用五行所占比例：{list}',
+  partnerUsefulInSelf: '你的命盘中对方的喜用五行所占比例：{list}',
+  partnerMissing: '命盘中没有的五行',
+  partnerNone: '无',
+  partnerRelations: '两张命盘之间的关系',
+  partnerRelationsNote: '每行取对方的一柱，对照你的全部各柱；同一对只列一次。',
+  partnerNoRelations: '两张命盘之间没有任何关系。',
+  partnerPillarOf: '对方的{pillar}柱',
+  partnerYour: '你的{what}',
+  partnerSpouse: '日支之间（夫妻宫）',
+  partnerSpouseNone: '两个日支之间没有关系。',
 };
 
 export const compare = { en, zh };

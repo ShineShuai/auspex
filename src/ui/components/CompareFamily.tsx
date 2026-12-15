@@ -40,7 +40,7 @@ const ERRORS = {
   lon: 'errLon',
 } as const satisfies Record<string, MessageKey>;
 
-function tallyOf(a: Ok): TallyValue | null {
+export function tallyOf(a: Ok): TallyValue | null {
   const ev = evaluate(
     { pillars: a.result.pillars, hourKnown: a.hourKnown },
     { enabled: ['tally'], params: { tally: modules.value.params.tally ?? {} } },

@@ -1,6 +1,6 @@
 // Exploratory checks of the birth form in a real browser, for Dev A's area: edge dates, the lunar year field,
-// custom places, daylight-saving gaps and overlaps, luck, an unknown hour, a share link round trip, and 60
-// random births against lunar-typescript. Exit code 1 when an expectation fails. Owner: Dev A.
+// custom places, daylight-saving gaps and overlaps, luck, an unknown hour, a share link round trip, 60
+// random births against lunar-typescript, and the partner view's pillars for 40 random dates. Exit code 1 when an expectation fails. Owner: Dev A.
 //
 //   mkdir /tmp/bc && cd /tmp/bc && npm i puppeteer-core @sparticuz/chromium
 //   cp <repo>/docs/handoff-A/browser-check/explore.mjs . && node explore.mjs --dist <repo>/dist --repo <repo>
@@ -317,6 +317,54 @@ expect(
   `${compared} random births agree with lunar-typescript`,
   wrong.length === 0,
   wrong.slice(0, 3).join(' | '),
+);
+
+// 6. the partner view: the partner's pillars for 40 random dates against lunar-typescript (the hour unknown;
+// days with a 节 or a 立春 are skipped, because the assumed noon of the partner's clock could fall on either side)
+p = await openPage(`${BASE}#/compare`);
+await p.evaluate(() => document.querySelectorAll('.tabs button')[3]?.click());
+await sleep(150);
+await p.evaluate(() => [...document.querySelectorAll('.card > button')][0]?.click());
+await sleep(150);
+let partnerCompared = 0;
+const partnerWrong = [];
+while (partnerCompared < 40) {
+  const y = 1900 + Math.floor(rnd() * 201);
+  const [m, d] = [1 + Math.floor(rnd() * 12), 1 + Math.floor(rnd() * 28)];
+  const at = (h, mi, sec) => Solar.fromYmdHms(y, m, d, h, mi, sec).getLunar();
+  const [first, last] = [at(0, 0, 0), at(23, 59, 59)];
+  if (
+    first.getMonthInGanZhiExact() !== last.getMonthInGanZhiExact() ||
+    first.getYearInGanZhiExact() !== last.getYearInGanZhiExact()
+  )
+    continue;
+  await p.evaluate(
+    (v) => {
+      const el = document.querySelector('fieldset.partner-person input[type=date]');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    },
+    `${y}-${pad(m)}-${pad(d)}`,
+  );
+  await sleep(60);
+  const got = await p.evaluate(() =>
+    ['Year', 'Month', 'Day'].map((k) => {
+      const row = [...document.querySelectorAll('.partner-table tbody tr')].find(
+        (tr) => tr.querySelector('th')?.textContent === k,
+      );
+      return row?.querySelectorAll('td')[1]?.textContent ?? '??';
+    }),
+  );
+  const l = at(12, 0, 0);
+  const want = [l.getYearInGanZhiExact(), l.getMonthInGanZhiExact(), l.getDayInGanZhiExact()];
+  partnerCompared++;
+  if (got.join(' ') !== want.join(' '))
+    partnerWrong.push(`${y}-${pad(m)}-${pad(d)}: ${got.join(' ')} against ${want.join(' ')}`);
+}
+expect(
+  `${partnerCompared} random partner dates agree with lunar-typescript`,
+  partnerWrong.length === 0,
+  partnerWrong.slice(0, 3).join(' | '),
 );
 
 expect(

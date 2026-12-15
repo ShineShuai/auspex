@@ -37,8 +37,8 @@ Adopting it in CI is a proposal to the integrator (`docs/next-A.md`, A-P4).
 ## explore.mjs: the birth form, by hand-made scenarios
 
 `explore.mjs` is a second script for the same temporary directory (it needs `--dist` and `--repo`, because it takes `lunar-typescript` from the repository as its oracle):
-`node explore.mjs --dist <repo>/dist --repo <repo>`. It prints `ok` or `FAIL` for each of 28 checks (edge dates, the lunar year field, custom places, daylight saving,
-luck, an unknown hour, a share link round trip, 60 random births against the oracle) and exits with 1 on a failure. Run it after a change to the form, the
+`node explore.mjs --dist <repo>/dist --repo <repo>`. It prints `ok` or `FAIL` for each of 29 checks (edge dates, the lunar year field, custom places, daylight saving,
+luck, an unknown hour, a share link round trip, 60 random births and 40 random partner dates against the oracle) and exits with 1 on a failure. Run it after a change to the form, the
 calendar or the share link.
 
 ## The clock
