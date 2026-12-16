@@ -2,9 +2,9 @@
 
 > Owner: Dev B. Only Dev B edits this file. Same rules as `data/PROVENANCE.md`.
 
-| File                | Source                                                           | Generator           | License / terms     | Verified by                                                                                                                     |
-| ------------------- | ---------------------------------------------------------------- | ------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `data/tiaohou.json` | Hand-curated seasonal temperature scale by month branch (-3..+3) | none (hand-written) | No third-party data | `test/golden/modules.test.ts` (shape, flags). **Simplified approximation, not the per-stem 穷通宝鉴 tables; `reviewed: false`** |
+| File                | Source                                                                                 | Generator           | License / terms     | Verified by                                                                                                                     |
+| ------------------- | -------------------------------------------------------------------------------------- | ------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `data/tiaohou.json` | Hand-curated seasonal temperature scale by month branch (-3..+3); `classic`: see below | none (hand-written) | No third-party data | `test/golden/modules.test.ts` (shape, flags). **Simplified approximation, not the per-stem 穷通宝鉴 tables; `reviewed: false`** |
 
 ## Name data (Dev B)
 
@@ -74,3 +74,11 @@ gives no readings). 410 of its entries are marked `->` (to be verified).
 | `data/chars-readings-tghz2013.txt` | `kTGHZ2013.txt` of pinyin-data v0.16.2, unchanged (sha256 `83be5ecd...`): 通用规范汉字字典 (2013) readings | none      | MIT (data from Unihan) | `test/data/chars-readings.test.ts` |
 | `data/chars-readings-xhc1983.txt`  | `kXHC1983.txt` of pinyin-data v0.16.2, unchanged (sha256 `7ade5b57...`): 现代汉语词典 (1983) readings      | none      | MIT (data from Unihan) | `test/data/chars-readings.test.ts` |
 | `data/chars-readings-all.txt`      | `pinyin.txt` of pinyin-data v0.16.2, unchanged (sha256 `5242bb4f...`): every reading on record             | none      | MIT (data from Unihan) | `test/data/chars-readings.test.ts` |
+
+## 穷通宝鉴 table (Round 3, patch 6)
+
+| File                            | Source                                                                                                                                                            | Generator | License / terms                                                                         | Verified by                                                     |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `data/tiaohou.json` (`classic`) | The grid of knowyourbazi.com/zh-hans/qiongtong (AI-compiled from circulated tables), compared with a second circulated list (blog.sina.com.cn); `reviewed: false` | none      | The text is public domain (Qing); the table is facts (stems per month). No prose copied | `test/golden/strength-tiaohou.test.ts` (quotations of the text) |
+
+Details and the open cell (甲申) are in `classic.meta`.
