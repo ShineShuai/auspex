@@ -128,6 +128,49 @@ describe('lunar birth input', () => {
     expect(analysis.value.status).toBe('invalid');
   });
 
+  it('the year field can be emptied and retyped; the date follows only a whole year', async () => {
+    birth.value = { ...DEFAULT_BIRTH, calendar: 'lunar', date: '2024-01-01', leap: false };
+    render(<InputPanel />, root);
+    const field = (): HTMLInputElement => {
+      const el = root.querySelector('.lunar-field input[type="number"]');
+      if (!(el instanceof HTMLInputElement)) throw new Error('no year input');
+      return el;
+    };
+    const el = field();
+    expect(el.value).toBe('2024');
+    await setYear('');
+    expect(field()).toBe(el); // the same element: it keeps focus
+    expect(el.value).toBe(''); // shows what is typed, not 0 or the old year
+    expect(birth.value.date).toBe('2024-01-01'); // nothing to follow yet
+    for (const typed of ['1', '19', '198', '1985']) await setYear(typed);
+    expect(el.value).toBe('1985');
+    expect(birth.value.date.slice(0, 4)).toBe('1985');
+    // too many digits: shown as typed, the date stays on the last whole year, and the field returns to it on blur
+    await setYear('19851');
+    expect(el.value).toBe('19851');
+    expect(birth.value.date.slice(0, 4)).toBe('1985');
+    await act(() => {
+      el.dispatchEvent(new Event('blur'));
+    });
+    expect(el.value).toBe('1985');
+    // emptied and left: the last whole year comes back
+    await setYear('');
+    await act(() => {
+      el.dispatchEvent(new Event('blur'));
+    });
+    expect(el.value).toBe('1985');
+    expect(analysis.value.status).toBe('ok');
+  });
+
+  it('a four-digit year outside the tables is a typed value with a message, not a reset', async () => {
+    birth.value = { ...DEFAULT_BIRTH, calendar: 'lunar', date: '2024-01-01', leap: false };
+    render(<InputPanel />, root);
+    await setYear('2101');
+    const el = root.querySelector('.lunar-field input[type="number"]') as HTMLInputElement;
+    expect(el.value).toBe('2101');
+    expect(root.textContent).toContain('does not exist');
+  });
+
   it('before 1929 the interface warns about almanac differences', () => {
     birth.value = { ...DEFAULT_BIRTH, date: '1925-05-05' };
     render(<InputPanel />, root);

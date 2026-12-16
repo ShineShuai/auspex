@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { LuckValue } from '../../src/engine/modules';
 import { DEFAULT_SELECTION } from '../../src/engine/modules';
 import { DEFAULT_RULES } from '../../src/engine/profile';
+import { termSeconds } from '../../src/engine/time/terms';
 import { relationKindName } from '../../src/i18n/glossary';
 import {
   analysis,
@@ -86,6 +87,46 @@ describe('luck conventions tab', () => {
     expect(cur.textContent).toContain('(current)');
     expect(cur.querySelectorAll('td.diff')).toHaveLength(0);
     expect(row('Minutes').querySelectorAll('td.diff').length).toBeGreaterThan(0);
+  });
+
+  it('each column is highlighted exactly where it differs from the current method, per column', () => {
+    // A birth two whole days before a 节 (to the minute, rounded down) makes the three ways of counting agree on
+    // the start age for some 节: only then can a highlight that is always on be told from a real one.
+    const pad = (n: number) => String(n).padStart(2, '0');
+    let agreeing = 0;
+    let differing = 0;
+    for (let k = 4; k <= 22; k += 2) {
+      const sec = Math.floor((termSeconds(2026, k) - 2 * 86_400) / 60) * 60;
+      const d = new Date((sec + 8 * 3600) * 1000);
+      birth.value = {
+        ...DEFAULT_BIRTH,
+        gender: 'm',
+        date: `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`,
+        time: `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`,
+      };
+      render(null, root);
+      render(<ComparePage />, root);
+      const base = cells(row('Days and'));
+      for (const needle of ['Minutes', 'Exact fraction']) {
+        const r = row(needle);
+        const own = cells(r);
+        const tds = [...r.querySelectorAll('td')];
+        for (const col of [0, 1, 2]) {
+          const same = own[col] === base[col];
+          expect(
+            tds[col]?.classList.contains('diff'),
+            `${needle} column ${col} at ${birth.value.date} ${birth.value.time}`,
+          ).toBe(!same);
+          if (col === 0) {
+            if (same) agreeing++;
+            else differing++;
+          }
+        }
+      }
+    }
+    // the check can tell the two apart only if both happened
+    expect(agreeing).toBeGreaterThan(0);
+    expect(differing).toBeGreaterThan(0);
   });
 
   it('the mark follows the setting', async () => {
