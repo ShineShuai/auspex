@@ -166,6 +166,20 @@ describe('NamePage', () => {
     expect(root.querySelector('.name-total-num')).not.toBeNull();
   });
 
+  it('notes the order of the schools and underlines the cell each character uses', async () => {
+    nameInput.value = { surname: '李', given: '明' };
+    await waitUntil(() => root.querySelectorAll('.name-schools td').length > 0);
+    // 李 and 明 both take their radical (the first row), whatever the later schools say.
+    const rows = root.querySelectorAll('.name-schools tbody tr');
+    expect(rows[0]?.querySelectorAll('td.used')).toHaveLength(2);
+    expect(
+      Array.from(rows, (r) => r.querySelector('th')?.textContent?.charAt(0)).slice(0, 4),
+    ).toEqual(['1', '2', '3', '4']);
+    expect(root.querySelectorAll('.name-schools td.used')).toHaveLength(2);
+    const note = root.querySelector('.name-schools')?.nextElementSibling?.textContent ?? '';
+    expect(note.split('→')).toHaveLength(4); // four schools in the order
+  });
+
   it('lets the user pick between the readings of a character', async () => {
     nameInput.value = { surname: '王', given: '兴' };
     await waitUntil(() => root.querySelectorAll('select.name-reading').length > 0);

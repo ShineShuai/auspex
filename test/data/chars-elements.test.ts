@@ -5,6 +5,8 @@ import source from '../../data/chars-elements.csv.gz?url&inline';
 import core from '../../data/chars-elements.json';
 import ext from '../../data/chars-elements-ext.json';
 import {
+  type CharDoc,
+  createCharTable,
   createElementData,
   type ElementDoc,
   isSoundSchool,
@@ -120,6 +122,24 @@ describe('data/chars-elements*.json', () => {
       const numerology = cell(row, COLUMNS.strokesKangxi);
       if (numerology && elements(numerology)[0] !== strokeElement(strokes)) wrong.push(ch);
     }
+    expect(wrong.slice(0, 5)).toEqual([]);
+  });
+
+  it('has auto take the first of radical, Zidian, Baidu and sound that the source table has', () => {
+    const table = createCharTable(chars as unknown as CharDoc, [core, ext] as ElementDoc[]);
+    const order = [
+      COLUMNS.radicalFull,
+      COLUMNS.meaningZidian,
+      COLUMNS.meaningBaidu,
+      COLUMNS.sound,
+    ];
+    const known = new Set(Array.from(chars.c));
+    const wrong = rows.flatMap((row) => {
+      const ch = cell(row, CH);
+      if (!known.has(ch)) return [];
+      const first = order.map((at) => elements(cell(row, at))).find((e) => e.length > 0);
+      return table.element(ch, 'auto').element === (first?.[0] ?? null) ? [] : [ch];
+    });
     expect(wrong.slice(0, 5)).toEqual([]);
   });
 

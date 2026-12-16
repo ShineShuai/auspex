@@ -21,6 +21,7 @@ import {
 
 const WOOD = 0;
 const FIRE = 1;
+const EARTH = 2;
 const METAL = 3;
 const WATER = 4;
 
@@ -51,15 +52,15 @@ describe('element schools', () => {
     expect(info.elements).toEqual([FIRE, METAL]); // and chán, shàn
   });
 
-  it('keeps auto as it was and only fills gaps from the radical and sound schools', () => {
-    const before = createCharTable(doc);
-    let filled = 0;
-    for (const ch of Array.from(doc.c)) {
-      const old = before.element(ch, 'auto');
-      if (old.element !== null) expect(table.element(ch, 'auto')).toEqual(old);
-      else if (table.element(ch, 'auto').element !== null) filled++;
-    }
-    expect(filled).toBeGreaterThan(0);
+  // The order is in `AUTO_ORDER`; the first school with a value decides.
+  it.each([
+    ['明', FIRE, 'radicalFull'], // 日; the meaning (Baidu) and sound lists say water
+    ['李', WOOD, 'radicalFull'], // 木; the Baidu list says fire
+    ['子', WATER, 'meaningZidian'], // no radical element
+    ['癌', EARTH, 'meaningBaidu'], // only the Baidu list has it
+    ['磺', WOOD, 'sound'], // only the sound
+  ])('auto gives %s its element from %s', (ch, element, source) => {
+    expect(table.element(ch, 'auto')).toMatchObject({ element, source });
   });
 
   it('lets a manual override win over a school', () => {

@@ -1,6 +1,7 @@
 /** The character table (data/chars.json): strokes, radical, pinyin and element per character. */
 import strokeFixes from '../../../data/chars-strokes.json';
 import {
+  AUTO_ORDER,
   createElementData,
   type ElementDoc,
   isSchool,
@@ -45,9 +46,9 @@ export interface CharRecord {
 }
 
 /**
- * auto: manual override, else the radical rule, else the table. radical: only the radical rule (and
- * overrides). table: the third-party table (and overrides). A school name: what that school says
- * (and overrides). `auto` falls back to the extended radical and then the sound school.
+ * auto: manual override, else the schools in `AUTO_ORDER`, the first with a value (the radical rule and the
+ * table below only when no element data is loaded). radical: only the radical rule (and overrides).
+ * table: the third-party table (and overrides). A school name: what that school says (and overrides).
  */
 export type ElementScheme = 'auto' | 'radical' | 'table' | School;
 
@@ -161,17 +162,20 @@ export function createCharTable(doc: CharDoc, elementDocs: readonly ElementDoc[]
         r.elementRadical !== r.elementTable;
       if (r.elementManual !== null)
         return { element: r.elementManual, source: 'manual', contested };
+      if (scheme === 'auto') {
+        for (const school of AUTO_ORDER) {
+          const info = fromSchool(ch, school, reading);
+          if (info) return { ...info, contested };
+        }
+      }
+      // Here only when the element data is not loaded (or for the two older schemes).
       if (scheme !== 'table' && r.elementRadical !== null) {
         return { element: r.elementRadical, source: 'radical', contested };
       }
       if (scheme !== 'radical' && r.elementTable !== null) {
         return { element: r.elementTable, source: 'table', contested };
       }
-      const fallback =
-        scheme === 'auto'
-          ? (fromSchool(ch, 'radicalFull') ?? fromSchool(ch, 'sound', reading))
-          : null;
-      return fallback ?? { element: null, source: null, contested };
+      return { element: null, source: null, contested };
     },
   };
 }

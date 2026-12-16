@@ -53,6 +53,13 @@
   color: var(--muted);
 }
 
+/* The cell that gives the character its element. */
+.name-schools td.used {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .name-schools tr.chosen {
   background: var(--bg);
   font-weight: 600;
@@ -133,4 +140,17 @@
   margin: 2px auto;
   font: inherit;
   max-width: 100%;
+}
+
+/* A long option (the order of the schools in "auto") must not widen a phone screen: a percentage width
+   lets the select shrink below its longest option. */
+@media (max-width: 480px) {
+  .module .param {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .module .param select {
+    width: 100%;
+  }
 }
