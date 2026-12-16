@@ -114,3 +114,14 @@ listed in `meta.strokesUnconfirmed` (a dictionary difference such as 成 = 7, an
   were no longer selectable (埡 yà, 厄 ě). Patch 3 kept what patch 2 showed, so it did not notice.
 - **Now.** Official reading: kTGHZ2013 and kXHC1983. Any reading: `pinyin.txt` of the same release. `pinyin.txt` contains the
   8105 list itself, so it cannot judge that list.
+
+## Dev B: 调候 by the 穷通宝鉴 table (Round 3, patch 6)
+
+- **Method, not replacement.** `tiaohou.method`: `seasonal` (default, unchanged) or `qiongtong`. Options travel in share links, so
+  a default that changed would change old links; the table is also unreviewed.
+- **What counts.** The first stem of the cell, as an element. The other stems are shown, not scored: a cell like 甲 卯
+  (庚丙丁戊己) would make nearly every element favorable.
+- **Source.** The circulated table, not a transcription of the text: the two tables found agree on the first stem in 118 of
+  120 cells, and the text decides the other two (甲未, 甲酉). 甲申 is open ([B-D6](next-B.md)).
+- **Card.** The chart card always lists the table's stems with an "unreviewed" badge; the seasonal sentence shows only with the
+  seasonal method.

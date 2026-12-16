@@ -1,3 +1,4 @@
+import { stemChar } from '../../engine/ganzhi';
 import type { FuyiValue, TiaohouValue } from '../../engine/modules';
 import { fmt, t } from '../../i18n';
 import { elementName } from '../../i18n/glossary';
@@ -57,10 +58,24 @@ export function Useful({
       {tiaohou && needKey && (
         <div>
           <h3>{t(L, 'usefulTiaohou')}</h3>
-          <p>
-            {fmt(t(L, 'usefulTemp'), { t: tiaohou.temperature })} · {t(L, needKey)}{' '}
-            <Chips elements={tiaohou.needs} />
-          </p>
+          {tiaohou.method === 'seasonal' && (
+            <p>
+              {fmt(t(L, 'usefulTemp'), { t: tiaohou.temperature })} · {t(L, needKey)}{' '}
+              <Chips elements={tiaohou.needs} />
+            </p>
+          )}
+          {tiaohou.classic.length > 0 && (
+            <p class="small">
+              {fmt(t(L, 'usefulClassic'), { stems: tiaohou.classic.map(stemChar).join('、') })}{' '}
+              <span class="badge warn">{t(L, 'usefulUnreviewed')}</span>
+              {tiaohou.method === 'qiongtong' && (
+                <>
+                  <br />
+                  {t(L, 'usefulClassicUsed')} <Chips elements={tiaohou.needs} />
+                </>
+              )}
+            </p>
+          )}
         </div>
       )}
       {agree !== null && <p class="muted small">{t(L, agree ? 'usefulAgree' : 'usefulDiffer')}</p>}

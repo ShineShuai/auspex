@@ -1,4 +1,4 @@
-import { branchChar } from '../engine/ganzhi';
+import { branchChar, stemChar } from '../engine/ganzhi';
 import type { Step } from '../engine/receipt';
 import { bandName, elementName, relationKindName } from './glossary';
 import { fmt, type Lang } from './index';
@@ -83,6 +83,10 @@ const T = {
   tiaohou: {
     zh: '月支{branch}，季节寒暖 {t}（−3 寒 … +3 热）：{need}。',
     en: 'Month branch {branch}, seasonal temperature {t} (−3 cold … +3 hot): {need}.',
+  },
+  tiaohouClassic: {
+    zh: '月支{branch}，日干{day}：《穷通宝鉴》（通行表）列 {stems}，首选{need}。',
+    en: 'Month branch {branch}, day stem {day}: the 穷通宝鉴 table (circulated) lists {stems}; the first, {need}, counts.',
   },
   relations: {
     zh: '合冲刑害：共 {count} 项（{kinds}）。合只列出，不作化合处理。',
@@ -191,6 +195,14 @@ export function explain(step: Step, lang: Lang): string {
           : lang === 'zh'
             ? '无寒暖需求'
             : 'no temperature need';
+      if (step.rule === 'tiaohou-qiongtong') {
+        return fmt(T.tiaohouClassic[lang], {
+          branch: branchChar(num(i.monthBranch)),
+          day: stemChar(num(i.dayStem)),
+          stems: nums(o.classic).map(stemChar).join('、'),
+          need: needs.map((e) => elementName(lang, e)).join('、'),
+        });
+      }
       return fmt(T.tiaohou[lang], {
         branch: branchChar(num(i.monthBranch)),
         t: num(o.temperature),

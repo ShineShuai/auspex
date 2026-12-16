@@ -93,6 +93,10 @@ const en = {
   nameRoleGiven: 'given',
   nameCharStrokes: 'Kangxi {k} strokes · modern {m}',
   nameCharReading: 'Reading',
+  // The chart's 调候 card (here because this message file is Dev B's).
+  usefulClassic: '穷通宝鉴 table (circulated): {stems}',
+  usefulClassicUsed: 'The first stem counts as needed:',
+  usefulUnreviewed: 'unreviewed',
   nameCharElement: '{element} ({source})',
   nameCharSourceRadical: 'radical rule',
   nameCharSourceTable: 'table',
@@ -208,6 +212,10 @@ const zh: Record<keyof typeof en, string> = {
   nameRoleGiven: '名',
   nameCharStrokes: '康熙 {k} 画 · 现代 {m} 画',
   nameCharReading: '读音',
+  // The chart's 调候 card (here because this message file is Dev B's).
+  usefulClassic: '《穷通宝鉴》调候用神（通行表）：{stems}',
+  usefulClassicUsed: '首选天干计入调候：',
+  usefulUnreviewed: '未校对',
   nameCharElement: '{element}（{source}）',
   nameCharSourceRadical: '部首',
   nameCharSourceTable: '字表',

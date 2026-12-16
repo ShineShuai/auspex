@@ -17,12 +17,15 @@ const PARAM_KEYS: Record<string, MessageKey> = {
   'tally.seasonal': 'paramTallySeasonal',
   'relations.half': 'paramRelationsHalf',
   'relations.adjacentOnly': 'paramRelationsAdjacentOnly',
+  'tiaohou.method': 'paramTiaohouMethod',
   'luck.direction': 'paramLuckDirection',
   'luck.start': 'paramLuckStart',
   'luck.age': 'paramLuckAge',
   'luck.count': 'paramLuckCount',
 };
 const OPTION_KEYS: Record<string, MessageKey> = {
+  'tiaohou.method.seasonal': 'optTiaohouSeasonal',
+  'tiaohou.method.qiongtong': 'optTiaohouQiongtong',
   'luck.direction.auto': 'optLuckDirectionAuto',
   'luck.direction.forward': 'optLuckDirectionForward',
   'luck.direction.reverse': 'optLuckDirectionReverse',
