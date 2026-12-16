@@ -1,3 +1,4 @@
+import { useState } from 'preact/hooks';
 import {
   EARLY_CALENDAR_END_YEAR,
   formatDateText,
@@ -35,6 +36,9 @@ export function DateField() {
 export function DateFieldFor({ b, update }: DateFieldProps) {
   const L = lang.value;
   const isLunar = b.calendar === 'lunar';
+  // The lunar year field shows what is typed, so it can be emptied and retyped; the date follows only while
+  // the text is a whole year of one to four digits, and the field shows the date's year again on blur.
+  const [yearDraft, setYearDraft] = useState<string | null>(null);
   const parts = parseDateText(b.date) ?? {
     y: DEFAULT_LUNAR.y,
     m: DEFAULT_LUNAR.m,
@@ -101,11 +105,15 @@ export function DateFieldFor({ b, update }: DateFieldProps) {
               type="number"
               min="1899"
               max="2100"
-              value={parts.y}
+              value={yearDraft ?? String(parts.y)}
               onInput={(e) => {
-                const y = Number(e.currentTarget.value);
-                if (Number.isInteger(y)) setLunar({ y });
+                const text = e.currentTarget.value;
+                setYearDraft(text);
+                const y = Number(text);
+                if (text.trim() !== '' && Number.isInteger(y) && y >= 1 && y <= 9999)
+                  setLunar({ y });
               }}
+              onBlur={() => setYearDraft(null)}
             />
           </label>
           <label>
