@@ -4,7 +4,7 @@
  *
  * Sources (pinned in tools/gen_chars.sources.json, installed into a cache outside the repo):
  *   shunshi-kangxi-core        Kangxi strokes (康熙笔画), the character list, a third-party element
- *                              table (a hybrid: radical first, then pronunciation), fallback pinyin
+ *                              table (it equals the Baidu Hanyu meaning list for 99.5% of the 6,445 characters both have), fallback pinyin
  *   unicode-han-radical-stroke Unihan kRSUnicode radical and kTotalStrokes (modern strokes), Unicode 18
  *   unicode-pinyin             Unihan kMandarin: the reading where the one above is not a reading
  *   data/chars-elements.csv.gz (committed) lists every reading a character has
@@ -290,7 +290,7 @@ const doc = {
       p: 'default Mandarin reading with tone mark (the 8105 list; see tools/gen_chars.mjs)',
       a: 'other readings, space separated (sparse)',
       er: 'element by radical rule (木 火 土 金 水 radicals only), -1 = none',
-      et: 'element from the third-party table (radical first, then pronunciation), -1 = none',
+      et: 'element from the third-party table (as the Baidu Hanyu meaning list), -1 = none',
       em: 'manual element overrides (sparse), absent unless --elements was given',
       g1: 'GB 2312 level 1 characters (3755, the most common), a string',
       g2: 'GB 2312 level 2 characters (3008), a string',

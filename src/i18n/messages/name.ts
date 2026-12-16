@@ -37,7 +37,8 @@ const en = {
   nameParamWugeSancai: 'Also grade the 三才',
   nameOptElementFitModeUseful: 'Useful elements',
   nameOptElementFitModeBalance: 'Balance',
-  nameOptElementFitSchemeAuto: 'Radical rule, then table',
+  nameOptElementFitSchemeAuto:
+    'Automatic: radical (extended) → meaning (Zidian) → meaning (Baidu Hanyu) → initial sound',
   nameOptElementFitSchemeRadical: 'Radical rule only',
   nameOptElementFitSchemeTable: 'Third-party table only',
   nameOptElementFitSchemeStrokesKangxi: 'Kangxi stroke number',
@@ -51,6 +52,10 @@ const en = {
   nameOptElementFitSchemeMeaningBaidu: 'Meaning (Baidu Hanyu)',
   nameOptElementFitSchemeMeaningZidian: 'Meaning (Zidian)',
   nameSchoolsTitle: 'Elements by school',
+  nameSchoolsAutoNote:
+    'Automatic takes the first school with a value, in the numbered order: {order}. The underlined cell is the one used.',
+  nameSchoolsOneNote:
+    'Only the school chosen counts (underlined); a character it has no value for counts as unknown.',
   nameResultTitle: 'Result',
   nameTotal: 'Score',
   nameTotalNone: 'No module could score this name.',
@@ -156,7 +161,7 @@ const zh: Record<keyof typeof en, string> = {
   nameParamWugeSancai: '同时评三才',
   nameOptElementFitModeUseful: '喜用五行',
   nameOptElementFitModeBalance: '五行平衡',
-  nameOptElementFitSchemeAuto: '部首优先，其次字表',
+  nameOptElementFitSchemeAuto: '自动：部首·扩展表 → 字义·字典网 → 字义·百度汉语 → 字音声母',
   nameOptElementFitSchemeRadical: '仅部首',
   nameOptElementFitSchemeTable: '仅第三方字表',
   nameOptElementFitSchemeStrokesKangxi: '康熙笔画数理',
@@ -170,6 +175,8 @@ const zh: Record<keyof typeof en, string> = {
   nameOptElementFitSchemeMeaningBaidu: '字义·百度汉语',
   nameOptElementFitSchemeMeaningZidian: '字义·字典网',
   nameSchoolsTitle: '各派五行',
+  nameSchoolsAutoNote: '“自动”按序号顺序取第一个有值的一派：{order}。带下划线的格子是实际采用的。',
+  nameSchoolsOneNote: '只采用所选的一派（带下划线）；该派没有值的字按五行未知处理。',
   nameResultTitle: '结果',
   nameTotal: '总分',
   nameTotalNone: '没有模块能给这个名字打分。',

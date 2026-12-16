@@ -16,8 +16,9 @@
 | `test/fixtures/chars-oracle.json` | `shunshi-naming-core` (independent implementation): 五格, 数理五行 for 1-120, 三才                                                                                                                                                                                                                                                                                                  | `tools/gen_chars_oracle.mjs` (seeded)                                                    | MIT                                                                 | used by `test/golden/name-engine.test.ts`                                                                                                                                                                                                                 |
 
 Character elements: three columns, never merged silently. `er` is a radical rule defined here (Kangxi radical
-木 火 土 金 水 only; 氵 灬 钅 share the number of their full form). `et` is the third-party table (a hybrid: radical
-first, then something like pronunciation; it agrees with `er` on 98.3% of the 3,913 characters that have both).
+木 火 土 金 水 only; 氵 灬 钅 share the number of their full form). `et` is the third-party table (equal to the Baidu Hanyu
+meaning list for 99.5% of the 6,445 characters both have, so its method is that list's; it agrees with `er` on 98.3% of
+the 3,913 characters that have both).
 `em` holds manual overrides: `node tools/gen_chars.mjs --elements elements.json` takes the Python scorer's file.
 
 Added in Rounds 1.1 and 2 (same file, `data/chars.json`):

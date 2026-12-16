@@ -17,6 +17,18 @@ export const SCHOOLS = [
 ] as const;
 export type School = (typeof SCHOOLS)[number];
 
+/**
+ * The order `auto` asks the schools in; the first with a value decides. The radical comes first, as in the
+ * apps that tell how they decide; the first meaning list is the one that follows the radical where the two
+ * lists differ; the sound covers every character.
+ */
+export const AUTO_ORDER: readonly School[] = [
+  'radicalFull',
+  'meaningZidian',
+  'meaningBaidu',
+  'sound',
+];
+
 export const isSchool = (s: string): s is School => (SCHOOLS as readonly string[]).includes(s);
 
 export type SoundSchool = Extract<School, `sound${string}`>;

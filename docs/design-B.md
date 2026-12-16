@@ -16,8 +16,8 @@
   the 175 others are listed in `meta.strokesUnconfirmed` for review (a dictionary difference such as 成 = 7, an estimator miss such
   as 万, or a source error such as 母 = 4). The 35 counts worked out by hand in the tests are all confirmed.
 - **Element schemes:** `auto` (manual override, then the radical rule, then the third-party table), `radical`, `table`. The radical
-  rule covers only 木/火/土/金/水 radicals (氵 灬 钅 by number, 19% of the characters); the third-party table is a hybrid (radical first,
-  then something like pronunciation) and agrees with the rule on 98.3% of the characters that have both. Characters on which they
+  rule covers only 木/火/土/金/水 radicals (氵 灬 钅 by number, 19% of the characters); the third-party table equals the Baidu Hanyu meaning list for 99.5% of the 6,445
+  characters both have (earlier text called it radical first, then pronunciation: wrong, 李 is 火 in it) and agrees with the rule on 98.3% of the characters that have both. Characters on which they
   disagree are flagged (`element-contested`); characters without an element are left out and flagged (`element-unknown`), never
   guessed. Pronunciation-based (五音) elements are not computed: the schools disagree on the initial-to-element map.
 - **`src/engine/name/`:** its own registry (`createNameRegistry`), separate from the analysis modules, so it never edits
@@ -81,7 +81,7 @@ listed in `meta.strokesUnconfirmed` (a dictionary difference such as 成 = 7, an
   elements. This is 147 kB against 279 kB for one column per school (about 85 kB gzipped either way).
 - **Loading.** 21,111 likely characters load with the name page; the other 80,873 only when one of them is typed.
 - **Several elements** (`soundAll`): element fit averages their points; balance splits the character's weight.
-- **`auto`** is unchanged where it already gave an element; it fills gaps from the radical and then the sound school (8,303 characters, 305 of them in GB 2312).
+- **`auto`** (superseded in patch 7, see below) filled gaps from the radical and then the sound school.
 - **Suggestions.** The first attempt ordered ties by the number of traditions behind the element and offered 凋剐 and 剖剿: the
   extended radical list maps 刂 and 冫 to useful elements whatever the word means. The pool is therefore limited to characters that
   given names use (checkbox to widen); ties then go by traditions, name use and code point, and a character appears once.
@@ -125,3 +125,18 @@ listed in `meta.strokesUnconfirmed` (a dictionary difference such as 成 = 7, an
   120 cells, and the text decides the other two (甲未, 甲酉). 甲申 is open ([B-D6](next-B.md)).
 - **Card.** The chart card always lists the table's stems with an "unreviewed" badge; the seasonal sentence shows only with the
   seasonal method.
+
+## Dev B: the order of the schools in `auto` (Round 3, patch 7)
+
+- **Order** (`AUTO_ORDER`): 部首·扩展表 → 字义·字典网 → 字义·百度汉语 → 字音声母; the first school with a value decides. Decided
+  by the project owner on the recommendation below. The two older schemes (radical rule, third-party table) stay selectable; `auto`
+  falls back to them only when no element data is loaded.
+- **Why this order.** Apps that say how they decide (专业起名: radical if there is one, else the five sounds; 高吉, 周易八字取名:
+  Kangxi dictionary) put the radical first, and the stroke-number school comes from the 五格 method, which is off by default here.
+  The radical list covers only 42% of the 217 name characters, so a chain is needed. 字典网 follows the radical where it and
+  Baidu Hanyu differ (204 of 207 such characters) and agrees with the radical rule on 99.2% of the characters of the five
+  element radicals; Baidu Hanyu follows the sound in 63% of its differences (it is also the third-party table, 99.5%). Both
+  lists agree on 96% of the 5,878 characters they share. Baidu covers all 217 name characters, 字典网 200.
+- **Effect.** 25 of 217 name characters change (明 水→火, 辉 水→火, 晨 金→火, 萍 水→木, 秀 金→木), 681 of 6,759 GB 2312.
+- **In the app.** The label of the option, numbered rows (the four schools first), an underline on the cell each character uses
+  and a note under the table. `contested` still compares the radical rule with the third-party table.
