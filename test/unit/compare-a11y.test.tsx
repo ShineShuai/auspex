@@ -160,12 +160,20 @@ describe.each(['en', 'zh'] as const)('accessibility smoke test (%s)', (L) => {
     });
   });
 
+  it('compare: hours, the table and its row headers', () => {
+    compareMode.value = 'hours';
+    render(<ComparePage />, root);
+    expect(root.querySelector('table.hours-table')).not.toBeNull();
+    expect(root.querySelectorAll('.hours-table tbody th[scope="row"]')).toHaveLength(13);
+    expect(problems(root)).toEqual([]);
+  });
+
   it('the tab buttons say which one is pressed', () => {
     compareMode.value = 'luck';
     render(<ComparePage />, root);
     const pressed = [...root.querySelectorAll('.tabs button')].map((b) =>
       b.getAttribute('aria-pressed'),
     );
-    expect(pressed).toEqual(['false', 'true', 'false', 'false']);
+    expect(pressed).toEqual(['false', 'true', 'false', 'false', 'false']);
   });
 });

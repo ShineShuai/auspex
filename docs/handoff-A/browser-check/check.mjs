@@ -305,10 +305,10 @@ async function enterState(page, state) {
     });
     return;
   }
-  if (state === 'luck' || state === 'family' || state === 'partner') {
+  if (state === 'luck' || state === 'family' || state === 'partner' || state === 'hours') {
     await page.evaluate(
       (i) => document.querySelectorAll('.tabs button')[i]?.click(),
-      state === 'luck' ? 1 : state === 'family' ? 2 : 3,
+      { luck: 1, family: 2, partner: 3, hours: 4 }[state],
     );
     if (state === 'partner') {
       await page.evaluate(() => [...document.querySelectorAll('.card > button')][0]?.click());
@@ -407,12 +407,13 @@ async function audit(vp, scheme, route, state = '', language = 'en') {
 
 for (const route of ['chart', 'compare']) await audit('phone', 'light', route, '', 'zh');
 await audit('phone', 'light', 'chart', 'months', 'zh');
-for (const state of ['luck', 'family', 'partner'])
+for (const state of ['luck', 'family', 'partner', 'hours'])
   await audit('phone', 'light', 'compare', state, 'zh');
 for (const vp of Object.keys(VIEWPORTS)) {
   for (const scheme of ['light', 'dark']) {
     for (const route of ROUTES) await audit(vp, scheme, route);
-    for (const state of ['luck', 'family', 'partner']) await audit(vp, scheme, 'compare', state);
+    for (const state of ['luck', 'family', 'partner', 'hours'])
+      await audit(vp, scheme, 'compare', state);
     await audit(vp, scheme, 'chart', 'months');
   }
 }
@@ -632,6 +633,34 @@ const expect = (area, ok, msg) => note(ok ? 'ok' : 'FAIL', area, ok ? msg : `exp
   );
   await card.asElement()?.screenshot({ path: path.join(OUT, 'flow-partner-phone.png') });
   for (const p of page.problems) note('FAIL', 'flow partner', p);
+  await page.close();
+}
+
+// the hours view on a phone: thirteen rows, the entered hour marked, no sideways scrolling
+{
+  const page = await newPage('phone');
+  await page.goto(`${BASE}#/compare`, { waitUntil: 'networkidle0' });
+  await page.evaluate(() => document.querySelectorAll('.tabs button')[4]?.click());
+  await sleep(300);
+  const m = await page.evaluate(() => ({
+    rows: document.querySelectorAll('.hours-table tbody tr').length,
+    marked: [...document.querySelectorAll('.hours-table tr.current th')].map(
+      (x) => x.textContent ?? '',
+    ),
+    over: document.documentElement.scrollWidth - innerWidth,
+  }));
+  expect('flow hours', m.rows === 13, `thirteen rows (got ${m.rows})`);
+  expect(
+    'flow hours',
+    m.marked.length === 1 && m.marked[0].includes('午'),
+    `the entered hour 午 is marked (got ${m.marked})`,
+  );
+  expect('flow hours', m.over <= 0, `the phone page does not scroll sideways (by ${m.over}px)`);
+  const card = await page.evaluateHandle(() =>
+    document.querySelector('.hours-table')?.closest('section'),
+  );
+  await card.asElement()?.screenshot({ path: path.join(OUT, 'flow-hours-phone.png') });
+  for (const p of page.problems) note('FAIL', 'flow hours', p);
   await page.close();
 }
 

@@ -1,10 +1,7 @@
 # Review of the Round 0 baseline (by Dev A)
 
 > Owner: Dev A. Only Dev A edits this file; reference it by ID (`docs/PROTOCOL.md`, section 7).
-> Moved here **unchanged** from `docs/NEXT.md` / `docs/DESIGN.md` / `docs/REVIEW-ROUND0.md` when documents became per developer. Where
-> the text says `docs/NEXT.md`, read `docs/PROTOCOL.md` (sections 1-6) or this file (plan and sections 7-9); `docs/handoff/` is now
-> `docs/handoff-A/`; `docs/REVIEW-ROUND0.md` is now `docs/review-A-round0.md`; the "Dev A" sections of `docs/DESIGN.md` are
-> `docs/design-A.md`. Section numbers 7-9 are kept so that references still work.
+> Historical: the review of the Round 0 baseline, kept for the record. Its findings are all answered or closed.
 
 Scope: the code and docs of the baseline ZIP as delivered. Method: installed and ran the full gate; read the contracts,
 analysis, registry, luck, share, UI wiring and `docs/*`; fuzzed the entry points; checked each doc claim that touches my
