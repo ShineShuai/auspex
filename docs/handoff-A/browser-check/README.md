@@ -7,9 +7,14 @@ the repository (a headless Chromium is bundled inside `@sparticuz/chromium`, so 
 ```
 mkdir /tmp/browser-check && cd /tmp/browser-check
 npm init -y && npm i puppeteer-core @sparticuz/chromium
-cp /path/to/repo/docs/handoff-A/browser-check/check.mjs .
+cp /path/to/repo/docs/handoff-A/browser-check/*.mjs .        # check.mjs, explore.mjs and launch.mjs belong together
 node check.mjs --dist /path/to/repo/dist --out ./out        # exit code 1 when a FAIL is recorded
 ```
+
+**The browser.** `launch.mjs` starts it. With `CHROME_PATH` set to a Chrome or Chromium binary of your own it uses that one (macOS:
+`CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`; `CHROME_HEADLESS=shell` only for a chrome-headless-shell binary).
+Without it the Chromium inside `@sparticuz/chromium` is used; that is a **Linux binary** (CI, sandboxes), and on another system `launch.mjs` stops
+with a message that says so. Tested here: both ways with the same Linux binary; not tested: Chrome on macOS in its own headless mode.
 
 What it checks, for every route on a phone (390 px) and a desktop (1280 px) viewport, in the light and the dark scheme (the Chinese interface
 too, for the pages that carry Dev A's UI), and for every route at 900 px (tablet, light scheme only):
@@ -33,11 +38,11 @@ table appears (the field must keep focus); the months of the first year of the f
 Limits: one engine (Chromium), no Safari or Firefox, no screen reader, no real touch device. Screenshots are written to the output
 directory; look at them. The first run found the problems of Round 5 (the name page scrolled sideways, element colours below AA); the layout audit of Round 16 found the date finder and the name page at 900 to 1280 px (`docs/review-A-round16.md`, A-R14).
 
-Adopting it in CI is a proposal to the integrator (`docs/next-A.md`, A-P4).
+A CI step is delivered as a hot patch (`docs/next-A.md`, A-P4); until the integrator applies it, run the scripts by hand.
 
 ## explore.mjs: the birth form, by hand-made scenarios
 
-`explore.mjs` is a second script for the same temporary directory (it needs `--dist` and `--repo`, because it takes `lunar-typescript` from the repository as its oracle):
+`explore.mjs` is a second script for the same temporary directory (with `launch.mjs`) (it needs `--dist` and `--repo`, because it takes `lunar-typescript` from the repository as its oracle):
 `node explore.mjs --dist <repo>/dist --repo <repo>`. It prints `ok` or `FAIL` for each of 29 checks (edge dates, the lunar year field, custom places, daylight saving,
 luck, an unknown hour, a share link round trip, 60 random births and 40 random partner dates against the oracle) and exits with 1 on a failure. Run it after a change to the form, the
 calendar or the share link.

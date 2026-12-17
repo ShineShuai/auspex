@@ -3,13 +3,12 @@
 // random births against lunar-typescript, and the partner view's pillars for 40 random dates. Exit code 1 when an expectation fails. Owner: Dev A.
 //
 //   mkdir /tmp/bc && cd /tmp/bc && npm i puppeteer-core @sparticuz/chromium
-//   cp <repo>/docs/handoff-A/browser-check/explore.mjs . && node explore.mjs --dist <repo>/dist --repo <repo>
+//   cp <repo>/docs/handoff-A/browser-check/{explore,launch}.mjs . && node explore.mjs --dist <repo>/dist --repo <repo>
 import fs from 'node:fs';
 import http from 'node:http';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import chromium from '@sparticuz/chromium';
-import puppeteer from 'puppeteer-core';
+import { launch } from './launch.mjs';
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -39,11 +38,7 @@ const server = http.createServer((q, r) => {
 });
 await new Promise((r) => server.listen(0, r));
 const BASE = `http://localhost:${server.address().port}/`;
-const browser = await puppeteer.launch({
-  args: chromium.args,
-  executablePath: await chromium.executablePath(),
-  headless: true,
-});
+const browser = await launch();
 
 let failed = 0;
 let passed = 0;
