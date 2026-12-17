@@ -139,4 +139,7 @@ listed in `meta.strokesUnconfirmed` (a dictionary difference such as 成 = 7, an
   lists agree on 96% of the 5,878 characters they share. Baidu covers all 217 name characters, 字典网 200.
 - **Effect.** 25 of 217 name characters change (明 水→火, 辉 水→火, 晨 金→火, 萍 水→木, 秀 金→木), 681 of 6,759 GB 2312.
 - **In the app.** The label of the option, numbered rows (the four schools first), an underline on the cell each character uses
-  and a note under the table. `contested` still compares the radical rule with the third-party table.
+  and a note under the table. `contested` (the badge and the `element-contested` flag) now means that the first two schools of the order,
+  部首·扩展表 and 字义·字典网, give a character different elements: 9 of the 217 name characters (4%), 358 of 6,759 in GB 2312. Decided by
+  the project owner; flagging any disagreement among the four schools would have marked 148 of 217 (68%), which says nothing.
+  Chosen on purpose, a school never flags. Without element data the old pair (radical rule, third-party table) stands in.
