@@ -57,6 +57,11 @@ The partner's and the parents' data are page state, outside `SharedState`: not i
 Text colours reach WCAG AA on both surfaces (`test/unit/contrast.test.ts` computes the ratio of every text token of the three theme blocks); controls and `summary` are at least 24 px high. Structure is checked in
 jsdom (`compare-a11y.test.tsx`); contrast, focus, tap targets and sideways scrolling are checked in a real browser (`docs/handoff-A/browser-check/`).
 
+## Layout
+
+jsdom has no layout, so layout is checked only in a real browser (`docs/handoff-A/browser-check/check.mjs`). Three things are checked, because a page can fit the window and still be broken: the page is not wider than the window; the contents of a card stay inside the card; two cards never overlap. The widths are 390 px (phone), 900 px (tablet) and 1280 px (desktop); the two-column pages break between the first and the last.
+**A select is as wide as its longest option** and a grid column of size `auto` takes the minimum content width of its widest child, so one long option label can push a column under its neighbour ([A-R14](review-A-round16.md)). The rules that follow: grid columns that hold forms are `minmax(0, 1fr)` (`.stack` in the shared stylesheet) or their selects have `width: 100%` and `min-width: 0` on their labels (the date finder, `input-lunar.css`); labels stay short.
+
 ## Verification
 
 - **Oracles are not sources.** lunar-typescript verifies the lunar calendar, the 节, the pillars, the luck starts and the ages; Intl verifies zones. Neither produces a committed value.
@@ -64,4 +69,4 @@ jsdom (`compare-a11y.test.tsx`); contrast, focus, tap targets and sideways scrol
   (including the leap 4th month of 1925). The HKO pages can only be read with the web tool, so the facts were copied by hand.
 - **Boundaries are worked by hand:** the luck `days` method at the 2024 立春 on 17:00:00, 16:59:59, 00:00:00, 23:59:59, 23:00:00, 01:00:00; 立春 to the second for the year; hand-worked relations for the partner view.
 - **Properties where no oracle exists:** pair relations of two charts are symmetric (600 random pairs); every column of the luck comparison is highlighted exactly where it differs.
-- **Mutation checks** for every feature: change the code, confirm with `diff`, see a named test fail.
+- **Mutation checks** for every feature: change the code, confirm with `diff`, see a named test fail. For CSS the mutation is the unfixed build: `check.mjs` on the Round 15 tree records 9 FAIL (the date finder and the name page), on the fixed tree 2.

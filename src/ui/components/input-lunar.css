@@ -26,6 +26,15 @@
   gap: 8px;
 }
 
+/* A select is as wide as its longest option ("Hour unknown"): without this it sticks out of a narrow track. */
+.finder-pillars label {
+  min-width: 0;
+}
+
+.finder-pillars select {
+  width: 100%;
+}
+
 .finder-results {
   padding-left: 18px;
   margin: 6px 0;
