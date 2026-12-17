@@ -143,3 +143,18 @@ listed in `meta.strokesUnconfirmed` (a dictionary difference such as 成 = 7, an
   部首·扩展表 and 字义·字典网, give a character different elements: 9 of the 217 name characters (4%), 358 of 6,759 in GB 2312. Decided by
   the project owner; flagging any disagreement among the four schools would have marked 148 of 217 (68%), which says nothing.
   Chosen on purpose, a school never flags. Without element data the old pair (radical rule, third-party table) stands in.
+
+## Dev B: strength, and why it is not calibrated (Round 3, patch 9)
+
+- **Method.** `score` = 100 × (weight of the day master's element and of the element that produces it) / (weight of all five),
+  from the weighted tally (hidden stems counted, month position ×1.5). It covers the three indicators that the literature
+  names: 得令 (the month weight), 得地 (roots in hidden stems) and 得助 (resource and peer elements). Bands: below 25 very weak,
+  to 42 weak, to 58 balanced, to 75 strong, above very strong; within 3 of an edge is `borderline`. The edges are symmetric
+  around 50 and were chosen, not fitted.
+- **Decision: do not fit them to cases for now.** (1) There is no common standard: practitioners decide the useful elements by
+  several methods (seasonal 调候, 格局, 病药, 专旺), and for births in summer and winter 调候 comes first and strength matters
+  little. (2) The cases that exist state a verdict in prose, by their own author's method. (3) About twenty-five cases cannot fix
+  four thresholds. (4) The project owner cannot judge such verdicts and will compare when there is enough data.
+- **What exists for that day.** `test/fixtures/classic-cases.json` has four charts whose source says weak or strong (a
+  sample, `reviewed: false`); `test/golden/strength-cases.test.ts` lists every disagreement with the method's score. All four
+  agree. To add data, append cases and run `npx vitest run test/golden/strength-cases`.
