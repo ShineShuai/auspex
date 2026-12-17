@@ -143,6 +143,19 @@ describe('data/chars-elements*.json', () => {
     expect(wrong.slice(0, 5)).toEqual([]);
   });
 
+  it('marks a character contested only when the radical list and Zidian differ', () => {
+    const table = createCharTable(chars as unknown as CharDoc, [core, ext] as ElementDoc[]);
+    const known = new Set(Array.from(chars.c));
+    const wrong = rows.flatMap((row) => {
+      const ch = cell(row, CH);
+      const radical = elements(cell(row, COLUMNS.radicalFull))[0];
+      const zidian = elements(cell(row, COLUMNS.meaningZidian))[0];
+      const differ = radical !== undefined && zidian !== undefined && radical !== zidian;
+      return known.has(ch) && table.element(ch, 'auto').contested !== differ ? [ch] : [];
+    });
+    expect(wrong.slice(0, 5)).toEqual([]);
+  });
+
   it('has every reading the table lists on offer in chars.json', () => {
     const others: Record<string, string> = chars.a;
     const offered = new Map(

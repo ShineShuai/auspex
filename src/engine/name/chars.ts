@@ -3,6 +3,7 @@ import strokeFixes from '../../../data/chars-strokes.json';
 import {
   AUTO_ORDER,
   createElementData,
+  DISPUTE_SCHOOLS,
   type ElementDoc,
   isSchool,
   isSoundSchool,
@@ -132,6 +133,19 @@ export function createCharTable(doc: CharDoc, elementDocs: readonly ElementDoc[]
     // All readings: keep the others, with this one first.
     return school === 'soundAll' ? [own, ...listed.filter((e) => e !== own)] : [own];
   };
+  /**
+   * Do the two schools that come first in `auto` give different elements? Without element data (a
+   * table built from chars.json alone) the radical rule and the third-party table stand in.
+   */
+  const isContested = (ch: string, r: CharRecord): boolean => {
+    if (elementDocs.length === 0) {
+      return (
+        r.elementRadical !== null && r.elementTable !== null && r.elementRadical !== r.elementTable
+      );
+    }
+    const [a, b] = DISPUTE_SCHOOLS.map((school) => schools.elements(ch, school)[0]);
+    return a !== undefined && b !== undefined && a !== b;
+  };
   const fromSchool = (ch: string, school: School, reading?: string): ElementInfo | null => {
     const all = elementsOf(ch, school, reading);
     // With several readings, the primary reading's element leads.
@@ -156,10 +170,7 @@ export function createCharTable(doc: CharDoc, elementDocs: readonly ElementDoc[]
           fromSchool(ch, scheme, reading) ?? { element: null, source: null, contested: false }
         );
       }
-      const contested =
-        r.elementRadical !== null &&
-        r.elementTable !== null &&
-        r.elementRadical !== r.elementTable;
+      const contested = isContested(ch, r);
       if (r.elementManual !== null)
         return { element: r.elementManual, source: 'manual', contested };
       if (scheme === 'auto') {

@@ -180,6 +180,16 @@ describe('NamePage', () => {
     expect(note.split('→')).toHaveLength(4); // four schools in the order
   });
 
+  it('shows the contested badge only where the first two schools differ', async () => {
+    nameInput.value = { surname: '李', given: '熙' };
+    await waitUntil(() => root.querySelectorAll('.name-char').length === 2);
+    const badged = Array.from(
+      root.querySelectorAll('.name-char'),
+      (c) => c.querySelector('.badge.warn') !== null,
+    );
+    expect(badged).toEqual([false, true]);
+  });
+
   it('lets the user pick between the readings of a character', async () => {
     nameInput.value = { surname: '王', given: '兴' };
     await waitUntil(() => root.querySelectorAll('select.name-reading').length > 0);

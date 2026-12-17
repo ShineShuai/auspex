@@ -40,6 +40,9 @@ const EARTH = 2;
 const METAL = 3;
 const WATER = 4;
 
+/** The two schools whose disagreement marks a character as contested: the first two of `AUTO_ORDER`. */
+export const DISPUTE_SCHOOLS = ['radicalFull', 'meaningZidian'] as const;
+
 /** Element of a stroke count by its last digit: 12 wood, 34 fire, 56 earth, 78 metal, 90 water. */
 export const strokeElement = (strokes: number): number => Math.floor(((strokes + 9) % 10) / 2);
 

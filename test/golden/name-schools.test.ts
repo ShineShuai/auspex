@@ -63,6 +63,12 @@ describe('element schools', () => {
     expect(table.element(ch, 'auto')).toMatchObject({ element, source });
   });
 
+  it('flags 熙 (radical fire, Zidian water) but no longer 李 (radical wood, Baidu fire)', () => {
+    expect(table.element('熙', 'auto')).toMatchObject({ element: FIRE, contested: true });
+    expect(table.element('李', 'auto').contested).toBe(false);
+    expect(table.element('熙', 'meaningZidian').contested).toBe(false); // a school chosen on purpose
+  });
+
   it('lets a manual override win over a school', () => {
     const manual = createCharTable({ ...doc, em: { 子: WOOD } }, [core as ElementDoc]);
     expect(manual.element('子', 'sound')).toMatchObject({ element: WOOD, source: 'manual' });

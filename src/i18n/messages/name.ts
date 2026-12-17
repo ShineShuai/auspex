@@ -68,7 +68,8 @@ const en = {
   nameSkipZeroWeight: 'weight 0',
   nameSkipUnknownModule: 'unknown module',
   nameFlagElementUnknown: '{ch}: no element known, left out of the fit',
-  nameFlagElementContested: '{ch}: the radical rule and the table disagree on its element',
+  nameFlagElementContested:
+    '{ch}: the extended radical list and the Zidian meaning list disagree on its element',
   nameFlagTabooChar: '{ch}: on the built-in avoid-list ({category})',
   nameFlagAvoidChar: '{ch}: on your avoid-list',
   nameFlagUnknownChar: '{ch}: not in the character table',
@@ -189,7 +190,7 @@ const zh: Record<keyof typeof en, string> = {
   nameSkipZeroWeight: '权重为 0',
   nameSkipUnknownModule: '未知模块',
   nameFlagElementUnknown: '{ch}：五行未知，不计入',
-  nameFlagElementContested: '{ch}：部首与字表给出的五行不一致',
+  nameFlagElementContested: '{ch}：部首·扩展表与字义·字典网给出的五行不一致',
   nameFlagTabooChar: '{ch}：在内置避讳字表中（{category}）',
   nameFlagAvoidChar: '{ch}：在你的避讳字中',
   nameFlagUnknownChar: '{ch}：不在字库中',
