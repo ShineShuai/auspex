@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "reviewed": false,
+    "purpose": "Charts for which a text says whether the day master is weak or strong, to compare with the strength method. A sample, not a calibration: the thresholds are not fitted to it.",
+    "verdict": "weak = the method's band 0 or 1; strong = band 3 or 4.",
+    "add": "Append a case (pillars as 年 月 日 时, verdict, where it comes from) and run: npx vitest run test/golden/strength-cases. Each disagreement is listed with the method's score; it is something to discuss, not a bug to hide."
+  },
+  "cases": [
+    {
+      "pillars": "壬午 己酉 丁丑 庚戌",
+      "verdict": "weak",
+      "source": {
+        "kind": "modern article on the 任氏 notes of 《滴天髓》",
+        "url": "https://www.epochtimes.com/gb/13/7/15/n3917633.htm",
+        "says": "the day master is too weak: wealth and officer elements are far too strong around it"
+      }
+    },
+    {
+      "pillars": "辛酉 壬辰 丁卯 壬寅",
+      "verdict": "weak",
+      "source": {
+        "kind": "modern article",
+        "url": "https://m.163.com/dy/article/L3IF1B4S0521C9T8.html",
+        "says": "weak day master, needs resource and peer elements"
+      }
+    },
+    {
+      "pillars": "丙子 辛丑 癸亥 乙卯",
+      "verdict": "strong",
+      "source": {
+        "kind": "modern article (the chart given there for Su Dongpo)",
+        "url": "https://m.163.com/dy/article/L3IF1B4S0521C9T8.html",
+        "says": "strong day master whose surplus flows out through output elements"
+      }
+    },
+    {
+      "pillars": "庚申 庚辰 戊辰 戊午",
+      "verdict": "weak",
+      "source": {
+        "kind": "blog quoting a commentary (董诰)",
+        "url": "https://blog.udn.com/DejaVu/3068125",
+        "says": "looks strong in 辰 month, but is drained by two metal stems and the water in the branches"
+      }
+    }
+  ]
+}

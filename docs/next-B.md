@@ -43,6 +43,7 @@
 | 3, patch 6 | `auspex-b-round3-p6.patch` (B), `hotfiles-p6.patch` | 穷通宝鉴 table as a selectable 调候 method, shown on the chart card; labels in the hotfile                                                          | the earlier patches and this one: lint, typecheck, 672 tests, build (Node 22 and 24); the patch alone builds, only the option labels need the hotfile |
 | 3, patch 7 | `auspex-b-round3-p7.patch` (B)                      | `auto` takes the schools in a fixed, shown order; the table lists and numbers them; wording of the third-party table corrected                      | the earlier patches and this one: lint, typecheck, 678 tests, build (Node 22 and 24); Chromium at 375 px                                              |
 | 3, patch 8 | `auspex-b-round3-p8.patch` (B)                      | the "contested" mark means: 部首·扩展表 and 字义·字典网 differ; licence decision recorded                                                           | the earlier patches and this one: lint, typecheck, 681 tests, build (Node 22 and 24)                                                                  |
+| 3, patch 9 | `auspex-b-round3-p9.patch` (B)                      | strength: decision not to fit thresholds, with a four-case sample and a comparison test                                                             | the earlier patches and this one: lint, typecheck, 683 tests, build (Node 22 and 24)                                                                  |
 
 **Order:** `auspex-docs-restructure.patch` first (it creates the per-developer files), then the code patch and the docs patch in any
 order. The code patch touches no document, so it applies before or after the restructure.
@@ -128,10 +129,10 @@ The register itself is in [review-B-round1.md](review-B-round1.md) (legacy IDs B
 | B-S12 | B12    | no frequency data for the suggest ranking                        | partly done: pool limited to 217 given-name characters; no real frequencies |
 | B-S14 | new    | scores saturate: thousands of names tie at 100                   | open: ties are now ordered by school backing and name use                   |
 | B-S15 | new    | suggestions mix male and female names                            | open: the name source has both lists                                        |
+| B-S16 | new    | strength thresholds are reasoned, not fitted to cases            | open, by decision (see `docs/design-B.md`); compare when the owner has data |
 | B-S13 | B13    | selection not in share links                                     | open, waits for [B-D2](next-B.md)                                           |
 
 ## Next (Round 3)
 
-Round 3 is delivered except strength calibration: it needs classic charts with a stated verdict (strong or weak). The owner agreed
-to my suggestion: I source the cases from public-domain texts and the owner confirms each verdict before it counts. Until then
-`STRENGTH_BANDS` and `BORDERLINE` stay as they are.
+Round 3 is delivered. Strength calibration was decided against for now, for the reasons in `docs/design-B.md`; the owner will compare
+when there is enough data (`test/fixtures/classic-cases.json`, `test/golden/strength-cases.test.ts`).
