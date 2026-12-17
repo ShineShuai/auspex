@@ -1,7 +1,8 @@
 // Real-browser check of the built site (Dev A). Not part of the build: needs two npm packages that are NOT
 // dependencies of the repository, installed next to a copy of this file (see README.md in this directory).
 //   node check.mjs --dist /path/to/dist --out /path/to/output
-// Checks, per route x {phone, desktop} x {light, dark}: console errors, failed requests, horizontal overflow,
+// Checks, per route x {phone, desktop, tablet} x {light, dark}: console errors, failed requests, horizontal overflow,
+// cards that overlap or whose contents stick out,
 // text contrast (WCAG AA 4.5, large text 3), tap targets (24 px), keyboard focus indicators; then real flows:
 // lunar input, lazy city search, parents' form focus, luck tab, share link round trip, language, theme.
 // Exit code 1 when a FAIL was recorded.
@@ -63,6 +64,8 @@ const browser = await puppeteer.launch({
 const VIEWPORTS = {
   phone: { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
   desktop: { width: 1280, height: 900, deviceScaleFactor: 1 },
+  // two-column pages break between a phone and a desktop: the layout check needs a width in between
+  tablet: { width: 900, height: 900, deviceScaleFactor: 1 },
 };
 const ROUTES = ['chart', 'name', 'compare', 'rules', 'learn'];
 
@@ -215,6 +218,39 @@ const AUDIT = () => {
     .filter((e) => e.scrollWidth > e.clientWidth + 1)
     .map((e) => `${sel(e)} needs ${e.scrollWidth}px in ${e.clientWidth}px`)
     .slice(0, 4);
+  // Layout that a page-wide overflow check misses: the page can fit the window while a card's contents stick out
+  // of the card, or two cards overlap. Found on the name page at 900-1280 px and in the date finder at 1100+ px.
+  out.layout = [];
+  const cards = [...document.querySelectorAll('.card')];
+  const title = (c) => (c.querySelector('h2, h3')?.textContent ?? '?').trim().slice(0, 24);
+  for (const c of cards) {
+    const cr = c.getBoundingClientRect();
+    let worst = 0;
+    let who = '';
+    for (const e of c.querySelectorAll('*')) {
+      if (e.closest('.scroll')) continue;
+      const er = e.getBoundingClientRect();
+      if (er.width > 0 && er.right - cr.right > worst) {
+        worst = er.right - cr.right;
+        who = sel(e);
+      }
+    }
+    if (worst > 1)
+      out.layout.push(`"${title(c)}": ${who} sticks out of its card by ${Math.round(worst)}px`);
+  }
+  for (let i = 0; i < cards.length; i++) {
+    for (let j = i + 1; j < cards.length; j++) {
+      const [a, b] = [cards[i], cards[j]];
+      if (a.contains(b) || b.contains(a)) continue;
+      const [ra, rb] = [a.getBoundingClientRect(), b.getBoundingClientRect()];
+      const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
+      const h = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+      if (w > 2 && h > 2)
+        out.layout.push(
+          `cards overlap: "${title(a)}" and "${title(b)}" (${Math.round(w)} x ${Math.round(h)}px)`,
+        );
+    }
+  }
   return out;
 };
 
@@ -362,6 +398,7 @@ async function audit(vp, scheme, route, state = '', language = 'en') {
       tag,
       `page scrolls sideways by ${r.overflowPx}px; widest: ${r.overflow.join(', ')}`,
     );
+  for (const m of r.layout) note('FAIL', tag, m);
   if (r.contrast.length) {
     const worst = r.contrast
       .sort((a, b) => a.ratio - b.ratio)
@@ -410,8 +447,10 @@ await audit('phone', 'light', 'chart', 'months', 'zh');
 for (const state of ['luck', 'family', 'partner', 'hours'])
   await audit('phone', 'light', 'compare', state, 'zh');
 for (const vp of Object.keys(VIEWPORTS)) {
-  for (const scheme of ['light', 'dark']) {
+  const full = vp !== 'tablet'; // the tablet width only needs the layout of every route, in the light scheme
+  for (const scheme of full ? ['light', 'dark'] : ['light']) {
     for (const route of ROUTES) await audit(vp, scheme, route);
+    if (!full) continue;
     for (const state of ['luck', 'family', 'partner', 'hours'])
       await audit(vp, scheme, 'compare', state);
     await audit(vp, scheme, 'chart', 'months');

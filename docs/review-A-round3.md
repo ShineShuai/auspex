@@ -32,6 +32,6 @@ untouched tree, diffed it against my Round 2 state, applied my Round 3 on top, r
 
 ## Status (Round 15)
 
-All findings are closed except as noted. [A-R1](review-A-round3.md): fixed by Dev B (Round 3, patches 2, 3 and 5) and checked in `review-A-round14.md`. [A-R2](review-A-round3.md): Dev B applied 22 corrections and gave
+All findings are closed except as noted. [A-R1](review-A-round3.md): fixed by Dev B (Round 3, patches 2, 3 and 5) and checked in `review-A-round16.md` (A-R11). [A-R2](review-A-round3.md): Dev B applied 22 corrections and gave
 specific reasons against the rest; I withdrew the rest. [A-R3](review-A-round3.md): met by the reading chooser and the alternatives in `data/chars.json`. [A-R4](review-A-round3.md): fixed (rename). [A-R5](review-A-round3.md): still
 open as the proposal [A-P2](next-A.md), harmless while the default birth does not change. The draft generator and the CSV files this review used were removed in Round 15; the findings stand.

@@ -2,7 +2,7 @@
 
 Status: **proposal, parked by the owner** (it touches shared and frozen files: `TimeRules`, `analysis.ts`, `chart.ts`, `share/`). A tested
 implementation exists on the pre-Round-0 tree (Dev A's earlier M4 patch); this note is the spec so it can be redone on the
-Round 0 structure. Evidence for the need: see `docs/review-A-round0.md`, R1.
+Round 0 structure. Evidence for the need: the default demo birth of Round 0 lay in the 1986-91 DST era (`docs/review-A-round16.md`, closed findings, R1).
 
 ## Problem
 

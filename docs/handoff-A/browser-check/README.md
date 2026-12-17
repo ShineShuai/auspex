@@ -12,12 +12,13 @@ node check.mjs --dist /path/to/repo/dist --out ./out        # exit code 1 when a
 ```
 
 What it checks, for every route on a phone (390 px) and a desktop (1280 px) viewport, in the light and the dark scheme (the Chinese interface
-too, for the pages that carry Dev A's UI):
+too, for the pages that carry Dev A's UI), and for every route at 900 px (tablet, light scheme only):
 
 | Check                 | Level | Meaning                                                                                                      |
 | --------------------- | ----- | ------------------------------------------------------------------------------------------------------------ |
 | console and requests  | FAIL  | an error or warning in the console, an uncaught exception, a failed request, an HTTP status of 400 or more   |
 | sideways scrolling    | FAIL  | the page is wider than the viewport; names the widest elements (tables inside `.scroll` are allowed)         |
+| card layout           | FAIL  | an element sticks out of its card, or two cards overlap (the page can fit the window and still be broken)    |
 | text contrast         | FAIL  | text below WCAG AA (4.5:1, large text 3:1), computed from the real colours; gradients and images are skipped |
 | keyboard focus        | FAIL  | a focusable element on the chart page shows no ring (date and time fields are skipped: the browser draws it) |
 | tap targets           | WARN  | interactive elements smaller than 24 x 24 px (WCAG 2.2, 2.5.8)                                               |
@@ -30,7 +31,7 @@ a share link made with the birth data and opened in a fresh browser; the compare
 table appears (the field must keep focus); the months of the first year of the first luck period on a phone (twelve rows, no sideways scrolling); language and theme.
 
 Limits: one engine (Chromium), no Safari or Firefox, no screen reader, no real touch device. Screenshots are written to the output
-directory; look at them. The first run found the problems recorded in `docs/review-A-round5.md`.
+directory; look at them. The first run found the problems of Round 5 (the name page scrolled sideways, element colours below AA); the layout audit of Round 16 found the date finder and the name page at 900 to 1280 px (`docs/review-A-round16.md`, A-R14).
 
 Adopting it in CI is a proposal to the integrator (`docs/next-A.md`, A-P4).
 
