@@ -1,195 +1,209 @@
-char,8105 list value (kept as default),what the list itself marks as to be verified,app default now,other readings in the app,GB 2312 level,used in name suggestions
-兴,xīng,xìng,xīng,xìng,GB2312 level 1,no
-几,jǐ,jī,jǐ,jī,GB2312 level 1,no
-切,qiè,qiē,qiè,qiē,GB2312 level 1,no
-划,huà,huá,huà,huá huai,GB2312 level 1,no
-刹,shā,chà,shā,chà,GB2312 level 1,no
-削,xuē,xiāo,xuē,xiāo,GB2312 level 1,no
-剥,bō,bāo,bō,bāo,GB2312 level 1,no
-勒,lēi,lè,lēi,lè,GB2312 level 1,no
-匙,shi,chí,shi,chí,GB2312 level 1,no
-占,zhàn,zhān,zhàn,zhān,GB2312 level 1,no
-卷,juǎn,juàn,juǎn,juàn,GB2312 level 1,no
-只,zhǐ,zhī,zhǐ,zhī,GB2312 level 1,no
-吭,kēng,háng,kēng,háng,GB2312 level 1,no
-咯,gē,lo,gē,kǎ lo luò,GB2312 level 1,no
-咽,yàn,yān,yàn,yān yè,GB2312 level 1,no
-哗,huā,huá,huā,huá,GB2312 level 1,no
-哩,lī,li,lī,li lǐ yīng,GB2312 level 1,no
-嘛,ma,má,ma,má,GB2312 level 1,no
-嚼,jué,jiáo,jué,jiáo jiào,GB2312 level 1,no
-场,chǎng,cháng,chǎng,cháng,GB2312 level 1,no
-坷,kě,kē,kě,kē jiōng,GB2312 level 1,no
-处,chù,chǔ,chù,chǔ chu,GB2312 level 1,no
-姥,lǎo,mǔ,lǎo,mǔ,GB2312 level 1,no
-尽,jǐn,jìn,jǐn,jìn,GB2312 level 1,no
-帖,tiē,tiè,tiē,tiě tiè,GB2312 level 1,no
-干,gàn,gān,gàn,gān,GB2312 level 1,no
-悄,qiāo,qiǎo,qiāo,qiǎo,GB2312 level 1,no
-扎,zhā,zā,zhā,zā zhá,GB2312 level 1,no
-折,zhé,zhē,zhé,shé zhē,GB2312 level 1,no
-抢,qiǎng,qiāng,qiǎng,qiāng,GB2312 level 1,no
-拽,zhuāi,zhuài,zhuāi,zhuài yè,GB2312 level 1,no
-挝,wō,zhuā,wō,zhuā,GB2312 level 1,no
-挣,zhēng,zhèng,zhēng,zhèng,GB2312 level 1,no
-掖,yē,yè,yē,yè,GB2312 level 1,no
-掺,càn,chān,càn,chān shǎn,GB2312 level 1,no
-揣,chuāi,chuǎi,chuāi,chuǎi chuài,GB2312 level 1,no
-擞,sǒu,sòu,sǒu,sòu,GB2312 level 1,no
-斗,dòu,dǒu,dòu,dǒu,GB2312 level 1,no
-晕,yūn,yùn,yūn,yùn,GB2312 level 1,no
-更,gèng,gēng,gèng,gēng,GB2312 level 1,no
-曾,céng,zēng,céng,zēng,GB2312 level 1,no
-朝,cháo,zhāo,cháo,zhāo,GB2312 level 1,no
-杠,gāng,gàng,gāng,gàng,GB2312 level 1,no
-柞,zhà,zuò,zhà,zuò,GB2312 level 1,no
-桔,jú,jié,jú,jié,GB2312 level 1,no
-椎,chuí,zhuī,chuí,zhuī,GB2312 level 1,no
-槛,kǎn,jiàn,kǎn,jiàn,GB2312 level 1,no
-氓,máng,méng,máng,méng,GB2312 level 1,no
-沤,ōu,òu,ōu,òu,GB2312 level 1,no
-泊,pō,bó,pō,bó,GB2312 level 1,no
-炮,pào,páo,pào,bāo páo,GB2312 level 1,no
-熬,áo,āo,áo,āo,GB2312 level 1,no
-率,lǜ,shuài,lǜ,shuài,GB2312 level 1,no
-琢,zuó,zhuó,zuó,zhuó,GB2312 level 1,no
-畜,chù,xù,chù,xù,GB2312 level 1,no
-瘪,biě,biē,biě,biē,GB2312 level 1,no
-禁,jìn,jīn,jìn,jīn,GB2312 level 1,no
-粘,zhān,nián,zhān,nián,GB2312 level 1,no
-糊,hú,hū,hú,hū hù hu,GB2312 level 1,no
-累,lèi,léi,lèi,léi lěi,GB2312 level 1,no
-缝,fèng,féng,fèng,féng,GB2312 level 1,no
-翘,qiào,qiáo,qiào,qiáo,GB2312 level 1,no
-肋,lē,lèi,lē,lèi lè,GB2312 level 1,no
-肖,xiào,xiāo,xiào,xiāo,GB2312 level 1,no
-脯,pú,fǔ,pú,fǔ,GB2312 level 1,no
-茄,jiā,qié,jiā,qié,GB2312 level 1,no
-莎,shā,suō,shā,suō,GB2312 level 1,no
-落,luò,là,luò,là lào luō,GB2312 level 1,no
-蒙,méng,mēng,méng,mēng měng,GB2312 level 1,yes
-藉,jí,jiè,jí,jiè,GB2312 level 1,no
-蛤,há,gé,há,gé,GB2312 level 1,no
-血,xuè,xiě,xuè,xiě,GB2312 level 1,no
-行,xíng,háng,xíng,háng héng hàng,GB2312 level 1,no
-调,diào,tiáo,diào,tiáo,GB2312 level 1,no
-貉,háo,hé,háo,hé,GB2312 level 1,no
-贾,jiǎ,gǔ,jiǎ,gǔ,GB2312 level 1,no
-载,zài,zǎi,zài,zǎi,GB2312 level 1,no
-辗,niǎn,zhǎn,niǎn,zhǎn,GB2312 level 1,no
-辟,pì,bì,pì,bì pī,GB2312 level 1,no
-逮,dǎi,dài,dǎi,dài,GB2312 level 1,no
-量,liàng,liáng,liàng,liáng liang,GB2312 level 1,no
-钥,yào,yuè,yào,yuè,GB2312 level 1,no
-铣,xǐ,xiǎn,xǐ,xiǎn,GB2312 level 1,no
-铺,pù,pū,pù,pū pu,GB2312 level 1,no
-长,zhǎng,cháng,zhǎng,cháng,GB2312 level 1,no
-露,lù,lòu,lù,lòu,GB2312 level 1,no
-馏,liú,liù,liú,liù,GB2312 level 1,no
-偻,lóu,lǚ,lóu,lǚ,GB2312 level 2,no
-剌,lá,là,lá,là,GB2312 level 2,no
-剡,shàn,yǎn,shàn,yǎn,GB2312 level 2,no
-叨,dāo,tāo,dāo,dáo tāo,GB2312 level 2,no
-吒,zhā,zhà,zhā,zhà,GB2312 level 2,no
-吡,bǐ,pǐ,bǐ,pǐ,GB2312 level 2,no
-呙,guō,wāi,guō,,GB2312 level 2,no
-呤,lìng,líng,lìng,,GB2312 level 2,no
-呱,gū,guā,gū,guā guǎ,GB2312 level 2,no
-呲,cī,zī,cī,zī,GB2312 level 2,no
-呷,gā,xiā,gā,xiā xiá,GB2312 level 2,no
-咔,kā,kǎ,kā,kǎ,GB2312 level 2,no
-哕,huì,yuě,huì,yuě,GB2312 level 2,no
-唔,wú,wù,wú,ń ńg,GB2312 level 2,no
-唠,láo,lào,láo,lào,GB2312 level 2,no
-啁,zhāo,zhōu,zhāo,zhōu,GB2312 level 2,no
-啉,lín,lán,lín,,GB2312 level 2,no
-啜,chuài,chuò,chuài,chuò,GB2312 level 2,no
-嗄,á,shà,á,shà,GB2312 level 2,no
-嗌,ài,yì,ài,yì,GB2312 level 2,no
-嗒,dā,tà,dā,tà,GB2312 level 2,no
-嗳,āi,ǎi,āi,ǎi ài,GB2312 level 2,no
-嘌,piào,piāo,piào,,GB2312 level 2,no
-嘬,chuài,zuō,chuài,zuō,GB2312 level 2,no
-坻,chí,dǐ,chí,dǐ,GB2312 level 2,no
-埏,shān,yán,shān,yán,GB2312 level 2,no
-堇,jǐn,jīn,jǐn,,GB2312 level 2,no
-孱,càn,chán,càn,chán,GB2312 level 2,no
-峒,dòng,tóng,dòng,tóng,GB2312 level 2,no
-庳,bì,bēi,bì,,GB2312 level 2,no
-徕,lái,lài,lái,lài,GB2312 level 2,no
-挲,sā,suō,sā,suō shā,GB2312 level 2,no
-捋,lǚ,luō,lǚ,luō,GB2312 level 2,no
-掊,póu,pǒu,póu,pǒu,GB2312 level 2,no
-掴,guāi,guó,guāi,guó,GB2312 level 2,no
-晟,chéng,shèng,chéng,shèng,GB2312 level 2,yes
-杓,biāo,sháo,biāo,sháo,GB2312 level 2,no
-枸,gǒu,jǔ,gǒu,gōu jǔ,GB2312 level 2,no
-椹,shèn,zhēn,shèn,zhēn,GB2312 level 2,no
-歙,shè,xī,shè,xī,GB2312 level 2,no
-氇,lu,lǔ,lu,lǔ,GB2312 level 2,no
-沓,dá,tà,dá,tà,GB2312 level 2,no
-浍,huì,kuài,huì,kuài,GB2312 level 2,no
-涫,guàn,guān,guàn,,GB2312 level 2,no
-湫,jiǎo,qiū,jiǎo,qiū,GB2312 level 2,no
-溱,qín,zhēn,qín,zhēn,GB2312 level 2,no
-焯,chāo,zhuō,chāo,zhuō,GB2312 level 2,no
-犴,àn,hān,àn,hān,GB2312 level 2,no
-玟,wén,mín,wén,mín,GB2312 level 2,no
-珲,huī,hún,huī,hún,GB2312 level 2,no
-瘅,dān,dàn,dān,dàn,GB2312 level 2,no
-眭,suī,guì,suī,,GB2312 level 2,no
-睢,suī,huī,suī,,GB2312 level 2,no
-睥,pì,bì,pì,,GB2312 level 2,no
-砬,lá,lì,lá,,GB2312 level 2,no
-硌,gè,luò,gè,luò,GB2312 level 2,no
-窨,xūn,yìn,xūn,yìn,GB2312 level 2,no
-笮,zé,zuó,zé,zuó,GB2312 level 2,no
-箢,yuān,wǎn,yuān,,GB2312 level 2,no
-簸,bǒ,bò,bǒ,bò,GB2312 level 2,no
-綮,qǐ,qìng,qǐ,qìng qǐng,GB2312 level 2,no
-纥,gē,hé,gē,hé,GB2312 level 2,no
-缥,piāo,piǎo,piāo,piǎo,GB2312 level 2,no
-耥,tāng,tǎng,tāng,tǎng,GB2312 level 2,no
-腌,yān,ā,yān,ā,GB2312 level 2,no
-艮,gěn,gèn,gěn,gèn,GB2312 level 2,no
-芫,yán,yuán,yán,yuán,GB2312 level 2,no
-苕,sháo,tiáo,sháo,tiáo,GB2312 level 2,no
-茈,cí,zǐ,cí,zǐ,GB2312 level 2,no
-荑,tí,yí,tí,yí,GB2312 level 2,no
-荨,xún,qián,xún,qián,GB2312 level 2,no
-莞,guǎn,guān,guǎn,wǎn guān,GB2312 level 2,no
-莳,shí,shì,shí,shì,GB2312 level 2,no
-菟,tú,tù,tú,tù,GB2312 level 2,no
-葚,rèn,shèn,rèn,shèn,GB2312 level 2,no
-蓿,xu,xù,xu,,GB2312 level 2,no
-蕻,hóng,hòng,hóng,hòng,GB2312 level 2,no
-虺,huī,huǐ,huī,huǐ,GB2312 level 2,no
-蛸,shāo,xiāo,shāo,xiāo,GB2312 level 2,no
-蜇,zhē,zhé,zhē,zhé,GB2312 level 2,no
-蜊,lí,lì,lí,,GB2312 level 2,no
-蠡,lí,lǐ,lí,lǐ,GB2312 level 2,no
-衩,chǎ,chà,chǎ,chà,GB2312 level 2,no
-裼,tì,xī,tì,xī,GB2312 level 2,no
-褚,chǔ,zhǔ,chǔ,zhǔ,GB2312 level 2,no
-贲,bēn,bì,bēn,bì,GB2312 level 2,no
-趄,jū,qiè,jū,qiè,GB2312 level 2,no
-迤,yí,yǐ,yí,yǐ,GB2312 level 2,no
-遛,liú,liù,liú,liù,GB2312 level 2,no
-郇,huán,xún,huán,xún,GB2312 level 2,no
-酢,cù,zuò,cù,zuò,GB2312 level 2,no
-酾,shāi,shī,shāi,shī,GB2312 level 2,no
-铍,pī,pí,pī,pí,GB2312 level 2,no
-铤,dìng,tǐng,dìng,tǐng,GB2312 level 2,no
-铴,tāng,tàng,tāng,,GB2312 level 2,no
-锪,huō,huò,huō,,GB2312 level 2,no
-镝,dī,dí,dī,dí,GB2312 level 2,no
-镡,chán,xín,chán,tán xín,GB2312 level 2,no
-镦,duì,duī,duì,dūn,GB2312 level 2,no
-镪,qiāng,qiǎng,qiāng,qiǎng,GB2312 level 2,no
-陴,pí,pī,pí,,GB2312 level 2,no
-隗,kuí,wěi,kuí,wěi,GB2312 level 2,no
-隽,juàn,jùn,juàn,jùn,GB2312 level 2,no
-骀,dài,tái,dài,tái,GB2312 level 2,no
-骜,ào,áo,ào,,GB2312 level 2,no
-骠,biāo,piào,biāo,piào,GB2312 level 2,no
-鹄,gǔ,hú,gǔ,hú,GB2312 level 2,no
+char,8105 list value (kept as default),what the list itself marks as to be verified,list marker,app default now,other readings in the app,GB 2312 level,used in name suggestions
+丧,sàng,sāng,disputed,sàng,sāng,GB2312 level 1,no
+为,wèi,wéi,disputed,wèi,wéi,GB2312 level 1,no
+乾,qián,gān,disputed,qián,gān,GB2312 level 1,no
+予,yǔ,yú,disputed,yǔ,yú,GB2312 level 1,no
+仔,zǎi,zǐ zī,disputed,zǎi,zǐ zī,GB2312 level 1,no
+仡,gē,yì,disputed,gē,yì,GB2312 level 2,no
+们,men,mén,disputed,men,mén,GB2312 level 1,no
+伲,nì,nǐ,disputed,nì,ní nǐ,GB2312 level 2,no
+似,shì,sì,disputed,shì,sì,GB2312 level 1,no
+伽,gā,jiā qié,disputed,gā,jiā qié,GB2312 level 2,no
+佛,fú,fó,disputed,fú,fó,GB2312 level 1,no
+俟,qí,sì,disputed,qí,sì,GB2312 level 2,no
+俩,liǎ,liǎng,disputed,liǎ,liǎng,GB2312 level 1,no
+倒,dào,dǎo,disputed,dào,dǎo,GB2312 level 1,no
+偻,lóu,lǚ,to verify,lóu,lǚ,GB2312 level 2,no
+兴,xīng,xìng,to verify,xīng,xìng,GB2312 level 1,no
+几,jǐ,jī,to verify,jǐ,jī,GB2312 level 1,no
+切,qiè,qiē,to verify,qiè,qiē,GB2312 level 1,no
+划,huà,huá,to verify,huà,huá huai,GB2312 level 1,no
+刹,shā,chà,to verify,shā,chà,GB2312 level 1,no
+削,xuē,xiāo,to verify,xuē,xiāo,GB2312 level 1,no
+剌,lá,là,to verify,lá,là,GB2312 level 2,no
+剡,shàn,yǎn,to verify,shàn,yǎn,GB2312 level 2,no
+剥,bō,bāo,to verify,bō,bāo,GB2312 level 1,no
+勒,lēi,lè,to verify,lēi,lè,GB2312 level 1,no
+匙,shi,chí,to verify,shi,chí,GB2312 level 1,no
+占,zhàn,zhān,to verify,zhàn,zhān,GB2312 level 1,no
+卷,juǎn,juàn,to verify,juǎn,juàn,GB2312 level 1,no
+叨,dāo,tāo,to verify,dāo,dáo tāo,GB2312 level 2,no
+只,zhǐ,zhī,to verify,zhǐ,zhī,GB2312 level 1,no
+吒,zhā,zhà,to verify,zhā,zhà,GB2312 level 2,no
+吡,bǐ,pǐ,to verify,bǐ,pǐ,GB2312 level 2,no
+吭,kēng,háng,to verify,kēng,háng,GB2312 level 1,no
+呙,guō,wāi,to verify,guō,,GB2312 level 2,no
+呤,lìng,líng,to verify,lìng,,GB2312 level 2,no
+呱,gū,guā,to verify,gū,guā guǎ,GB2312 level 2,no
+呲,cī,zī,to verify,cī,zī,GB2312 level 2,no
+呷,gā,xiā,to verify,gā,xiā xiá,GB2312 level 2,no
+咔,kā,kǎ,to verify,kā,kǎ,GB2312 level 2,no
+咯,gē,lo,to verify,gē,kǎ lo luò,GB2312 level 1,no
+咽,yàn,yān,to verify,yàn,yān yè,GB2312 level 1,no
+哕,huì,yuě,to verify,huì,yuě,GB2312 level 2,no
+哗,huā,huá,to verify,huā,huá,GB2312 level 1,no
+哩,lī,li,to verify,lī,li lǐ yīng,GB2312 level 1,no
+唔,wú,wù,to verify,wú,ń ńg,GB2312 level 2,no
+唠,láo,lào,to verify,láo,lào,GB2312 level 2,no
+啁,zhāo,zhōu,to verify,zhāo,zhōu,GB2312 level 2,no
+啉,lín,lán,to verify,lín,,GB2312 level 2,no
+啜,chuài,chuò,to verify,chuài,chuò,GB2312 level 2,no
+嗄,á,shà,to verify,á,shà,GB2312 level 2,no
+嗌,ài,yì,to verify,ài,yì,GB2312 level 2,no
+嗒,dā,tà,to verify,dā,tà,GB2312 level 2,no
+嗳,āi,ǎi,to verify,āi,ǎi ài,GB2312 level 2,no
+嘌,piào,piāo,to verify,piào,,GB2312 level 2,no
+嘛,ma,má,to verify,ma,má,GB2312 level 1,no
+嘬,chuài,zuō,to verify,chuài,zuō,GB2312 level 2,no
+嚼,jué,jiáo,to verify,jué,jiáo jiào,GB2312 level 1,no
+场,chǎng,cháng,to verify,chǎng,cháng,GB2312 level 1,no
+坷,kě,kē,to verify,kě,kē jiōng,GB2312 level 1,no
+坻,chí,dǐ,to verify,chí,dǐ,GB2312 level 2,no
+埏,shān,yán,to verify,shān,yán,GB2312 level 2,no
+堇,jǐn,jīn,to verify,jǐn,,GB2312 level 2,no
+处,chù,chǔ,to verify,chù,chǔ chu,GB2312 level 1,no
+姥,lǎo,mǔ,to verify,lǎo,mǔ,GB2312 level 1,no
+孱,càn,chán,to verify,càn,chán,GB2312 level 2,no
+尽,jǐn,jìn,to verify,jǐn,jìn,GB2312 level 1,no
+峒,dòng,tóng,to verify,dòng,tóng,GB2312 level 2,no
+帖,tiē,tiè,to verify,tiē,tiě tiè,GB2312 level 1,no
+干,gàn,gān,to verify,gàn,gān,GB2312 level 1,no
+庳,bì,bēi,to verify,bì,,GB2312 level 2,no
+徕,lái,lài,to verify,lái,lài,GB2312 level 2,no
+悄,qiāo,qiǎo,to verify,qiāo,qiǎo,GB2312 level 1,no
+扎,zhā,zā,to verify,zhā,zā zhá,GB2312 level 1,no
+折,zhé,zhē,to verify,zhé,shé zhē,GB2312 level 1,no
+抢,qiǎng,qiāng,to verify,qiǎng,qiāng,GB2312 level 1,no
+拽,zhuāi,zhuài,to verify,zhuāi,zhuài yè,GB2312 level 1,no
+挝,wō,zhuā,to verify,wō,zhuā,GB2312 level 1,no
+挣,zhēng,zhèng,to verify,zhēng,zhèng,GB2312 level 1,no
+挲,sā,suō,to verify,sā,suō shā,GB2312 level 2,no
+捋,lǚ,luō,to verify,lǚ,luō,GB2312 level 2,no
+掊,póu,pǒu,to verify,póu,pǒu,GB2312 level 2,no
+掖,yē,yè,to verify,yē,yè,GB2312 level 1,no
+掴,guāi,guó,to verify,guāi,guó,GB2312 level 2,no
+掺,càn,chān,to verify,càn,chān shǎn,GB2312 level 1,no
+揣,chuāi,chuǎi,to verify,chuāi,chuǎi chuài,GB2312 level 1,no
+擞,sǒu,sòu,to verify,sǒu,sòu,GB2312 level 1,no
+斗,dòu,dǒu,to verify,dòu,dǒu,GB2312 level 1,no
+晕,yūn,yùn,to verify,yūn,yùn,GB2312 level 1,no
+晟,chéng,shèng,to verify,chéng,shèng,GB2312 level 2,yes
+更,gèng,gēng,to verify,gèng,gēng,GB2312 level 1,no
+曾,céng,zēng,to verify,céng,zēng,GB2312 level 1,no
+朝,cháo,zhāo,to verify,cháo,zhāo,GB2312 level 1,no
+杓,biāo,sháo,to verify,biāo,sháo,GB2312 level 2,no
+杠,gāng,gàng,to verify,gāng,gàng,GB2312 level 1,no
+枸,gǒu,jǔ,to verify,gǒu,gōu jǔ,GB2312 level 2,no
+柞,zhà,zuò,to verify,zhà,zuò,GB2312 level 1,no
+桔,jú,jié,to verify,jú,jié,GB2312 level 1,no
+椎,chuí,zhuī,to verify,chuí,zhuī,GB2312 level 1,no
+椹,shèn,zhēn,to verify,shèn,zhēn,GB2312 level 2,no
+槛,kǎn,jiàn,to verify,kǎn,jiàn,GB2312 level 1,no
+歙,shè,xī,to verify,shè,xī,GB2312 level 2,no
+氇,lu,lǔ,to verify,lu,lǔ,GB2312 level 2,no
+氓,máng,méng,to verify,máng,méng,GB2312 level 1,no
+沓,dá,tà,to verify,dá,tà,GB2312 level 2,no
+沤,ōu,òu,to verify,ōu,òu,GB2312 level 1,no
+泊,pō,bó,to verify,pō,bó,GB2312 level 1,no
+浍,huì,kuài,to verify,huì,kuài,GB2312 level 2,no
+涫,guàn,guān,to verify,guàn,,GB2312 level 2,no
+湫,jiǎo,qiū,to verify,jiǎo,qiū,GB2312 level 2,no
+溱,qín,zhēn,to verify,qín,zhēn,GB2312 level 2,no
+炮,pào,páo,to verify,pào,bāo páo,GB2312 level 1,no
+焯,chāo,zhuō,to verify,chāo,zhuō,GB2312 level 2,no
+熬,áo,āo,to verify,áo,āo,GB2312 level 1,no
+犴,àn,hān,to verify,àn,hān,GB2312 level 2,no
+率,lǜ,shuài,to verify,lǜ,shuài,GB2312 level 1,no
+玟,wén,mín,to verify,wén,mín,GB2312 level 2,no
+珲,huī,hún,to verify,huī,hún,GB2312 level 2,no
+琢,zuó,zhuó,to verify,zuó,zhuó,GB2312 level 1,no
+畜,chù,xù,to verify,chù,xù,GB2312 level 1,no
+瘅,dān,dàn,to verify,dān,dàn,GB2312 level 2,no
+瘪,biě,biē,to verify,biě,biē,GB2312 level 1,no
+眭,suī,guì,to verify,suī,,GB2312 level 2,no
+睢,suī,huī,to verify,suī,,GB2312 level 2,no
+睥,pì,bì,to verify,pì,,GB2312 level 2,no
+砬,lá,lì,to verify,lá,,GB2312 level 2,no
+硌,gè,luò,to verify,gè,luò,GB2312 level 2,no
+禁,jìn,jīn,to verify,jìn,jīn,GB2312 level 1,no
+窨,xūn,yìn,to verify,xūn,yìn,GB2312 level 2,no
+笮,zé,zuó,to verify,zé,zuó,GB2312 level 2,no
+箢,yuān,wǎn,to verify,yuān,,GB2312 level 2,no
+簸,bǒ,bò,to verify,bǒ,bò,GB2312 level 2,no
+粘,zhān,nián,to verify,zhān,nián,GB2312 level 1,no
+糊,hú,hū,to verify,hú,hū hù hu,GB2312 level 1,no
+累,lèi,léi,to verify,lèi,léi lěi,GB2312 level 1,no
+綮,qǐ,qìng,to verify,qǐ,qìng qǐng,GB2312 level 2,no
+纥,gē,hé,to verify,gē,hé,GB2312 level 2,no
+缝,fèng,féng,to verify,fèng,féng,GB2312 level 1,no
+缥,piāo,piǎo,to verify,piāo,piǎo,GB2312 level 2,no
+翘,qiào,qiáo,to verify,qiào,qiáo,GB2312 level 1,no
+耥,tāng,tǎng,to verify,tāng,tǎng,GB2312 level 2,no
+肋,lē,lèi,to verify,lē,lèi lè,GB2312 level 1,no
+肖,xiào,xiāo,to verify,xiào,xiāo,GB2312 level 1,no
+脯,pú,fǔ,to verify,pú,fǔ,GB2312 level 1,no
+腌,yān,ā,to verify,yān,ā,GB2312 level 2,no
+艮,gěn,gèn,to verify,gěn,gèn,GB2312 level 2,no
+芫,yán,yuán,to verify,yán,yuán,GB2312 level 2,no
+苕,sháo,tiáo,to verify,sháo,tiáo,GB2312 level 2,no
+茄,jiā,qié,to verify,jiā,qié,GB2312 level 1,no
+茈,cí,zǐ,to verify,cí,zǐ,GB2312 level 2,no
+荑,tí,yí,to verify,tí,yí,GB2312 level 2,no
+荨,xún,qián,to verify,xún,qián,GB2312 level 2,no
+莎,shā,suō,to verify,shā,suō,GB2312 level 1,no
+莞,guǎn,guān,to verify,guǎn,wǎn guān,GB2312 level 2,no
+莳,shí,shì,to verify,shí,shì,GB2312 level 2,no
+菟,tú,tù,to verify,tú,tù,GB2312 level 2,no
+落,luò,là,to verify,luò,là lào luō,GB2312 level 1,no
+葚,rèn,shèn,to verify,rèn,shèn,GB2312 level 2,no
+蒙,méng,mēng,to verify,méng,mēng měng,GB2312 level 1,yes
+蓿,xu,xù,to verify,xu,,GB2312 level 2,no
+蕻,hóng,hòng,to verify,hóng,hòng,GB2312 level 2,no
+藉,jí,jiè,to verify,jí,jiè,GB2312 level 1,no
+虺,huī,huǐ,to verify,huī,huǐ,GB2312 level 2,no
+蛤,há,gé,to verify,há,gé,GB2312 level 1,no
+蛸,shāo,xiāo,to verify,shāo,xiāo,GB2312 level 2,no
+蜇,zhē,zhé,to verify,zhē,zhé,GB2312 level 2,no
+蜊,lí,lì,to verify,lí,,GB2312 level 2,no
+蠡,lí,lǐ,to verify,lí,lǐ,GB2312 level 2,no
+血,xuè,xiě,to verify,xuè,xiě,GB2312 level 1,no
+行,xíng,háng,to verify,xíng,háng héng hàng,GB2312 level 1,no
+衩,chǎ,chà,to verify,chǎ,chà,GB2312 level 2,no
+裼,tì,xī,to verify,tì,xī,GB2312 level 2,no
+褚,chǔ,zhǔ,to verify,chǔ,zhǔ,GB2312 level 2,no
+调,diào,tiáo,to verify,diào,tiáo,GB2312 level 1,no
+貉,háo,hé,to verify,háo,hé,GB2312 level 1,no
+贲,bēn,bì,to verify,bēn,bì,GB2312 level 2,no
+贾,jiǎ,gǔ,to verify,jiǎ,gǔ,GB2312 level 1,no
+趄,jū,qiè,to verify,jū,qiè,GB2312 level 2,no
+载,zài,zǎi,to verify,zài,zǎi,GB2312 level 1,no
+辗,niǎn,zhǎn,to verify,niǎn,zhǎn,GB2312 level 1,no
+辟,pì,bì,to verify,pì,bì pī,GB2312 level 1,no
+迤,yí,yǐ,to verify,yí,yǐ,GB2312 level 2,no
+逮,dǎi,dài,to verify,dǎi,dài,GB2312 level 1,no
+遛,liú,liù,to verify,liú,liù,GB2312 level 2,no
+郇,huán,xún,to verify,huán,xún,GB2312 level 2,no
+酢,cù,zuò,to verify,cù,zuò,GB2312 level 2,no
+酾,shāi,shī,to verify,shāi,shī,GB2312 level 2,no
+量,liàng,liáng,to verify,liàng,liáng liang,GB2312 level 1,no
+钥,yào,yuè,to verify,yào,yuè,GB2312 level 1,no
+铍,pī,pí,to verify,pī,pí,GB2312 level 2,no
+铣,xǐ,xiǎn,to verify,xǐ,xiǎn,GB2312 level 1,no
+铤,dìng,tǐng,to verify,dìng,tǐng,GB2312 level 2,no
+铴,tāng,tàng,to verify,tāng,,GB2312 level 2,no
+铺,pù,pū,to verify,pù,pū pu,GB2312 level 1,no
+锪,huō,huò,to verify,huō,,GB2312 level 2,no
+镝,dī,dí,to verify,dī,dí,GB2312 level 2,no
+镡,chán,xín,to verify,chán,tán xín,GB2312 level 2,no
+镦,duì,duī,to verify,duì,dūn,GB2312 level 2,no
+镪,qiāng,qiǎng,to verify,qiāng,qiǎng,GB2312 level 2,no
+长,zhǎng,cháng,to verify,zhǎng,cháng,GB2312 level 1,no
+陴,pí,pī,to verify,pí,,GB2312 level 2,no
+隗,kuí,wěi,to verify,kuí,wěi,GB2312 level 2,no
+隽,juàn,jùn,to verify,juàn,jùn,GB2312 level 2,no
+露,lù,lòu,to verify,lù,lòu,GB2312 level 1,no
+馏,liú,liù,to verify,liú,liù,GB2312 level 1,no
+骀,dài,tái,to verify,dài,tái,GB2312 level 2,no
+骜,ào,áo,to verify,ào,,GB2312 level 2,no
+骠,biāo,piào,to verify,biāo,piào,GB2312 level 2,no
+鹄,gǔ,hú,to verify,gǔ,hú,GB2312 level 2,no

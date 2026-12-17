@@ -115,11 +115,7 @@ const wallOf = (ms: number): LuckValue['start'] => {
   };
 };
 
-/**
- * 大运 (luck pillars). The month pillar steps forward or backward through the 60-cycle every ten
- * years. Direction: forward for yang years and men or yin years and women, else backward. The
- * first pillar starts after (distance to the next/previous 节) / 3 days = years of life.
- */
+/** The natal pillars in the order `interactionsOf` takes them. */
 const NATAL_KEYS: readonly RelationPillar[] = ['year', 'month', 'day', 'hour'];
 const pairIs = (x: number, y: number, u: number, v: number): boolean =>
   (u === x && v === y) || (u === y && v === x);
@@ -208,6 +204,11 @@ export function interactionsOf(x: Pillar, natal: readonly Pillar[], half = true)
   return out;
 }
 
+/**
+ * 大运 (luck pillars). The month pillar steps forward or backward through the 60-cycle every ten
+ * years. Direction: forward for yang years and men or yin years and women, else backward. The
+ * first pillar starts after (distance to the next/previous 节) / 3 days = years of life.
+ */
 export const luckModule = defineModule<LuckParams, LuckValue>({
   id: 'luck',
   kind: 'analysis',
