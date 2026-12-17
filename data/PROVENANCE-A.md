@@ -12,7 +12,8 @@ Policy:
 - **Regeneration is a review item.** Both generators are deterministic for the same library versions (versions and rules are in each file's
   `meta`); run `npm run format` after generating. A changed result after an upgrade is reviewed, not accepted automatically.
 - **The oracle is not the source.** lunar-typescript (version recorded in `data/lunar.json` `meta.verifiedAgainst`, read from
-  `package-lock.json`) and Intl only verify; neither produces a committed value. The HKO table, the authority for 1901-2100, was not
-  reachable: comparing with it stays open (`docs/next-A.md`, A-S4).
+  `package-lock.json`) and Intl only verify; neither produces a committed value. The Hong Kong Observatory (HKO) is a second check: dates and times
+  copied by hand from its published pages (listed in the header of `test/golden/lunar-hko.test.ts`) are test fixtures only, facts and not shipped
+  in the site. It covers solar terms 2014 and 2015, the year 2026 and 17 month starts before 1929, not all of 1901-2100.
 - **China rule.** Every CN city is `Asia/Shanghai` although GeoNames says `Asia/Urumqi` for the far west: birth records use Beijing
   time, and solar time comes from the true longitude.

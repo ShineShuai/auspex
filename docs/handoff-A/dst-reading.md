@@ -1,8 +1,8 @@
 # Handoff for the integrator: the DST reading of a recorded time (design by Dev A, not applied)
 
-Status: **proposal** (it touches shared and frozen files: `TimeRules`, `analysis.ts`, `chart.ts`, `share/`). A tested
+Status: **proposal, parked by the owner** (it touches shared and frozen files: `TimeRules`, `analysis.ts`, `chart.ts`, `share/`). A tested
 implementation exists on the pre-Round-0 tree (Dev A's earlier M4 patch); this note is the spec so it can be redone on the
-Round 0 structure. Evidence for the need: see `docs/REVIEW-ROUND0.md`, R1.
+Round 0 structure. Evidence for the need: see `docs/review-A-round0.md`, R1.
 
 ## Problem
 

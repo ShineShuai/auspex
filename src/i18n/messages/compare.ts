@@ -61,6 +61,16 @@ const en = {
   familyParentOf: 'Birth of the {who}',
   familyPending: 'Enter the date to see the chart.',
   compareTabPartner: 'Partner (合婚)',
+  compareTabHours: 'Hours (时辰)',
+  hoursIntro:
+    'The thirteen charts you get for each possible birth hour of the birth date (early and late 子 are separate), under the rules and the place of the Chart page. The year, month and day pillars change only where a 节 or the change of day falls inside the day. Facts only: use it when the hour is unknown or uncertain.',
+  hoursColHour: 'Hour',
+  hoursColClock: 'Clock used',
+  hoursEarlyZi: 'early',
+  hoursLateZi: 'late',
+  hoursYours: 'entered',
+  hoursDiffEntered: 'Shaded cells differ from the entered chart.',
+  hoursDiffFirst: 'Shaded cells differ from the first row (early 子).',
   partnerIntro:
     'Add a partner’s birth data to see the two charts side by side: pillars, day masters, the five elements, and every relation between the pillars of the two charts. Everything shown is a fact of the charts, not a verdict or a score.',
   partnerPrivacy:
@@ -147,6 +157,16 @@ const zh: Record<keyof typeof en, string> = {
   familyParentOf: '{who}的生辰',
   familyPending: '请输入日期以查看命盘。',
   compareTabPartner: '合婚',
+  compareTabHours: '时辰',
+  hoursIntro:
+    '同一出生日期、各个可能时辰的十三张命盘（早子与晚子分列），按“命盘”页的规则与出生地计算。年柱、月柱、日柱只在当天有节或换日时才会变化。仅列事实：时辰未知或不确定时使用。',
+  hoursColHour: '时辰',
+  hoursColClock: '采用的时刻',
+  hoursEarlyZi: '早',
+  hoursLateZi: '晚',
+  hoursYours: '已输入',
+  hoursDiffEntered: '带底色的格子与已输入的命盘不同。',
+  hoursDiffFirst: '带底色的格子与第一行（早子）不同。',
   partnerIntro:
     '加入对方的生辰，并排查看两张命盘：四柱、日主、五行，以及两张命盘各柱之间的所有关系。所示皆为命盘事实，不作评判，也不打分。',
   partnerPrivacy: '对方的资料只留在本页：不会写入分享链接，也不会保存。',

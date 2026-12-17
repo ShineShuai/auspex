@@ -16,3 +16,7 @@ that the patch can be ordered against the other work. No code was changed.
 
 Only the `yinlv` module reads the readings; `taboo` and the element modules do not. The effect on suggestions was not run through the worker: the arithmetic
 above uses the module as it is.
+
+## Status (Round 15)
+
+Fixed: Dev B delivered the readings patches (Round 3, patches 2, 3 and 5); 颖 is yǐng and 子 is zǐ, and the scores of [A-R11](review-A-round10.md) come out as the corrected values.
