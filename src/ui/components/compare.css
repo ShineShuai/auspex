@@ -1,8 +1,18 @@
 .compare-rules {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
   gap: 8px;
   margin: 8px 0;
+}
+
+/* A select is as wide as its longest option ("23:00 (late 子 belongs to the next day)", 310 px): without this the
+   label cannot get narrower than the select and the page scrolls sideways on a phone and on a small tablet. */
+.compare-rules label {
+  min-width: 0;
+}
+
+.compare-rules select {
+  width: 100%;
 }
 
 /* The shared stylesheet keeps table cells on one line; these tables hold sentences and must wrap, or a
