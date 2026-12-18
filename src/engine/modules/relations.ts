@@ -114,14 +114,142 @@ export const SELF_PUNISH: readonly number[] = [4, 6, 9, 11];
 
 const KEYS: readonly RelationPillar[] = ['year', 'month', 'day', 'hour'];
 
-interface Slot {
-  pillar: RelationPillar;
-  position: number;
+/** One pillar for `detectRelations`. `key` names it in the result; its place in the list is its position. */
+export interface RelationSlot<K extends string = RelationPillar> {
+  key: K;
   stem: number;
   branch: number;
 }
 
-const near = (a: Slot, b: Slot): boolean => Math.abs(a.position - b.position) <= 1;
+/** A relation found by `detectRelations`; `Relation` is the case of the four natal pillars. */
+export interface DetectedRelation<K extends string = RelationPillar> {
+  kind: RelationKind;
+  members: { pillar: K; part: 'stem' | 'branch' }[];
+  element: number | null;
+  adjacent: boolean;
+}
+
+/**
+ * The 合冲刑害破 among a list of pillars (the one place that knows the rules). A group (三合 三会 三刑)
+ * is reported on the first pillar of the list that has each of its branches, so a pillar that repeats a
+ * branch an earlier one has takes no part in the group: to ask what a pillar from outside the chart
+ * (a luck or an annual pillar) adds, put it last and keep the relations that name it (`interactionsOf`).
+ */
+export function detectRelations<K extends string>(
+  list: readonly RelationSlot<K>[],
+  p: RelationsParams,
+): DetectedRelation<K>[] {
+  type Slot = RelationSlot<K> & { position: number };
+  const slots: Slot[] = list.map((s, position) => ({ ...s, position }));
+  const near = (a: Slot, b: Slot): boolean => Math.abs(a.position - b.position) <= 1;
+  const out: DetectedRelation<K>[] = [];
+  const push = (
+    kind: RelationKind,
+    at: { slot: Slot; part: 'stem' | 'branch' }[],
+    element: number | null,
+  ): void => {
+    const adjacent = at.every((a, i) => at.every((b, j) => i === j || near(a.slot, b.slot)));
+    if (p.adjacentOnly && !adjacent) return;
+    out.push({
+      kind,
+      members: at.map((a) => ({ pillar: a.slot.key, part: a.part })),
+      element,
+      adjacent,
+    });
+  };
+  const firstWith = (branch: number): Slot | undefined => slots.find((s) => s.branch === branch);
+  const completeGroup = PUNISH_GROUPS.map((g) => g.every((b) => firstWith(b) !== undefined));
+
+  for (let i = 0; i < slots.length; i++) {
+    for (let j = i + 1; j < slots.length; j++) {
+      const a = slots[i];
+      const b = slots[j];
+      if (!a || !b) continue;
+      const sa = { slot: a, part: 'stem' as const };
+      const sb = { slot: b, part: 'stem' as const };
+      const ba = { slot: a, part: 'branch' as const };
+      const bb = { slot: b, part: 'branch' as const };
+      const pairHas = (x: number, y: number, u: number, v: number): boolean =>
+        (u === x && v === y) || (u === y && v === x);
+      for (const [x, y, el] of STEM_COMBINE) {
+        if (pairHas(x, y, a.stem, b.stem)) push('stem-combine', [sa, sb], el);
+      }
+      for (const [x, y] of STEM_CLASH) {
+        if (pairHas(x, y, a.stem, b.stem)) push('stem-clash', [sa, sb], null);
+      }
+      for (const [x, y, el] of SIX_COMBINE) {
+        if (pairHas(x, y, a.branch, b.branch)) push('six-combine', [ba, bb], el);
+      }
+      for (const [x, y] of SIX_CLASH) {
+        if (pairHas(x, y, a.branch, b.branch)) push('six-clash', [ba, bb], null);
+      }
+      for (const [x, y] of HARM)
+        if (pairHas(x, y, a.branch, b.branch)) push('harm', [ba, bb], null);
+      for (const [x, y] of BREAK) {
+        if (pairHas(x, y, a.branch, b.branch)) push('break', [ba, bb], null);
+      }
+      for (const [x, y] of PUNISH_PAIRS) {
+        if (pairHas(x, y, a.branch, b.branch)) push('punish', [ba, bb], null);
+      }
+      PUNISH_GROUPS.forEach(([x, y, z], g) => {
+        if (completeGroup[g]) return; // a complete group is reported once, as a triple
+        for (const [u, v] of [
+          [x, y],
+          [y, z],
+          [x, z],
+        ] as const) {
+          if (pairHas(u, v, a.branch, b.branch)) push('punish', [ba, bb], null);
+        }
+      });
+      if (a.branch === b.branch && SELF_PUNISH.includes(a.branch)) {
+        push('self-punish', [ba, bb], null);
+      }
+    }
+  }
+  for (const [x, y, z] of PUNISH_GROUPS) {
+    const found = [firstWith(x), firstWith(y), firstWith(z)];
+    if (found.every((slot) => slot !== undefined)) {
+      push(
+        'punish',
+        (found as Slot[]).map((slot) => ({ slot, part: 'branch' as const })),
+        null,
+      );
+    }
+  }
+  for (const [first, strong, last, el] of TRI_COMBINE) {
+    const f = firstWith(first);
+    const s = firstWith(strong);
+    const l = firstWith(last);
+    if (f && s && l) {
+      push(
+        'tri-combine',
+        [f, s, l].map((slot) => ({ slot, part: 'branch' as const })),
+        el,
+      );
+    } else if (p.half && s && (f || l)) {
+      const other = f ?? l;
+      if (other) {
+        const ordered = other.branch === first ? [other, s] : [s, other];
+        push(
+          'half-combine',
+          ordered.map((slot) => ({ slot, part: 'branch' as const })),
+          el,
+        );
+      }
+    }
+  }
+  for (const [x, y, z, el] of MEETING) {
+    const found = [firstWith(x), firstWith(y), firstWith(z)];
+    if (found.every((s) => s !== undefined)) {
+      push(
+        'meeting',
+        (found as Slot[]).map((slot) => ({ slot, part: 'branch' as const })),
+        el,
+      );
+    }
+  }
+  return out;
+}
 
 /** 合冲刑害破 among the pillars. 合化 (transformation) is shown as an element but never applied. */
 export const relationsModule = defineModule<RelationsParams, Relation[]>({
@@ -136,117 +264,14 @@ export const relationsModule = defineModule<RelationsParams, Relation[]>({
     const list: Pillar[] = ctx.hourKnown
       ? [ctx.pillars.year, ctx.pillars.month, ctx.pillars.day, ctx.pillars.hour]
       : [ctx.pillars.year, ctx.pillars.month, ctx.pillars.day];
-    const slots: Slot[] = list.map((pillar, position) => ({
-      pillar: KEYS[position] ?? 'year',
-      position,
-      stem: pillar.stem,
-      branch: pillar.branch,
-    }));
-    const out: Relation[] = [];
-    const member = (s: Slot, part: 'stem' | 'branch'): RelationMember => ({
-      pillar: s.pillar,
-      part,
-    });
-    const push = (
-      kind: RelationKind,
-      at: { slot: Slot; part: 'stem' | 'branch' }[],
-      element: number | null,
-    ): void => {
-      const adjacent = at.every((a, i) => at.every((b, j) => i === j || near(a.slot, b.slot)));
-      if (p.adjacentOnly && !adjacent) return;
-      out.push({ kind, members: at.map((a) => member(a.slot, a.part)), element, adjacent });
-    };
-    const firstWith = (branch: number): Slot | undefined => slots.find((s) => s.branch === branch);
-    const completeGroup = PUNISH_GROUPS.map((g) => g.every((b) => firstWith(b) !== undefined));
-
-    for (let i = 0; i < slots.length; i++) {
-      for (let j = i + 1; j < slots.length; j++) {
-        const a = slots[i];
-        const b = slots[j];
-        if (!a || !b) continue;
-        const sa = { slot: a, part: 'stem' as const };
-        const sb = { slot: b, part: 'stem' as const };
-        const ba = { slot: a, part: 'branch' as const };
-        const bb = { slot: b, part: 'branch' as const };
-        const pairHas = (x: number, y: number, u: number, v: number): boolean =>
-          (u === x && v === y) || (u === y && v === x);
-        for (const [x, y, el] of STEM_COMBINE) {
-          if (pairHas(x, y, a.stem, b.stem)) push('stem-combine', [sa, sb], el);
-        }
-        for (const [x, y] of STEM_CLASH) {
-          if (pairHas(x, y, a.stem, b.stem)) push('stem-clash', [sa, sb], null);
-        }
-        for (const [x, y, el] of SIX_COMBINE) {
-          if (pairHas(x, y, a.branch, b.branch)) push('six-combine', [ba, bb], el);
-        }
-        for (const [x, y] of SIX_CLASH) {
-          if (pairHas(x, y, a.branch, b.branch)) push('six-clash', [ba, bb], null);
-        }
-        for (const [x, y] of HARM)
-          if (pairHas(x, y, a.branch, b.branch)) push('harm', [ba, bb], null);
-        for (const [x, y] of BREAK) {
-          if (pairHas(x, y, a.branch, b.branch)) push('break', [ba, bb], null);
-        }
-        for (const [x, y] of PUNISH_PAIRS) {
-          if (pairHas(x, y, a.branch, b.branch)) push('punish', [ba, bb], null);
-        }
-        PUNISH_GROUPS.forEach(([x, y, z], g) => {
-          if (completeGroup[g]) return; // a complete group is reported once, as a triple
-          for (const [u, v] of [
-            [x, y],
-            [y, z],
-            [x, z],
-          ] as const) {
-            if (pairHas(u, v, a.branch, b.branch)) push('punish', [ba, bb], null);
-          }
-        });
-        if (a.branch === b.branch && SELF_PUNISH.includes(a.branch)) {
-          push('self-punish', [ba, bb], null);
-        }
-      }
-    }
-    for (const [x, y, z] of PUNISH_GROUPS) {
-      const found = [firstWith(x), firstWith(y), firstWith(z)];
-      if (found.every((slot) => slot !== undefined)) {
-        push(
-          'punish',
-          (found as Slot[]).map((slot) => ({ slot, part: 'branch' as const })),
-          null,
-        );
-      }
-    }
-    for (const [first, strong, last, el] of TRI_COMBINE) {
-      const f = firstWith(first);
-      const s = firstWith(strong);
-      const l = firstWith(last);
-      if (f && s && l) {
-        push(
-          'tri-combine',
-          [f, s, l].map((slot) => ({ slot, part: 'branch' as const })),
-          el,
-        );
-      } else if (p.half && s && (f || l)) {
-        const other = f ?? l;
-        if (other) {
-          const ordered = other.branch === first ? [other, s] : [s, other];
-          push(
-            'half-combine',
-            ordered.map((slot) => ({ slot, part: 'branch' as const })),
-            el,
-          );
-        }
-      }
-    }
-    for (const [x, y, z, el] of MEETING) {
-      const found = [firstWith(x), firstWith(y), firstWith(z)];
-      if (found.every((s) => s !== undefined)) {
-        push(
-          'meeting',
-          (found as Slot[]).map((slot) => ({ slot, part: 'branch' as const })),
-          el,
-        );
-      }
-    }
+    const out: Relation[] = detectRelations(
+      list.map((pillar, position) => ({
+        key: KEYS[position] ?? 'year',
+        stem: pillar.stem,
+        branch: pillar.branch,
+      })),
+      p,
+    );
     return {
       value: out,
       trace: [
