@@ -111,15 +111,17 @@ Both of us editing `docs/NEXT.md`, `docs/DESIGN.md`, `tools/README.md` and the n
 3. **Point by ID.** Anything the other should see gets an ID `<A|B>-<kind><n>`, in a table row or a heading that starts with it, in
    the author's file. Kinds: `Q` request to the other developer, `P` proposal to the integrator (including contract changes),
    `D` decision needed from the project owner, `R` review finding, `S` item of the author's own register. Numbers are never reused.
-   Link with the file name: `[B-Q1](next-B.md)`. IDs written before this rule (`R1`, `X2`, ...) stay as they are: cite them with the
-   file name (`review-A-round0.md` R3).
+   Refer to the other developer's items **by ID in plain text** (`B-Q1`) and to their files by name in code style (`next-B.md`),
+   never by a relative link: the owner may rename or merge the file, and the link then fails the other side's tests at merge time
+   (this turned CI red in Round 3). Links stay allowed inside one's own files and to shared files. IDs written before this rule
+   (`R1`, `X2`, ...) stay as they are: cite them with the file name in code style (`review-A-round0.md` R3).
 4. **Answer in your own file.** A request `A-Q3` is answered by a row in the answerer's `next-<B>.md` section "Answers" that starts
    with `A-Q3` and says done (patch and file), declined (why) or later (when). The asker does not edit anything. A finding `B-R2`
    about the other's work is answered the same way, by the developer whose work it is.
 5. **State lives in your own `next-<A|B>.md`**: plan, what was delivered with the patch order, requests, answers, proposals.
    The shared files carry no per-round state; the integrator changes them only in an integrator round, from the `P` items.
-6. **Consistency is tested** (`test/unit/docs.test.ts`): every relative link resolves, every ID that is mentioned is defined exactly
-   once, in a file of the developer whose letter it carries.
+6. **Consistency is tested** (`test/unit/docs.test.ts`): every relative link resolves, no document links into the other developer's
+   files, every ID that is mentioned is defined exactly once, in a file of the developer whose letter it carries.
 7. **The format is checked by CI**: Biome formats Markdown. Run `npm run lint` (autofix: `npm run format`) before sending a patch.
 
 | Document                                                                                      | Owner            | Content                                                      |

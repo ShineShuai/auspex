@@ -57,6 +57,22 @@ describe('documents', () => {
     expect(broken).toEqual([]);
   });
 
+  it("no document links into the other developer's files (refer by ID: docs/PROTOCOL.md, section 7, rule 3)", () => {
+    // A link breaks when its owner renames or merges the file, and then fails the other side's tests at merge time.
+    const crossing: string[] = [];
+    for (const d of docs) {
+      for (const m of d.prose.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
+        const href = m[1] ?? '';
+        if (/^(https?:|mailto:|#)/.test(href)) continue;
+        const target = new URL(href.split('#')[0] ?? '', `http://x/${d.path}`).pathname.slice(1);
+        const owner = classify(target, ownership);
+        if ((owner === 'A' || owner === 'B') && owner !== d.owner)
+          crossing.push(`${d.path} -> ${href}`);
+      }
+    }
+    expect(crossing).toEqual([]);
+  });
+
   it("every developer's document names its owner", () => {
     const missing = docs
       .filter((d) => (d.owner === 'A' || d.owner === 'B') && !d.path.includes('/handoff-'))
