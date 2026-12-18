@@ -55,6 +55,6 @@ describe('suggest worker protocol', () => {
     const reply = posted.at(-1);
     expect(reply).toMatchObject({ type: 'result', id: 9 });
     if (reply?.type === 'result')
-      expect(reply.result).toEqual({ candidates: [], pool: 0, evaluated: 0 });
+      expect(reply.result).toEqual({ candidates: [], pool: 0, evaluated: 0, top: null, ties: 0 });
   });
 });

@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "reviewed": false,
+    "note": "Default readings ruled by hand where the 8105 list or the sources give a neutral, rarer or wrong one (2026-12). 'kept' lists the GB 2312 level 1 characters that the 8105 list itself marks to be verified (`->`) or as disputed (`?->`) and whose listed value stays the default after review: a test fails when a new flagged level 1 character is in neither table. Not ruled: the 107 flagged level 2 characters (rare) and the 10 disputed ones in 'kept', which are left as listed (佛 fú and 似 shì are the least convincing). Every reading stays selectable."
+  },
+  "readings": {
+    "了": "liǎo",
+    "卜": "bǔ",
+    "珩": "héng",
+    "勒": "lè",
+    "匙": "chí",
+    "掺": "chān",
+    "杠": "gàng",
+    "椎": "zhuī",
+    "泊": "bó",
+    "琢": "zhuó",
+    "肋": "lèi",
+    "茄": "qié",
+    "长": "cháng",
+    "辗": "zhǎn"
+  },
+  "why": {
+    "了": "neutral in the list; names read liǎo",
+    "卜": "neutral in the list; the surname and name read bǔ",
+    "珩": "rare in the list; names read héng",
+    "勒": "lè in 勒令 勒索; lēi only in 勒紧 (the list flags it; both dictionaries list lè first)",
+    "匙": "neutral shi only in 钥匙; names read chí (the list flags it; both dictionaries list chí first)",
+    "掺": "chān in 掺杂 掺和; càn only in a classical place name (the list flags it; kTGHZ2013 has chān first)",
+    "杠": "gàng in 抬杠 杠杆 单杠 (the list flags it; kTGHZ2013 has gàng first)",
+    "椎": "zhuī in 脊椎 颈椎 腰椎; chuí is rare (the list flags it; kTGHZ2013 has zhuī first)",
+    "泊": "bó in 淡泊 漂泊 停泊, and in names; pō only in 湖泊 梁山泊 (the list flags it; both dictionaries list bó first)",
+    "琢": "zhuó in 雕琢, and in names; zuó only in 琢磨 (think over) (the list flags it; both dictionaries list zhuó first)",
+    "肋": "lèi in 肋骨; lē only in 肋脦 (the list flags it; kTGHZ2013 has lèi first)",
+    "茄": "qié in 茄子 番茄; jiā only in 雪茄 (the list flags it)",
+    "长": "names read cháng (长江 长青); zhǎng stays selectable and is set for the compound surname 长孙",
+    "辗": "zhǎn in 辗转, the only common word; niǎn is the variant of 碾 (the list flags it; kTGHZ2013 has zhǎn first)"
+  },
+  "kept": "兴几切划刹削剥占卷只吭咯咽哗哩嘛嚼场坷处姥尽帖干悄扎折抢拽挝挣掖揣擞斗晕更曾朝柞桔槛氓沤炮熬率畜瘪禁粘糊累缝翘肖脯莎落蒙藉蛤血行调貉贾载辟逮量钥铣铺露馏丧为乾予仔们似佛俩倒"
+}

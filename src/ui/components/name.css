@@ -1,3 +1,9 @@
+/* A grid track is as wide as the widest content in it unless it may shrink: between 768 and 960 px the
+   English name page was up to 160 px wider than the screen. */
+.name-layout > .stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .name-total {
   display: flex;
   align-items: baseline;
@@ -25,7 +31,13 @@
   vertical-align: top;
 }
 
-/* The base table style keeps cells on one line, which pushed the card off a phone screen. */
+/* The base table style keeps cells on one line, which pushed the card off a phone screen, and out of
+   its column between 768 and 960 px (the row label and the share were the widest cells). */
+.name-table th,
+.name-table td.muted {
+  white-space: normal;
+}
+
 .name-table .name-parts {
   color: var(--muted);
   font-size: 12px;
@@ -103,7 +115,7 @@
 
 .name-suggest-list {
   margin: 8px 0 0;
-  padding-left: 20px;
+  padding-left: 2.4em; /* room for "10." to "30." inside the card */
 }
 
 .name-suggest-list li {

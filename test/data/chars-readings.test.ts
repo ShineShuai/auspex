@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import chars from '../../data/chars.json';
 import standard from '../../data/chars-readings-8105.txt?raw';
 import all from '../../data/chars-readings-all.txt?raw';
+import fixes from '../../data/chars-readings-fixes.json';
 import tghz from '../../data/chars-readings-tghz2013.txt?raw';
 import xhc from '../../data/chars-readings-xhc1983.txt?raw';
 import surnames from '../../data/chars-surnames.json';
@@ -82,5 +83,51 @@ describe('readings in data/chars.json', () => {
       }),
     );
     expect(unknown).toEqual([]);
+  });
+});
+
+// The rulings by hand (data/chars-readings-fixes.json): Dev A's report A-R13 (194 defaults the 8105 list
+// itself marks to be verified; 87 of them GB 2312 level 1).
+describe('readings ruled by hand', () => {
+  const levelOne = Array.from(chars.g1 ?? '');
+  const ruled = new Set(Object.keys(fixes.readings));
+  const kept = new Set(Array.from(fixes.kept));
+
+  it('makes every ruling the default and keeps the old default selectable', () => {
+    for (const [ch, reading] of Object.entries(fixes.readings)) {
+      expect(defaults.get(ch), ch).toBe(reading);
+      if (list8105?.has(ch)) {
+        const [[listed = '']] = list8105.get(ch) ?? [[]];
+        expect(offered(ch), ch).toContain(listed);
+      }
+    }
+  });
+
+  it('has a ruling for every level 1 character the list flags and the default still follows', () => {
+    // The list flags `x -> y`; the default is still x. Each such character is ruled (changed or kept).
+    const open = levelOne.filter((ch) => {
+      const [[listed = ''], note = ''] = list8105?.get(ch) ?? [[], ''];
+      return note.includes('->') && defaults.get(ch) === listed && !ruled.has(ch) && !kept.has(ch);
+    });
+    expect(open).toEqual([]);
+  });
+
+  it('keeps the two lists apart and inside level 1', () => {
+    expect([...kept].filter((ch) => ruled.has(ch))).toEqual([]);
+    expect([...kept].filter((ch) => !levelOne.includes(ch))).toEqual([]);
+    expect(kept.size).toBe(86); // 76 flagged `->` and 10 disputed `?->`
+  });
+
+  it('gives every changed ruling a reason', () => {
+    const why = fixes.why as Record<string, string>;
+    expect(Object.keys(fixes.readings).filter((ch) => !why[ch])).toEqual([]);
+  });
+
+  // A neutral tone as the default breaks the tone checks: only these listed ones remain (a particle).
+  it('leaves only particles with a neutral default among GB 2312 level 1', () => {
+    const neutral = levelOne.filter(
+      (ch) => !/[\u0304\u0301\u030c\u0300]/.test((defaults.get(ch) ?? '').normalize('NFD')),
+    );
+    expect([...neutral].sort().join('')).toBe([...'的嘛么们呢着'].sort().join(''));
   });
 });

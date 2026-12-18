@@ -1,5 +1,11 @@
 // Messages for: name. Owner: Dev B. zh is typed against en: a missing or extra key fails the build.
 const en = {
+  // The 扶抑 part of the chart card (src/ui/components/Useful.tsx). They sit here because `chart.ts` is shared.
+  usefulBalancedSide:
+    'The strength score is {score} (balanced: {lo} to {hi}). It is on the {side} side of 50, so the lists above read the day master as {side}.',
+  usefulOther: 'Read as {side} instead',
+  sideWeak: 'weak',
+  sideStrong: 'strong',
   nameTitle: 'Name score',
   nameFieldSurname: 'Surname',
   nameFieldGiven: 'Given name',
@@ -37,8 +43,7 @@ const en = {
   nameParamWugeSancai: 'Also grade the 三才',
   nameOptElementFitModeUseful: 'Useful elements',
   nameOptElementFitModeBalance: 'Balance',
-  nameOptElementFitSchemeAuto:
-    'Automatic: radical (extended) → meaning (Zidian) → meaning (Baidu Hanyu) → initial sound',
+  nameOptElementFitSchemeAuto: 'Automatic (schools 1 to 4, in order)',
   nameOptElementFitSchemeRadical: 'Radical rule only',
   nameOptElementFitSchemeTable: 'Third-party table only',
   nameOptElementFitSchemeStrokesKangxi: 'Kangxi stroke number',
@@ -56,6 +61,8 @@ const en = {
     'Automatic takes the first school with a value, in the numbered order: {order}. The underlined cell is the one used.',
   nameSchoolsOneNote:
     'Only the school chosen counts (underlined); a character it has no value for counts as unknown.',
+  nameSchoolsOneSource:
+    'All rows come from one supplied table (the sound and stroke rows are rules applied to its characters), so rows that agree are not independent confirmation.',
   nameResultTitle: 'Result',
   nameTotal: 'Score',
   nameTotalNone: 'No module could score this name.',
@@ -125,6 +132,11 @@ const en = {
 } as const;
 
 const zh: Record<keyof typeof en, string> = {
+  usefulBalancedSide:
+    '强弱得分 {score}（中和范围 {lo} 至 {hi}），在 50 的{side}一侧，所以上面的喜忌按日主{side}来取。',
+  usefulOther: '若按日主{side}来取',
+  sideWeak: '弱',
+  sideStrong: '强',
   nameTitle: '姓名评分',
   nameFieldSurname: '姓',
   nameFieldGiven: '名',
@@ -162,7 +174,7 @@ const zh: Record<keyof typeof en, string> = {
   nameParamWugeSancai: '同时评三才',
   nameOptElementFitModeUseful: '喜用五行',
   nameOptElementFitModeBalance: '五行平衡',
-  nameOptElementFitSchemeAuto: '自动：部首·扩展表 → 字义·字典网 → 字义·百度汉语 → 字音声母',
+  nameOptElementFitSchemeAuto: '自动（第 1 至 4 派，按序）',
   nameOptElementFitSchemeRadical: '仅部首',
   nameOptElementFitSchemeTable: '仅第三方字表',
   nameOptElementFitSchemeStrokesKangxi: '康熙笔画数理',
@@ -178,6 +190,8 @@ const zh: Record<keyof typeof en, string> = {
   nameSchoolsTitle: '各派五行',
   nameSchoolsAutoNote: '“自动”按序号顺序取第一个有值的一派：{order}。带下划线的格子是实际采用的。',
   nameSchoolsOneNote: '只采用所选的一派（带下划线）；该派没有值的字按五行未知处理。',
+  nameSchoolsOneSource:
+    '各行都出自同一张提供的表（字音、笔画各行是用规则对表中的字算出来的），所以几行一致并不是互相独立的印证。',
   nameResultTitle: '结果',
   nameTotal: '总分',
   nameTotalNone: '没有模块能给这个名字打分。',

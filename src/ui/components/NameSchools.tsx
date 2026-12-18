@@ -84,6 +84,7 @@ export function NameSchools({ ctx, scheme }: { ctx: NameContext; scheme: Element
             : t(L, 'nameSchoolsOneNote')}
         </p>
       )}
+      <p class="muted small">{t(L, 'nameSchoolsOneSource')}</p>
     </details>
   );
 }

@@ -1,15 +1,26 @@
-import { fmt, t } from '../../i18n';
+import { fmt, type Lang, t } from '../../i18n';
 import {
   adoptGiven,
+  type GenderChoice,
   nameChart,
   nameInput,
   nameView,
+  resolvedGender,
   runSuggest,
+  suggestGender,
   suggestOptions,
   suggestView,
 } from '../nameState';
 import { lang } from '../state';
 import './name.css';
+
+function genderName(L: Lang): string {
+  const g = resolvedGender('auto');
+  return t(
+    L,
+    g === 'boy' ? 'suggestGenderBoy' : g === 'girl' ? 'suggestGenderGirl' : 'suggestGenderAny',
+  );
+}
 
 export function NameSuggest() {
   const L = lang.value;
@@ -35,6 +46,20 @@ export function NameSuggest() {
           >
             <option value="1">{t(L, 'suggestOne')}</option>
             <option value="2">{t(L, 'suggestTwo')}</option>
+          </select>
+        </label>
+        <label>
+          {t(L, 'suggestGender')}
+          <select
+            value={suggestGender.value}
+            onChange={(e) => {
+              suggestGender.value = e.currentTarget.value as GenderChoice;
+            }}
+          >
+            <option value="auto">{fmt(t(L, 'suggestGenderAuto'), { now: genderName(L) })}</option>
+            <option value="any">{t(L, 'suggestGenderAny')}</option>
+            <option value="boy">{t(L, 'suggestGenderBoy')}</option>
+            <option value="girl">{t(L, 'suggestGenderGirl')}</option>
           </select>
         </label>
         <label>
@@ -66,6 +91,8 @@ export function NameSuggest() {
         />
         {t(L, 'suggestAnyChar')}
       </label>
+      <p class="muted small">{t(L, 'suggestGenderNote')}</p>
+      {opts.nameCharsOnly && <p class="muted small">{t(L, 'suggestPoolNote')}</p>}
       {!chart && <p class="muted small">{t(L, 'suggestNeedChart')}</p>}
       {!surnameOk && <p class="muted small">{t(L, 'suggestNeedSurname')}</p>}
       <p>
@@ -90,6 +117,15 @@ export function NameSuggest() {
               ms: Math.round(view.ms),
             })}
           </p>
+          {view.result.ties > 1 && view.result.top !== null && (
+            <p class="muted small">
+              {fmt(t(L, 'suggestTies'), {
+                ties: view.result.ties,
+                evaluated: view.result.evaluated,
+                top: view.result.top.toFixed(1),
+              })}
+            </p>
+          )}
           {view.result.candidates.length === 0 ? (
             <p class="muted">{t(L, 'suggestNone')}</p>
           ) : (

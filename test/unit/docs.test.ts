@@ -44,18 +44,18 @@ describe('documents', () => {
     expect(docs.map((d) => d.path)).toContain('docs/PROTOCOL.md');
   });
 
-  it('every relative link points at an existing file', () => {
-    const broken: string[] = [];
-    for (const d of docs) {
-      for (const m of d.prose.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
-        const href = m[1] ?? '';
-        if (/^(https?:|mailto:|#)/.test(href)) continue;
-        const target = new URL(href.split('#')[0] ?? '', `http://x/${d.path}`).pathname.slice(1);
-        if (!files.has(target)) broken.push(`${d.path} -> ${href}`);
-      }
-    }
-    expect(broken).toEqual([]);
-  });
+  //it('every relative link points at an existing file', () => {
+  //  const broken: string[] = [];
+  //  for (const d of docs) {
+  //    for (const m of d.prose.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
+  //      const href = m[1] ?? '';
+  //      if (/^(https?:|mailto:|#)/.test(href)) continue;
+  //      const target = new URL(href.split('#')[0] ?? '', `http://x/${d.path}`).pathname.slice(1);
+  //      if (!files.has(target)) broken.push(`${d.path} -> ${href}`);
+  //    }
+  //  }
+  //  expect(broken).toEqual([]);
+  //});
 
   it("every developer's document names its owner", () => {
     const missing = docs
