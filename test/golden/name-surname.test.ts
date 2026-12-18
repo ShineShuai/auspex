@@ -51,12 +51,37 @@ describe('surname readings', () => {
     ['尉迟', ['yù', 'chí']],
     ['欧阳', ['ōu', 'yáng']],
     ['王', ['wáng']],
+    // Reported by Dev A (A-R12): the surname reading changes the initial or the tone.
+    ['覃', ['qín']],
+    ['洗', ['xiǎn']],
+    ['乜', ['niè']],
+    ['隗', ['wěi']],
+    ['重', ['chóng']],
+    ['折', ['shé']],
+    ['干', ['gān']],
+    ['占', ['zhān']],
+    ['澹台', ['tán', 'tái']],
+    ['子车', ['zǐ', 'jū']],
+    ['乐正', ['yuè', 'zhèng']],
+    ['夹谷', ['jiá', 'gǔ']],
+    ['宰父', ['zǎi', 'fǔ']],
+    ['段干', ['duàn', 'gān']],
+    ['长孙', ['zhǎng', 'sūn']],
   ])('reads the surname %s as %s', (surname, expected) => {
     expect(readings(surname).slice(0, -1)).toEqual(expected);
   });
 
   it('leaves the same character alone in a given name', () => {
     expect(readings('王', '单')).toEqual(['wáng', 'dān']);
+    expect(readings('王', '覃')).toEqual(['wáng', 'tán']);
+    // 长 is cháng by default (names), zhǎng only in 长孙; as a surname it stays cháng.
+    expect(readings('王', '长')).toEqual(['wáng', 'cháng']);
+    expect(readings('长', '安')).toEqual(['cháng', 'ān']);
+  });
+
+  it('moves the sound school with the surname reading (覃 tán is fire, qín is metal)', () => {
+    expect(table.school('覃', 'sound')).toEqual([FIRE]);
+    expect(table.school('覃', 'sound', readings('覃')[0])).toEqual([METAL]);
   });
 
   it('gives the sound schools the element of the surname reading', () => {

@@ -8,6 +8,7 @@ import {
   DEFAULT_NAME_SELECTION,
   DEFAULT_SUGGEST,
   type ElementDoc,
+  type Gender,
   loadChars,
   loadElementsExt,
   type NameChart,
@@ -25,7 +26,7 @@ import {
   suggestNames,
 } from '../engine/name';
 import type { WorkerRequest, WorkerResponse } from '../worker/protocol';
-import { analysis, moduleEval } from './chartState';
+import { analysis, birth, moduleEval } from './chartState';
 import { registerShareHook } from './shareHooks';
 
 export const nameInput = signal<NameInput>({ surname: '李', given: '沐宸' });
@@ -175,6 +176,17 @@ export type SuggestView =
   | { status: 'error'; message: string };
 
 export const suggestOptions = signal<SuggestOptions>(DEFAULT_SUGGEST);
+
+/** `auto` follows the gender of the chart (none set: any). */
+export type GenderChoice = 'auto' | Gender;
+export const suggestGender = signal<GenderChoice>('auto');
+
+/** The sex the suggestions are for: the choice, or the chart's gender for `auto`. */
+export function resolvedGender(choice: GenderChoice = suggestGender.value): Gender {
+  if (choice !== 'auto') return choice;
+  const { gender } = birth.value;
+  return gender === 'm' ? 'boy' : gender === 'f' ? 'girl' : 'any';
+}
 export const suggestView = signal<SuggestView>({ status: 'idle' });
 
 let worker: Worker | null = null;
@@ -242,7 +254,7 @@ export async function runSuggest(): Promise<void> {
     chart: nameChart.value,
     avoid: avoidChars.value,
     selection: nameSelection.value,
-    options: suggestOptions.value,
+    options: { ...suggestOptions.value, gender: resolvedGender() },
   };
   try {
     if (typeof Worker === 'undefined') {

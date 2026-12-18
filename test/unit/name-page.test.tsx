@@ -2,6 +2,7 @@
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';
+import genderLabels from '../../data/chars-names-gender.json';
 import { DEFAULT_SELECTION } from '../../src/engine/modules';
 import { DEFAULT_NAME_SELECTION, DEFAULT_SUGGEST, nameRegistry } from '../../src/engine/name';
 import { DEFAULT_RULES } from '../../src/engine/profile';
@@ -15,6 +16,7 @@ import {
   ensureTable,
   nameInput,
   nameSelection,
+  suggestGender,
   suggestOptions,
   suggestView,
   tableState,
@@ -56,6 +58,7 @@ describe('NamePage', () => {
     nameSelection.value = DEFAULT_NAME_SELECTION;
     suggestOptions.value = { ...DEFAULT_SUGGEST, poolSize: 40, count: 5 };
     suggestView.value = { status: 'idle' };
+    suggestGender.value = 'auto';
     render(<NamePage />, root);
     await waitUntil(() => tableState.value.status === 'ready');
   });
@@ -150,10 +153,45 @@ describe('NamePage', () => {
     expect(root.textContent).toMatch(
       /5 names from a pool of 40 characters \(1560 scored in \d+ ms\)/,
     );
+    // The scores saturate: the list says that the best names tie and what orders them.
+    const view = suggestView.value;
+    expect(view.status === 'done' && view.result.ties > 1).toBe(true);
+    expect(root.textContent).toMatch(
+      /names tie at 100\.0, so the order inside the tie is a tie-break/,
+    );
     const given = items[0]?.querySelector('strong')?.textContent?.slice(1) ?? '';
     await click(items[0]?.querySelector('button') ?? null);
     expect(nameInput.value.given).toBe(given);
     expect((root.querySelectorAll('.fields input')[1] as HTMLInputElement).value).toBe(given);
+  });
+
+  it("suggests for the chart's gender, or for the sex that is chosen", async () => {
+    const boysChars = new Set(Array.from(genderLabels.m));
+    const girlsChars = new Set(Array.from(genderLabels.f));
+    const given = () =>
+      Array.from(
+        root.querySelectorAll('.name-suggest-list li strong'),
+        (e) => e.textContent ?? '',
+      );
+    const run = async () => {
+      suggestView.value = { status: 'idle' };
+      await click(byText(root, 'button', 'Suggest'));
+      await waitUntil(() => suggestView.value.status === 'done');
+    };
+    expect(root.textContent).toContain('Follow the chart (Any)');
+    expect(root.textContent).toContain('not from name statistics');
+    await act(() => updateBirth({ gender: 'm' }));
+    expect(root.textContent).toContain('Follow the chart (Boy)');
+    await act(() => updateBirth({ gender: 'f' }));
+    expect(root.textContent).toContain('Follow the chart (Girl)');
+    await run();
+    const chars = (names: string[]) => names.flatMap((n) => Array.from(n.slice(1)));
+    expect(chars(given()).filter((c) => boysChars.has(c))).toEqual([]);
+    // An explicit choice beats the chart.
+    suggestGender.value = 'boy';
+    await sleep(0);
+    await run();
+    expect(chars(given()).filter((c) => girlsChars.has(c))).toEqual([]);
   });
 
   it('a failed table load shows an error and a retry that works', async () => {
@@ -178,6 +216,9 @@ describe('NamePage', () => {
     expect(root.querySelectorAll('.name-schools td.used')).toHaveLength(2);
     const note = root.querySelector('.name-schools')?.nextElementSibling?.textContent ?? '';
     expect(note.split('→')).toHaveLength(4); // four schools in the order
+    expect(root.querySelector('.name-schools')?.parentElement?.textContent).toContain(
+      'one supplied table',
+    );
   });
 
   it('shows the contested badge only where the first two schools differ', async () => {

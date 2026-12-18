@@ -15,9 +15,7 @@ node tools/gen_chars_oracle.mjs                    # test/fixtures/chars-oracle.
 `--cache DIR`) and needs the network only to fill it. It formats its own output with the repo's Biome (no `npm run format`
 needed after it) and is idempotent: a re-run leaves the files byte-identical. It cross-checks the pinyin and the Kangxi strokes
 against Unihan-derived values, takes default readings from `data/chars-readings-8105.txt`, checked against the dictionary files beside it (rule in `docs/design-B.md`), keeps every other
-reading in `a`, applies the stroke counts of `data/chars-strokes.json`, and records the checks in `meta` (asserted by `test/data/chars-table.test.ts`). Dev A's
-research in `docs/handoff-A/chars-data-sources.md` is a second, independent derivation to compare against
-(`docs/review-B-round1.md`, X2).
+reading in `a`, applies the stroke counts of `data/chars-strokes.json` and the readings ruled by hand in `data/chars-readings-fixes.json` (each with a reason; the generator fails when one is not a reading of its character), and records the checks in `meta` (asserted by `test/data/chars-table.test.ts`).
 
 `gen_chars.mjs` also writes the GB 2312 lists (`g1`, `g2`) and the Kangxi stroke cross-check into `meta`. The suggest search has a
 benchmark that `npm test` never runs: `npx vitest run --config bench/vitest.config.ts` (a `bench` script is proposed as [B-P2](../docs/next-B.md)).

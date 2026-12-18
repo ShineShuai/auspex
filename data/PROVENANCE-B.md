@@ -2,9 +2,9 @@
 
 > Owner: Dev B. Only Dev B edits this file. Same rules as `data/PROVENANCE.md`.
 
-| File                | Source                                                                                 | Generator           | License / terms     | Verified by                                                                                                                     |
-| ------------------- | -------------------------------------------------------------------------------------- | ------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `data/tiaohou.json` | Hand-curated seasonal temperature scale by month branch (-3..+3); `classic`: see below | none (hand-written) | No third-party data | `test/golden/modules.test.ts` (shape, flags). **Simplified approximation, not the per-stem 穷通宝鉴 tables; `reviewed: false`** |
+| File                | Source                                                                                 | Generator           | License / terms     | Verified by                                                                                                                                                                  |
+| ------------------- | -------------------------------------------------------------------------------------- | ------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data/tiaohou.json` | Hand-curated seasonal temperature scale by month branch (-3..+3); `classic`: see below | none (hand-written) | No third-party data | `test/golden/modules.test.ts` (shape, flags). **The seasonal scale is a simplified approximation; the per-stem 穷通宝鉴 table is `classic` (below). Both `reviewed: false`** |
 
 ## Name data (Dev B)
 
@@ -27,7 +27,7 @@ Added in Rounds 1.1 and 2 (same file, `data/chars.json`):
   own GB 2312 decoder (no third-party data). The standard has 3,755 + 3,008; four characters are absent from the source table.
   Verified by `test/data/chars-table.test.ts`, which enumerates the standard independently.
 - `meta.strokeCrossCheck` and `meta.strokesUnconfirmed`: a second derivation of the Kangxi strokes from Unihan (`unicode-han-radical-stroke`,
-  `unicode-simplified-traditional`, MIT; Unicode License), recorded at generation time (99.2% confirmed).
+  `unicode-simplified-traditional`, MIT; Unicode License), recorded at generation time (99.3% confirmed: 20,623 of 20,777).
 
 ## Element schools and name characters (Round 3)
 
@@ -46,12 +46,14 @@ columns are not independent evidence: 字典网 equals "radical, else sound" for
 
 ## Surname readings (Round 3, patch 2)
 
-| File                       | Source                                                                                                            | Generator | License / terms | Verified by                        |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------- | --------------- | ---------------------------------- |
-| `data/chars-surnames.json` | Written by hand (39 entries); compared once with `pinyin-pro` 3.29.4 (MIT), not copied from it. `reviewed: false` | none      | none needed     | `test/golden/name-surname.test.ts` |
+| File                       | Source                                                                                                                                                       | Generator | License / terms | Verified by                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | --------------- | ---------------------------------- |
+| `data/chars-surnames.json` | Written by hand (54 entries); compared with the surname mode of `pinyin-pro` 3.29.4 (MIT) and `pypinyin` 0.55 (MIT), not copied from them. `reviewed: false` | none      | none needed     | `test/golden/name-surname.test.ts` |
 
 Every reading but 能 nài is among those the element table lists for the character. `pinyin-pro` differs on 种 (zhǒng), 秘 (mì),
 祭 (jì) and the compound 单于 (shàn yú); the file keeps chóng, bì, zhài and chán yú.
+Patch 10 added 覃 qín, 洗 xiǎn, 乜 niè, 隗 wěi and 重 chóng (reported by Dev A as A-R12), 折 shé, 干 gān, 占 zhān and the compounds
+澹台 子车 乐正 夹谷 宰父 段干 长孙, after comparing every GB 2312 character whose surname reading differs in `pinyin-pro`. 盖, 乐 and 宓 stay out.
 
 ## 8105 reading list (Round 3, patch 3)
 
@@ -60,7 +62,7 @@ Every reading but 能 nài is among those the element table lists for the charac
 | `data/chars-readings-8105.txt` | `kMandarin_8105.txt` from https://github.com/mozillazg/pinyin-data, tag v0.16.2, unchanged (sha256 `3538219d...`) | none      | MIT             | `test/data/chars-readings.test.ts` (every departure is explained) |
 
 It is a community list of the most common reading of the 8105 standard characters, not part of the official standard (which
-gives no readings). 410 of its entries are marked `->` (to be verified).
+gives no readings). 409 of its entries are marked to be verified (377 `->`, 32 disputed `?->`); 259 of them are GB 2312 characters.
 
 ## Stroke corrections (Round 3, patch 4)
 
@@ -83,3 +85,13 @@ gives no readings). 410 of its entries are marked `->` (to be verified).
 | `data/tiaohou.json` (`classic`) | The grid of knowyourbazi.com/zh-hans/qiongtong (AI-compiled from circulated tables), compared with a second circulated list (blog.sina.com.cn); `reviewed: false` | none      | The text is public domain (Qing); the table is facts (stems per month). No prose copied | `test/golden/strength-tiaohou.test.ts` (quotations of the text) |
 
 Details and the open cell (甲申) are in `classic.meta`.
+
+## Reading rulings and gender labels (Round 3, patch 10)
+
+| File                             | Source                                                                                                                                                                | Generator                     | License / terms | Verified by                                                    |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | --------------- | -------------------------------------------------------------- |
+| `data/chars-readings-fixes.json` | Dev B, by hand, with a reason for each; evidence compared: the 8105 list's own flag, `pinyin-pro` 3.29.4, `pypinyin` 0.55 (both MIT, not copied), kTGHZ2013, kXHC1983 | read by `tools/gen_chars.mjs` | none needed     | `test/data/chars-readings.test.ts` (rulings, audit of level 1) |
+| `data/chars-names-gender.json`   | Dev B, by hand, starting from the male and female name lists of `@faker-js/faker` 10.6.0 (MIT); `reviewed: false`, tendencies and not facts                           | none                          | none needed     | `test/golden/name-suggest.test.ts` (labels, filter)            |
+
+The generator's name lists are test data (278 sample names), not statistics of real names: the suggestion pool and the labels come from
+them and are no better than that. `pinyin-pro` and `pypinyin` were used to compare readings only; none of their data is in the repository.

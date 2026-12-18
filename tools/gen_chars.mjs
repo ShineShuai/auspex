@@ -10,6 +10,7 @@
  *   data/chars-elements.csv.gz (committed) lists every reading a character has
  *   data/chars-readings-8105.txt (pinyin-data v0.16.2, MIT, unchanged) the default reading
  *   data/chars-strokes.json      Kangxi stroke counts the first package has wrong
+ *   data/chars-readings-fixes.json  default readings ruled by hand (with reasons)
  *   data/chars-readings-{tghz2013,xhc1983}.txt (pinyin-data v0.16.2) the official dictionaries
  *   data/chars-readings-all.txt  (the same release's pinyin.txt) every reading on record
  *   unicode-simplified-traditional  Unihan variants, used only to cross-check the Kangxi strokes
@@ -115,8 +116,11 @@ const chars = [...set].sort((a, b) => a.codePointAt(0) - b.codePointAt(0));
 // Unihan writes a few readings with single-storey letters (ɑ U+0251, ɡ U+0261): normalize to ASCII.
 const normalizePinyin = (py) => py.replaceAll('ɑ', 'a').replaceAll('ɡ', 'g').replace(/X/g, 'x');
 
-// Names take the full reading where the sources give a neutral or a rarer one.
-const NAME_READINGS = { 了: 'liǎo', 卜: 'bǔ', 珩: 'héng' };
+// Default readings ruled by hand (with the reason for each): where the sources give a neutral, a rarer
+// or a wrong one, and for the level 1 characters that the 8105 list itself marks to be verified.
+const READING_FIXES = JSON.parse(
+  readFileSync(join(root, 'data', 'chars-readings-fixes.json'), 'utf8'),
+).readings;
 
 // Every reading of each character (the multi-school table; no field of it is quoted).
 const [header, ...table] = gunzipSync(readFileSync(join(root, 'data', 'chars-elements.csv.gz')))
@@ -211,7 +215,7 @@ for (const c of chars) {
     ...(onRecord.get(c) ?? []).filter(toned),
   ].filter(Boolean);
   const primary =
-    NAME_READINGS[c] ?? candidates.find((py) => isReading(c, py)) ?? candidates[0] ?? '';
+    READING_FIXES[c] ?? candidates.find((py) => isReading(c, py)) ?? candidates[0] ?? '';
   col.p.push(primary);
   // Every other reading stays available: the user chooses. Those of the other sources are kept if
   // any record has them (埡 yà, 厄 ě), whatever the dictionaries prefer.
@@ -226,6 +230,12 @@ for (const c of chars) {
   col.er.push(RADICAL_ELEMENT[rs?.radical ?? 0] ?? -1);
   col.et.push(WX[e.wx] ?? -1);
   if (c in manual) em[c] = toIndex(manual[c]);
+}
+
+for (const [c, py] of Object.entries(READING_FIXES)) {
+  const i = chars.indexOf(c);
+  if (i < 0 || !isReading(c, py)) throw new Error(`chars-readings-fixes.json: ${c} ${py}`);
+  if (col.p[i] !== py) throw new Error(`chars-readings-fixes.json: ${c} not applied`);
 }
 
 // --- cross-check of the Kangxi strokes against a count derived from Unihan alone ---

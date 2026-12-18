@@ -5,9 +5,11 @@
  * chart, spread over the four tones, ranked by element fit, how many traditions back that fit and how
  * much names use them. Every pair of the pool is then scored with the real modules, so a suggestion's
  * score is the score `scoreName` gives that name. Equal scores are ordered by the same backing and use,
- * and the list does not repeat a character.
+ * and the list does not repeat a character. With `gender` the pool leaves out the characters of the other
+ * sex. `ties` counts the names that share the best score: their order is that tie-break, not a score.
  */
 import nameChars from '../../../data/chars-names.json';
+import gender from '../../../data/chars-names-gender.json';
 import taboo from '../../../data/chars-taboo.json';
 import { resolveParams } from '../modules/registry';
 import { nameRegistry, scoreName } from './all';
@@ -30,7 +32,11 @@ export interface SuggestOptions {
   commonOnly: boolean;
   /** Only characters that given names use: element fit alone also offers 剖, 凄 and their like. */
   nameCharsOnly: boolean;
+  /** Leaves out the characters of the other sex (data/chars-names-gender.json); `any` leaves out none. */
+  gender: Gender;
 }
+
+export type Gender = 'any' | 'boy' | 'girl';
 
 export const DEFAULT_SUGGEST: SuggestOptions = {
   givenLength: 2,
@@ -38,6 +44,7 @@ export const DEFAULT_SUGGEST: SuggestOptions = {
   poolSize: 200,
   commonOnly: true,
   nameCharsOnly: true,
+  gender: 'any',
 };
 
 export interface SuggestRequest {
@@ -61,11 +68,20 @@ export interface SuggestResult {
   pool: number;
   /** Names that were scored. */
   evaluated: number;
+  /** The best score, or null when no name was scored. */
+  top: number | null;
+  /** How many names share the best score: inside that group the order is a tie-break, not a score. */
+  ties: number;
 }
 
 const BUILTIN_TABOO: Record<string, string> = taboo.chars;
 const TYPICAL_STROKES = 11;
 const TONES = [1, 2, 3, 4] as const;
+
+const BOYS = new Set(Array.from(gender.m));
+const GIRLS = new Set(Array.from(gender.f));
+/** Scores that differ by less than this are the same score: sums in a different order differ by rounding. */
+const SAME_SCORE = 1e-9;
 
 const NAME_RANK = new Map(Array.from(nameChars.c).map((ch, i) => [ch, i]));
 /** 0 = the character given names use most; characters they do not use share the last place. */
@@ -128,6 +144,12 @@ export function buildPool(table: CharTable, req: SuggestRequest): string[] {
     for (const ch of table.common(level)) {
       if (excluded.has(ch) || (tabooOn && ch in BUILTIN_TABOO)) continue;
       if (options.nameCharsOnly && !NAME_RANK.has(ch)) continue;
+      if (
+        (options.gender === 'boy' && GIRLS.has(ch)) ||
+        (options.gender === 'girl' && BOYS.has(ch))
+      ) {
+        continue;
+      }
       const record = table.get(ch);
       const syllable = record ? parsePinyin(record.pinyin) : null;
       if (!record || !syllable || record.kangxi <= 0) continue;
@@ -199,7 +221,7 @@ export function suggestNames(table: CharTable, request: SuggestRequest): Suggest
   const surname = Array.from(req.surname);
   const family = applyReadings(surnameChars(req.surname, table), req.readings ?? {});
   if (surname.length < 1 || surname.length > 2 || family.some((c) => !c.record)) {
-    return { candidates: [], pool: 0, evaluated: 0 };
+    return { candidates: [], pool: 0, evaluated: 0, top: null, ties: 0 };
   }
   const pool = buildPool(table, req);
   const records = pool.map((ch) => ({ ch, record: table.get(ch) }));
@@ -232,14 +254,19 @@ export function suggestNames(table: CharTable, request: SuggestRequest): Suggest
   const usage = (given: string): number =>
     Array.from(given).reduce((a, ch) => a + nameRank(ch), 0);
   const order = (x: Candidate, y: Candidate): number =>
-    y.total - x.total ||
+    (Math.abs(y.total - x.total) < SAME_SCORE ? 0 : y.total - x.total) ||
     backed(y.given) - backed(x.given) ||
     usage(x.given) - usage(y.given) ||
     (x.given < y.given ? -1 : x.given > y.given ? 1 : 0);
   scored.sort(order);
+  const top = scored[0]?.total ?? null;
+  const ties =
+    top === null ? 0 : scored.filter((c) => Math.abs(c.total - top) < SAME_SCORE).length;
   return {
     candidates: distinct(scored, Math.max(0, req.options.count)).sort(order),
     pool: pool.length,
     evaluated,
+    top,
+    ties,
   };
 }

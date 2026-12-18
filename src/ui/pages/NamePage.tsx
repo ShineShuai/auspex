@@ -9,7 +9,7 @@ import { ensureTable } from '../nameState';
 export function NamePage() {
   useEffect(() => ensureTable(), []);
   return (
-    <div class="layout">
+    <div class="layout name-layout">
       <div class="stack">
         <NameForm />
         <NameModules />

@@ -15,6 +15,17 @@ const en = {
   suggestUse: 'Use',
   suggestNone: 'No name could be scored.',
   suggestError: 'The search failed: {message}',
+  suggestGender: 'Names for',
+  suggestGenderAuto: 'Follow the chart ({now})',
+  suggestGenderAny: 'Any',
+  suggestGenderBoy: 'Boy',
+  suggestGenderGirl: 'Girl',
+  suggestPoolNote:
+    'The characters come from the name lists of a test-data generator (@faker-js/faker, 278 sample names), not from name statistics: the pool is a starting point, not a census.',
+  suggestGenderNote:
+    "Boy and girl only leave out characters that are clearly the other sex's. The labels are hand-set tendencies, not facts, and unreviewed.",
+  suggestTies:
+    '{ties} of the {evaluated} names tie at {top}, so the order inside the tie is a tie-break, not a score: first the characters that more traditions back (radical, sound, meaning), then the ones given names use more, then the character code. No character repeats in the list.',
 } as const;
 
 const zh: Record<keyof typeof en, string> = {
@@ -33,6 +44,17 @@ const zh: Record<keyof typeof en, string> = {
   suggestUse: '使用',
   suggestNone: '没有可评分的名字。',
   suggestError: '搜索失败：{message}',
+  suggestGender: '适用性别',
+  suggestGenderAuto: '跟随命盘（{now}）',
+  suggestGenderAny: '不限',
+  suggestGenderBoy: '男孩',
+  suggestGenderGirl: '女孩',
+  suggestPoolNote:
+    '候选字取自一个测试数据生成库的姓名表（@faker-js/faker，278 个示例名），不是人名统计：只是起点，不是普查。',
+  suggestGenderNote:
+    '选男孩或女孩时，只去掉明显属于另一性别的字。标签是手工定的倾向，不是事实，也未经审校。',
+  suggestTies:
+    '共评分 {evaluated} 个，其中 {ties} 个并列 {top} 分，所以并列内部的顺序只是排序规则，不是分数：先看字的五行有几派支持（部首、字音、字义），再看人名常用程度，最后按字的编码。列表中的字不重复。',
 };
 
 export const suggest = { en, zh };

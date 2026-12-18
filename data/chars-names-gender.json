@@ -1,0 +1,8 @@
+{
+  "meta": {
+    "reviewed": false,
+    "note": "Which of the 217 given-name characters in data/chars-names.json a native reader would hesitate to give to the other sex. A tendency written by hand, not a fact and not a count: the name source (@faker-js/faker, zh_CN) has 78 male, 85 female and 115 unlabelled names, so its split was only a starting point (it lists 瑶 and 瑜 as male); doubtful characters (涵 然 明 辰 霖 ...) are left unlabelled. The suggestions leave out the characters of the other sex when 'boy' or 'girl' is chosen; every other character stays. Needs a native reader's check."
+  },
+  "m": "浩伟宇辉鹏杰昊涛俊建强志磊豪宸军凯奕栋刚勇帅彪斌政锋韬博彬健擎啸尧峻弘旭晋晟松柏楷瀚炎焱皓翊耀胤雄靖骞驹渊泽超振轩",
+  "f": "丽婷玉琪秀佳欣珍芳萍静怡慧汐洁雪馨丹倩凤妍娇娜娟悦敏梅玥玲珈琴紫美羽艳艺芬苡萱诗雯霞颖香馥彤苑昕瑾钰瑶茗燕"
+}

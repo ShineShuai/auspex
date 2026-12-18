@@ -1,5 +1,5 @@
 import { stemChar } from '../../engine/ganzhi';
-import type { FuyiValue, TiaohouValue } from '../../engine/modules';
+import { type FuyiValue, STRENGTH_BANDS, type TiaohouValue } from '../../engine/modules';
 import { fmt, t } from '../../i18n';
 import { elementName } from '../../i18n/glossary';
 import { lang } from '../state';
@@ -20,6 +20,32 @@ function Chips({ elements }: { elements: number[] }) {
         </span>
       ))}
     </span>
+  );
+}
+
+/** In the balanced band the lean is a coin toss at 50: say which side it fell on and show the other lists. */
+function Balanced({ fuyi }: { fuyi: FuyiValue }) {
+  const L = lang.value;
+  const side = (lean: 'weak' | 'strong'): string =>
+    t(L, lean === 'weak' ? 'sideWeak' : 'sideStrong');
+  const otherLean = fuyi.lean === 'weak' ? 'strong' : 'weak';
+  return (
+    <>
+      <p class="muted small">
+        {t(L, 'usefulBalanced')}{' '}
+        {fmt(t(L, 'usefulBalancedSide'), {
+          score: fuyi.score.toFixed(1),
+          lo: STRENGTH_BANDS[1],
+          hi: STRENGTH_BANDS[2],
+          side: side(fuyi.lean),
+        })}
+      </p>
+      <p class="small">
+        {fmt(t(L, 'usefulOther'), { side: side(otherLean) })}: {t(L, 'usefulUseful')}:{' '}
+        <Chips elements={fuyi.other.useful} /> · {t(L, 'usefulAvoid')}:{' '}
+        <Chips elements={fuyi.other.avoid} />
+      </p>
+    </>
   );
 }
 
@@ -52,7 +78,7 @@ export function Useful({
             {t(L, 'usefulUseful')}: <Chips elements={fuyi.useful} /> · {t(L, 'usefulAvoid')}:{' '}
             <Chips elements={fuyi.avoid} />
           </p>
-          {fuyi.balanced && <p class="muted small">{t(L, 'usefulBalanced')}</p>}
+          {fuyi.balanced && <Balanced fuyi={fuyi} />}
         </div>
       )}
       {tiaohou && needKey && (

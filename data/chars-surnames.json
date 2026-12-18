@@ -1,7 +1,7 @@
 {
   "meta": {
     "reviewed": false,
-    "note": "Surname readings that differ from the usual reading, written by hand and compared with pinyin-pro 3.29.4 (MIT). Not here: 盖 (gài/gě) and 乐 (yuè/lè), where the family decides."
+    "note": "Surname readings that differ from the usual reading, written by hand and compared with pinyin-pro 3.29.4 (MIT), not copied from it; 覃 洗 乜 隗 重 are the gaps Dev A reported (A-R12). 长孙 is listed because 长 is cháng by default. Not here: 盖 (gài/gě), 乐 (yuè/lè) and 宓 (mì/fú), where the family decides."
   },
   "readings": {
     "单": "shàn",
@@ -42,6 +42,21 @@
     "尉迟": "yù chí",
     "万俟": "mò qí",
     "令狐": "líng hú",
-    "中行": "zhōng háng"
+    "中行": "zhōng háng",
+    "覃": "qín",
+    "洗": "xiǎn",
+    "乜": "niè",
+    "隗": "wěi",
+    "重": "chóng",
+    "折": "shé",
+    "干": "gān",
+    "占": "zhān",
+    "澹台": "tán tái",
+    "子车": "zǐ jū",
+    "乐正": "yuè zhèng",
+    "夹谷": "jiá gǔ",
+    "宰父": "zǎi fǔ",
+    "段干": "duàn gān",
+    "长孙": "zhǎng sūn"
   }
 }
