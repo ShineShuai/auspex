@@ -138,6 +138,17 @@ describe('luck card: months of a year', () => {
     expect(line).toBe(`${selfPunish}: Year branch`);
   });
 
+  it('an unknown birth hour is said in a note (a block that wraps as a box), not in a tag', () => {
+    birth.value = { ...DEFAULT_BIRTH, gender: 'm', hourKnown: false };
+    show();
+    expect(root.querySelector('p.note.warn')?.textContent).toContain('Birth hour unknown');
+    expect(root.querySelector('.badge')).toBeNull();
+    render(null, root);
+    birth.value = { ...DEFAULT_BIRTH, gender: 'm' };
+    show();
+    expect(root.querySelector('.note')).toBeNull();
+  });
+
   it('offers months only for years the solar-term table covers (up to 2100)', () => {
     // born 2090 with twelve periods: the annual list runs to about 2210
     birth.value = { ...DEFAULT_BIRTH, date: '2090-06-15', gender: 'm' };

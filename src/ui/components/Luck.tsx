@@ -244,7 +244,7 @@ export function Luck({
           date,
         })}
       </p>
-      {v.approximate && <span class="badge warn">{t(L, 'luckApprox')}</span>}
+      {v.approximate && <p class="note warn">{t(L, 'luckApprox')}</p>}
       {n ? <NowBlock n={n} firstStart={v.start} /> : null}
       <ol class="luck">
         {v.periods.map((p) => (
