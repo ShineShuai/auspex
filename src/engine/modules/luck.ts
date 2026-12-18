@@ -3,19 +3,10 @@ import { nominalAge } from '../lunar';
 import { jieAt } from '../time/terms';
 import { defineModule } from './registry';
 import {
-  BREAK,
-  HARM,
-  MEETING,
-  PUNISH_GROUPS,
-  PUNISH_PAIRS,
+  detectRelations,
   type RelationKind,
   type RelationPillar,
-  SELF_PUNISH,
-  SIX_CLASH,
-  SIX_COMBINE,
-  STEM_CLASH,
-  STEM_COMBINE,
-  TRI_COMBINE,
+  type RelationSlot,
 } from './relations';
 
 export interface LuckParams {
@@ -117,89 +108,27 @@ const wallOf = (ms: number): LuckValue['start'] => {
 
 /** The natal pillars in the order `interactionsOf` takes them. */
 const NATAL_KEYS: readonly RelationPillar[] = ['year', 'month', 'day', 'hour'];
-const pairIs = (x: number, y: number, u: number, v: number): boolean =>
-  (u === x && v === y) || (u === y && v === x);
+type SlotKey = RelationPillar | 'outside';
 
 /**
  * The relations a pillar from outside the chart (a luck or an annual pillar) has with the natal pillars:
  * 五合 and 相冲 of stems; 六合 六冲 六害 六破 刑 自刑 of branches; and the 三合 (半合 when `half`), 三会 and
- * 三刑 groups that the pillar completes. Same tables and the same rules as `relationsModule`; the
- * differential test in `test/golden/luck.test.ts` checks them against it. `natal` is year, month, day
- * (and hour when known), in that order.
+ * 三刑 groups that the pillar completes. There is one detector (`detectRelations` in `relations.ts`, the
+ * one `relationsModule` runs): the pillar goes last into the chart and the relations that name it are kept.
+ * `natal` is year, month, day (and hour when known), in that order.
  */
 export function interactionsOf(x: Pillar, natal: readonly Pillar[], half = true): Interaction[] {
-  const slots = natal.map((p, i) => ({
-    key: NATAL_KEYS[i] ?? 'year',
-    stem: p.stem,
-    branch: p.branch,
-  }));
+  const slots: RelationSlot<SlotKey>[] = [
+    ...natal.map((p, i) => ({ key: NATAL_KEYS[i] ?? 'year', stem: p.stem, branch: p.branch })),
+    { key: 'outside', stem: x.stem, branch: x.branch },
+  ];
   const out: Interaction[] = [];
-  const add = (
-    kind: RelationKind,
-    rel: { pillar: RelationPillar; part: 'stem' | 'branch' }[],
-    element: number | null,
-  ) => out.push({ kind, with: rel, element });
-  const natalHas = (b: number) => slots.some((s) => s.branch === b);
-  const firstNatal = (b: number) => slots.find((s) => s.branch === b);
-  const inAll = (b: number) => b === x.branch || natalHas(b);
-  const completeIn = (g: readonly number[]) => g.every(inAll);
-
-  for (const s of slots) {
-    const st = [{ pillar: s.key, part: 'stem' as const }];
-    const br = [{ pillar: s.key, part: 'branch' as const }];
-    for (const [a, b, el] of STEM_COMBINE)
-      if (pairIs(a, b, x.stem, s.stem)) add('stem-combine', st, el);
-    for (const [a, b] of STEM_CLASH) if (pairIs(a, b, x.stem, s.stem)) add('stem-clash', st, null);
-    for (const [a, b, el] of SIX_COMBINE)
-      if (pairIs(a, b, x.branch, s.branch)) add('six-combine', br, el);
-    for (const [a, b] of SIX_CLASH)
-      if (pairIs(a, b, x.branch, s.branch)) add('six-clash', br, null);
-    for (const [a, b] of HARM) if (pairIs(a, b, x.branch, s.branch)) add('harm', br, null);
-    for (const [a, b] of BREAK) if (pairIs(a, b, x.branch, s.branch)) add('break', br, null);
-    for (const [a, b] of PUNISH_PAIRS)
-      if (pairIs(a, b, x.branch, s.branch)) add('punish', br, null);
-    for (const g of PUNISH_GROUPS) {
-      if (completeIn(g)) continue; // a complete group is reported once, as a triple
-      for (const [u, v] of [
-        [g[0], g[1]],
-        [g[1], g[2]],
-        [g[0], g[2]],
-      ] as const) {
-        if (pairIs(u, v, x.branch, s.branch)) add('punish', br, null);
-      }
-    }
-    if (x.branch === s.branch && SELF_PUNISH.includes(x.branch)) add('self-punish', br, null);
-  }
-
-  // Groups: only those that this pillar completes (its branch is new to the natal chart).
-  const others = (g: readonly number[]) =>
-    g
-      .filter((b) => b !== x.branch)
-      .flatMap((b) => {
-        const s = firstNatal(b);
-        return s ? [{ pillar: s.key, part: 'branch' as const }] : [];
-      });
-  if (!natalHas(x.branch)) {
-    for (const g of PUNISH_GROUPS) {
-      if (g.includes(x.branch) && completeIn(g)) add('punish', others(g), null);
-    }
-    for (const [first, strong, last, el] of TRI_COMBINE) {
-      const g = [first, strong, last];
-      if (!g.includes(x.branch)) continue;
-      if (completeIn(g)) {
-        add('tri-combine', others(g), el);
-      } else if (half) {
-        // 半合: the strong (旺) branch with one of the other two; one of the pair is the new pillar
-        const end = natalHas(first) ? first : natalHas(last) ? last : -1;
-        if (x.branch === strong && end >= 0) add('half-combine', others([end, strong]), el);
-        else if (x.branch !== strong && natalHas(strong))
-          add('half-combine', others([x.branch, strong]), el);
-      }
-    }
-    for (const [a, b, c, el] of MEETING) {
-      const g = [a, b, c];
-      if (g.includes(x.branch) && completeIn(g)) add('meeting', others(g), el);
-    }
+  for (const r of detectRelations(slots, { half, adjacentOnly: false })) {
+    if (!r.members.some((m) => m.pillar === 'outside')) continue;
+    const natalMembers = r.members.flatMap((m) =>
+      m.pillar === 'outside' ? [] : [{ pillar: m.pillar, part: m.part }],
+    );
+    out.push({ kind: r.kind, with: natalMembers, element: r.element });
   }
   return out;
 }

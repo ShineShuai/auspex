@@ -8,9 +8,7 @@ import {
   type ModuleSelection,
   pillarName,
 } from '../../src/engine';
-import { type Pillar, pillarFromIndex } from '../../src/engine/ganzhi';
 import { interactionsOf } from '../../src/engine/modules/luck';
-import type { Relation } from '../../src/engine/modules/relations';
 import { jieAt, termSeconds } from '../../src/engine/time/terms';
 
 const H = 3_600_000;
@@ -540,9 +538,10 @@ describe("luck 'days': the rule exactly on a boundary (hand-worked)", () => {
 });
 
 // ---------------------------------------------------------------------------------------------
-// Luck and annual pillars against the natal chart. Oracle: `relationsModule` (Dev B), fed a chart whose
-// fourth pillar is the pillar from outside: every relation of that module that involves the fourth
-// pillar must be one of `interactionsOf`, and the other way round.
+// Luck and annual pillars against the natal chart. `interactionsOf` is a filter over `detectRelations`, the
+// detector that `relationsModule` runs, so the rules are the chart's rules by construction. What is checked
+// here: hand-worked cases (below) and that the module attaches the results; `lunar-interactions.test.ts`
+// pins the behaviour against the implementation that had its own loops.
 // ---------------------------------------------------------------------------------------------
 describe('luck: interactions of a pillar from outside with the natal chart', () => {
   const key = (i: {
@@ -554,42 +553,6 @@ describe('luck: interactions of a pillar from outside with the natal chart', () 
       .map((w) => `${w.pillar}.${w.part}`)
       .sort()
       .join(',')}|${i.element}`;
-  const jiazi = (rand: () => number) => pillarFromIndex(Math.floor(rand() * 60));
-
-  it('equals the relations module on 20,000 random charts, with and without 半合', () => {
-    const rand = mulberry32(4242);
-    for (const half of [true, false]) {
-      for (let n = 0; n < 10_000; n++) {
-        const natal = [jiazi(rand), jiazi(rand), jiazi(rand)];
-        const x = jiazi(rand);
-        const pillars = {
-          year: natal[0] as Pillar,
-          month: natal[1] as Pillar,
-          day: natal[2] as Pillar,
-          hour: x,
-        };
-        const ev = evaluate(
-          { pillars, hourKnown: true },
-          { enabled: ['relations'], params: { relations: { half, adjacentOnly: false } } },
-        );
-        const theirs = ((ev.results.relations?.value ?? []) as Relation[])
-          .filter((r) => r.members.some((m) => m.pillar === 'hour'))
-          .map((r) => ({
-            kind: r.kind,
-            with: r.members
-              .filter((m) => m.pillar !== 'hour')
-              .map((m) => ({ pillar: m.pillar, part: m.part })),
-            element: r.element,
-          }))
-          .map(key)
-          .sort();
-        const mine = interactionsOf(x, natal, half).map(key).sort();
-        expect(mine, `${natal.map(pillarName).join(' ')} + ${pillarName(x)} half=${half}`).toEqual(
-          theirs,
-        );
-      }
-    }
-  });
 
   it('hand-worked: 庚子 against 壬申 甲午 丁酉', () => {
     // stems: 庚 clashes 甲 (month); branches: 子 clashes 午 (month), breaks 酉 (day), and with 申 (year) makes a
