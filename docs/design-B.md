@@ -27,7 +27,7 @@
   (the list gives 茸 rōng, 颇 pǒ and 碡 dú, which neither has). Not followed either where it is unsure (`->`) and both other sources
   agree on something else, or where it is neutral (子). Else the third-party reading if the character has it, else Unihan's, always
   checked against the dictionaries. **Then `data/chars-readings-fixes.json` overrides**, each with a reason: 了 liǎo, 卜 bǔ, 珩 héng and,
-  from [A-R13](review-A-round14.md), 勒 lè, 匙 chí, 掺 chān, 杠 gàng, 椎 zhuī, 泊 bó, 琢 zhuó, 肋 lèi, 茄 qié, 长 cháng, 辗 zhǎn.
+  from A-R13, 勒 lè, 匙 chí, 掺 chān, 杠 gàng, 椎 zhuī, 泊 bó, 琢 zhuó, 肋 lèi, 茄 qié, 长 cháng, 辗 zhǎn.
 - **The 8105 list marks 409 entries as to be verified** (377 `->`, 32 disputed `?->`); 259 are in GB 2312. In 208 of those the default
   stayed the list's value because the other sources disagree (194 plain, 14 disputed). The 87 plain and 10 disputed ones of level 1
   were ruled by hand (11 changed, 86 in `kept`); a test fails when a flagged level 1 character is in neither list. The method: change a default only where the
@@ -94,7 +94,8 @@
   tones. Every ordered pair is scored with the real modules, so a suggestion's score is the score `scoreName` gives (a test checks it).
   Allowing every character offered 凋剐 and 剖剿 (the extended radical list maps 刂 and 冫 to useful elements whatever the word means).
 - **The data is invented.** The 217 characters come from the name lists of a test-data generator (`@faker-js/faker`, 278 sample names), not
-  from name statistics; the app says so. There is no frequency data ([B-S12](next-B.md)).
+  from name statistics; the app says so. There is no frequency data ([B-S12](next-B.md)). A real source with national counts per gender exists and was checked against the hand labels
+  (108 of 110 agree); using it waits for the owner ([B-D9](next-B.md)).
 - **Gender** ([B-D7](next-B.md), patch 10). A "names for" choice: follow the chart's gender (none set: any), any, boy, girl. Boy leaves out
   the characters labelled for girls, girl those for boys; every other character stays. `data/chars-names-gender.json` lists 57 and 53
   characters, written by hand where a native reader would hesitate to give the character to the other sex. The generator's lists were
@@ -117,7 +118,7 @@
   changed would change old links, and the table is unreviewed ([B-D5](next-B.md)). The first stem of the cell counts as an element; the
   other stems are shown, not scored (a cell like 甲 卯 (庚丙丁戊己) would make nearly every element favorable). The table is the
   circulated one, not a transcription: two tables found agree on the first stem in 118 of 120 cells and the text decides the other two
-  (甲未, 甲酉). 甲申 keeps 庚 first ([B-D6](next-B.md)). The chart card lists the table's stems with an "unreviewed" badge.
+  (甲未, 甲酉). 甲申 keeps 庚 first ([B-D6](next-B.md)). The chart card lists the table's stems with an "unreviewed" badge. A second source (an edition transcribed by Dev A) names another first stem in 12 of 120 cells; what the card should do with them waits for the owner ([B-D10](next-B.md)).
 - **扶抑** (`fuyi`): a weak day master is supported (its element, its resource); a strong one is drained (output, wealth, officer). The
   lean flips at a score of exactly 50, but the "balanced" band is 42 to 58. In that band the card now says the score, which side of 50
   it is on, and shows the other lists (`FuyiValue.other`, `FuyiValue.score`); the name chart still uses the lean's lists.
