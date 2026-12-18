@@ -275,6 +275,39 @@ const LAYOUT = () => {
         );
     }
   }
+  // Boxed text that wraps. An inline box with a border or a background that wraps is drawn in pieces, one per line;
+  // a box whose radius is at least half its height and that holds several lines is a capsule with half circles.
+  // Both are what a sentence in a `.badge` looked like before Round 21.
+  const lines = new Set();
+  for (const e of document.body.querySelectorAll('*')) {
+    if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'SVG', 'svg'].includes(e.tagName)) continue;
+    if (!(e.textContent ?? '').trim()) continue;
+    const cs = getComputedStyle(e);
+    const bordered = ['Top', 'Right', 'Bottom', 'Left'].some(
+      (side) =>
+        Number.parseFloat(cs[`border${side}Width`]) > 0 && cs[`border${side}Style`] !== 'none',
+    );
+    const filled =
+      cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
+    if (!bordered && !filled) continue;
+    const text = (e.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 30);
+    if (cs.display === 'inline' && e.getClientRects().length > 1)
+      lines.add(
+        `boxed text wraps in pieces (${e.getClientRects().length} lines): ${sel(e)} "${text}"`,
+      );
+    const h = e.getBoundingClientRect().height;
+    const radius = Number.parseFloat(cs.borderTopLeftRadius) || 0;
+    const lineHeight = Number.parseFloat(cs.lineHeight) || Number.parseFloat(cs.fontSize) * 1.2;
+    const inner =
+      h -
+      ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce(
+        (n, k) => n + (Number.parseFloat(cs[k]) || 0),
+        0,
+      );
+    if (cs.display !== 'inline' && radius >= h / 2 - 0.5 && inner / lineHeight > 1.5)
+      lines.add(`a capsule holds ${Math.round(inner / lineHeight)} lines: ${sel(e)} "${text}"`);
+  }
+  out.layout.push(...lines);
   return out;
 };
 
@@ -336,6 +369,64 @@ const selectByLabel = (page, label, value) =>
     value,
   );
 async function enterState(page, state) {
+  if (state === 'flip' || state === 'borderline') {
+    // a chart whose verdict flips under other settings (the spread card), or whose strength is borderline
+    const date = state === 'flip' ? '1980-03-12' : '1990-02-20';
+    await page.evaluate((d) => {
+      const el = [...document.querySelectorAll('input')].find((x) =>
+        /^\d{4}-\d{2}-\d{2}$/.test(x.value),
+      );
+      if (!el) return;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, d);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    }, date);
+    await sleep(400);
+    return;
+  }
+  if (state === 'unknownhour') {
+    // a man, birth hour unknown: the luck card says that the start is approximate
+    await page.evaluate(() => {
+      const sel = [...document.querySelectorAll('select')].find(
+        (x) =>
+          [...x.options].some((o) => o.value === 'f') &&
+          [...x.options].some((o) => o.value === 'm'),
+      );
+      if (sel) {
+        sel.value = 'm';
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      const box = [...document.querySelectorAll('label')]
+        .filter((l) => /unknown|未知/i.test(l.textContent ?? ''))
+        .map((l) => l.querySelector('input[type=checkbox]'))
+        .find(Boolean);
+      if (box && !box.checked) box.click();
+    });
+    await sleep(400);
+    return;
+  }
+  if (state === 'capped') {
+    // an avoid-list character in the name: the total is capped
+    await page.evaluate(() => {
+      const el = [...document.querySelectorAll('label')]
+        .find((l) => /avoid|避/i.test(l.textContent ?? ''))
+        ?.querySelector('input');
+      if (!el) return;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, '沐');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      // the avoid-list is only reported unless the total is told to be capped
+      const veto = [...document.querySelectorAll('select')].find((x) =>
+        [...x.options].some((o) => o.value === 'cap'),
+      );
+      if (veto) {
+        veto.value = 'cap';
+        veto.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+    await sleep(400);
+    return;
+  }
   if (state === 'months') {
     // chart page, a man (luck needs a direction): open the first period's annual list and the first year's
     // months, then keep only the luck card so that the audit looks at the new markup alone
@@ -476,10 +567,21 @@ async function audit(vp, scheme, route, state = '', language = 'en') {
 // English, the name page at 900-1280 px). One page per route and language is resized through the widths; at each
 // one the page must not scroll sideways, no card's contents may stick out of the card, and no two cards overlap.
 const SWEEP_WIDTHS = [320, 360, 390, 420, 480, 560, 640, 768, 900, 1100, 1440];
+// what each state must put on the page; a state that shows nothing would pass the sweep for the wrong reason
+const SWEEP_EXPECT = {
+  flip: '.spread .badge',
+  borderline: '.gauge + .badge',
+  unknownhour: '.note',
+  capped: 'p.badge, .note',
+};
 const SWEEP_PAGES = [
   ['chart', ''],
   ['chart', 'months'],
+  ['chart', 'flip'],
+  ['chart', 'borderline'],
+  ['chart', 'unknownhour'],
   ['name', ''],
+  ['name', 'capped'],
   ['compare', ''],
   ['compare', 'luck'],
   ['compare', 'family'],
@@ -502,6 +604,9 @@ async function runSweep() {
       await page.addStyleTag({ content: 'html { scrollbar-width: none; }' });
       await sleep(250);
       await enterState(page, state);
+      const expected = SWEEP_EXPECT[state];
+      if (expected && !(await page.$(expected)))
+        note('FAIL', `sweep ${language}/${route}:${state}`, `the state does not show ${expected}`);
       for (const width of SWEEP_WIDTHS) {
         await page.setViewport({ width, height: 900, deviceScaleFactor: 1 });
         await sleep(120);
