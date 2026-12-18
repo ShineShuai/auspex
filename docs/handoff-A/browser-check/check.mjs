@@ -16,6 +16,8 @@ const { values: args } = parseArgs({
   options: {
     dist: { type: 'string', default: 'dist' },
     out: { type: 'string', default: 'browser-check-out' },
+    'no-sweep': { type: 'boolean', default: false }, // skip the width sweep (about 4 minutes less)
+    'sweep-only': { type: 'boolean', default: false }, // run only the width sweep
   },
 });
 const DIST = path.resolve(args.dist);
@@ -96,7 +98,7 @@ async function newPage(vp, scheme = 'light', language = 'en', now = DEFAULT_NOW)
   page.on('response', (r) => {
     if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`);
   });
-  await page.setViewport(VIEWPORTS[vp]);
+  await page.setViewport(typeof vp === 'string' ? VIEWPORTS[vp] : vp);
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }]);
   page.problems = problems;
   return page;
@@ -213,9 +215,36 @@ const AUDIT = () => {
     .filter((e) => e.scrollWidth > e.clientWidth + 1)
     .map((e) => `${sel(e)} needs ${e.scrollWidth}px in ${e.clientWidth}px`)
     .slice(0, 4);
-  // Layout that a page-wide overflow check misses: the page can fit the window while a card's contents stick out
-  // of the card, or two cards overlap. Found on the name page at 900-1280 px and in the date finder at 1100+ px.
-  out.layout = [];
+  return out;
+};
+
+// Layout that a page-wide overflow check misses: the page can fit the window while a card's contents stick out
+// of the card, or two cards overlap. Found on the name page at 900-1280 px and in the date finder at 1100+ px.
+// `pagePx` is the sideways scrolling of the page itself (the width sweep reports it at every width).
+const LAYOUT = () => {
+  const root = document.documentElement;
+  const sel = (e) =>
+    `${e.tagName.toLowerCase()}${e.className ? `.${String(e.className).split(' ')[0]}` : ''}`;
+  // a horizontal scroller (the nav, a table in `.scroll`) may hold wider content: it scrolls, the page does not
+  const inScroller = (e) => {
+    for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) {
+      const ox = getComputedStyle(n).overflowX;
+      if ((ox === 'auto' || ox === 'scroll') && n.scrollWidth > n.clientWidth) return true;
+    }
+    return false;
+  };
+  const out = { pagePx: Math.max(0, root.scrollWidth - root.clientWidth), who: '', layout: [] };
+  if (out.pagePx > 0) {
+    let worst = 0;
+    for (const e of document.body.querySelectorAll('*')) {
+      if (inScroller(e)) continue;
+      const over = e.getBoundingClientRect().right - root.clientWidth;
+      if (over > worst) {
+        worst = over;
+        out.who = `${sel(e)} ${Math.round(e.getBoundingClientRect().width)}px wide (${(e.closest('label, a, button')?.textContent ?? '').trim().slice(0, 40)})`;
+      }
+    }
+  }
   const cards = [...document.querySelectorAll('.card')];
   const title = (c) => (c.querySelector('h2, h3')?.textContent ?? '?').trim().slice(0, 24);
   for (const c of cards) {
@@ -223,7 +252,7 @@ const AUDIT = () => {
     let worst = 0;
     let who = '';
     for (const e of c.querySelectorAll('*')) {
-      if (e.closest('.scroll')) continue;
+      if (inScroller(e)) continue;
       const er = e.getBoundingClientRect();
       if (er.width > 0 && er.right - cr.right > worst) {
         worst = er.right - cr.right;
@@ -355,9 +384,8 @@ async function enterState(page, state) {
   }
 }
 
-async function audit(vp, scheme, route, state = '', language = 'en') {
-  const page = await newPage(vp, scheme, language);
-  const tag = `${vp}/${scheme}${language === 'en' ? '' : `/${language}`}/${route}${state ? `:${state}` : ''}`;
+/** Go to a route; for a compare tab a man is set on the chart page first (the luck pillars need a direction). */
+async function openRoute(page, route, state) {
   if (route === 'compare' && state) {
     // a man (the luck pillars need a direction), set on the chart page; the state survives the route change
     await page.goto(`${BASE}#/chart`, { waitUntil: 'networkidle0' });
@@ -376,6 +404,12 @@ async function audit(vp, scheme, route, state = '', language = 'en') {
   } else {
     await page.goto(`${BASE}#/${route}`, { waitUntil: 'networkidle0' });
   }
+}
+
+async function audit(vp, scheme, route, state = '', language = 'en') {
+  const page = await newPage(vp, scheme, language);
+  const tag = `${vp}/${scheme}${language === 'en' ? '' : `/${language}`}/${route}${state ? `:${state}` : ''}`;
+  await openRoute(page, route, state);
   await sleep(250);
   await enterState(page, state);
   await page.screenshot({
@@ -393,7 +427,7 @@ async function audit(vp, scheme, route, state = '', language = 'en') {
       tag,
       `page scrolls sideways by ${r.overflowPx}px; widest: ${r.overflow.join(', ')}`,
     );
-  for (const m of r.layout) note('FAIL', tag, m);
+  for (const m of (await page.evaluate(LAYOUT)).layout) note('FAIL', tag, m);
   if (r.contrast.length) {
     const worst = r.contrast
       .sort((a, b) => a.ratio - b.ratio)
@@ -437,6 +471,56 @@ async function audit(vp, scheme, route, state = '', language = 'en') {
   return r;
 }
 
+// ---- width sweep -----------------------------------------------------------------------------------------
+// The three widths above are not enough: a layout breaks between two of them (the compare page at 420-620 px in
+// English, the name page at 900-1280 px). One page per route and language is resized through the widths; at each
+// one the page must not scroll sideways, no card's contents may stick out of the card, and no two cards overlap.
+const SWEEP_WIDTHS = [320, 360, 390, 420, 480, 560, 640, 768, 900, 1100, 1440];
+const SWEEP_PAGES = [
+  ['chart', ''],
+  ['chart', 'months'],
+  ['name', ''],
+  ['compare', ''],
+  ['compare', 'luck'],
+  ['compare', 'family'],
+  ['compare', 'partner'],
+  ['compare', 'hours'],
+  ['rules', ''],
+  ['learn', ''],
+];
+
+async function runSweep() {
+  for (const language of ['en', 'zh']) {
+    for (const [route, state] of SWEEP_PAGES) {
+      const page = await newPage(
+        { width: 1440, height: 900, deviceScaleFactor: 1 },
+        'light',
+        language,
+      );
+      await openRoute(page, route, state);
+      // a phone has overlay scrollbars; headless Chromium would take 12-15 px of the width for a classic one
+      await page.addStyleTag({ content: 'html { scrollbar-width: none; }' });
+      await sleep(250);
+      await enterState(page, state);
+      for (const width of SWEEP_WIDTHS) {
+        await page.setViewport({ width, height: 900, deviceScaleFactor: 1 });
+        await sleep(120);
+        const tag = `sweep ${width}px/${language}/${route}${state ? `:${state}` : ''}`;
+        const r = await page.evaluate(LAYOUT);
+        if (r.pagePx > 0)
+          note('FAIL', tag, `page scrolls sideways by ${r.pagePx}px; widest: ${r.who}`);
+        for (const m of r.layout) note('FAIL', tag, m);
+      }
+      for (const p of page.problems) note('FAIL', `sweep ${language}/${route}`, p);
+      await page.close();
+    }
+  }
+}
+
+if (args['sweep-only']) {
+  await runSweep();
+  await finish();
+}
 for (const route of ['chart', 'compare']) await audit('phone', 'light', route, '', 'zh');
 await audit('phone', 'light', 'chart', 'months', 'zh');
 for (const state of ['luck', 'family', 'partner', 'hours'])
@@ -735,19 +819,24 @@ const expect = (area, ok, msg) => note(ok ? 'ok' : 'FAIL', area, ok ? msg : `exp
   await page.close();
 }
 
-await browser.close();
-server.close();
+async function finish() {
+  await browser.close();
+  server.close();
 
-const fails = results.filter((r) => r.level === 'FAIL').length;
-const warns = results.filter((r) => r.level === 'WARN').length;
-const oks = results.filter((r) => r.level === 'ok').length;
-fs.writeFileSync(
-  path.join(OUT, 'report.md'),
-  `# Browser check\n\n${fails} FAIL, ${warns} WARN, ${oks} checks passed (flows).\n\n` +
-    results.map((r) => `- ${r.level} ${r.area}: ${r.msg}`).join('\n') +
-    '\n',
-);
-console.log(
-  `\n${fails} FAIL, ${warns} WARN, ${oks} flow checks passed; report and screenshots in ${OUT}`,
-);
-process.exit(fails ? 1 : 0);
+  const fails = results.filter((r) => r.level === 'FAIL').length;
+  const warns = results.filter((r) => r.level === 'WARN').length;
+  const oks = results.filter((r) => r.level === 'ok').length;
+  fs.writeFileSync(
+    path.join(OUT, 'report.md'),
+    `# Browser check\n\n${fails} FAIL, ${warns} WARN, ${oks} checks passed (flows).\n\n` +
+      results.map((r) => `- ${r.level} ${r.area}: ${r.msg}`).join('\n') +
+      '\n',
+  );
+  console.log(
+    `\n${fails} FAIL, ${warns} WARN, ${oks} flow checks passed; report and screenshots in ${OUT}`,
+  );
+  process.exit(fails ? 1 : 0);
+}
+
+if (!args['no-sweep']) await runSweep();
+await finish();
