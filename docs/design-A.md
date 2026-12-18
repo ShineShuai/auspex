@@ -30,8 +30,10 @@ How Dev A's parts work and why. State, open items and registers are in `docs/nex
 
 - **Luck** (`modules/luck.ts`). `start: 'days'` (default) is the traditional count by whole calendar days and 时辰 (1 day = 4 months, 1 时辰 = 10 days; 23:xx counts with 亥), both ends read on the clock of
   the birth record; equal to lunar-typescript sect 1 on 1,600 random births. `minutes` and an exact fraction are the other options. `age: 'xu'` is exact 虚岁. Every period carries its start date
-  (`start`), and the value carries the birth date. `interactionsOf(pillar, natal, half)` gives the relations of a pillar from outside the chart with the natal pillars with the same rules as `relationsModule`
-  (a differential test over 20,000 random charts guards the copy). Groups are reported only when the new pillar's branch is new to the chart and completes the group.
+  (`start`), and the value carries the birth date. `interactionsOf(pillar, natal, half)` gives the relations of a pillar from outside the chart with the natal pillars. There is **one detector**, `detectRelations` in `relations.ts`, which
+  `relationsModule` runs on the chart: `interactionsOf` puts the pillar last into the chart and keeps the relations that name it. A group is reported on the first pillar that has each branch, so a pillar that
+  repeats a branch of the chart completes nothing and one that is new completes the group: no `focus` argument is needed. A new relation kind or a changed rule is made in `detectRelations` only and reaches the
+  chart, luck, months and the partner view. `test/golden/lunar-interactions.test.ts` pins the behaviour against a frozen copy of the earlier implementation (every combination of branches and of stems).
 - **Months** (`engine/lunar/months.ts`, `monthlyPillars(year, natal)`): the twelve months of a BaZi year, the stem by 五虎遁, opened by the 节 (立春 to 大雪, then 小寒 of the next January), with relations. A
   function and not a field of the luck value: 80 years x 12 months would put about 960 interaction lists into every evaluation. The luck card builds a year's months only while its section is open.
   Instants are shown in Beijing time.
