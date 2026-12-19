@@ -25,5 +25,5 @@ Two generators are Python (standard library only) and deterministic:
 ```
 python3 tools/gen_chars_elements.py                     # data/chars-elements*.json from the committed .csv.gz
 python3 tools/gen_chars_elements.py --import TABLE.csv  # replace the source with a new export, then build
-python3 tools/gen_chars_names.py                        # data/chars-names.json (needs npm and the network)
+python3 tools/gen_chars_names.py                        # data/chars-names.json (ChineseNames; the network, or a copy of the pinned file as argument)
 ```

@@ -21,11 +21,11 @@ const en = {
   suggestGenderBoy: 'Boy',
   suggestGenderGirl: 'Girl',
   suggestPoolNote:
-    'The characters come from the name lists of a test-data generator (@faker-js/faker, 278 sample names), not from name statistics: the pool is a starting point, not a census.',
+    'The characters, their order and their use by boys and girls come from the name database ChineseNames (Bao, 2021; CC BY-NC-SA, non-commercial use): how many of the people born 2000 to 2008 carry each character in a given name, and the share of boys and girls among everyone born 1930 to 2008 (about 1.2 billion people).',
   suggestGenderNote:
-    "Boy and girl only leave out characters that are clearly the other sex's. The labels are hand-set tendencies, not facts, and unreviewed.",
+    'Boy and girl leave out the characters that at least 80% of the people who carry them in a given name have in common as the other sex. Chinese given names are mostly neutral: a character that is left in can still suit one sex better.',
   suggestTies:
-    '{ties} of the {evaluated} names tie at {top}, so the order inside the tie is a tie-break, not a score: first the characters that more traditions back (radical, sound, meaning), then the ones given names use more, then the character code. No character repeats in the list.',
+    '{ties} of the {evaluated} names tie at {top}, so the order inside the tie is a tie-break, not a score: first the characters that more people carry in their names (born 2000 to 2008), then the ones that more traditions back (radical, sound, meaning), then the character code. No character repeats in the list.',
 } as const;
 
 const zh: Record<keyof typeof en, string> = {
@@ -50,11 +50,11 @@ const zh: Record<keyof typeof en, string> = {
   suggestGenderBoy: '男孩',
   suggestGenderGirl: '女孩',
   suggestPoolNote:
-    '候选字取自一个测试数据生成库的姓名表（@faker-js/faker，278 个示例名），不是人名统计：只是起点，不是普查。',
+    '候选字、顺序和男女用字倾向取自姓名数据库 ChineseNames（Bao, 2021；CC BY-NC-SA，仅限非商业使用）：2000 至 2008 年出生的人里有多少人名字带这个字，以及 1930 至 2008 年出生的约 12 亿人中男女各占多少。',
   suggestGenderNote:
-    '选男孩或女孩时，只去掉明显属于另一性别的字。标签是手工定的倾向，不是事实，也未经审校。',
+    '选男孩或女孩时，去掉“带这个字的人里至少 80% 是另一性别”的字。留下的字不等于男女通用：仍可能更适合某一性别。',
   suggestTies:
-    '共评分 {evaluated} 个，其中 {ties} 个并列 {top} 分，所以并列内部的顺序只是排序规则，不是分数：先看字的五行有几派支持（部首、字音、字义），再看人名常用程度，最后按字的编码。列表中的字不重复。',
+    '共评分 {evaluated} 个，其中 {ties} 个并列 {top} 分，所以并列内部的顺序只是排序规则，不是分数：先看字出现在名字里的人数（2000 至 2008 年出生），再看字的五行有几派支持（部首、字音、字义），最后按字的编码。列表中的字不重复。',
 };
 
 export const suggest = { en, zh };

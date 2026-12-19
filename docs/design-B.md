@@ -87,24 +87,31 @@
 
 ## Suggestions
 
-- **Pool** (`engine/name/suggest.ts`): GB 2312 level 1 (3,755 characters; level 2 on request), by default only the 217 characters that
-  given names use (`data/chars-names.json`), without the surname, the avoid lists, the built-in taboo list and the chart's avoided
-  elements; ranked by element fit, how many traditions back that element (radical, sound, meaning; stroke schools are left out: they
-  agree with the others no more often than chance), GB 2312 level, name use and distance from 11 strokes; interleaved over the four
-  tones. Every ordered pair is scored with the real modules, so a suggestion's score is the score `scoreName` gives (a test checks it).
-  Allowing every character offered 凋剐 and 剖剿 (the extended radical list maps 刂 and 冫 to useful elements whatever the word means).
-- **The data is invented.** The 217 characters come from the name lists of a test-data generator (`@faker-js/faker`, 278 sample names), not
-  from name statistics; the app says so. There is no frequency data ([B-S12](next-B.md)). A real source with national counts per gender exists and was checked against the hand labels
-  (108 of 110 agree); using it waits for the owner ([B-D9](next-B.md)).
-- **Gender** ([B-D7](next-B.md), patch 10). A "names for" choice: follow the chart's gender (none set: any), any, boy, girl. Boy leaves out
-  the characters labelled for girls, girl those for boys; every other character stays. `data/chars-names-gender.json` lists 57 and 53
-  characters, written by hand where a native reader would hesitate to give the character to the other sex. The generator's lists were
-  only a starting point: they are small and noisy (78 male, 85 female, 115 unlabelled names; 瑶 and 瑜 are in the male list), and
-  doubtful characters (涵 然 明 辰 霖) are left unlabelled. `reviewed: false`; a native reader should check them.
-- **Ties** ([B-D8](next-B.md), patch 10). Many names tie at 100 (3,437 of 14,520 for one chart and surname). The list says so and says what
-  orders a tie: characters that more traditions back, then name use, then the character code; no character repeats. A finer score
-  was not added: it would be a convention nobody has tested. Scores within 1e-9 are the same score (sums in another order differ by rounding).
-  The pool is spread over four tones and no character repeats, which is the diversity the list has.
+- **Pool** (`engine/name/suggest.ts`): GB 2312 level 1 (3,755 characters; level 2 on request), by default only the 500 characters that
+  given names use most (`data/chars-names.json`, ranked by the people born 2000 to 2008 who carry them: 91.2% of that cohort's uses),
+  without the surname, the avoid lists, the built-in taboo list and the chart's avoided elements; ranked by element fit, how many
+  traditions back that element (radical, sound, meaning; stroke schools are left out: they agree with the others no more often than
+  chance), GB 2312 level, name use and distance from 11 strokes; interleaved over the four tones. Every ordered pair is scored with the
+  real modules, so a suggestion's score is the score `scoreName` gives (a test checks it). Allowing every character offered 凋剐 and
+  剖剿 (the extended radical list maps 刂 and 冫 to useful elements whatever the word means). With the earlier 217 invented
+  characters the pool was small and every character common; with 1,000 real ones it had to be cut to the first 500 and ordered by use,
+  or rare characters (岭 岳 巍) led the list.
+- **The data** ([B-D9](next-B.md), patch 12). `data/chars-names.json` comes from ChineseNames 2025.8 (the national identity database,
+  about 1.2 billion people born 1930 to 2008): the 1,000 characters most used by people born 2000 to 2008 (98.5% of that cohort's
+  uses), their count in that cohort and the share of men and women over all cohorts. The newest cohort is used for "name use" because
+  fashion changed (宇 文 佳 杰 雨 子 欣 浩 head 2000 to 2008; 英 and 秀 headed 1930 to 1959). **Licence:** CC BY-NC-SA 4.0, with a citation, non-commercial
+  only; the derived file is CC BY-NC-SA too and the page names the source (`THIRD_PARTY_NOTICES-B.md`). The earlier source (278 invented
+  names of a test-data generator) and my hand labels are gone; the labels agreed with the counts in 108 of 110 cases. A second dataset
+  (58 million names, 560,706 whole first names with a sex) would add whole-name evidence, but its repository has no licence: the owner chose to
+  combine the two, so the authors must be asked first ([B-S20](next-B.md)).
+- **Gender** ([B-D7](next-B.md)). A "names for" choice: follow the chart's gender (none set: any), any, boy, girl. A character is of one sex
+  where at least 80% of the people who carry it in a given name are (`GENDER_STRONG` = 60 on a scale of -100 to 100); boy leaves out the
+  characters of girls (e.g. 丽 芳 婷), girl those of boys (伟 勇 浩), every other character stays: Chinese given names are mostly
+  neutral, so a character that stays can still suit one sex better. 266 characters of the 1,000 are of boys, 175 of girls.
+- **Ties** ([B-D8](next-B.md)). Many names tie at 100 (4,004 of 39,800 for one chart and surname). The list says so and says what orders a tie:
+  characters that more people carry in their names (the latest cohort), then characters that more traditions back, then the character code;
+  no character repeats. A finer score was not added: it would be a convention nobody has tested. Scores within 1e-9 are the same score
+  (sums in another order differ by rounding). The pool is spread over four tones and no character repeats, which is the diversity the list has.
 - **Worker** (`worker/suggest.worker.ts`; inline where there is no `Worker`, as in tests). It ran in a real browser for the first time in
   Round 3 (Chromium, 375 to 1280 px).
 - **Benchmark** (`npx vitest run --config bench/vitest.config.ts`, Node): pool 100: 9,900 names in 100 ms; 160: 25,440 in 237 ms; 240:
@@ -118,7 +125,12 @@
   changed would change old links, and the table is unreviewed ([B-D5](next-B.md)). The first stem of the cell counts as an element; the
   other stems are shown, not scored (a cell like 甲 卯 (庚丙丁戊己) would make nearly every element favorable). The table is the
   circulated one, not a transcription: two tables found agree on the first stem in 118 of 120 cells and the text decides the other two
-  (甲未, 甲酉). 甲申 keeps 庚 first ([B-D6](next-B.md)). The chart card lists the table's stems with an "unreviewed" badge. A second source (an edition transcribed by Dev A) names another first stem in 12 of 120 cells; what the card should do with them waits for the owner ([B-D10](next-B.md)).
+  (甲未, 甲酉). 甲申 keeps 庚 first ([B-D6](next-B.md)). The chart card lists the table's stems with an "unreviewed" badge.
+  **Disputed cells** ([B-D10](next-B.md), patch 12): a second source, the edition 《穷通宝鉴(简)》 (transcribed by Dev A into
+  `classic.edition`), names another first stem in 12 of 120 cells (甲申 甲戌 甲丑 乙未 丁寅 丁亥 己申 己酉 己戌 庚寅 辛午 辛子), and each difference
+  changes the element that would count. For such a cell the `qiongtong` method asks for no element (`needs` is empty, the trace rule is
+  `tiaohou-qiongtong-disputed`); the card shows the count (108 of 120 agree), a "disputed" badge with a tooltip and the same in words, with
+  both stems and the book's own condition where it has one. The seasonal default is unchanged. This replaces B-D6 for 甲申.
 - **扶抑** (`fuyi`): a weak day master is supported (its element, its resource); a strong one is drained (output, wealth, officer). The
   lean flips at a score of exactly 50, but the "balanced" band is 42 to 58. In that band the card now says the score, which side of 50
   it is on, and shows the other lists (`FuyiValue.other`, `FuyiValue.score`); the name chart still uses the lean's lists.
@@ -138,4 +150,4 @@
 ## Known gaps
 
 Four GB 2312 characters (酚 嗯 肀 鲼) are missing from the source table ([B-S11](next-B.md)); 154 Kangxi counts are unconfirmed; the
-weights and the 81/三才 grades are conventions; the suggestion pool and its gender labels are not data about real names.
+weights and the 81/三才 grades are conventions; the name data ends with people born in 2008 and says nothing about whole names.

@@ -57,7 +57,7 @@ describe('调候 method', () => {
 
   it('asks for the element of the preferred stem with the table method', () => {
     expect(run(0, 2, 'qiongtong')?.needs).toEqual([1]); // 甲寅: 丙, fire
-    expect(run(0, 8, 'qiongtong')?.needs).toEqual([3]); // 甲申: 庚, metal
+    expect(run(0, 4, 'qiongtong')?.needs).toEqual([3]); // 甲辰: 庚, metal (the edition agrees)
     expect(run(8, 6, 'qiongtong')?.needs).toEqual([4]); // 壬午: 癸, water
   });
 

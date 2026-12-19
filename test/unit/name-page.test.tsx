@@ -2,9 +2,14 @@
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';
-import genderLabels from '../../data/chars-names-gender.json';
+import names from '../../data/chars-names.json';
 import { DEFAULT_SELECTION } from '../../src/engine/modules';
-import { DEFAULT_NAME_SELECTION, DEFAULT_SUGGEST, nameRegistry } from '../../src/engine/name';
+import {
+  DEFAULT_NAME_SELECTION,
+  DEFAULT_SUGGEST,
+  GENDER_STRONG,
+  nameRegistry,
+} from '../../src/engine/name';
 import { DEFAULT_RULES } from '../../src/engine/profile';
 import { encodeShared } from '../../src/engine/share';
 import { en, zh } from '../../src/i18n/messages';
@@ -166,8 +171,10 @@ describe('NamePage', () => {
   });
 
   it("suggests for the chart's gender, or for the sex that is chosen", async () => {
-    const boysChars = new Set(Array.from(genderLabels.m));
-    const girlsChars = new Set(Array.from(genderLabels.f));
+    const ofSex = (sign: 1 | -1) =>
+      new Set(Array.from(names.c).filter((_, i) => sign * (names.g[i] ?? 0) >= GENDER_STRONG));
+    const boysChars = ofSex(1);
+    const girlsChars = ofSex(-1);
     const given = () =>
       Array.from(
         root.querySelectorAll('.name-suggest-list li strong'),
@@ -179,7 +186,7 @@ describe('NamePage', () => {
       await waitUntil(() => suggestView.value.status === 'done');
     };
     expect(root.textContent).toContain('Follow the chart (Any)');
-    expect(root.textContent).toContain('not from name statistics');
+    expect(root.textContent).toContain('ChineseNames');
     await act(() => updateBirth({ gender: 'm' }));
     expect(root.textContent).toContain('Follow the chart (Boy)');
     await act(() => updateBirth({ gender: 'f' }));
