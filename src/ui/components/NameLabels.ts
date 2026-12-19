@@ -32,6 +32,8 @@ export const skipKey = (reason: SkipReason): MessageKey => SKIP_KEYS[reason];
 const FLAG_KEYS: Record<string, MessageKey> = {
   'element-unknown': 'nameFlagElementUnknown',
   'element-contested': 'nameFlagElementContested',
+  'element-low-confidence': 'nameFlagElementLowConfidence',
+  'element-no-agreement': 'nameFlagElementNoAgreement',
   'taboo-char': 'nameFlagTabooChar',
   'avoid-char': 'nameFlagAvoidChar',
   'unknown-char': 'nameFlagUnknownChar',
@@ -53,5 +55,5 @@ const PART_KEYS: Record<string, MessageKey> = {
   'balance-before': 'namePartBalanceBefore',
   'balance-after': 'namePartBalanceAfter',
 };
-/** `char:沐` parts show the character itself. */
+/** `char:1:沐` parts (the index in the name, then the character) show the character itself. */
 export const partKey = (id: string): MessageKey | null => PART_KEYS[id] ?? null;

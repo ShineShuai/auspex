@@ -2,6 +2,23 @@
 
 > Owner: Dev C. A proposal for `src/engine/name/` (Dev B), written at the project owner's request after `review-C-round1.md`. It keeps Dev A's units and stacking (`design-A-name-fit.md`) and replaces the parts that fail on real charts. The numbers come from `handoff-C/name-fit-v2.py`, a runnable specification that also checks the properties below.
 
+## Status
+
+Implemented at the project owner's request, because the Dev B round was late; rebased onto the baseline with Dev B's patches 12 and 13 (`src/engine/name/fit.ts`, `modules/elementFit.ts`, `suggest.ts`, `src/ui/components/NameModules.tsx`, `NameResult.tsx`). Tests: `test/golden/name-fit.test.ts` (the cases of the script as `test/fixtures/name-fit-cases.json`, properties, the partition contract, the module, the pool) and `test/unit/name-fit-ui.test.tsx`. Where the code differs from the text below:
+
+| design                                                    | code                                                                                                                                                                                                               |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| default mode `coverage` after the owner has seen examples | the default stays `useful` (`A-D6`); the page's "Reading" list switches to the combined reading or to one source alone                                                                                             |
+| `useTiaohou` off sets `wSeason` to 0                      | `coverage` ignores `useTiaohou` (it belongs to `useful`); the page shows `wSeason` instead                                                                                                                         |
+| flag `element-no-signal`                                  | the module returns `null`; the card names the silent sources (`silentSources`) and says so when every source is off                                                                                                |
+| `NameChart.classic`                                       | not added (no `qiongtong` weights yet)                                                                                                                                                                             |
+| the selection travels in share links                      | not done: `SharedState` is a frozen contract (an integrator item)                                                                                                                                                  |
+| parameters are shown in a table of their own              | the generated list, filtered by mode (`ELEMENT_FIT_PARAM_MODES`), the finer ones under "advanced"; the five own elements are sliders from -1 to 1                                                                  |
+| the distance for full 扶抑 is a parameter `aEdge`         | removed from the page: it follows the user's own band edges (`NameChart.band`, from `strength.edges`, which Dev B made adjustable); `aEdge` stays in the pure functions as the fallback for a chart without a band |
+| part ids `char:${ch}`                                     | `char:${index}:${ch}` (review C4)                                                                                                                                                                                  |
+
+The pool follows the same weights as the score (review C3), and the review's C1 to C5 are fixed in the same patch.
+
 ## 1. The request
 
 姓名五行匹配 must use the chart's details and the distribution of its five elements:
@@ -51,11 +68,11 @@ w_e    = base_e + wLack / 2 * lack_e              if base_e < 0     an abundant 
 
 **Confidence of 扶抑** (`conf`):
 
-| value       | `a`                                                | why                                                                                                                                                                 |
-| ----------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `score`     | `clamp(\|score - 50\| / aEdge, aMin, 1)` (default) | 1 outside the balanced band; at score 50 the lean still weighs `aMin` (a tie-break)                                                                                 |
-| `agreement` | `clamp(2 * agree - 1, aMin, 1)`                    | `agree` = share of the 12 tally settings of `strengthSpread` that give the same lean: 旺相休囚死, hidden stems and the month weight enter here, not as name options |
-| `both`      | the smaller of the two                             | the cautious reading                                                                                                                                                |
+| value       | `a`                                               | why                                                                                                                                                                 |
+| ----------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `score`     | `clamp(\|score - 50\| / edge, aMin, 1)` (default) | 1 at the edge of the user's balanced band on the lean's side of 50 (8 away by default); at score 50 the lean still weighs `aMin` (a tie-break)                      |
+| `agreement` | `clamp(2 * agree - 1, aMin, 1)`                   | `agree` = share of the 12 tally settings of `strengthSpread` that give the same lean: 旺相休囚死, hidden stems and the month weight enter here, not as name options |
+| `both`      | the smaller of the two                            | the cautious reading                                                                                                                                                |
 
 ### 3.2 The value of a name
 
@@ -89,7 +106,7 @@ The name-fit module gets one more mode, `coverage` (the old modes stay). Visible
 | `nu`                | 1            | 1 to 2                        | an avoided element weighs this many useful ones                                                                   |
 | `gate`              | on           |                               | a season element the chart has plenty of weighs less                                                              |
 | `delta`             | 0.3          | 0 to 0.5                      | value of a repeated element (clamped per chart)                                                                   |
-| `aEdge`, `aMin`     | 8, 0.2       | 4 to 16; 0 to 0.5             | distance from 50 for full 扶抑; its share at score 50                                                             |
+| `aMin`              | 0.2          | 0 to 0.5                      | the share of 扶抑 left at score 50 (the distance for full 扶抑 is the user's band edge, `NameChart.band`)         |
 | `scale`             | `confidence` | `confidence`, `full`          | squeeze vague charts, or always span 0 to 100                                                                     |
 
 Presets (each a row of the table above; the page shows the name and applies the values):
@@ -112,7 +129,7 @@ Why these and not others:
 
 ### 3.4 Inputs added to `NameChart` (all optional)
 
-`score` (`FuyiValue.score`), `temperature` (`TiaohouValue.temperature`), `classic` (`TiaohouValue.classic`, for later `qiongtong` weights), `agree` (from `strengthSpread(pillars, hourKnown, selection)`, which `nameState.ts` already can call: 12 evaluations per chart). `weighted` is already there. Callers and tests without them get the current behaviour (`a` = 1, no season weight, flat shares, no agreement term).
+`score` (`FuyiValue.score`), `band` (`StrengthValue.edges`: the user's `weakBelow` and `strongAbove`), `temperature` (`TiaohouValue.temperature`), `classic` (`TiaohouValue.classic`, for later `qiongtong` weights), `agree` (from `strengthSpread(pillars, hourKnown, selection)`, which `nameState.ts` already can call: 12 evaluations per chart). `weighted` is already there. Callers and tests without them get the current behaviour (`a` = 1, no season weight, flat shares, no agreement term).
 
 ## 4. Worked examples (from the script)
 
@@ -185,7 +202,7 @@ The score depends only on the element multiset, so the engine computes `lo`, `hi
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
 | Every weight is a convention, and a user can now turn any of them. | Each is a parameter with a reason; the card shows the weight table per source; old modes and the default stay.                 |
 | Too many controls.                                                 | Four checkboxes and the presets are visible; the rest is under "advanced".                                                     |
-| The season gets more weight, so the 12 disputed cells matter more. | `B-D10` before the default changes; `seasonal` (the default) needs no table.                                                   |
+| The season gets more weight, so the 12 disputed cells matter more. | Done by `B-D10`: `qiongtong` asks for nothing in them (8% of charts); `seasonal` (the default) needs no table.                 |
 | `a` rests on `score`, a provisional strength (`B-S7`).             | `a` only lowers 扶抑; it never inverts it. `conf` = `agreement` or `both` accounts for the conventions.                        |
 | The name selection is not in share links (only the name is).       | An additive `SharedState` field with a parser and a limit: a `P` item for the integrator (`SharedState` is a frozen contract). |
 | Flat 扶抑 lists: 印 and 比劫 weigh alike.                          | Not in v1. A ranked 用神 from the ten gods is the next source.                                                                 |
@@ -200,7 +217,7 @@ Decisions for the owner:
 | `nu`              | 1, 2                         | **1**: symmetric, and the season can win; 2 reproduces Dev A's order               |
 | default `conf`    | `score`, `agreement`, `both` | **`score`** now (no new input); `both` once the owner has seen the 12-setting note |
 | presets           | the five above, fewer, more  | the five above                                                                     |
-| `aMin`, `aEdge`   | 0.2 and 8                    | keep; revisit when the strength bands are calibrated                               |
+| `aMin`            | 0.2                          | keep; revisit when the strength bands are calibrated                               |
 
 ## 9. Plan
 

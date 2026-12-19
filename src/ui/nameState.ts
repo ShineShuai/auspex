@@ -8,6 +8,8 @@ import {
   DEFAULT_NAME_SELECTION,
   DEFAULT_SUGGEST,
   type ElementDoc,
+  FIT_PRESETS,
+  type FitPresetId,
   type Gender,
   loadChars,
   loadElementsExt,
@@ -30,7 +32,7 @@ import {
   type WholeNamesDoc,
 } from '../engine/name';
 import type { WorkerRequest, WorkerResponse } from '../worker/protocol';
-import { analysis, birth, moduleEval } from './chartState';
+import { analysis, birth, moduleEval, spread } from './chartState';
 import { registerShareHook } from './shareHooks';
 
 export const nameInput = signal<NameInput>({ surname: '李', given: '沐宸' });
@@ -108,8 +110,15 @@ export const nameChart = computed<NameChart | null>(() => {
   const a = analysis.value;
   const ev = moduleEval.value;
   if (a.status !== 'ok' || !ev) return null;
+  // How many of the tally settings give the chart's lean: the confidence of 扶抑 may follow it.
+  const sp = spread.value;
+  const agree =
+    sp && sp.variants.length > 0
+      ? sp.variants.filter((v) => v.lean === sp.current.lean).length / sp.variants.length
+      : undefined;
   return nameChartFrom(
     <R>(id: string): R | null => (ev.results[id]?.value as R | undefined) ?? null,
+    { agree },
   );
 });
 
@@ -172,6 +181,27 @@ export function setNameVeto(veto: NameSelection['veto']): void {
   nameSelection.value = { ...nameSelection.value, veto };
 }
 
+/** Preset choices of the element-fit module: the two older modes, and the combined reading and its sources alone. */
+export type FitChoice = FitPresetId | 'useful' | 'balance' | 'custom';
+
+const FIT = 'element-fit';
+
+/**
+ * Applies a preset: the parameters it names are set, every other coverage parameter returns to its
+ * default (a preset is a whole reading, not a patch on the last one), the scheme and the surname choices stay.
+ */
+export function applyFitChoice(choice: Exclude<FitChoice, 'custom'>): void {
+  const cur = nameSelection.value;
+  const keep: Record<string, unknown> = {};
+  for (const key of ['scheme', 'includeSurname', 'useTiaohou', 'charWeight', 'scope']) {
+    const v = cur.params[FIT]?.[key];
+    if (v !== undefined) keep[key] = v;
+  }
+  const preset = FIT_PRESETS.find((p) => p.id === choice);
+  const next = preset ? preset.params : { mode: choice };
+  nameSelection.value = { ...cur, params: { ...cur.params, [FIT]: { ...keep, ...next } } };
+}
+
 // --- suggestions ---
 export type SuggestView =
   | { status: 'idle' }
@@ -216,21 +246,39 @@ function ensureWholeNames(): Promise<{ doc: WholeNamesDoc; names: WholeNames } |
 
 type Loaded = Extract<TableState, { status: 'ready' }>;
 
+/** Forget the worker (it failed or died): the next search starts a new one and sends the data again. */
+function dropWorker(): void {
+  worker?.terminate();
+  worker = null;
+  workerReady = null;
+  workerTable = null;
+}
+
 function getWorker({ doc, elements, table }: Loaded): { worker: Worker; ready: Promise<void> } {
   if (!worker || !workerReady) {
-    worker = new Worker(new URL('../worker/suggest.worker.ts', import.meta.url), {
+    const w = new Worker(new URL('../worker/suggest.worker.ts', import.meta.url), {
       type: 'module',
     });
-    const w = worker;
-    workerReady = new Promise<void>((resolve) => {
+    worker = w;
+    workerReady = new Promise<void>((resolve, reject) => {
+      const fail = (message: string): void => {
+        w.removeEventListener('message', onMessage);
+        w.removeEventListener('error', onError);
+        if (worker === w) dropWorker(); // a failed start must not stay cached: Retry has to work
+        reject(new Error(message));
+      };
       const onMessage = (e: MessageEvent<WorkerResponse>) => {
         if (e.data.type === 'ready') {
           w.removeEventListener('message', onMessage);
+          w.removeEventListener('error', onError);
           resolve();
-        }
+        } else if (e.data.type === 'error' && e.data.id === 0) fail(e.data.message);
       };
+      const onError = (e: ErrorEvent) => fail(e.message || 'the suggest worker did not start');
       w.addEventListener('message', onMessage);
+      w.addEventListener('error', onError);
     });
+    workerReady.catch(() => undefined); // the search that waits on it reports the failure
     workerTable = null;
     workerNames = null;
   }
@@ -256,14 +304,25 @@ function inWorker(
   return ready.then(
     () =>
       new Promise((resolve, reject) => {
+        const done = (): void => {
+          w.removeEventListener('message', onMessage);
+          w.removeEventListener('error', onError);
+        };
         const onMessage = (e: MessageEvent<WorkerResponse>) => {
           const m = e.data;
           if (m.type === 'ready' || m.id !== req.id) return;
-          w.removeEventListener('message', onMessage);
+          done();
           if (m.type === 'result') resolve({ result: m.result, ms: m.ms });
           else reject(new Error(m.message));
         };
+        // A worker that dies mid-search would leave the page "searching" for ever.
+        const onError = (e: ErrorEvent) => {
+          done();
+          if (worker === w) dropWorker();
+          reject(new Error(e.message || 'the suggest worker stopped'));
+        };
         w.addEventListener('message', onMessage);
+        w.addEventListener('error', onError);
         w.postMessage(req);
       }),
   );

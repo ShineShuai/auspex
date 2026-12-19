@@ -18,6 +18,8 @@ import { resolveParams } from '../modules/registry';
 import { nameRegistry, scoreName } from './all';
 import type { CharTable, ElementScheme } from './chars';
 import type { NameChart } from './chart';
+import { fitWeights, wantedElements } from './fit';
+import { type ElementFitParams, fitParamsOf, usefulPoints } from './modules/elementFit';
 import { parsePinyin } from './pinyin';
 import type { NameSelection } from './registry';
 import type { School } from './schools';
@@ -99,6 +101,8 @@ const GIRLS = new Set(
 );
 /** Scores that differ by less than this are the same score: sums in a different order differ by rounding. */
 const SAME_SCORE = 1e-9;
+/** A score on a grid of SAME_SCORE: comparing grid cells is a transitive order, comparing distances is not. */
+const cell = (x: number): number => Math.round(x / SAME_SCORE);
 
 /** The characters that "names use": the first of `data/chars-names.json`, the most used in the latest birth cohort. */
 const COMMON = nameChars.meta.common;
@@ -107,12 +111,12 @@ const NAME_RANK = new Map(Array.from(nameChars.c).map((ch, i) => [ch, i]));
 const nameRank = (ch: string): number => NAME_RANK.get(ch) ?? NAME_RANK.size;
 
 const NEUTRAL = 50;
-const FAVORABLE = 100;
-const AVOIDED = 0;
 
 interface Ranked {
   ch: string;
   tone: number;
+  /** The character's element (the first, when it has several); null when unknown or not asked for. */
+  primary: number | null;
   points: number;
   level: 1 | 2;
   strokes: number;
@@ -136,25 +140,74 @@ export function support(table: CharTable, ch: string, favorable: ReadonlySet<num
   ).length;
 }
 
-/** The elements the chart wants; empty when the element module does not count. */
-function favorableElements({ chart, selection }: SuggestRequest): Set<number> {
+interface Steering {
+  /** The elements the chart wants; empty when the pool is not steered by the chart. */
+  favorable: Set<number>;
+  /** The elements of the weight order, heaviest first (`coverage` only). */
+  wanted: number[];
+  /** What a character with these elements is worth to the chart (the score's own rule). */
+  points(elements: readonly number[]): number;
+  /** A character with these points is left out of the pool. */
+  excludes(points: number): boolean;
+}
+
+const UNSTEERED: Steering = {
+  favorable: new Set(),
+  wanted: [],
+  points: () => NEUTRAL,
+  excludes: () => false,
+};
+
+const mean = (elements: readonly number[], of: (e: number) => number): number =>
+  elements.reduce((a, e) => a + of(e), 0) / elements.length;
+
+/**
+ * How the chart steers the pool, by the rule the element module scores with (the same functions), so the
+ * pool never drops a character the score would like. Unsteered when the element module does not count,
+ * when it rates balance (a character of an avoided element may then be what the chart lacks), or when
+ * the chart says nothing.
+ */
+function steeringOf({ chart, selection }: SuggestRequest, fit: ElementFitParams): Steering {
   const counts =
     selection.enabled.includes('element-fit') && selection.weights['element-fit'] !== 0;
-  if (!chart || !counts) return new Set();
-  const tiaohou = selection.params['element-fit']?.useTiaohou !== false;
-  return new Set([...chart.useful, ...(tiaohou ? chart.needs : [])]);
+  if (!chart || !counts || fit.mode === 'balance') return UNSTEERED;
+  if (fit.mode === 'coverage') {
+    const w = fitWeights(chart, fitParamsOf(fit)).total;
+    const wanted = wantedElements(w);
+    if (wanted.length === 0) return UNSTEERED;
+    return {
+      favorable: new Set(wanted),
+      wanted,
+      points: (elements) => mean(elements, (e) => w[e] ?? 0),
+      excludes: (points) => points < -SAME_SCORE,
+    };
+  }
+  const favorable = new Set([...chart.useful, ...(fit.useTiaohou ? chart.needs : [])]);
+  if (favorable.size === 0) return UNSTEERED;
+  const points = usefulPoints(chart, fit.useTiaohou);
+  return {
+    favorable,
+    wanted: [],
+    points: (elements) => mean(elements, points),
+    excludes: (p) => p === 0,
+  };
+}
+
+function fitParamsFor(selection: NameSelection): ElementFitParams {
+  const spec = nameRegistry.modules.find((m) => m.id === 'element-fit');
+  return (spec
+    ? resolveParams(spec.params, selection.params['element-fit'])
+    : {}) as unknown as ElementFitParams;
 }
 
 /** The candidate characters, best first within each tone, interleaved so that every tone is present. */
 export function buildPool(table: CharTable, req: SuggestRequest): string[] {
-  const { chart, selection, options } = req;
-  const fitSpec = nameRegistry.modules.find((m) => m.id === 'element-fit');
-  const fit = fitSpec ? resolveParams(fitSpec.params, selection.params['element-fit']) : {};
+  const { selection, options } = req;
+  const fit = fitParamsFor(selection);
   const scheme = (fit.scheme ?? 'auto') as ElementScheme;
   const tabooOn = selection.enabled.includes('taboo') && selection.params.taboo?.builtin !== false;
-  // The chart steers the pool only when the element module counts (enabled, weight above zero).
-  const favorable = favorableElements(req);
-  const avoidedElements = new Set(favorable.size > 0 ? chart?.avoid : []);
+  const steer = steeringOf(req, fit);
+  const favorable = steer.favorable;
   const excluded = new Set([...Array.from(req.surname), ...req.avoid]);
 
   const levels: (1 | 2)[] = options.commonOnly ? [1] : [1, 2];
@@ -175,18 +228,18 @@ export function buildPool(table: CharTable, req: SuggestRequest): string[] {
       const syllable = record ? parsePinyin(record.pinyin) : null;
       if (!record || !syllable || record.kangxi <= 0) continue;
       let points = NEUTRAL;
+      let primary: number | null = null;
       if (favorable.size > 0) {
-        const { element } = table.element(ch, scheme);
-        if (element !== null) {
-          if (favorable.has(element)) points = FAVORABLE;
-          else if (avoidedElements.has(element)) points = AVOIDED;
-        }
+        const info = table.element(ch, scheme, record.pinyin);
+        primary = info.element;
+        if (info.element !== null) points = steer.points(info.elements ?? [info.element]);
       }
-      if (points === AVOIDED) continue;
+      if (steer.excludes(points)) continue;
       const backing = support(table, ch, favorable);
       ranked.push({
         ch,
         tone: syllable.tone,
+        primary,
         points,
         level,
         strokes: record.kangxi,
@@ -204,7 +257,6 @@ export function buildPool(table: CharTable, req: SuggestRequest): string[] {
   ranked.sort(better);
 
   const quota = Math.ceil(options.poolSize / TONES.length);
-  const groups = TONES.map((tone) => ranked.filter((r) => r.tone === tone));
   const picked = new Set<string>();
   const out: string[] = [];
   const take = (r: Ranked | undefined): void => {
@@ -213,6 +265,21 @@ export function buildPool(table: CharTable, req: SuggestRequest): string[] {
       out.push(r.ch);
     }
   };
+  // `coverage`: every wanted element gets its turn (the heaviest first), so that 火 characters, which may
+  // be many more, cannot crowd out the 土 ones a 火土 name needs. Tones are interleaved inside an element.
+  if (steer.wanted.length > 1) {
+    const lists = steer.wanted.map((e) => {
+      const own = ranked.filter((r) => r.primary === e && steer.points([e]) > 0);
+      const byTone = TONES.map((tone) => own.filter((r) => r.tone === tone));
+      const length = Math.max(...byTone.map((g) => g.length));
+      const list: Ranked[] = [];
+      for (let i = 0; i < length; i++) for (const g of byTone) if (g[i]) list.push(g[i] as Ranked);
+      return list;
+    });
+    const longest = Math.max(...lists.map((l) => l.length));
+    for (let i = 0; i < longest; i++) for (const list of lists) take(list[i]);
+  }
+  const groups = TONES.map((tone) => ranked.filter((r) => r.tone === tone));
   for (let i = 0; i < quota; i++) for (const g of groups) take(g[i]);
   for (const r of ranked) take(r); // top up when a tone has fewer than its quota
   return out;
@@ -289,7 +356,7 @@ export function suggestNames(
   } else {
     for (const a of records) for (const b of records) if (a.ch !== b.ch) score([a, b]);
   }
-  const favorable = favorableElements(req);
+  const favorable = steeringOf(req, fitParamsFor(req.selection)).favorable;
   const backing = new Map(pool.map((ch) => [ch, support(table, ch, favorable)]));
   const backed = (given: string): number =>
     Array.from(given).reduce((a, ch) => a + (backing.get(ch) ?? 0), 0);
@@ -305,7 +372,7 @@ export function suggestNames(
           ? -c.use.g
           : 0;
   const order = (x: Candidate, y: Candidate): number =>
-    (Math.abs(y.total - x.total) < SAME_SCORE ? 0 : y.total - x.total) ||
+    cell(y.total) - cell(x.total) ||
     (y.use ? 1 : 0) - (x.use ? 1 : 0) ||
     lean(y) - lean(x) ||
     usage(x.given) - usage(y.given) ||
@@ -313,8 +380,7 @@ export function suggestNames(
     (x.given < y.given ? -1 : x.given > y.given ? 1 : 0);
   scored.sort(order);
   const top = scored[0]?.total ?? null;
-  const ties =
-    top === null ? 0 : scored.filter((c) => Math.abs(c.total - top) < SAME_SCORE).length;
+  const ties = top === null ? 0 : scored.filter((c) => cell(c.total) === cell(top)).length;
   return {
     candidates: distinct(scored, Math.max(0, req.options.count)).sort(order),
     pool: pool.length,

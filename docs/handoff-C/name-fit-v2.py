@@ -23,13 +23,14 @@ class Chart:
     temperature: float = 0.0  # -3 .. +3
     shares: tuple = (0.2,) * 5  # tally shares
     agree: float | None = None  # share of the 12 tally settings that give the same lean (spread)
+    band: tuple | None = None  # the user's balanced band (weakBelow, strongAbove); None = 50 +- a_edge
 
 
 @dataclass
 class Params:
     w_fuyi: float = 1.0  # source 1: 扶抑
     conf: str = "score"  # confidence of 扶抑: score | agreement | both (the smaller)
-    a_edge: float = 8.0  # |score - 50| at which 扶抑 has full weight (the balanced band is +-8)
+    a_edge: float = 8.0  # |score - 50| at which 扶抑 has full weight, for a chart without its band
     a_min: float = 0.2  # 扶抑 never drops below this share: the lean still breaks ties
     nu: float = 1.0  # an avoided element weighs this many plain useful ones (1 to 2)
     w_season: float = 1.0  # source 2: 调候, at |temperature| 2; scaled 0.5 .. 1.5 by temperature
@@ -46,7 +47,9 @@ clamp = lambda x, lo, hi: min(hi, max(lo, x))
 
 
 def confidence(c: Chart, p: Params) -> float:
-    by_score = clamp(abs(c.score - 50) / p.a_edge, p.a_min, 1.0)
+    # fully sure at the edge of the balanced band on the lean's side of 50 (8 away by default)
+    edge = p.a_edge if c.band is None else (c.band[1] - 50 if c.score > 50 else 50 - c.band[0])
+    by_score = 1.0 if edge <= 0 else clamp(abs(c.score - 50) / edge, p.a_min, 1.0)
     by_agree = clamp(2 * c.agree - 1, p.a_min, 1.0) if c.agree is not None else 1.0
     return {"score": by_score, "agreement": by_agree, "both": min(by_score, by_agree)}[p.conf]
 
@@ -163,6 +166,11 @@ def main():
         q = Params(conf=conf)
         print(f"  conf {conf:9} a = {confidence(lean, q):.2f}  火土 {score(lean, (1, 2), (), q):.0f}  土土 {score(lean, (2, 2), (), q):.0f}  金水 {score(lean, (3, 4), (), q):.0f}")
 
+    print("\n9. the user's own band edges decide where 扶抑 is fully sure (score 55, lean strong):")
+    for band in (None, (42, 58), (40, 60), (45, 52), (50, 50)):
+        q = Chart((1, 2, 3), (0, 4), (), 55, 0, (0.2,) * 5, band=band)
+        print(f"  band {str(band):10} a = {confidence(q, Params()):.2f}")
+
     owner_statements()
     properties()
 
@@ -187,7 +195,8 @@ def random_chart(rng):
     sh = tuple(x / sum(raw) for x in raw)
     need = (rng.randrange(5),) if rng.random() < 0.5 else ()
     score_ = rng.uniform(0, 49) if weak else rng.uniform(51, 100)
-    return Chart(useful, avoid, need, score_, rng.choice([-3, -2, -1, 0, 1, 2, 3]), sh, rng.uniform(0.5, 1))
+    band = (rng.randint(36, 50), rng.randint(50, 64)) if rng.random() < 0.5 else None
+    return Chart(useful, avoid, need, score_, rng.choice([-3, -2, -1, 0, 1, 2, 3]), sh, rng.uniform(0.5, 1), band)
 
 
 def properties():

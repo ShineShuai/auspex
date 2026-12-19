@@ -16,8 +16,17 @@ let names: WholeNames | undefined;
 scope.onmessage = (e) => {
   const msg = e.data;
   if (msg.type === 'init') {
-    table = createCharTable(msg.doc, msg.elements);
-    scope.postMessage({ type: 'ready' });
+    try {
+      table = createCharTable(msg.doc, msg.elements);
+      scope.postMessage({ type: 'ready' });
+    } catch (err) {
+      // id 0 is the init: the page rejects its wait for `ready` instead of waiting for ever
+      scope.postMessage({
+        type: 'error',
+        id: 0,
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
     return;
   }
   if (msg.type === 'names') {

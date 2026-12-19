@@ -6,10 +6,16 @@ import type {
   NameContext,
   ScoreReport,
 } from '../../engine/name';
-import { nameRegistry, VETO_CAP } from '../../engine/name';
+import {
+  type ElementFitParams,
+  fitParamsOf,
+  nameRegistry,
+  silentSources,
+  VETO_CAP,
+} from '../../engine/name';
 import { fmt, type Lang, type MessageKey, t } from '../../i18n';
 import { elementName } from '../../i18n/glossary';
-import { chooseReading, nameSelection, nameView } from '../nameState';
+import { chooseReading, nameChart, nameSelection, nameView } from '../nameState';
 import { lang } from '../state';
 import { explainNameStep } from './NameExplain';
 import { flagKey, keyOf, moduleKey, partKey, skipKey } from './NameLabels';
@@ -122,7 +128,11 @@ function Modules({ report }: { report: ScoreReport }) {
               <td class="name-parts">
                 {m.parts.map((p) => {
                   const k = partKey(p.id);
-                  const text = k ? t(L, k) : p.id.startsWith('char:') ? p.id.slice(5) : p.id;
+                  const text = k
+                    ? t(L, k)
+                    : p.id.startsWith('char:')
+                      ? p.id.slice(p.id.lastIndexOf(':') + 1)
+                      : p.id;
                   return (
                     <span class="name-part" key={p.id}>
                       {`${text} ${p.score.toFixed(0)}`}
@@ -135,6 +145,109 @@ function Modules({ report }: { report: ScoreReport }) {
         })}
       </tbody>
     </table>
+  );
+}
+
+const num = (v: unknown): number => (typeof v === 'number' ? v : 0);
+const rec = (v: unknown): Record<string, unknown> =>
+  typeof v === 'object' && v !== null ? (v as Record<string, unknown>) : {};
+const list = (v: unknown): number[] => (Array.isArray(v) ? v.map(num) : []);
+
+const SOURCE_ROWS = [
+  ['fuyi', 'nameFitSourceFuyi'],
+  ['season', 'nameFitSourceSeason'],
+  ['lack', 'nameFitSourceLack'],
+  ['manual', 'nameFitSourceManual'],
+] as const;
+
+/** What each element is worth to the chart in `coverage` mode, by source; or why the mode has nothing to say. */
+function NameWeights({ report }: { report: ScoreReport }) {
+  const L = lang.value;
+  const fit = report.trace.find((s) => s.rule === 'element-fit-coverage');
+  if (!fit) {
+    const skipped = report.skipped.some(
+      (s) => s.id === 'element-fit' && s.reason === 'not-computable',
+    );
+    const spec = nameRegistry.modules.find((m) => m.id === 'element-fit');
+    const p = (spec
+      ? resolveParams(spec.params, nameSelection.value.params['element-fit'])
+      : {}) as unknown as ElementFitParams;
+    const chart = nameChart.value;
+    if (!skipped || p.mode !== 'coverage' || !chart) return null;
+    const fp = fitParamsOf(p);
+    if (fp.wFuyi + fp.wSeason + fp.wLack + fp.wManual === 0) {
+      return <p class="muted small">{t(L, 'nameFitAllOff')}</p>;
+    }
+    const silent = silentSources(chart, fp);
+    if (silent.length === 0) return null;
+    const label = {
+      fuyi: 'nameFitSourceFuyi',
+      season: 'nameFitSourceSeason',
+      lack: 'nameFitSourceLack',
+      manual: 'nameFitSourceManual',
+    } as const;
+    return (
+      <p class="muted small">
+        {fmt(t(L, 'nameFitSilent'), {
+          sources: silent.map((k) => t(L, label[k])).join(L === 'zh' ? '、' : ', '),
+        })}
+      </p>
+    );
+  }
+  const out = rec(fit.out);
+  const w = rec(out.weights);
+  const on = rec(fit.in.sources);
+  const units = list(out.units);
+  const names = (v: unknown): string =>
+    list(v)
+      .map((e) => elementName(L, e))
+      .join(L === 'zh' ? '、' : ', ') || t(L, 'nameNoneWord');
+  return (
+    <div class="name-weights">
+      <h3 class="small">{t(L, 'nameWeightsTitle')}</h3>
+      <table class="name-weight-table">
+        <thead>
+          <tr>
+            <th />
+            {ELEMENT_VARS.map((v, e) => (
+              <th key={v} scope="col" style={{ color: `var(--${v})` }}>
+                {elementName(L, e)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {SOURCE_ROWS.filter(([k]) => num(on[k]) > 0).map(([k, key]) => (
+            <tr key={k}>
+              <th scope="row">{t(L, key)}</th>
+              {list(w[k]).map((x, e) => (
+                <td key={ELEMENT_VARS[e]}>{x.toFixed(2)}</td>
+              ))}
+            </tr>
+          ))}
+          <tr>
+            <th scope="row">{t(L, 'nameWeightsSum')}</th>
+            {list(w.total).map((x, e) => (
+              <td key={ELEMENT_VARS[e]}>
+                <strong>{x.toFixed(2)}</strong>
+              </td>
+            ))}
+          </tr>
+          <tr>
+            <th scope="row">{t(L, 'nameWeightsName')}</th>
+            {units.map((x, e) => (
+              <td key={ELEMENT_VARS[e]}>{x > 0 ? x.toFixed(x % 1 === 0 ? 0 : 1) : '–'}</td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted small">
+        {fmt(t(L, 'nameWeightsCover'), {
+          covered: names(out.covered),
+          missing: names(out.missing),
+        })}
+      </p>
+    </div>
   );
 }
 
@@ -160,6 +273,7 @@ export function NameResult() {
       {report.capped && <p class="badge warn">{fmt(t(L, 'nameCapped'), { cap: VETO_CAP })}</p>}
       <Chars ctx={ctx} />
       <Modules report={report} />
+      <NameWeights report={report} />
       {report.flags.length > 0 && (
         <ul class="name-flags">
           {report.flags.map((f) => (

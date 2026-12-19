@@ -166,3 +166,37 @@
     width: 100%;
   }
 }
+
+/* The weights of the coverage mode: one row per source, one column per element. */
+.name-weights {
+  margin-top: 12px;
+  overflow-x: auto;
+}
+
+.name-weights h3 {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+
+.name-weight-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.name-weight-table th,
+.name-weight-table td {
+  text-align: right;
+  padding: 4px 8px 4px 0;
+  border-top: 1px solid var(--border);
+  white-space: normal;
+}
+
+.name-weight-table th[scope="row"],
+.name-weight-table thead th:first-child {
+  text-align: left;
+}
+
+details.param {
+  margin: 6px 0 0;
+}
