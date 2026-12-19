@@ -110,6 +110,14 @@ const en = {
   usefulClassic: '穷通宝鉴 table (circulated): {stems}',
   usefulClassicUsed: 'The first stem counts as needed:',
   usefulUnreviewed: 'unreviewed',
+  usefulChecked:
+    'Checked against one edition, 《穷通宝鉴(简)》 (余春台, text of the project 殆知阁, transcribed by Dev A): the first stem agrees in {agree} of {cells} cells and is disputed in {n}.',
+  usefulDisputed: 'disputed',
+  usefulDisputedTip:
+    'The table and the edition name a different first stem for this day stem and month.',
+  usefulDisputedNote:
+    'For {cell} the table names {table} first and the edition names {edition}. Two sources differ, so neither is used here. The disputed cells are {cells}.',
+  usefulDisputedEmpty: 'The 穷通宝鉴 method therefore asks for no element for this chart.',
   nameCharElement: '{element} ({source})',
   nameCharSourceRadical: 'radical rule',
   nameCharSourceTable: 'table',
@@ -238,6 +246,13 @@ const zh: Record<keyof typeof en, string> = {
   usefulClassic: '《穷通宝鉴》调候用神（通行表）：{stems}',
   usefulClassicUsed: '首选天干计入调候：',
   usefulUnreviewed: '未校对',
+  usefulChecked:
+    '已对照一个版本《穷通宝鉴(简)》（余春台，殆知阁文本，由 Dev A 转录）：首选天干在 {cells} 格中 {agree} 格一致，{n} 格有争议。',
+  usefulDisputed: '有争议',
+  usefulDisputedTip: '通行表与该版本对这个日干、月份给出的首选天干不同。',
+  usefulDisputedNote:
+    '{cell}：通行表首选{table}，该版本为{edition}。两个来源不一致，所以这里两者都不采用。有争议的格子：{cells}。',
+  usefulDisputedEmpty: '因此“穷通宝鉴”方法对这张命盘不提出任何五行需求。',
   nameCharElement: '{element}（{source}）',
   nameCharSourceRadical: '部首',
   nameCharSourceTable: '字表',

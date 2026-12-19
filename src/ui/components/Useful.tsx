@@ -1,5 +1,12 @@
 import { stemChar } from '../../engine/ganzhi';
-import { type FuyiValue, STRENGTH_BANDS, type TiaohouValue } from '../../engine/modules';
+import {
+  CLASSIC_CELLS,
+  classicCellName,
+  disputedCells,
+  type FuyiValue,
+  STRENGTH_BANDS,
+  type TiaohouValue,
+} from '../../engine/modules';
 import { fmt, t } from '../../i18n';
 import { elementName } from '../../i18n/glossary';
 import { lang } from '../state';
@@ -49,6 +56,43 @@ function Balanced({ fuyi }: { fuyi: FuyiValue }) {
   );
 }
 
+/** How many cells of the table were compared with the edition, and how many are disputed. */
+function Checked() {
+  const L = lang.value;
+  const n = disputedCells().length;
+  return (
+    <p class="muted small">
+      {fmt(t(L, 'usefulChecked'), { agree: CLASSIC_CELLS - n, cells: CLASSIC_CELLS, n })}
+    </p>
+  );
+}
+
+/** The cell of this chart is one of the disputed ones: a badge with a tooltip, and the same in words. */
+function Disputed({ tiaohou }: { tiaohou: TiaohouValue }) {
+  const L = lang.value;
+  const d = tiaohou.disputed;
+  if (!d) return null;
+  const names = (stems: number[]): string => stems.map(stemChar).join('');
+  const cells = disputedCells()
+    .map((c) => classicCellName(c.dayStem, c.monthBranch))
+    .join('、');
+  return (
+    <p class="small">
+      <span class="badge warn" title={t(L, 'usefulDisputedTip')}>
+        {t(L, 'usefulDisputed')}
+      </span>{' '}
+      {fmt(t(L, 'usefulDisputedNote'), {
+        cell: d.cell,
+        table: names(tiaohou.classic.slice(0, 1)),
+        edition: names(d.edition),
+        cells,
+      })}
+      {d.note !== '' && ` (${d.note})`}
+      {tiaohou.method === 'qiongtong' && <> {t(L, 'usefulDisputedEmpty')}</>}
+    </p>
+  );
+}
+
 export function Useful({
   fuyi,
   tiaohou,
@@ -94,7 +138,7 @@ export function Useful({
             <p class="small">
               {fmt(t(L, 'usefulClassic'), { stems: tiaohou.classic.map(stemChar).join('、') })}{' '}
               <span class="badge warn">{t(L, 'usefulUnreviewed')}</span>
-              {tiaohou.method === 'qiongtong' && (
+              {tiaohou.method === 'qiongtong' && tiaohou.needs.length > 0 && (
                 <>
                   <br />
                   {t(L, 'usefulClassicUsed')} <Chips elements={tiaohou.needs} />
@@ -102,6 +146,8 @@ export function Useful({
               )}
             </p>
           )}
+          {tiaohou.classic.length > 0 && <Checked />}
+          {tiaohou.disputed && <Disputed tiaohou={tiaohou} />}
         </div>
       )}
       {agree !== null && <p class="muted small">{t(L, agree ? 'usefulAgree' : 'usefulDiffer')}</p>}

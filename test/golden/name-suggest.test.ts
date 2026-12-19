@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import chars from '../../data/chars.json';
 import names from '../../data/chars-names.json';
-import genderLabels from '../../data/chars-names-gender.json';
 import taboo from '../../data/chars-taboo.json';
 import {
   buildNameContext,
@@ -10,6 +9,7 @@ import {
   createCharTable,
   DEFAULT_NAME_SELECTION,
   DEFAULT_SUGGEST,
+  GENDER_STRONG,
   type NameChart,
   parsePinyin,
   type SuggestRequest,
@@ -193,30 +193,37 @@ describe('suggestNames', () => {
 });
 
 describe('gender', () => {
-  const boys = new Set(Array.from(genderLabels.m));
-  const girls = new Set(Array.from(genderLabels.f));
+  // A character is of one sex where at least 80% of the people who carry it are (data/chars-names.json).
+  const ofSex = (sign: 1 | -1) =>
+    new Set(Array.from(names.c).filter((_, i) => sign * (names.g[i] ?? 0) >= GENDER_STRONG));
+  const boys = ofSex(1);
+  const girls = ofSex(-1);
   const NAMES = { ...DEFAULT_SUGGEST, poolSize: 200 }; // the given-name characters only
   const pool = (gender: 'any' | 'boy' | 'girl') =>
     buildPool(table, req({ options: { ...NAMES, gender } }));
 
-  it('labels given-name characters only, each for one sex', () => {
-    const known = new Set(Array.from(names.c));
-    expect(genderLabels.meta.reviewed).toBe(false);
-    expect([...boys, ...girls].filter((c) => !known.has(c))).toEqual([]);
+  it('takes the sex of a character from the counts, and knows the usual ones', () => {
+    expect(boys.size).toBeGreaterThan(100);
+    expect(girls.size).toBeGreaterThan(100);
     expect([...boys].filter((c) => girls.has(c))).toEqual([]);
+    for (const c of '伟勇刚强军') expect(boys.has(c), c).toBe(true);
+    for (const c of '丽芳娟娜婷') expect(girls.has(c), c).toBe(true);
   });
 
-  it('boy leaves out the characters labelled for girls, girl those for boys, any neither', () => {
+  it('boy leaves out the characters of girls, girl those of boys, any neither', () => {
     const any = new Set(pool('any'));
     const boy = new Set(pool('boy'));
     const girl = new Set(pool('girl'));
     expect([...boy].filter((c) => girls.has(c))).toEqual([]);
     expect([...girl].filter((c) => boys.has(c))).toEqual([]);
-    // Only the labelled characters of the other sex go: an unlabelled one stays in all three.
+    // Only the characters of the other sex go: a mixed one stays in all three.
     expect([...any].filter((c) => !boy.has(c)).every((c) => girls.has(c))).toBe(true);
     expect([...any].filter((c) => !girl.has(c)).every((c) => boys.has(c))).toBe(true);
-    expect(boy.size).toBeLessThan(any.size);
-    expect(girl.size).toBeLessThan(any.size);
+    // The pool is capped (200), so a filtered pool is as large as before: it takes the next characters in.
+    expect([...any].some((c) => girls.has(c))).toBe(true);
+    expect([...any].some((c) => boys.has(c))).toBe(true);
+    expect(boy.size).toBe(any.size);
+    expect(girl.size).toBe(any.size);
   });
 
   it('is the default only as "any": the pool then is the same as before', () => {
@@ -257,10 +264,18 @@ describe('ties', () => {
     expect(r.ties).toBeGreaterThan(1); // the scores saturate: many names are equally good
   });
 
-  it('orders the tie by the backing and use of its characters, not by chance', () => {
+  it('orders the tie by how much names use the character, then by backing, not by chance', () => {
     const r = all();
+    const rank = (ch: string): number => {
+      const i = names.c.indexOf(ch);
+      return i < 0 ? names.c.length : i;
+    };
     const top = r.candidates.filter((c) => c.total === r.top).map((c) => c.given);
-    // The same request gives the same order, and it does not depend on the input order of the pool.
+    expect(top.length).toBeGreaterThan(10);
+    // Within the tie the most used characters come first (a rank of 0 is the most used).
+    const ranks = top.map(rank);
+    expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+    // The same request gives the same order, and no name is listed twice.
     expect(all().candidates.map((c) => c.given)).toEqual(r.candidates.map((c) => c.given));
     expect(new Set(top).size).toBe(top.length);
   });
@@ -268,5 +283,19 @@ describe('ties', () => {
   it('has no best score when nothing was scored', () => {
     const r = suggestNames(table, req({ surname: 'x' }));
     expect(r).toMatchObject({ candidates: [], top: null, ties: 0 });
+  });
+});
+
+describe('names use', () => {
+  const rank = (ch: string): number => names.c.indexOf(ch);
+  const POOL = { ...DEFAULT_SUGGEST, poolSize: 2000 };
+
+  it('offers by default only the characters that names use most, and the rare ones when asked', () => {
+    const common = buildPool(table, req({ options: POOL }));
+    expect(common.length).toBeGreaterThan(100);
+    expect(common.filter((ch) => rank(ch) < 0 || rank(ch) >= names.meta.common)).toEqual([]);
+    const wide = buildPool(table, req({ options: { ...POOL, nameCharsOnly: false } }));
+    expect(wide.length).toBeGreaterThan(common.length);
+    expect(wide.some((ch) => rank(ch) < 0 || rank(ch) >= names.meta.common)).toBe(true);
   });
 });

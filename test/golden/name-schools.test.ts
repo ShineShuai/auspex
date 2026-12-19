@@ -118,7 +118,7 @@ describe('suggestions', () => {
   const given = result.candidates.flatMap((c) => Array.from(c.given));
 
   it('offers only characters that given names use, unless widened', () => {
-    const used = new Set(Array.from(names.c));
+    const used = new Set(Array.from(names.c).slice(0, names.meta.common));
     // Ask the pool: ranking alone already puts name characters first in the list.
     expect(buildPool(table, request).filter((ch) => !used.has(ch))).toEqual([]);
     expect(given.filter((ch) => !used.has(ch))).toEqual([]);
@@ -134,19 +134,51 @@ describe('suggestions', () => {
     expect(new Set(given).size).toBe(given.length);
   });
 
-  it('puts the names that several traditions back first', () => {
-    // Every name here scores 100, so the order is by backing alone.
+  // The tie-break (patch 12): characters that more people carry in their names first, then the backing.
+  const useOf = (name: string): number =>
+    Array.from(name).reduce(
+      (a, ch) => a + (names.c.indexOf(ch) < 0 ? names.c.length : names.c.indexOf(ch)),
+      0,
+    );
+  const backingOf = (name: string): number =>
+    Array.from(name).reduce((a, ch) => a + support(table, ch, favorable), 0);
+  const ordered = (list: { given: string }[]): void => {
+    for (let i = 1; i < list.length; i++) {
+      const a = list[i - 1]?.given ?? '';
+      const b = list[i]?.given ?? '';
+      expect(useOf(a), `${a} before ${b}`).toBeLessThanOrEqual(useOf(b));
+      if (useOf(a) === useOf(b)) expect(backingOf(a)).toBeGreaterThanOrEqual(backingOf(b));
+    }
+  };
+
+  it('orders equal scores by how much names use the characters, then by backing', () => {
+    // Every name here scores 100, so only the tie-break orders them.
     expect(new Set(result.candidates.map((c) => c.total))).toEqual(new Set([100]));
-    expect(given.map((ch) => support(table, ch, favorable))).toEqual(given.map(() => 3));
+    ordered(result.candidates);
+    expect(result.candidates.every((c) => backingOf(c.given) >= 2)).toBe(true); // each character is backed
   });
 
-  it('orders equal scores by backing even when the pool holds weakly backed characters', () => {
+  it('orders a tie by use even where the backing differs (a list ordered by backing first would not be)', () => {
+    // Wood only: among the common characters a school backs it with one, two or three traditions.
+    const wood: NameChart = { useful: [0], avoid: [], needs: [], weighted: [1, 1, 1, 1, 1] };
+    const all = suggestNames(table, {
+      ...request,
+      chart: wood,
+      options: { ...DEFAULT_SUGGEST, givenLength: 1, poolSize: 400, count: 1000 },
+    });
+    const top = all.candidates.filter((c) => c.total === all.top).map((c) => c.given);
+    expect(top.length).toBeGreaterThan(30);
+    expect(new Set(top.map((ch) => support(table, ch, new Set([0])))).size).toBeGreaterThan(1);
+    const uses = top.map((name) => useOf(name));
+    expect(uses).toEqual([...uses].sort((a, b) => a - b));
+  });
+
+  it('keeps that order when the pool is as wide as it can be', () => {
     const wide = suggestNames(table, {
       ...request,
       options: { ...DEFAULT_SUGGEST, givenLength: 1, poolSize: 2000 },
     });
-    const backing = wide.candidates.map((c) => support(table, c.given, favorable));
-    expect(backing).toEqual(backing.map(() => 3));
+    ordered(wide.candidates);
   });
 
   it('still fills the list when the pool is too small to avoid repeats', () => {

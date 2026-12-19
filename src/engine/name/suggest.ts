@@ -4,12 +4,12 @@
  * optionally level 2), by default only those that given names use (data/chars-names.json), that fit the
  * chart, spread over the four tones, ranked by element fit, how many traditions back that fit and how
  * much names use them. Every pair of the pool is then scored with the real modules, so a suggestion's
- * score is the score `scoreName` gives that name. Equal scores are ordered by the same backing and use,
+ * score is the score `scoreName` gives that name. Equal scores are ordered by how much given names use their
+ * characters (the latest birth cohort), then by how many traditions back their elements,
  * and the list does not repeat a character. With `gender` the pool leaves out the characters of the other
  * sex. `ties` counts the names that share the best score: their order is that tie-break, not a score.
  */
 import nameChars from '../../../data/chars-names.json';
-import gender from '../../../data/chars-names-gender.json';
 import taboo from '../../../data/chars-taboo.json';
 import { resolveParams } from '../modules/registry';
 import { nameRegistry, scoreName } from './all';
@@ -32,7 +32,7 @@ export interface SuggestOptions {
   commonOnly: boolean;
   /** Only characters that given names use: element fit alone also offers 剖, 凄 and their like. */
   nameCharsOnly: boolean;
-  /** Leaves out the characters of the other sex (data/chars-names-gender.json); `any` leaves out none. */
+  /** Leaves out the characters that at least 80% of their bearers of the other sex carry; `any` leaves out none. */
   gender: Gender;
 }
 
@@ -78,11 +78,22 @@ const BUILTIN_TABOO: Record<string, string> = taboo.chars;
 const TYPICAL_STROKES = 11;
 const TONES = [1, 2, 3, 4] as const;
 
-const BOYS = new Set(Array.from(gender.m));
-const GIRLS = new Set(Array.from(gender.f));
+/**
+ * A character is "of one sex" when at least 80% of the people who carry it in a given name are of that sex
+ * (`g` of data/chars-names.json is 100 x (men - women) / (men + women), so 60 and -60 are 80% and 20%).
+ */
+export const GENDER_STRONG = 60;
+const BOYS = new Set(
+  Array.from(nameChars.c).filter((_, i) => (nameChars.g[i] ?? 0) >= GENDER_STRONG),
+);
+const GIRLS = new Set(
+  Array.from(nameChars.c).filter((_, i) => (nameChars.g[i] ?? 0) <= -GENDER_STRONG),
+);
 /** Scores that differ by less than this are the same score: sums in a different order differ by rounding. */
 const SAME_SCORE = 1e-9;
 
+/** The characters that "names use": the first of `data/chars-names.json`, the most used in the latest birth cohort. */
+const COMMON = nameChars.meta.common;
 const NAME_RANK = new Map(Array.from(nameChars.c).map((ch, i) => [ch, i]));
 /** 0 = the character given names use most; characters they do not use share the last place. */
 const nameRank = (ch: string): number => NAME_RANK.get(ch) ?? NAME_RANK.size;
@@ -143,7 +154,9 @@ export function buildPool(table: CharTable, req: SuggestRequest): string[] {
   for (const level of levels) {
     for (const ch of table.common(level)) {
       if (excluded.has(ch) || (tabooOn && ch in BUILTIN_TABOO)) continue;
-      if (options.nameCharsOnly && !NAME_RANK.has(ch)) continue;
+      if (options.nameCharsOnly && (NAME_RANK.get(ch) ?? Number.POSITIVE_INFINITY) >= COMMON) {
+        continue;
+      }
       if (
         (options.gender === 'boy' && GIRLS.has(ch)) ||
         (options.gender === 'girl' && BOYS.has(ch))
@@ -255,8 +268,8 @@ export function suggestNames(table: CharTable, request: SuggestRequest): Suggest
     Array.from(given).reduce((a, ch) => a + nameRank(ch), 0);
   const order = (x: Candidate, y: Candidate): number =>
     (Math.abs(y.total - x.total) < SAME_SCORE ? 0 : y.total - x.total) ||
-    backed(y.given) - backed(x.given) ||
     usage(x.given) - usage(y.given) ||
+    backed(y.given) - backed(x.given) ||
     (x.given < y.given ? -1 : x.given > y.given ? 1 : 0);
   scored.sort(order);
   const top = scored[0]?.total ?? null;
