@@ -405,6 +405,20 @@ async function enterState(page, state) {
     await sleep(400);
     return;
   }
+  if (state === 'bands') {
+    // the user moves an edge of the strength bands: the reset button appears and the legend follows
+    await page.evaluate(() => {
+      const label = [...document.querySelectorAll('label.param')].find((l) =>
+        /Weak up to|偏弱：得分不超过/.test(l.textContent ?? ''),
+      );
+      const slider = label?.querySelector('input[type=range]');
+      if (!slider) return;
+      slider.value = '46';
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await sleep(400);
+    return;
+  }
   if (state === 'capped') {
     // an avoid-list character in the name: the total is capped
     await page.evaluate(() => {
@@ -573,6 +587,7 @@ const SWEEP_EXPECT = {
   borderline: '.gauge + .badge',
   unknownhour: '.note',
   capped: 'p.badge, .note',
+  bands: '.param-reset',
 };
 const SWEEP_PAGES = [
   ['chart', ''],
@@ -580,6 +595,7 @@ const SWEEP_PAGES = [
   ['chart', 'flip'],
   ['chart', 'borderline'],
   ['chart', 'unknownhour'],
+  ['chart', 'bands'],
   ['name', ''],
   ['name', 'capped'],
   ['compare', ''],
@@ -628,6 +644,7 @@ if (args['sweep-only']) {
 }
 for (const route of ['chart', 'compare']) await audit('phone', 'light', route, '', 'zh');
 await audit('phone', 'light', 'chart', 'months', 'zh');
+await audit('phone', 'light', 'chart', 'bands', 'zh');
 for (const state of ['luck', 'family', 'partner', 'hours'])
   await audit('phone', 'light', 'compare', state, 'zh');
 for (const vp of Object.keys(VIEWPORTS)) {
@@ -638,6 +655,7 @@ for (const vp of Object.keys(VIEWPORTS)) {
     for (const state of ['luck', 'family', 'partner', 'hours'])
       await audit(vp, scheme, 'compare', state);
     await audit(vp, scheme, 'chart', 'months');
+    await audit(vp, scheme, 'chart', 'bands');
   }
 }
 
