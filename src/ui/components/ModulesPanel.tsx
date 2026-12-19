@@ -15,6 +15,11 @@ const PARAM_KEYS: Record<string, MessageKey> = {
   'tally.hidden': 'paramTallyHidden',
   'tally.monthK': 'paramTallyMonthK',
   'tally.seasonal': 'paramTallySeasonal',
+  'strength.veryWeakBelow': 'paramStrengthVeryWeak',
+  'strength.weakBelow': 'paramStrengthWeak',
+  'strength.strongAbove': 'paramStrengthStrong',
+  'strength.veryStrongAbove': 'paramStrengthVeryStrong',
+  'strength.borderline': 'paramStrengthBorderline',
   'relations.half': 'paramRelationsHalf',
   'relations.adjacentOnly': 'paramRelationsAdjacentOnly',
   'tiaohou.method': 'paramTiaohouMethod',
@@ -67,6 +72,20 @@ export function ModulesPanel() {
                 {fmt(t(L, 'modRequired'), { list: requiredBy.join(', ') })}
               </span>
             )}
+            {active &&
+              Object.entries(m.params).some(([key, spec]) => values[key] !== spec.default) && (
+                <button
+                  type="button"
+                  class="small param-reset"
+                  onClick={() => {
+                    for (const [key, spec] of Object.entries(m.params)) {
+                      if (values[key] !== spec.default) setModuleParam(m.id, key, spec.default);
+                    }
+                  }}
+                >
+                  {t(L, 'modReset')}
+                </button>
+              )}
             {active &&
               Object.entries(m.params).map(([key, spec]) => {
                 const label = t(L, PARAM_KEYS[`${m.id}.${key}`] ?? 'modulesTitle');

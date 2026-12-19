@@ -1,17 +1,13 @@
-import {
-  BORDERLINE,
-  type HourRange,
-  type SpreadVariant,
-  STRENGTH_BANDS,
-  type StrengthSpread,
-  type StrengthValue,
+import type {
+  HourRange,
+  SpreadVariant,
+  StrengthSpread,
+  StrengthValue,
 } from '../../engine/modules';
 import { fmt, t } from '../../i18n';
 import { bandName, elementName } from '../../i18n/glossary';
 import { lang } from '../state';
 import './spread.css';
-
-const WIDTHS = [25, 17, 16, 17, 25];
 
 const leanKey = (lean: 'weak' | 'strong' | 'mixed') =>
   lean === 'weak' ? 'leanWeak' : lean === 'strong' ? 'leanStrong' : 'leanMixed';
@@ -35,6 +31,16 @@ export function Strength({
   range?: HourRange | null;
 }) {
   const L = lang.value;
+  // the user's band edges: five bands between 0 and 100
+  const bounds = [0, ...s.edges, 100];
+  const widths = bounds.slice(1).map((b, i) => b - (bounds[i] ?? 0));
+  const legend = widths
+    .map((_, i) =>
+      i < widths.length - 1
+        ? `${bandName(L, i)} ≤${bounds[i + 1]}`
+        : `${bandName(L, i)} >${bounds[i]}`,
+    )
+    .join(' · ');
   return (
     <section class="card">
       <h2>{t(L, 'strengthTitle')}</h2>
@@ -48,14 +54,15 @@ export function Strength({
         {fmt(t(L, 'strengthScore'), { n: s.score.toFixed(1), band: bandName(L, s.band) })}
       </p>
       <div class="gauge" role="img" aria-label={`${s.score.toFixed(1)} / 100`}>
-        {WIDTHS.map((w, i) => (
-          <i key={STRENGTH_BANDS[i] ?? 'top'} style={{ width: `${w}%` }} />
+        {widths.map((w, i) => (
+          <i key={bounds[i]} style={{ width: `${w}%` }} />
         ))}
         <span class="mark" style={{ left: `${s.score}%` }} />
       </div>
       {s.borderline && (
-        <span class="badge warn">{fmt(t(L, 'strengthBorderline'), { n: BORDERLINE })}</span>
+        <span class="badge warn">{fmt(t(L, 'strengthBorderline'), { n: s.window })}</span>
       )}
+      <p class="muted small strength-legend">{legend}</p>
       <p class="muted small">
         {fmt(t(L, 'strengthShares'), { s: s.score.toFixed(0), d: (100 - s.score).toFixed(0) })}
       </p>
