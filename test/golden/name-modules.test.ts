@@ -68,8 +68,8 @@ describe('element-fit: useful mode', () => {
   it('scores the given name: favorable 100, neutral 50, avoided 0', () => {
     const r = elementFitModule.run(ctx('李', '沐宸'), {}); // 沐 water (avoided), 宸 earth (useful)
     expect(r?.parts).toEqual([
-      { id: 'char:沐', score: 0 },
-      { id: 'char:宸', score: 100 },
+      { id: 'char:1:沐', score: 0 },
+      { id: 'char:2:宸', score: 100 },
     ]);
     expect(r?.score).toBe(50);
   });

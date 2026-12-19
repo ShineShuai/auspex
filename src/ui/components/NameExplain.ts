@@ -28,6 +28,25 @@ export function explainNameStep(lang: Lang, step: Step): string {
         points: arr(o.points).join('/'),
         score: f1(o.score),
       });
+    case 'element-fit-coverage': {
+      const w = rec(o.weights);
+      const names = [0, 1, 2, 3, 4].map((e) => elementName(lang, e)).join('/');
+      return fmt(t(lang, 'nameExplainElementFitCoverage'), {
+        chars: arr(i.chars).join(''),
+        elements: elements(i.elements, none),
+        names,
+        weights: arr(w.total)
+          .map((x) => num(x).toFixed(2))
+          .join('/'),
+        units: arr(o.units)
+          .map((x) => num(x).toFixed(1))
+          .join('/'),
+        value: num(o.value).toFixed(2),
+        lo: num(o.lo).toFixed(2),
+        hi: num(o.hi).toFixed(2),
+        score: f1(o.score),
+      });
+    }
     case 'element-fit-balance':
       return fmt(t(lang, 'nameExplainElementFitBalance'), {
         tally: arr(i.tally).map(f1).join('/'),

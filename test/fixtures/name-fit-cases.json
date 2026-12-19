@@ -1,0 +1,1010 @@
+[
+  {
+    "name": "owner, combined",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [1, 2],
+    "surname": [],
+    "score": 100.0,
+    "weights": [-1.125, 2.75, 1.0, -1.0, -1.0]
+  },
+  {
+    "name": "owner, 火火",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [1, 1],
+    "surname": [],
+    "score": 97.08333333333334,
+    "weights": [-1.125, 2.75, 1.0, -1.0, -1.0]
+  },
+  {
+    "name": "owner, 土土",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [2, 2],
+    "surname": [],
+    "score": 59.16666666666667,
+    "weights": [-1.125, 2.75, 1.0, -1.0, -1.0]
+  },
+  {
+    "name": "owner, 火金",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [1, 3],
+    "surname": [],
+    "score": 66.66666666666667,
+    "weights": [-1.125, 2.75, 1.0, -1.0, -1.0]
+  },
+  {
+    "name": "owner, 金水",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [3, 4],
+    "surname": [],
+    "score": 4.166666666666664,
+    "weights": [-1.125, 2.75, 1.0, -1.0, -1.0]
+  },
+  {
+    "name": "no season, 火土",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": 0
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [1, 2],
+    "surname": [],
+    "score": 100.0,
+    "weights": [-1.125, 1.25, 1.0, -1.0, -1.0]
+  },
+  {
+    "name": "no season, 土土",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": 0
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [2, 2],
+    "surname": [],
+    "score": 78.88888888888889,
+    "weights": [-1.125, 1.25, 1.0, -1.0, -1.0]
+  },
+  {
+    "name": "conflict -3, 木火",
+    "chart": {
+      "useful": [0, 4],
+      "avoid": [1, 2, 3],
+      "needs": [1],
+      "weighted": [20.0, 20.0, 20.0, 20.0, 20.0],
+      "score": 20,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [0, 1],
+    "surname": [],
+    "score": 87.5,
+    "weights": [1.0, 0.5, -1.0, -1.0, 1.0]
+  },
+  {
+    "name": "conflict -3, 火火",
+    "chart": {
+      "useful": [0, 4],
+      "avoid": [1, 2, 3],
+      "needs": [1],
+      "weighted": [20.0, 20.0, 20.0, 20.0, 20.0],
+      "score": 20,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [1, 1],
+    "surname": [],
+    "score": 66.25,
+    "weights": [1.0, 0.5, -1.0, -1.0, 1.0]
+  },
+  {
+    "name": "conflict -2, 木火",
+    "chart": {
+      "useful": [0, 4],
+      "avoid": [1, 2, 3],
+      "needs": [1],
+      "weighted": [20.0, 20.0, 20.0, 20.0, 20.0],
+      "score": 20,
+      "temperature": -2
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [0, 1],
+    "surname": [],
+    "score": 75.0,
+    "weights": [1.0, 0.0, -1.0, -1.0, 1.0]
+  },
+  {
+    "name": "balanced, 火土",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [],
+      "weighted": [30.0, 3.0, 20.0, 27.0, 20.0],
+      "score": 52,
+      "temperature": 0
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [1, 2],
+    "surname": [],
+    "score": 70.9375,
+    "weights": [-0.375, 0.675, 0.25, -0.3375, -0.25]
+  },
+  {
+    "name": "balanced, 火火",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [],
+      "weighted": [30.0, 3.0, 20.0, 27.0, 20.0],
+      "score": 52,
+      "temperature": 0
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [1, 1],
+    "surname": [],
+    "score": 69.75,
+    "weights": [-0.375, 0.675, 0.25, -0.3375, -0.25]
+  },
+  {
+    "name": "balanced, 金水",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [],
+      "weighted": [30.0, 3.0, 20.0, 27.0, 20.0],
+      "score": 52,
+      "temperature": 0
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [3, 4],
+    "surname": [],
+    "score": 33.125,
+    "weights": [-0.375, 0.675, 0.25, -0.3375, -0.25]
+  },
+  {
+    "name": "nu 2, 土土",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 2.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [2, 2],
+    "surname": [],
+    "score": 69.375,
+    "weights": [-2.125, 2.75, 1.0, -2.0, -2.0]
+  },
+  {
+    "name": "nu 2, 火金",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 2.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [1, 3],
+    "surname": [],
+    "score": 62.5,
+    "weights": [-2.125, 2.75, 1.0, -2.0, -2.0]
+  },
+  {
+    "name": "strong, 土金",
+    "chart": {
+      "useful": [1, 2, 3],
+      "avoid": [0, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 80,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [2, 3],
+    "surname": [],
+    "score": 70.83333333333333,
+    "weights": [-1.125, 2.75, 1.0, 1.0, -1.0]
+  },
+  {
+    "name": "surname 火, 土土",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [2, 2],
+    "surname": [1],
+    "score": 87.1165644171779,
+    "weights": [-1.125, 2.75, 1.0, -1.0, -1.0]
+  },
+  {
+    "name": "surname 火, 火火",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [1, 1],
+    "surname": [1],
+    "score": 81.53374233128834,
+    "weights": [-1.125, 2.75, 1.0, -1.0, -1.0]
+  },
+  {
+    "name": "fuyi only, 火火",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 0,
+      "wLack": 0,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "full",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [1, 1],
+    "surname": [],
+    "score": 82.5,
+    "weights": [-1.0, 1.0, 1.0, -1.0, -1.0]
+  },
+  {
+    "name": "tiaohou only, 火火",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "full",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [1, 1],
+    "surname": [],
+    "score": 100.0,
+    "weights": [-0.0, 1.5, 0.0, 0.0, 0.0]
+  },
+  {
+    "name": "tiaohou only, 火土",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "full",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [1, 2],
+    "surname": [],
+    "score": 76.92307692307692,
+    "weights": [-0.0, 1.5, 0.0, 0.0, 0.0]
+  },
+  {
+    "name": "lack only, 火火",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 0,
+      "conf": "score",
+      "wSeason": 0,
+      "wLack": 1.0,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "full",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [1, 1],
+    "surname": [],
+    "score": 100.0,
+    "weights": [-0.4999999999999999, 0.5, 0.0, 0.0, 0.0]
+  },
+  {
+    "name": "lack only, 土土",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 0,
+      "conf": "score",
+      "wSeason": 0,
+      "wLack": 1.0,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "full",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [2, 2],
+    "surname": [],
+    "score": 60.6060606060606,
+    "weights": [-0.4999999999999999, 0.5, 0.0, 0.0, 0.0]
+  },
+  {
+    "name": "manual only, 火金",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 0,
+      "conf": "score",
+      "wSeason": 0,
+      "wLack": 0,
+      "wManual": 1.0,
+      "manual": [0, 1, 1, 0, -1],
+      "nu": 1.0,
+      "scale": "full",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [1, 3],
+    "surname": [],
+    "score": 75.0,
+    "weights": [-0.0, 1.0, 1.0, 0.0, -1.0]
+  },
+  {
+    "name": "agreement 0.58, 火土",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": 0,
+      "agree": 0.58
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "agreement",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [1, 2],
+    "surname": [],
+    "score": 66.25,
+    "weights": [-0.32499999999999996, 0.45, 0.2, -0.2, -0.2]
+  },
+  {
+    "name": "agreement 0.58, 金水",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": 0,
+      "agree": 0.58
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "agreement",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [3, 4],
+    "surname": [],
+    "score": 40.0,
+    "weights": [-0.32499999999999996, 0.45, 0.2, -0.2, -0.2]
+  },
+  {
+    "name": "one character, 火",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [1],
+    "surname": [],
+    "score": 100.0,
+    "weights": [-1.125, 2.75, 1.0, -1.0, -1.0]
+  },
+  {
+    "name": "one character, 水",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [4],
+    "surname": [],
+    "score": 3.225806451612904,
+    "weights": [-1.125, 2.75, 1.0, -1.0, -1.0]
+  },
+  {
+    "name": "fire abundant, gate on, 火土",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [10.0, 40.0, 20.0, 15.0, 15.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [1, 2],
+    "surname": [],
+    "score": 100.0,
+    "weights": [-0.875, 1.375, 1.0, -0.9375, -0.9375]
+  },
+  {
+    "name": "fire abundant, gate on, 土土",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [10.0, 40.0, 20.0, 15.0, 15.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [2, 2],
+    "surname": [],
+    "score": 74.70588235294117,
+    "weights": [-0.875, 1.375, 1.0, -0.9375, -0.9375]
+  },
+  {
+    "name": "fire abundant, gate off, 火土",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [10.0, 40.0, 20.0, 15.0, 15.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": false,
+      "delta": 0.3
+    },
+    "given": [1, 2],
+    "surname": [],
+    "score": 100.0,
+    "weights": [-0.875, 2.5, 1.0, -0.9375, -0.9375]
+  },
+  {
+    "name": "fire abundant, gate off, 土土",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [10.0, 40.0, 20.0, 15.0, 15.0],
+      "score": 30,
+      "temperature": -3
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": false,
+      "delta": 0.3
+    },
+    "given": [2, 2],
+    "surname": [],
+    "score": 59.06976744186046,
+    "weights": [-0.875, 2.5, 1.0, -0.9375, -0.9375]
+  },
+  {
+    "name": "delta 0.5 clamped, 火土",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [],
+      "weighted": [20.0, 20.0, 20.0, 20.0, 20.0],
+      "score": 30,
+      "temperature": 0
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.5
+    },
+    "given": [1, 2],
+    "surname": [],
+    "score": 100.0,
+    "weights": [-1.0, 1.0, 1.0, -1.0, -1.0]
+  },
+  {
+    "name": "band 40-60, strong 55, 火土",
+    "chart": {
+      "useful": [1, 2, 3],
+      "avoid": [0, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 55,
+      "temperature": -3,
+      "band": [40, 60]
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [1, 2],
+    "surname": [],
+    "score": 100.0,
+    "weights": [-0.625, 2.25, 0.5, 0.5, -0.5]
+  },
+  {
+    "name": "band 40-60, strong 55, 水水",
+    "chart": {
+      "useful": [1, 2, 3],
+      "avoid": [0, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 55,
+      "temperature": -3,
+      "band": [40, 60]
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [4, 4],
+    "surname": [],
+    "score": 6.25,
+    "weights": [-0.625, 2.25, 0.5, 0.5, -0.5]
+  },
+  {
+    "name": "band 36-58 weak 45, 火土",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 45,
+      "temperature": -3,
+      "band": [36, 58]
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [1, 2],
+    "surname": [],
+    "score": 92.85714285714286,
+    "weights": [
+      -0.4821428571428571, 2.107142857142857, 0.35714285714285715, -0.35714285714285715,
+      -0.35714285714285715
+    ]
+  },
+  {
+    "name": "band starts at 50, 火土",
+    "chart": {
+      "useful": [1, 2],
+      "avoid": [0, 3, 4],
+      "needs": [1],
+      "weighted": [30.0, 10.0, 20.0, 20.0, 20.0],
+      "score": 50,
+      "temperature": -3,
+      "band": [50, 50]
+    },
+    "params": {
+      "wFuyi": 1.0,
+      "conf": "score",
+      "wSeason": 1.0,
+      "wLack": 0.5,
+      "wManual": 0.0,
+      "manual": [0, 0, 0, 0, 0],
+      "nu": 1.0,
+      "scale": "confidence",
+      "gate": true,
+      "delta": 0.3
+    },
+    "given": [1, 2],
+    "surname": [],
+    "score": 100.0,
+    "weights": [-1.125, 2.75, 1.0, -1.0, -1.0]
+  }
+]

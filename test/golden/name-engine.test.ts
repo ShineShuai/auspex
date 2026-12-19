@@ -130,15 +130,20 @@ describe('nameChartFrom', () => {
     const val = <R>(id: string): R | null => (ev.results[id]?.value as R | undefined) ?? null;
     const chart = nameChartFrom(val);
     expect(chart).not.toBeNull();
-    const fuyi = val<{ useful: number[]; avoid: number[] }>('fuyi');
-    const tiaohou = val<{ needs: number[] }>('tiaohou');
+    const fuyi = val<{ useful: number[]; avoid: number[]; score: number }>('fuyi');
+    const tiaohou = val<{ needs: number[]; temperature: number }>('tiaohou');
     const tally = val<{ weighted: number[] }>('tally');
+    const strength = val<{ edges: number[] }>('strength');
     expect(chart).toEqual({
       useful: fuyi?.useful,
       avoid: fuyi?.avoid,
       needs: tiaohou?.needs,
       weighted: tally?.weighted,
+      score: fuyi?.score,
+      temperature: tiaohou?.temperature,
+      band: [strength?.edges[1], strength?.edges[2]],
     });
+    expect(nameChartFrom(val, { agree: 0.75 })?.agree).toBe(0.75);
   });
   it('is null without any analysis value', () => {
     expect(nameChartFrom(() => null)).toBeNull();
