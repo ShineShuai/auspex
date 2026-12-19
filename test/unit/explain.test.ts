@@ -91,6 +91,19 @@ describe('receipt explanations', () => {
     }
   });
 
+  it('explains a disputed 穷通宝鉴 cell, where the method asks for nothing, in both languages', () => {
+    const step = {
+      id: 'tiaohou',
+      rule: 'tiaohou-qiongtong-disputed',
+      in: { monthBranch: 8, dayStem: 0 },
+      out: { temperature: 0, needs: [], classic: [6, 3, 9], edition: [3, 6] },
+    };
+    expect(explain(step as never, 'en')).toBe(
+      'Month branch 申, day stem 甲: the 穷通宝鉴 table (circulated) names 庚 first, an edition names 丁庚; two sources differ, so no element counts.',
+    );
+    expect(explain(step as never, 'zh')).toContain('两个来源不一致');
+  });
+
   it('formats times and offsets', () => {
     expect(fmtUtc(Date.UTC(2024, 1, 4, 8, 27, 8))).toBe('2024-02-04 08:27:08');
     expect(fmtOffset(8 * 3_600_000)).toBe('+08:00');

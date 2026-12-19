@@ -88,6 +88,10 @@ const T = {
     zh: '月支{branch}，日干{day}：《穷通宝鉴》（通行表）列 {stems}，首选{need}。',
     en: 'Month branch {branch}, day stem {day}: the 穷通宝鉴 table (circulated) lists {stems}; the first, {need}, counts.',
   },
+  tiaohouDisputed: {
+    zh: '月支{branch}，日干{day}：《穷通宝鉴》通行表首选{table}，另一版本首选{edition}；两个来源不一致，所以这里不取任何五行。',
+    en: 'Month branch {branch}, day stem {day}: the 穷通宝鉴 table (circulated) names {table} first, an edition names {edition}; two sources differ, so no element counts.',
+  },
   relations: {
     zh: '合冲刑害：共 {count} 项（{kinds}）。合只列出，不作化合处理。',
     en: 'Relations among the pillars: {count} found ({kinds}). Combinations are listed, not transformed.',
@@ -195,6 +199,14 @@ export function explain(step: Step, lang: Lang): string {
           : lang === 'zh'
             ? '无寒暖需求'
             : 'no temperature need';
+      if (step.rule === 'tiaohou-qiongtong-disputed') {
+        return fmt(T.tiaohouDisputed[lang], {
+          branch: branchChar(num(i.monthBranch)),
+          day: stemChar(num(i.dayStem)),
+          table: nums(o.classic).slice(0, 1).map(stemChar).join(''),
+          edition: nums(o.edition).map(stemChar).join(''),
+        });
+      }
       if (step.rule === 'tiaohou-qiongtong') {
         return fmt(T.tiaohouClassic[lang], {
           branch: branchChar(num(i.monthBranch)),
