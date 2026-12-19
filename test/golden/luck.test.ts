@@ -425,7 +425,9 @@ describe('luck: exact 虚岁 (age counted at each 春节)', () => {
   const periodsOf = (utcMs: number, params: Record<string, unknown> = {}) =>
     luck(utcMs, 'm', { start: 'days', age: 'xu', count: 8, ...params });
 
-  it('matches lunar years on 300 random births and differs from the calendar-year count often enough to matter', () => {
+  it('matches lunar years on 300 random births and differs from the calendar-year count often enough to matter', {
+    timeout: 120_000, // it takes 4 to 5 s: close to the 5 s default, which a slow runner exceeds
+  }, () => {
     const rand = mulberry32(2026);
     let differs = 0;
     let total = 0;
