@@ -376,6 +376,12 @@ td.diff {
   font-size: 13px;
 }
 
+/* the reset of a module's parameters, in line with the parameters */
+.param-reset {
+  margin: 4px 0 2px 22px;
+  font-size: 13px;
+}
+
 .radar {
   width: 100%;
   max-width: 240px;

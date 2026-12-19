@@ -1,10 +1,31 @@
 import { stemElement } from '../ganzhi';
-import { defineModule, type NoParams } from './registry';
+import { defineModule } from './registry';
 import type { TallyValue } from './tally';
 
-/** Band edges (score 0-100) and the borderline window. Conventions v1; provisional until calibrated. */
+/**
+ * The default band edges (score 0-100) and borderline window. Conventions v1; provisional until calibrated.
+ * They are the defaults of the module's parameters: the values in use are in `StrengthValue`.
+ */
 export const STRENGTH_BANDS = [25, 42, 58, 75] as const;
 export const BORDERLINE = 3;
+
+/**
+ * The user's band edges. Each has a range of its own and the ranges do not overlap, so the edges are always in
+ * order, whatever a link says: veryWeakBelow <= 35 < weakBelow <= 50 <= strongAbove < 65 <= veryStrongAbove.
+ * A score of exactly 50 is therefore always in the balanced band (or on its edge).
+ */
+export interface StrengthParams {
+  /** Up to this score: very weak. */
+  veryWeakBelow: number;
+  /** Up to this score: weak. */
+  weakBelow: number;
+  /** Above this score: strong. */
+  strongAbove: number;
+  /** Above this score: very strong. */
+  veryStrongAbove: number;
+  /** A score this close to an edge is called borderline. */
+  borderline: number;
+}
 
 export interface StrengthValue {
   /** 100 * support / (support + drain). */
@@ -15,14 +36,24 @@ export interface StrengthValue {
   support: number;
   drain: number;
   dmElement: number;
+  /** The four edges between the five bands that were used (the parameters, in order). */
+  edges: [number, number, number, number];
+  /** The borderline window that was used. */
+  window: number;
 }
 
-export const strengthModule = defineModule<NoParams, StrengthValue>({
+export const strengthModule = defineModule<StrengthParams, StrengthValue>({
   id: 'strength',
   kind: 'analysis',
   deps: ['tally'],
-  params: {},
-  run(ctx) {
+  params: {
+    veryWeakBelow: { type: 'number', min: 5, max: 35, step: 1, default: STRENGTH_BANDS[0] },
+    weakBelow: { type: 'number', min: 36, max: 50, step: 1, default: STRENGTH_BANDS[1] },
+    strongAbove: { type: 'number', min: 50, max: 64, step: 1, default: STRENGTH_BANDS[2] },
+    veryStrongAbove: { type: 'number', min: 65, max: 95, step: 1, default: STRENGTH_BANDS[3] },
+    borderline: { type: 'number', min: 0, max: 10, step: 1, default: BORDERLINE },
+  },
+  run(ctx, p) {
     const tally = ctx.get<TallyValue>('tally');
     if (!tally || tally.total <= 0) return null;
     const dm = stemElement(ctx.pillars.day.stem);
@@ -30,15 +61,30 @@ export const strengthModule = defineModule<NoParams, StrengthValue>({
     const support = (tally.weighted[dm] ?? 0) + (tally.weighted[resource] ?? 0);
     const drain = tally.total - support;
     const score = (100 * support) / tally.total;
-    const band = STRENGTH_BANDS.filter((edge) => score > edge).length;
-    const borderline = STRENGTH_BANDS.some((edge) => Math.abs(score - edge) <= BORDERLINE);
+    const edges: StrengthValue['edges'] = [
+      p.veryWeakBelow,
+      p.weakBelow,
+      p.strongAbove,
+      p.veryStrongAbove,
+    ];
+    const band = edges.filter((edge) => score > edge).length;
+    const borderline = edges.some((edge) => Math.abs(score - edge) <= p.borderline);
     return {
-      value: { score, band, borderline, support, drain, dmElement: dm },
+      value: {
+        score,
+        band,
+        borderline,
+        support,
+        drain,
+        dmElement: dm,
+        edges,
+        window: p.borderline,
+      },
       trace: [
         {
           id: 'strength',
           rule: 'support-share',
-          in: { dmElement: dm, support, drain },
+          in: { dmElement: dm, support, drain, edges, window: p.borderline },
           out: { score, band, borderline },
         },
       ],

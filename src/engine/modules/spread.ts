@@ -49,11 +49,16 @@ function strengthWith(
   pillars: Pillars,
   hourKnown: boolean,
   params: SpreadParams,
+  strengthParams: Record<string, unknown> | undefined,
   birth?: BirthFacts,
 ): StrengthValue | null {
+  // The band edges are the user's, the same for every variant: only the tally conventions vary.
   const r = registry.evaluate(
     { pillars, hourKnown, ...(birth ? { birth } : {}) },
-    { enabled: ['strength'], params: { tally: { ...params } } },
+    {
+      enabled: ['strength'],
+      params: { tally: { ...params }, ...(strengthParams ? { strength: strengthParams } : {}) },
+    },
   );
   return (r.results.strength?.value as StrengthValue | undefined) ?? null;
 }
@@ -66,14 +71,15 @@ export function strengthSpread(
 ): StrengthSpread | null {
   if (!registry.plan(selection).order.includes('strength')) return null;
   const cur = resolveParams(tallyModule.params, selection.params.tally) as unknown as SpreadParams;
-  const current = strengthWith(pillars, hourKnown, cur);
+  const mine = selection.params.strength;
+  const current = strengthWith(pillars, hourKnown, cur, mine);
   if (!current) return null;
   const variants: SpreadVariant[] = [];
   for (const hidden of GRID.hidden) {
     for (const monthK of GRID.monthK) {
       for (const seasonal of GRID.seasonal) {
         const params: SpreadParams = { hidden, monthK, seasonal };
-        const s = strengthWith(pillars, hourKnown, params);
+        const s = strengthWith(pillars, hourKnown, params, mine);
         if (!s) continue;
         const changed = (Object.keys(params) as (keyof SpreadParams)[]).filter(
           (k) => params[k] !== cur[k],
