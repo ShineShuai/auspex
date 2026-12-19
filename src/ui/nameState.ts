@@ -11,12 +11,14 @@ import {
   type Gender,
   loadChars,
   loadElementsExt,
+  loadWholeNamesDoc,
   type NameChart,
   type NameContext,
   type NameInput,
   type NameInputIssue,
   type NameSelection,
   nameChartFrom,
+  parseWholeNames,
   type ReadingChoices,
   readingKey,
   type ScoreReport,
@@ -24,6 +26,8 @@ import {
   type SuggestResult,
   scoreName,
   suggestNames,
+  type WholeNames,
+  type WholeNamesDoc,
 } from '../engine/name';
 import type { WorkerRequest, WorkerResponse } from '../worker/protocol';
 import { analysis, birth, moduleEval } from './chartState';
@@ -192,7 +196,23 @@ export const suggestView = signal<SuggestView>({ status: 'idle' });
 let worker: Worker | null = null;
 let workerReady: Promise<void> | null = null;
 let workerTable: CharTable | null = null;
+let workerNames: WholeNamesDoc | null = null;
 let nextId = 1;
+
+// The whole-name table is its own lazy chunk, fetched when the first suggestion is asked for. Without it
+// (a failed load) the suggestions still work, only without the evidence of real names.
+let wholeNames: Promise<{ doc: WholeNamesDoc; names: WholeNames } | null> | null = null;
+
+function ensureWholeNames(): Promise<{ doc: WholeNamesDoc; names: WholeNames } | null> {
+  wholeNames ??= loadWholeNamesDoc().then(
+    (doc) => ({ doc, names: parseWholeNames(doc) }),
+    () => {
+      wholeNames = null; // the next search tries again
+      return null;
+    },
+  );
+  return wholeNames;
+}
 
 type Loaded = Extract<TableState, { status: 'ready' }>;
 
@@ -212,6 +232,7 @@ function getWorker({ doc, elements, table }: Loaded): { worker: Worker; ready: P
       w.addEventListener('message', onMessage);
     });
     workerTable = null;
+    workerNames = null;
   }
   // The data grows when a rare character is typed. Messages are handled in order, so a new `init`
   // reaches the worker before the next request, and a search already running is not disturbed.
@@ -225,8 +246,13 @@ function getWorker({ doc, elements, table }: Loaded): { worker: Worker; ready: P
 function inWorker(
   loaded: Loaded,
   req: WorkerRequest & { type: 'suggest' },
+  names: WholeNamesDoc | null,
 ): Promise<{ result: SuggestResult; ms: number }> {
   const { worker: w, ready } = getWorker(loaded);
+  if (names && workerNames !== names) {
+    workerNames = names;
+    w.postMessage({ type: 'names', doc: names } satisfies WorkerRequest); // handled before the request
+  }
   return ready.then(
     () =>
       new Promise((resolve, reject) => {
@@ -257,13 +283,18 @@ export async function runSuggest(): Promise<void> {
     options: { ...suggestOptions.value, gender: resolvedGender() },
   };
   try {
+    const evidence = await ensureWholeNames();
     if (typeof Worker === 'undefined') {
       await new Promise((r) => setTimeout(r, 0)); // let the "searching" state render first
       const t0 = performance.now();
-      const result = suggestNames(s.table, req);
+      const result = suggestNames(s.table, req, evidence?.names);
       suggestView.value = { status: 'done', result, ms: performance.now() - t0 };
     } else {
-      const { result, ms } = await inWorker(s, { type: 'suggest', id: nextId++, req });
+      const { result, ms } = await inWorker(
+        s,
+        { type: 'suggest', id: nextId++, req },
+        evidence?.doc ?? null,
+      );
       suggestView.value = { status: 'done', result, ms };
     }
   } catch (err) {

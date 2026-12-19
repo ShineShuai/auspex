@@ -101,17 +101,25 @@
   uses), their count in that cohort and the share of men and women over all cohorts. The newest cohort is used for "name use" because
   fashion changed (宇 文 佳 杰 雨 子 欣 浩 head 2000 to 2008; 英 and 秀 headed 1930 to 1959). **Licence:** CC BY-NC-SA 4.0, with a citation, non-commercial
   only; the derived file is CC BY-NC-SA too and the page names the source (`THIRD_PARTY_NOTICES-B.md`). The earlier source (278 invented
-  names of a test-data generator) and my hand labels are gone; the labels agreed with the counts in 108 of 110 cases. A second dataset
-  (58 million names, 560,706 whole first names with a sex) would add whole-name evidence, but its repository has no licence: the owner chose to
-  combine the two, so the authors must be asked first ([B-S20](next-B.md)).
+  names of a test-data generator) and my hand labels are gone; the labels agreed with the counts in 108 of 110 cases. The second dataset, for whole names, is described below.
 - **Gender** ([B-D7](next-B.md)). A "names for" choice: follow the chart's gender (none set: any), any, boy, girl. A character is of one sex
   where at least 80% of the people who carry it in a given name are (`GENDER_STRONG` = 60 on a scale of -100 to 100); boy leaves out the
   characters of girls (e.g. 丽 芳 婷), girl those of boys (伟 勇 浩), every other character stays: Chinese given names are mostly
   neutral, so a character that stays can still suit one sex better. 266 characters of the 1,000 are of boys, 175 of girls.
+- **Whole names** ([B-D9](next-B.md), patch 13). A character has a sex tendency, but a name can differ from its characters (胜男 is a girl's
+  name) and 浩宇 is not 宇浩. `data/chars-names-whole.json` (the CHGAT dataset of Pan et al., AAAI 2023; the authors allow use and copying with a
+  citation) says, for 49,152 names of the 500 common characters that at least 50 people have, how many people (eight size classes) and the
+  share of men (sixteen classes); it is a 500 x 500 table of one byte per pair, 78 kB gzipped, loaded as its own chunk on the first search and
+  handed to the worker in a message of its own (without it the search still works). It is **one province and mostly adults**: the names are
+  those of company registrants, the counts come from a Guangdong government service; 俊杰 秀英 海燕 志强 are its commonest names. So it is
+  used for what it can tell (a name exists; which sex bears it), not for fashion. Three effects, none of them changes a score: with boy or girl a
+  name at least 80% of the other sex is left out whatever its characters say; among equal scores the names that exist come first, those that the
+  chosen sex bears more often before the others; and each such name shows its count (`n+ people, x% men`).
 - **Ties** ([B-D8](next-B.md)). Many names tie at 100 (4,004 of 39,800 for one chart and surname). The list says so and says what orders a tie:
-  characters that more people carry in their names (the latest cohort), then characters that more traditions back, then the character code;
-  no character repeats. A finer score was not added: it would be a convention nobody has tested. Scores within 1e-9 are the same score
-  (sums in another order differ by rounding). The pool is spread over four tones and no character repeats, which is the diversity the list has.
+  names that exist in the whole-name data, among them those that the chosen sex bears more often, then characters that more people carry in
+  their names (the latest cohort), then characters that more traditions back, then the character code; no character repeats. A finer score
+  was not added: it would be a convention nobody has tested. Scores within 1e-9 are the same score (sums in another order differ by rounding).
+  The pool is spread over four tones and no character repeats, which is the diversity the list has.
 - **Worker** (`worker/suggest.worker.ts`; inline where there is no `Worker`, as in tests). It ran in a real browser for the first time in
   Round 3 (Chromium, 375 to 1280 px).
 - **Benchmark** (`npx vitest run --config bench/vitest.config.ts`, Node): pool 100: 9,900 names in 100 ms; 160: 25,440 in 237 ms; 240:

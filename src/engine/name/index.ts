@@ -11,3 +11,4 @@ export * from './schools';
 export * from './suggest';
 export * from './surname';
 export * from './types';
+export * from './whole';

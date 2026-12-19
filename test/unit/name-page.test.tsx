@@ -194,6 +194,9 @@ describe('NamePage', () => {
     await run();
     const chars = (names: string[]) => names.flatMap((n) => Array.from(n.slice(1)));
     expect(chars(given()).filter((c) => boysChars.has(c))).toEqual([]);
+    // The names that exist in the Guangdong data carry their count and the share of the sexes.
+    expect(root.textContent).toMatch(/\d+\+ people, \d+% (men|women)/);
+    expect(root.textContent).toContain('Pan et al. (AAAI 2023)');
     // An explicit choice beats the chart.
     suggestGender.value = 'boy';
     await sleep(0);

@@ -15,6 +15,7 @@ import {
   type SuggestRequest,
   scoreName,
   suggestNames,
+  type WholeNames,
 } from '../../src/engine/name';
 
 const table = createCharTable(chars as unknown as CharDoc);
@@ -297,5 +298,73 @@ describe('names use', () => {
     const wide = buildPool(table, req({ options: { ...POOL, nameCharsOnly: false } }));
     expect(wide.length).toBeGreaterThan(common.length);
     expect(wide.some((ch) => rank(ch) < 0 || rank(ch) >= names.meta.common)).toBe(true);
+  });
+});
+
+describe('whole names', () => {
+  // A table that knows only the names it is given: the name, how many people, the share of men (-100 .. 100).
+  const known = (list: Record<string, [number, number]>): WholeNames => ({
+    size: Object.keys(list).length,
+    get: (given) => {
+      const row = list[given];
+      return row ? { n: row[0], g: row[1] } : undefined;
+    },
+  });
+  const run = (gender: 'any' | 'boy' | 'girl', names?: WholeNames) =>
+    suggestNames(
+      table,
+      req({ options: { ...DEFAULT_SUGGEST, poolSize: 60, count: 30, gender } }),
+      names,
+    );
+  const [first = '', second = '', third = ''] = run('boy').candidates.map((c) => c.given);
+
+  it('says whether the table was used and what it knows about each name', () => {
+    expect(run('any').evidence).toBe(false);
+    const r = run('any', known({ [second]: [400, 60] }));
+    expect(r.evidence).toBe(true);
+    expect(r.candidates.find((c) => c.given === second)?.use).toEqual({ n: 400, g: 60 });
+    expect(r.candidates.find((c) => c.given === first)?.use).toBeUndefined();
+  });
+
+  it('puts the names that exist first among equal scores', () => {
+    expect(run('any').candidates[0]?.given).not.toBe(third); // not first without the table
+    const r = run('any', known({ [third]: [100, 0] }));
+    expect(r.candidates[0]?.given).toBe(third);
+    expect(r.candidates[0]?.total).toBe(r.top);
+  });
+
+  it('leaves out a name that is at least 80% of the other sex, whatever its characters say', () => {
+    const women = known({ [first]: [1000, -100] });
+    expect(run('any', women).candidates.some((c) => c.given === first)).toBe(true);
+    expect(run('boy', women).candidates.some((c) => c.given === first)).toBe(false);
+    const men = known({ [first]: [1000, 100] });
+    expect(run('boy', men).candidates.some((c) => c.given === first)).toBe(true);
+    expect(run('girl', men).candidates.some((c) => c.given === first)).toBe(false);
+    // 70% is not "at least 80%": the name stays
+    const mostly = known({ [first]: [1000, -40] });
+    expect(run('boy', mostly).candidates.some((c) => c.given === first)).toBe(true);
+  });
+
+  it('puts the names that the chosen sex bears more often first', () => {
+    const table2 = known({ [first]: [100, 20], [second]: [100, 100], [third]: [100, 60] });
+    expect(
+      run('boy', table2)
+        .candidates.slice(0, 3)
+        .map((c) => c.given),
+    ).toEqual([second, third, first]);
+    const women = known({ [first]: [100, -20], [second]: [100, -100], [third]: [100, -60] });
+    const girls = run('girl', women).candidates.filter((c) => c.use);
+    expect(girls.map((c) => c.given)).toEqual(
+      [second, third, first].filter((g) => girls.some((c) => c.given === g)),
+    );
+  });
+
+  it('does not change a score', () => {
+    const plain = run('any');
+    const withNames = run('any', known({ [third]: [100, 0] }));
+    for (const c of withNames.candidates) {
+      const same = plain.candidates.find((p) => p.given === c.given);
+      if (same) expect(same.total).toBe(c.total);
+    }
   });
 });
