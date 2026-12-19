@@ -8,6 +8,9 @@
  * characters (the latest birth cohort), then by how many traditions back their elements,
  * and the list does not repeat a character. With `gender` the pool leaves out the characters of the other
  * sex. `ties` counts the names that share the best score: their order is that tie-break, not a score.
+ * Where the whole-name table is given (`names`, data/chars-names-whole.json), names that exist in it come first among
+ * equal scores (those that the chosen sex bears more often first), and with `gender` a name that is at least 80% of the other sex is left out whatever its
+ * characters say: 胜男 is a girl's name.
  */
 import nameChars from '../../../data/chars-names.json';
 import taboo from '../../../data/chars-taboo.json';
@@ -20,6 +23,7 @@ import type { NameSelection } from './registry';
 import type { School } from './schools';
 import { surnameChars } from './surname';
 import { applyReadings, type NameContext, type ReadingChoices } from './types';
+import type { NameUse, WholeNames } from './whole';
 
 export interface SuggestOptions {
   /** One or two characters in the given name. */
@@ -60,6 +64,8 @@ export interface SuggestRequest {
 export interface Candidate {
   given: string;
   total: number;
+  /** What the whole-name table says about this name: absent where it has no record or no table was given. */
+  use?: NameUse;
 }
 
 export interface SuggestResult {
@@ -72,6 +78,8 @@ export interface SuggestResult {
   top: number | null;
   /** How many names share the best score: inside that group the order is a tie-break, not a score. */
   ties: number;
+  /** The whole-name table was used (names that exist in it come first among equal scores). */
+  evidence: boolean;
 }
 
 const BUILTIN_TABOO: Record<string, string> = taboo.chars;
@@ -229,12 +237,23 @@ function distinct(sorted: readonly Candidate[], count: number): Candidate[] {
 }
 
 /** Scores every one- or two-character given name from the pool and returns the best `count`. */
-export function suggestNames(table: CharTable, request: SuggestRequest): SuggestResult {
+export function suggestNames(
+  table: CharTable,
+  request: SuggestRequest,
+  names?: WholeNames,
+): SuggestResult {
   const req = { ...request, surname: request.surname.normalize('NFC') };
   const surname = Array.from(req.surname);
   const family = applyReadings(surnameChars(req.surname, table), req.readings ?? {});
   if (surname.length < 1 || surname.length > 2 || family.some((c) => !c.record)) {
-    return { candidates: [], pool: 0, evaluated: 0, top: null, ties: 0 };
+    return {
+      candidates: [],
+      pool: 0,
+      evaluated: 0,
+      top: null,
+      ties: 0,
+      evidence: names !== undefined,
+    };
   }
   const pool = buildPool(table, req);
   const records = pool.map((ch) => ({ ch, record: table.get(ch) }));
@@ -251,9 +270,19 @@ export function suggestNames(table: CharTable, request: SuggestRequest): Suggest
       chart: req.chart,
       avoid: req.avoid,
     };
+    const use = names?.get(ctx.name.given);
+    const { gender } = req.options;
+    if (
+      use &&
+      ((gender === 'boy' && use.g <= -GENDER_STRONG) ||
+        (gender === 'girl' && use.g >= GENDER_STRONG))
+    ) {
+      return; // the name, not only its characters, is the other sex's
+    }
     evaluated++;
     const total = scoreName(ctx, req.selection).total;
-    if (total !== null) scored.push({ given: ctx.name.given, total });
+    if (total !== null)
+      scored.push(use ? { given: ctx.name.given, total, use } : { given: ctx.name.given, total });
   };
   if (req.options.givenLength === 1) {
     for (const a of records) score([a]);
@@ -266,8 +295,19 @@ export function suggestNames(table: CharTable, request: SuggestRequest): Suggest
     Array.from(given).reduce((a, ch) => a + (backing.get(ch) ?? 0), 0);
   const usage = (given: string): number =>
     Array.from(given).reduce((a, ch) => a + nameRank(ch), 0);
+  // Names that exist: the ones the chosen sex bears more often first (boy: the share of men, girl: of women).
+  const lean = (c: Candidate): number =>
+    !c.use
+      ? 0
+      : req.options.gender === 'boy'
+        ? c.use.g
+        : req.options.gender === 'girl'
+          ? -c.use.g
+          : 0;
   const order = (x: Candidate, y: Candidate): number =>
     (Math.abs(y.total - x.total) < SAME_SCORE ? 0 : y.total - x.total) ||
+    (y.use ? 1 : 0) - (x.use ? 1 : 0) ||
+    lean(y) - lean(x) ||
     usage(x.given) - usage(y.given) ||
     backed(y.given) - backed(x.given) ||
     (x.given < y.given ? -1 : x.given > y.given ? 1 : 0);
@@ -281,5 +321,6 @@ export function suggestNames(table: CharTable, request: SuggestRequest): Suggest
     evaluated,
     top,
     ties,
+    evidence: names !== undefined,
   };
 }

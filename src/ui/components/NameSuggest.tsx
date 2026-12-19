@@ -126,6 +126,7 @@ export function NameSuggest() {
               })}
             </p>
           )}
+          {view.result.evidence && <p class="muted small">{t(L, 'suggestEvidenceNote')}</p>}
           {view.result.candidates.length === 0 ? (
             <p class="muted">{t(L, 'suggestNone')}</p>
           ) : (
@@ -140,6 +141,15 @@ export function NameSuggest() {
                   <button type="button" onClick={() => adoptGiven(c.given)}>
                     {t(L, 'suggestUse')}
                   </button>
+                  {c.use && (
+                    <span class="muted small" title={t(L, 'suggestSeenTip')}>
+                      {' '}
+                      {fmt(t(L, c.use.g >= 0 ? 'suggestSeenMen' : 'suggestSeenWomen'), {
+                        n: c.use.n,
+                        share: Math.round(50 + Math.abs(c.use.g) / 2),
+                      })}
+                    </span>
+                  )}
                 </li>
               ))}
             </ol>

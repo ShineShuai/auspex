@@ -15,6 +15,12 @@ const en = {
   suggestUse: 'Use',
   suggestNone: 'No name could be scored.',
   suggestError: 'The search failed: {message}',
+  suggestSeenMen: '{n}+ people, {share}% men',
+  suggestSeenWomen: '{n}+ people, {share}% women',
+  suggestSeenTip:
+    'How many people have this given name in the Guangdong data, and how many of them are men or women (rounded). Not every good name is in it.',
+  suggestEvidenceNote:
+    'A count means that the name exists in the Guangdong data of Pan et al. (AAAI 2023): the given names of company registrants, mostly adults, with the numbers of men and women. Among equal scores those names come first, and with boy or girl a name that at least 80% of the people with it are of the other sex is left out, whatever its characters say. A name without a count may still be a good one.',
   suggestGender: 'Names for',
   suggestGenderAuto: 'Follow the chart ({now})',
   suggestGenderAny: 'Any',
@@ -25,7 +31,7 @@ const en = {
   suggestGenderNote:
     'Boy and girl leave out the characters that at least 80% of the people who carry them in a given name have in common as the other sex. Chinese given names are mostly neutral: a character that is left in can still suit one sex better.',
   suggestTies:
-    '{ties} of the {evaluated} names tie at {top}, so the order inside the tie is a tie-break, not a score: first the characters that more people carry in their names (born 2000 to 2008), then the ones that more traditions back (radical, sound, meaning), then the character code. No character repeats in the list.',
+    '{ties} of the {evaluated} names tie at {top}, so the order inside the tie is a tie-break, not a score: first the names that exist in the Guangdong data (those with a count; with boy or girl, those that more of that sex have first), then the characters that more people carry in their names (born 2000 to 2008), then the ones that more traditions back (radical, sound, meaning), then the character code. No character repeats in the list.',
 } as const;
 
 const zh: Record<keyof typeof en, string> = {
@@ -44,6 +50,12 @@ const zh: Record<keyof typeof en, string> = {
   suggestUse: '使用',
   suggestNone: '没有可评分的名字。',
   suggestError: '搜索失败：{message}',
+  suggestSeenMen: '{n} 人以上，男 {share}%',
+  suggestSeenWomen: '{n} 人以上，女 {share}%',
+  suggestSeenTip:
+    '广东数据里叫这个名字的人数，以及其中男女各占多少（取整）。不在数据里的名字不一定不好。',
+  suggestEvidenceNote:
+    '有人数的名字，在 Pan 等人（AAAI 2023）的广东数据里真实存在：数据取自企业登记人员的名字，多为成年人，并附男女人数。得分相同时这些名字排在前面；选男孩或女孩时，如果叫这个名字的人至少 80% 是另一性别，无论字本身怎样，都不列出。没有人数的名字也可能是好名字。',
   suggestGender: '适用性别',
   suggestGenderAuto: '跟随命盘（{now}）',
   suggestGenderAny: '不限',
@@ -54,7 +66,7 @@ const zh: Record<keyof typeof en, string> = {
   suggestGenderNote:
     '选男孩或女孩时，去掉“带这个字的人里至少 80% 是另一性别”的字。留下的字不等于男女通用：仍可能更适合某一性别。',
   suggestTies:
-    '共评分 {evaluated} 个，其中 {ties} 个并列 {top} 分，所以并列内部的顺序只是排序规则，不是分数：先看字出现在名字里的人数（2000 至 2008 年出生），再看字的五行有几派支持（部首、字音、字义），最后按字的编码。列表中的字不重复。',
+    '共评分 {evaluated} 个，其中 {ties} 个并列 {top} 分，所以并列内部的顺序只是排序规则，不是分数：先看名字是否真实存在于广东数据（有人数的；选男孩或女孩时，该性别占比更高的在前），再看字出现在名字里的人数（2000 至 2008 年出生），再看字的五行有几派支持（部首、字音、字义），最后按字的编码。列表中的字不重复。',
 };
 
 export const suggest = { en, zh };

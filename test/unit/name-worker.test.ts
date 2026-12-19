@@ -1,7 +1,13 @@
 // The worker's message handling, run without a real Worker: `self` is stubbed before the module loads.
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import chars from '../../data/chars.json';
-import { type CharDoc, DEFAULT_NAME_SELECTION, DEFAULT_SUGGEST } from '../../src/engine/name';
+import whole from '../../data/chars-names-whole.json';
+import {
+  type CharDoc,
+  DEFAULT_NAME_SELECTION,
+  DEFAULT_SUGGEST,
+  type WholeNamesDoc,
+} from '../../src/engine/name';
 import type { WorkerRequest, WorkerResponse } from '../../src/worker/protocol';
 
 const posted: WorkerResponse[] = [];
@@ -55,6 +61,25 @@ describe('suggest worker protocol', () => {
     const reply = posted.at(-1);
     expect(reply).toMatchObject({ type: 'result', id: 9 });
     if (reply?.type === 'result')
-      expect(reply.result).toEqual({ candidates: [], pool: 0, evaluated: 0, top: null, ties: 0 });
+      expect(reply.result).toEqual({
+        candidates: [],
+        pool: 0,
+        evaluated: 0,
+        top: null,
+        ties: 0,
+        evidence: false,
+      });
+  });
+
+  it('takes the whole-name table in a message of its own, without an answer, and uses it from then on', () => {
+    const before = posted.length;
+    send({ type: 'names', doc: whole as unknown as WholeNamesDoc });
+    expect(posted).toHaveLength(before); // no reply to a `names` message
+    send(request('王', 10));
+    const reply = posted.at(-1);
+    expect(reply).toMatchObject({ type: 'result', id: 10 });
+    if (reply?.type !== 'result') return;
+    expect(reply.result.evidence).toBe(true);
+    expect(reply.result.candidates.some((c) => c.use && c.use.n >= 50)).toBe(true);
   });
 });

@@ -1,6 +1,7 @@
 /** Runs name suggestions off the main thread. The page sends the character document once (`init`). */
 import { type CharTable, createCharTable } from '../engine/name/chars';
 import { suggestNames } from '../engine/name/suggest';
+import { parseWholeNames, type WholeNames } from '../engine/name/whole';
 import type { WorkerRequest, WorkerResponse } from './protocol';
 
 // `self` is typed as a Window in the DOM library; a dedicated worker's postMessage takes one argument.
@@ -10,6 +11,7 @@ const scope = self as unknown as {
 };
 
 let table: CharTable | null = null;
+let names: WholeNames | undefined;
 
 scope.onmessage = (e) => {
   const msg = e.data;
@@ -18,10 +20,14 @@ scope.onmessage = (e) => {
     scope.postMessage({ type: 'ready' });
     return;
   }
+  if (msg.type === 'names') {
+    names = parseWholeNames(msg.doc);
+    return;
+  }
   try {
     if (!table) throw new Error('character table not initialised');
     const t0 = performance.now();
-    const result = suggestNames(table, msg.req);
+    const result = suggestNames(table, msg.req, names);
     scope.postMessage({ type: 'result', id: msg.id, result, ms: performance.now() - t0 });
   } catch (err) {
     scope.postMessage({
