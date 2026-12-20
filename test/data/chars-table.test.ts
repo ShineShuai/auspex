@@ -2,6 +2,7 @@
 // by hand from the counting rule, known pronunciations, and structural invariants.
 import { describe, expect, it } from 'vitest';
 import chars from '../../data/chars.json';
+import review from '../../data/chars-strokes-review.json';
 import taboo from '../../data/chars-taboo.json';
 import numerology from '../../data/numerology81.json';
 import { type CharDoc, createCharTable } from '../../src/engine/name';
@@ -59,7 +60,8 @@ describe('chars.json: structure', () => {
     ['珩', 'héng'],
     ['茸', 'róng'],
     ['颇', 'pō'],
-    ['似', 'shì'],
+    ['似', 'sì'], // shì only in 似的 (ruled in patch 14; the 8105 list had shì)
+    ['佛', 'fó'], // fú only in 仿佛
     ['碡', 'zhóu'], // the 8105 list says dú
     ['嵴', 'jí'],
     ['兴', 'xīng'],
@@ -116,21 +118,26 @@ describe('chars.json: Kangxi strokes (counting the radical in its full form: 氵
 describe('chars.json: Kangxi strokes confirmed by a second, Unihan-derived count', () => {
   // The generator derives a count from Unihan alone (radical strokes in the full form + residual strokes,
   // through a simplified character's traditional variants) and records how many Kangxi counts it confirms.
+  // What it does not confirm is looked up in the dictionary's own radical and residual strokes
+  // (data/chars-strokes-review.json, tools/gen_chars_strokes_review.py); the rest stays unconfirmed.
   const meta = doc.meta as {
     strokeCrossCheck: {
       compared: number;
       exact: number;
       viaTraditional: number;
+      reviewed: number;
       unconfirmed: number;
     };
+    strokesReviewed: { dictionary: string; traditional: string; variant: string };
     strokesUnconfirmed: string;
   };
   const unconfirmed = Array.from(meta.strokesUnconfirmed);
+  const reviewed = Object.values(meta.strokesReviewed).flatMap((list) => Array.from(list));
 
   it('confirms at least 99% of the characters', () => {
     const c = meta.strokeCrossCheck;
     expect(c.compared).toBeGreaterThan(20_000);
-    expect(c.exact + c.viaTraditional + c.unconfirmed).toBe(c.compared);
+    expect(c.exact + c.viaTraditional + c.reviewed + c.unconfirmed).toBe(c.compared);
     expect((c.exact + c.viaTraditional) / c.compared).toBeGreaterThan(0.99);
   });
 
@@ -138,12 +145,41 @@ describe('chars.json: Kangxi strokes confirmed by a second, Unihan-derived count
     expect(unconfirmed).toHaveLength(meta.strokeCrossCheck.unconfirmed);
     expect(new Set(unconfirmed).size).toBe(unconfirmed.length);
     for (const ch of unconfirmed) expect(table.get(ch), ch).not.toBeNull();
-    expect(unconfirmed.length).toBeLessThan(250);
+    expect(unconfirmed.length).toBeLessThan(60);
+  });
+
+  it('the reviewed characters are counted once, apart from the unconfirmed ones, and the record has the table counts', () => {
+    expect(reviewed).toHaveLength(meta.strokeCrossCheck.reviewed);
+    expect(new Set([...reviewed, ...unconfirmed]).size).toBe(reviewed.length + unconfirmed.length);
+    for (const kind of ['dictionary', 'traditional', 'variant'] as const) {
+      const entries = Object.entries(review[kind]) as [string, number | [string, number]][];
+      expect(entries.map(([ch]) => ch).join(''), kind).toBe(meta.strokesReviewed[kind]);
+      for (const [ch, entry] of entries) {
+        expect(table.get(ch)?.kangxi, ch).toBe(Array.isArray(entry) ? entry[1] : entry);
+      }
+    }
   });
 
   it('confirms every character whose Kangxi count was worked out by hand above', () => {
     const golden = '河江海沐涵浩清洋泳宸宇辰林森明然欣怡慧琪婷雅英芳莉菲振轩国伟杰辉静龙泽';
     expect(Array.from(golden).filter((ch) => unconfirmed.includes(ch))).toEqual([]);
+  });
+
+  it('counts the radical 禸 (114) with its five strokes and 立 (117) with five: 站 童 端 and the rare ones agree', () => {
+    const counts = (list: string) => Array.from(list).map((ch) => table.get(ch)?.kangxi);
+    expect(counts('禸禹禺禼禽')).toEqual([5, 9, 9, 12, 13]);
+    expect(counts('立站童端竌竝競竸')).toEqual([5, 10, 12, 14, 7, 10, 20, 22]);
+    // 竞 counts as its traditional form 競; 竖 as 豎.
+    expect(counts('竞竖')).toEqual([20, 15]);
+    expect(Array.from('禸禹禺禼禽竌竝競竸竞').filter((ch) => unconfirmed.includes(ch))).toEqual(
+      [],
+    );
+  });
+
+  it('under 立 only the simplified forms and two characters with a longer Kangxi glyph differ from the modern count', () => {
+    // 竖 and 竞 count as 豎 and 競; 竫 has 爭 (8 strokes, modern 争 has 6) and 竮 has 屛 (11, modern 屏 has 9).
+    const odd = list.filter((_, i) => doc.r[i] === 117 && doc.k[i] !== doc.m[i]);
+    expect(odd.join('')).toBe('竖竞竫竮');
   });
 });
 

@@ -93,6 +93,17 @@ const TONES = [1, 2, 3, 4] as const;
  * (`g` of data/chars-names.json is 100 x (men - women) / (men + women), so 60 and -60 are 80% and 20%).
  */
 export const GENDER_STRONG = 60;
+
+/**
+ * True when a whole name's own record says it belongs to the other sex than the one chosen: for a boy a
+ * name that at least 80% of its bearers (women) share, for a girl one that men share. `any` never is.
+ * The suggestions leave such names out; the page warns about a typed one.
+ */
+export function isOtherSexsName(use: NameUse, gender: Gender): boolean {
+  return (
+    (gender === 'boy' && use.g <= -GENDER_STRONG) || (gender === 'girl' && use.g >= GENDER_STRONG)
+  );
+}
 const BOYS = new Set(
   Array.from(nameChars.c).filter((_, i) => (nameChars.g[i] ?? 0) >= GENDER_STRONG),
 );
@@ -338,12 +349,7 @@ export function suggestNames(
       avoid: req.avoid,
     };
     const use = names?.get(ctx.name.given);
-    const { gender } = req.options;
-    if (
-      use &&
-      ((gender === 'boy' && use.g <= -GENDER_STRONG) ||
-        (gender === 'girl' && use.g >= GENDER_STRONG))
-    ) {
+    if (use && isOtherSexsName(use, req.options.gender)) {
       return; // the name, not only its characters, is the other sex's
     }
     evaluated++;

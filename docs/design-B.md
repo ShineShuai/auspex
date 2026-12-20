@@ -12,12 +12,21 @@
   gender labels are `reviewed: false`. `tools/gen_chars.mjs` generates `chars.json` from pinned packages (deterministic, idempotent;
   `node tools/gen_chars.mjs`; a second run must leave no diff); `loadCharTable()` loads it lazily (132.2 kB gzipped as a chunk).
 - **Kangxi strokes** come from `shunshi-kangxi-core`, **not** from Unihan (`kRSKangXi` is withdrawn: `docs/review-A-round0.md`, R3). The
-  generator cross-checks them against a count derived from Unihan alone (radical strokes in the full form, plus the residual strokes
-  of `kRSUnicode`, through a simplified character's traditional variants): 20,623 of 20,777 are confirmed (99.3%); the other 154 are
-  in `meta.strokesUnconfirmed` ([B-S5](next-B.md)). A dictionary difference (成 = 7), an estimator miss (万) and a source error (母 = 4)
-  look alike there. 22 counts the table has wrong are overridden in `data/chars-strokes.json`, only where the arithmetic is unambiguous:
-  no automatic rule is safe ("lower than the modern count" would change 熙, which is 13, and "simplified differs from traditional"
-  changes 线 and 节). A stroke school of an overridden character is computed from the corrected count.
+  generator cross-checks them against a count derived from Unihan alone: the radical's strokes as the Kangxi dictionary counts them (it
+  orders its 214 radicals by strokes; Unicode's count differs for one radical, 禸, which has five strokes there, and the generator checks
+  the other 213) plus the residual strokes of `kRSUnicode`, through a simplified character's traditional variants. 20,663 of 20,777 are
+  confirmed (99.5%). The other 114 were looked up in the dictionary's own radical and residual strokes, `kRSKangXi` of an old Unihan
+  release (`cjk-unihan` 0.0.3, with OpenCC's simplified-traditional tables; `tools/gen_chars_strokes_review.py`, record
+  `data/chars-strokes-review.json`, [B-S5](next-B.md)): 17 are the count of the character itself, 30 the count of its traditional form and
+  12 the count of a variant form that Unihan names (姬 is 9 because the Japanese 姫 is; 姬 is 10 in the dictionary, left as it is until a
+  printed page says so). 55 stay in `meta.strokesUnconfirmed`: 23 simplified characters whose count differs by one or two from the one
+  both Unihan derivations give for the traditional form, and 32 characters whose count differs from the dictionary's (often by one: the
+  dictionary prints 者 and 郎 with a stroke more than the modern glyph, which neither derivation can see). A dictionary difference (成 = 7),
+  an estimator miss (万, 禹) and a source error (母 = 4) look alike in the first check. 57 counts the table has wrong are overridden in
+  `data/chars-strokes.json`, only where the arithmetic is unambiguous: 22 in patch 4, and in patch 14 the 35 rare characters under 立,
+  which the table counted one above both derivations while 站 童 端 竣 竦 竭 agree with them. No automatic rule is safe ("lower than the modern count" would change 熙,
+  which is 13, and "simplified differs from traditional" changes 线 and 节). A stroke school of an overridden character is computed from the
+  corrected count.
 - **Variants.** Traditional forms have their own records. Compatibility ideographs (459, e.g. U+F914 for 樂) had none: names and the
   avoid list are NFC-normalised.
 
@@ -32,8 +41,14 @@
   stayed the list's value because the other sources disagree (194 plain, 14 disputed). The 87 plain and 10 disputed ones of level 1
   were ruled by hand (11 changed, 86 in `kept`); a test fails when a flagged level 1 character is in neither list. The method: change a default only where the
   list's own flag, an independent source and the way names and words use the character agree (泊 bó in 淡泊 and in names, pō only in
-  湖泊); leave it where the usage is split (干 gān/gàn, 处 chù/chǔ, 载 zài/zǎi). 107 flagged level 2 characters and 4 disputed ones
-  are not ruled ([B-S17](next-B.md)).
+  湖泊); leave it where the usage is split (干 gān/gàn, 处 chù/chǔ, 载 zài/zǎi). Patch 14 ruled the rest the same way ([B-S17](next-B.md)): 佛 is fó
+  (fú only in 仿佛) and 似 is sì (shì only in 似的). Of the 111 flagged level 2 characters, 19 changed and 92 stay (`keptLevel2`). The
+  national standard table (TGHZ2013, the table the list comes from) is the new evidence: where it lists **one** reading and that is the one
+  the list flags, the reading changes (隗 wěi, 窨 yìn, 遛 liù, 铍 pí, 铤 tǐng, 菟 tù, 虺 huǐ, 孱 chán, 珲 hún, 剌 là, 呷 xiā, 嗄 shà,
+  嘬 zuō, 坻 dǐ, 綮 qìng, 纥 hé, 酢 zuò, 酾 shī: 18); 伽 is jiā by usage (瑜伽, 伽利略; the list calls it disputed). The 92 that stay:
+  in 47 the standard table lists only the default (晟 chéng and 掴 guāi among them, although names read 晟 shèng), in 42 it lists several and
+  the usage is split, and for 伲 嗳 镦 the sources disagree with each other. 氇 lu and 蓿 xu are neutral in both dictionaries and no toned
+  reading is on record, so they stay neutral, which weakens the tone checks for those two characters.
 - **All readings** are kept (`a`) and picked per position on the character card. A pick changes the tone checks and the sound
   schools; it is not saved in share links ([B-D2](next-B.md)). Rare extension characters show one.
 - **Surnames** (`data/chars-surnames.json`, 54 entries): a separate table applies to the surname position only; a compound surname
@@ -76,11 +91,22 @@
   next to each other 20, or 30 with the same tone), `taboo` (built-in list 25 per warning, the user's list 60 per veto), `wuge` (opt-in;
   五格 from Kangxi strokes, grades from `numerology81.json`, 三才 adds 20%). The weights and penalties are conventions, covered by
   tests, not findings ([B-S7](next-B.md)). `nameChartFrom(val)` builds the chart input from `fuyi`, `tiaohou` and `tally`.
-- **Page.** `ui/pages/NamePage.tsx`, `ui/nameState.ts` and `ui/components/Name*.tsx`: the name and an avoid list, the modules (on/off,
+- **Page.** `ui/pages/NamePage.tsx` (a small eager wrapper), `ui/components/NameBody.tsx` and the `ui/components/Name*.tsx` cards, `ui/nameState.ts`: the name and an avoid list, the modules (on/off,
   weight, parameters generated from the module specs, veto mode), the result (total, per-module scores with parts, flags, skipped
   modules, a card per character, a receipt in both languages) and the suggestions. A test fails when a registered module, parameter
   or option has no message. Between 768 and 960 px the page was up to 160 px wider than the screen (a grid track grows to its widest
   content): the name layout's tracks may shrink and the row labels of the score table wrap (patch 10).
+  **Layout** (patch 14, [B-S19](next-B.md)): three cells of one grid, in reading order: the form with the modules, the result, the
+  suggestions. Below 900 px one column; from 900 px the first two side by side and the suggestions in a full-width row below both. The two
+  independent columns left the left one 700 to 1,400 px shorter than the right one; now the blank under the left cell is 0 to 300 px
+  (measured in Chromium at 900, 1024, 1280 and 1440 px, both languages, with and without suggestions; 768 to 899 px, one column, is
+  new: two columns of 330 px were cramped).
+- **A lazy page** (patch 14, [B-P1](next-B.md)). `NamePage.tsx` is registered in the page registry as before and loads `NameBody.tsx` with
+  `import()` on the first visit (it says that it loads, shows an error with a Retry button when the chunk fails). `components/NameShare.ts`
+  holds the `nameInput` signal and its share hook and is eager, so a link with a name works on every route; `nameState.ts` re-exports the
+  signal. No registry change was needed, because the wrapper is the registered component. Main bundle 304.5 kB raw (122.8 gzipped) before,
+  242.9 (96.6) after; the page chunk is 66.2 (27.8) with 2.5 of CSS. `test/unit/name-lazy.test.tsx` walks the static imports from
+  `main.tsx` and fails when they reach the name engine, the name state, the worker or a name component other than `NameShare`.
 - **Share.** Only the name travels (`{ surname, given }`), and only with the birth data: `SharedName` is a frozen contract ([B-D2](next-B.md)).
 - **Loader.** `createCharLoader` caches the parsed table and forgets a failed load, so Retry works. The page hands the document to the
   worker by message; new data goes as another `init` to the running worker.
@@ -109,12 +135,16 @@
 - **Whole names** ([B-D9](next-B.md), patch 13). A character has a sex tendency, but a name can differ from its characters (胜男 is a girl's
   name) and 浩宇 is not 宇浩. `data/chars-names-whole.json` (the CHGAT dataset of Pan et al., AAAI 2023; the authors allow use and copying with a
   citation) says, for 49,152 names of the 500 common characters that at least 50 people have, how many people (eight size classes) and the
-  share of men (sixteen classes); it is a 500 x 500 table of one byte per pair, 78 kB gzipped, loaded as its own chunk on the first search and
-  handed to the worker in a message of its own (without it the search still works). It is **one province and mostly adults**: the names are
+  share of men (sixteen classes); it is a 500 x 500 table of one byte per pair, 78 kB gzipped, loaded as its own chunk in the background once a valid name is
+  shown (the first search needs it too) and handed to the worker in a message of its own (without it the search and the name score still work). It is **one province and mostly adults**: the names are
   those of company registrants, the counts come from a Guangdong government service; 俊杰 秀英 海燕 志强 are its commonest names. So it is
   used for what it can tell (a name exists; which sex bears it), not for fashion. Three effects, none of them changes a score: with boy or girl a
   name at least 80% of the other sex is left out whatever its characters say; among equal scores the names that exist come first, those that the
   chosen sex bears more often before the others; and each such name shows its count (`n+ people, x% men`).
+  **The typed name** (patch 14, [B-S21](next-B.md)) gets the same evidence on the result card: whether the given name exists (`n+ people, x% men`),
+  not a verdict when it does not (the data is mostly adults, so 沐宸 and most recent fashions are missing), and a warning when the name is at
+  least 80% of the other sex than the one chosen (the chart's, or the suggestions' "Names for" choice). `isOtherSexsName` is the one rule of
+  the suggestions and the card. The evidence is not part of the score.
 - **Ties** ([B-D8](next-B.md)). Many names tie at 100 (4,004 of 39,800 for one chart and surname). The list says so and says what orders a tie:
   names that exist in the whole-name data, among them those that the chosen sex bears more often, then characters that more people carry in
   their names (the latest cohort), then characters that more traditions back, then the character code; no character repeats. A finer score

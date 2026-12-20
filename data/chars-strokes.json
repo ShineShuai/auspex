@@ -1,7 +1,7 @@
 {
   "meta": {
     "reviewed": false,
-    "note": "Kangxi stroke counts that replace shunshi-kangxi-core's. Each is the radical in full form plus the remaining strokes, the same in two Unihan derivations. Left out: 熙 姬 颐 (𦣞 has six strokes there: 熙 is 13, zdic.net), 碱 朊 芈 (another form or radical could be meant) and 鼗 (the element table has two sources agreeing on 14)."
+    "note": "Kangxi stroke counts that replace shunshi-kangxi-core's. Each is the radical in full form plus the remaining strokes, the same in two Unihan derivations. Left out: 熙 姬 颐 (𦣞 has six strokes there: 熙 is 13, zdic.net), 碱 朊 芈 (another form or radical could be meant) and 鼗 (the element table has two sources agreeing on 14). Added in patch 14: the 35 rare 立-radical characters (竌 ... 竸, 競, 竞), whose count was one above both derivations (kRSUnicode, and kRSKangXi of the old Unihan release in `data/chars-strokes-review.json`) while 站 童 端 竣 竦 竭 agree with them: 立 has five strokes."
   },
   "kangxi": {
     "剩": 12,
@@ -25,6 +25,41 @@
     "黻": 17,
     "萬": 15,
     "谱": 19,
-    "鹰": 24
+    "鹰": 24,
+    "竌": 7,
+    "竍": 7,
+    "竎": 8,
+    "竏": 8,
+    "竐": 9,
+    "竑": 9,
+    "竒": 9,
+    "竓": 9,
+    "竔": 9,
+    "竗": 9,
+    "竘": 10,
+    "竚": 10,
+    "竛": 10,
+    "竜": 10,
+    "竝": 10,
+    "竞": 20,
+    "竡": 11,
+    "竢": 12,
+    "竤": 12,
+    "竧": 12,
+    "竨": 13,
+    "竩": 13,
+    "竪": 13,
+    "竫": 13,
+    "竬": 14,
+    "竮": 16,
+    "竰": 14,
+    "竱": 16,
+    "竲": 17,
+    "竳": 17,
+    "竴": 17,
+    "竵": 18,
+    "競": 20,
+    "竷": 20,
+    "竸": 22
   }
 }

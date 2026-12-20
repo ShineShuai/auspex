@@ -15,7 +15,14 @@ import {
 } from '../../engine/name';
 import { fmt, type Lang, type MessageKey, t } from '../../i18n';
 import { elementName } from '../../i18n/glossary';
-import { chooseReading, nameChart, nameSelection, nameView } from '../nameState';
+import {
+  chooseReading,
+  type NameEvidence,
+  nameChart,
+  nameEvidence,
+  nameSelection,
+  nameView,
+} from '../nameState';
 import { lang } from '../state';
 import { explainNameStep } from './NameExplain';
 import { flagKey, keyOf, moduleKey, partKey, skipKey } from './NameLabels';
@@ -251,12 +258,46 @@ function NameWeights({ report }: { report: ScoreReport }) {
   );
 }
 
+/** What real names say about the whole given name: that it exists, how many carry it, and a warning when it is the other sex's. */
+function WholeName({ evidence }: { evidence: NameEvidence }) {
+  const L = lang.value;
+  if (evidence.kind === 'loading') return <p class="muted small">{t(L, 'nameWholeLoading')}</p>;
+  const { given } = evidence;
+  if (evidence.kind === 'none') {
+    return (
+      <p class="muted small" title={t(L, 'nameWholeTip')}>
+        {fmt(t(L, 'nameWholeNone'), { given })}
+      </p>
+    );
+  }
+  const { use, against } = evidence;
+  return (
+    <>
+      {against && (
+        <p class="badge warn">
+          {fmt(t(L, against === 'boy' ? 'nameWholeAgainstBoy' : 'nameWholeAgainstGirl'), {
+            given,
+          })}
+        </p>
+      )}
+      <p class="muted small" title={t(L, 'nameWholeTip')}>
+        {fmt(t(L, use.g >= 0 ? 'nameWholeSeenMen' : 'nameWholeSeenWomen'), {
+          given,
+          n: use.n,
+          share: Math.round(50 + Math.abs(use.g) / 2),
+        })}
+      </p>
+    </>
+  );
+}
+
 export function NameResult() {
   const L = lang.value;
   const view = nameView.value;
   if (view.kind !== 'ok') return null;
   const { ctx, report } = view;
   const wuge = nameSelection.value.enabled.includes('wuge');
+  const evidence = nameEvidence.value;
   return (
     <section class="card">
       <h2>{t(L, 'nameResultTitle')}</h2>
@@ -271,6 +312,7 @@ export function NameResult() {
         )}
       </div>
       {report.capped && <p class="badge warn">{fmt(t(L, 'nameCapped'), { cap: VETO_CAP })}</p>}
+      {evidence && <WholeName evidence={evidence} />}
       <Chars ctx={ctx} />
       <Modules report={report} />
       <NameWeights report={report} />
