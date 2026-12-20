@@ -210,6 +210,29 @@ const en = {
   suggestPage: 'Page {page}: {left} more names not shown yet',
   suggestPagesNote:
     'A page lists names that share no character, best first. The next page continues with the names not shown yet, so a name appears once; a later page may hold a better name than the end of an earlier one.',
+  suggestPrefer: 'Preferred characters',
+  suggestPreferAll: 'a name must contain all of them (not only one)',
+  suggestPreferNote:
+    'Names must contain a preferred character, whatever its element: the score says how well it fits. Up to six characters.',
+  suggestPreferUnknown: 'No data for: {chars}.',
+  suggestHidden:
+    '{n} more names score at least as much as the last name on this page; they share a character with a listed name. Click a character to see the names with it, or a badge to see the names with the same score.',
+  suggestSame: '+{n} same score',
+  suggestCharTip: 'Names with {ch}, and other characters for {ch}',
+  suggestMoreChar: 'Names with {ch}',
+  suggestMoreScore: 'Names with the score {score}',
+  suggestMoreReplace: 'Other characters for {ch} in {name}',
+  suggestMoreNow: 'now {score}',
+  suggestMoreOpenReplace: 'Replace {ch} instead',
+  suggestMoreOpenChar: 'Names with {ch}',
+  suggestMoreNone: 'No other name.',
+  suggestMoreError: 'Could not load them: {message}',
+  suggestShowMore: 'Show {n} more',
+  suggestClose: 'Close',
+  suggestFormTitle: 'Another character for the name above',
+  suggestFormNote:
+    'Keeps the other character and lists the characters that give the best score, best first.',
+  suggestFormButton: 'Replace {ch}',
 } as const;
 
 const zh: Record<keyof typeof en, string> = {
@@ -412,6 +435,27 @@ const zh: Record<keyof typeof en, string> = {
   suggestPage: '第 {page} 页：还有 {left} 个名字未显示',
   suggestPagesNote:
     '每一页的名字互不含相同的字，按得分从高到低。下一页接着列出尚未显示的名字，所以同一个名字只出现一次；后面一页里可能有比前一页末尾更高分的名字。',
+  suggestPrefer: '偏好用字',
+  suggestPreferAll: '名字须包含全部偏好用字（不只一个）',
+  suggestPreferNote: '名字须含偏好用字，不论其五行：得分会说明它合不合适。最多六个字。',
+  suggestPreferUnknown: '没有这些字的数据：{chars}。',
+  suggestHidden:
+    '还有 {n} 个名字的得分不低于本页最后一个名字；它们与已列出的名字共用一个字。点一个字可看含该字的名字，点标记可看同分的名字。',
+  suggestSame: '另有 {n} 个同分',
+  suggestCharTip: '含「{ch}」的名字，以及「{ch}」的替换字',
+  suggestMoreChar: '含「{ch}」的名字',
+  suggestMoreScore: '得分 {score} 的名字',
+  suggestMoreReplace: '{name} 中「{ch}」的替换字',
+  suggestMoreNow: '现为 {score}',
+  suggestMoreOpenReplace: '改看「{ch}」的替换字',
+  suggestMoreOpenChar: '含「{ch}」的名字',
+  suggestMoreNone: '没有其他名字。',
+  suggestMoreError: '加载失败：{message}',
+  suggestShowMore: '再显示 {n} 个',
+  suggestClose: '关闭',
+  suggestFormTitle: '上面这个名字的另一个字',
+  suggestFormNote: '保留另一个字，列出得分最高的替换字，从高到低。',
+  suggestFormButton: '替换「{ch}」',
 };
 
 export const name = { en, zh };

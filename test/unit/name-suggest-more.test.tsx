@@ -1,0 +1,205 @@
+// @vitest-environment jsdom
+import { render } from 'preact';
+import { act } from 'preact/test-utils';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { DEFAULT_SELECTION } from '../../src/engine/modules';
+import { DEFAULT_NAME_SELECTION, DEFAULT_SUGGEST } from '../../src/engine/name';
+import { DEFAULT_RULES } from '../../src/engine/profile';
+import { birth, DEFAULT_BIRTH, modules, rules } from '../../src/ui/chartState';
+import {
+  avoidText,
+  moreView,
+  nameInput,
+  nameSelection,
+  suggestGender,
+  suggestOptions,
+  suggestView,
+  tableState,
+} from '../../src/ui/nameState';
+import { NamePage } from '../../src/ui/pages/NamePage';
+import { lang } from '../../src/ui/state';
+
+const sleep = (ms: number) => act(() => new Promise<void>((r) => setTimeout(r, ms)));
+async function waitUntil(cond: () => boolean): Promise<void> {
+  for (let i = 0; i < 300 && !cond(); i++) await sleep(20);
+  expect(cond()).toBe(true);
+}
+const click = (el: Element | null | undefined) =>
+  act(() => {
+    (el as HTMLElement).click();
+  });
+const done = () => {
+  const v = suggestView.value;
+  if (v.status !== 'done') throw new Error(`view is ${v.status}`);
+  return v;
+};
+
+describe('more names under a suggestion', () => {
+  let root: HTMLElement;
+  const rows = () => Array.from(root.querySelectorAll('.name-suggest-list > li'));
+  const button = (scope: ParentNode, text: string | RegExp) =>
+    Array.from(scope.querySelectorAll('button')).find((b) =>
+      typeof text === 'string' ? b.textContent === text : text.test(b.textContent ?? ''),
+    );
+  const search = async () => {
+    await click(button(root, /^Suggest/));
+    await waitUntil(() => suggestView.value.status === 'done');
+  };
+  const settled = () => waitUntil(() => moreView.value !== null && !moreView.value.busy);
+  const names = (scope: ParentNode) =>
+    Array.from(scope.querySelectorAll('.name-more-list li strong')).map(
+      (e) => e.textContent?.slice(1) ?? '',
+    );
+
+  beforeEach(async () => {
+    document.body.replaceChildren();
+    root = document.createElement('div');
+    document.body.append(root);
+    lang.value = 'en';
+    birth.value = { ...DEFAULT_BIRTH, date: '1992-12-29', time: '10:30', gender: 'm' };
+    rules.value = DEFAULT_RULES;
+    modules.value = DEFAULT_SELECTION;
+    nameInput.value = { surname: '李', given: '炎垚' };
+    avoidText.value = '';
+    nameSelection.value = DEFAULT_NAME_SELECTION;
+    suggestOptions.value = { ...DEFAULT_SUGGEST, poolSize: 12, count: 5 };
+    suggestGender.value = 'auto';
+    suggestView.value = { status: 'idle' };
+    moreView.value = null;
+    render(<NamePage />, root);
+    await waitUntil(() => tableState.value.status === 'ready');
+  });
+  afterEach(() => render(null, root));
+
+  it('says how many names are not shown although they score as much as the last one', async () => {
+    await search();
+    const { hidden } = done().result;
+    expect(hidden).toBeGreaterThan(0);
+    expect(root.textContent).toContain(`${hidden} more names score at least as much`);
+  });
+
+  it('a character opens the names with it, best first; the same character closes it', async () => {
+    await search();
+    const li = rows()[0] as HTMLElement;
+    const ch = li.querySelector('.name-char')?.textContent ?? '';
+    await click(li.querySelector('.name-char'));
+    await settled();
+    const region = li.querySelector('.name-more') as HTMLElement;
+    expect(region.getAttribute('aria-label')).toBe(`Names with ${ch}`);
+    const got = names(region);
+    expect(got.length).toBe(10);
+    expect(got.every((g) => g.includes(ch))).toBe(true);
+    // none of them is on the page
+    const onPage = rows().map((r) => r.querySelector('strong')?.textContent?.slice(1));
+    expect(got.filter((g) => onPage.includes(g))).toEqual([]);
+    await click(li.querySelector('.name-char'));
+    expect(li.querySelector('.name-more')).toBeNull();
+  });
+
+  it('Show more adds names without repeating one, and Close closes', async () => {
+    await search();
+    const li = rows()[0] as HTMLElement;
+    await click(li.querySelector('.name-char'));
+    await settled();
+    const first = names(li);
+    await click(button(li, /^Show \d+ more/));
+    await waitUntil(() => names(li).length > first.length);
+    const all = names(li);
+    expect(all.length).toBeGreaterThan(first.length);
+    expect(new Set(all).size).toBe(all.length);
+    await click(button(li, 'Close'));
+    expect(li.querySelector('.name-more')).toBeNull();
+  });
+
+  it('the badge opens the names with the same score', async () => {
+    await search();
+    const li = rows().find((r) => r.querySelector('.name-badge')) as HTMLElement;
+    expect(li).toBeDefined();
+    const total = /\d+\.\d/.exec(li.textContent ?? '')?.[0] ?? '';
+    expect(total).not.toBe('');
+    await click(li.querySelector('.name-badge'));
+    await settled();
+    const region = li.querySelector('.name-more') as HTMLElement;
+    expect(region.getAttribute('aria-label')).toBe(`Names with the score ${total}`);
+    expect(names(region).length).toBeGreaterThan(0);
+    for (const item of Array.from(region.querySelectorAll('.name-more-list li'))) {
+      expect(item.textContent).toContain(total);
+    }
+  });
+
+  it('another character for the one that was clicked, with what each is worth against the name now', async () => {
+    await search();
+    const li = rows()[0] as HTMLElement;
+    const chars = Array.from(li.querySelectorAll('.name-char'));
+    const ch = chars[1]?.textContent ?? '';
+    await click(chars[1]);
+    await settled();
+    await click(button(li, `Replace ${ch} instead`));
+    await settled();
+    const region = li.querySelector('.name-more') as HTMLElement;
+    expect(region.getAttribute('aria-label')).toContain(`Other characters for ${ch}`);
+    expect(region.textContent).toMatch(/now \d+\.\d/);
+    const items = Array.from(region.querySelectorAll('.name-more-list li'));
+    expect(items.length).toBe(10);
+    for (const item of items) {
+      expect(item.querySelectorAll('mark')).toHaveLength(1); // the character that takes the place
+      expect(item.querySelector('.delta-up, .delta-down')).not.toBeNull();
+    }
+    // the way back
+    await click(button(li, `Names with ${ch}`));
+    await settled();
+    expect(li.querySelector('.name-more')?.getAttribute('aria-label')).toBe(`Names with ${ch}`);
+  });
+
+  it('the name in the form can have one character replaced; Use puts the result into the form', async () => {
+    const panel = root.querySelector('.name-form-alt') as HTMLElement;
+    expect(panel.textContent).toContain('Another character for the name above');
+    await click(button(panel, 'Replace 垚'));
+    await settled();
+    const region = panel.querySelector('.name-more') as HTMLElement;
+    const got = names(region);
+    expect(got.length).toBe(10);
+    expect(got.every((g) => g.startsWith('炎') && g !== '炎垚')).toBe(true);
+    const first = got[0] ?? '';
+    await click(button(region.querySelector('.name-more-list li') as HTMLElement, 'Use'));
+    expect(nameInput.value.given).toBe(first);
+  });
+
+  it('a new page closes the open view', async () => {
+    await search();
+    const li = rows()[0] as HTMLElement;
+    await click(li.querySelector('.name-char'));
+    await settled();
+    await click(button(root, 'Next'));
+    await waitUntil(() => done().page === 2);
+    expect(moreView.value).toBeNull();
+    expect(root.querySelector('.name-more')).toBeNull();
+  });
+
+  it('preferred characters: every name holds one, the note says so, a character without data is named', async () => {
+    const label = Array.from(root.querySelectorAll('label')).find((l) =>
+      l.textContent?.startsWith('Preferred characters'),
+    );
+    const input = label?.querySelector('input') as HTMLInputElement;
+    await act(() => {
+      input.value = '林𠀀';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(root.textContent).toContain('Names must contain a preferred character');
+    expect(root.textContent).toContain('No data for: 𠀀');
+    await search();
+    const given = rows().map((r) => r.querySelector('strong')?.textContent?.slice(1) ?? '');
+    expect(given.length).toBeGreaterThan(0);
+    expect(given.every((g) => g.includes('林'))).toBe(true);
+  });
+
+  it('speaks Chinese', async () => {
+    await search();
+    lang.value = 'zh';
+    await sleep(0);
+    expect(root.textContent).toContain('个同分');
+    expect(root.textContent).toContain('个名字的得分不低于本页最后一个名字');
+    expect(root.querySelector('.name-form-alt')?.textContent).toContain('上面这个名字的另一个字');
+    expect(root.textContent).not.toMatch(/undefined|NaN|\{\w+\}/);
+  });
+});

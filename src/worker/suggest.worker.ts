@@ -1,6 +1,6 @@
 /** Runs name suggestions off the main thread. The page sends the character document once (`init`). */
 import { type CharTable, createCharTable } from '../engine/name/chars';
-import { suggestNames } from '../engine/name/suggest';
+import { suggestAlternatives, suggestMore, suggestNames } from '../engine/name/suggest';
 import { parseWholeNames, type WholeNames } from '../engine/name/whole';
 import type { WorkerRequest, WorkerResponse } from './protocol';
 
@@ -36,8 +36,16 @@ scope.onmessage = (e) => {
   try {
     if (!table) throw new Error('character table not initialised');
     const t0 = performance.now();
-    const result = suggestNames(table, msg.req, names);
-    scope.postMessage({ type: 'result', id: msg.id, result, ms: performance.now() - t0 });
+    if (msg.type === 'more') {
+      const result = suggestMore(table, msg.req, msg.query, names);
+      scope.postMessage({ type: 'more', id: msg.id, result, ms: performance.now() - t0 });
+    } else if (msg.type === 'alternatives') {
+      const result = suggestAlternatives(table, msg.req, msg.query, names);
+      scope.postMessage({ type: 'alternatives', id: msg.id, result, ms: performance.now() - t0 });
+    } else {
+      const result = suggestNames(table, msg.req, names);
+      scope.postMessage({ type: 'result', id: msg.id, result, ms: performance.now() - t0 });
+    }
   } catch (err) {
     scope.postMessage({
       type: 'error',

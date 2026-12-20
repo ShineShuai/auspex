@@ -69,6 +69,7 @@ describe('suggest worker protocol', () => {
         ties: 0,
         evidence: false,
         left: 0,
+        hidden: 0,
       });
   });
 
@@ -82,5 +83,31 @@ describe('suggest worker protocol', () => {
     if (reply?.type !== 'result') return;
     expect(reply.result.evidence).toBe(true);
     expect(reply.result.candidates.some((c) => c.use && c.use.n >= 50)).toBe(true);
+  });
+
+  it('answers a request for more names of a search, and for another character of a name', () => {
+    const base = request('李', 20);
+    if (base.type !== 'suggest') throw new Error('request');
+    send(base);
+    send({ type: 'more', id: 21, req: base.req, query: { contains: '炎', skip: [], count: 4 } });
+    const more = posted.at(-1);
+    expect(more?.type).toBe('more');
+    if (more?.type !== 'more') return;
+    expect(more.id).toBe(21);
+    expect(more.result.candidates.every((c) => c.given.includes('炎'))).toBe(true);
+    send({
+      type: 'alternatives',
+      id: 22,
+      req: base.req,
+      query: { given: '炎垚', index: 1, skip: [], count: 5 },
+    });
+    const alt = posted.at(-1);
+    expect(alt?.type).toBe('alternatives');
+    if (alt?.type !== 'alternatives') return;
+    expect(alt.id).toBe(22);
+    expect(alt.result.candidates).toHaveLength(5);
+    expect(
+      alt.result.candidates.every((c) => c.given.startsWith('炎') && c.given !== '炎垚'),
+    ).toBe(true);
   });
 });

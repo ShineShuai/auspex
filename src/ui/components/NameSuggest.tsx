@@ -1,10 +1,13 @@
+import { preferredChars } from '../../engine/name';
 import { fmt, type Lang, t } from '../../i18n';
 import {
   adoptGiven,
   type GenderChoice,
+  moreView,
   nameChart,
   nameInput,
   nameView,
+  openMore,
   resolvedGender,
   runSuggest,
   suggestGender,
@@ -12,8 +15,10 @@ import {
   suggestOptions,
   suggestPrev,
   suggestView,
+  tableState,
 } from '../nameState';
 import { lang } from '../state';
+import { NameMore } from './NameMore';
 import './name.css';
 
 function genderName(L: Lang): string {
@@ -36,6 +41,13 @@ export function NameSuggest() {
     nameView.value.kind === 'invalid' && nameView.value.issue !== 'given-length'
   );
   const chart = nameChart.value;
+  const preferred = preferredChars(opts);
+  const table = tableState.value;
+  const unknownPreferred =
+    table.status === 'ready' ? preferred.filter((ch) => !table.table.get(ch)) : [];
+  const open = moreView.value;
+  const formGiven = Array.from(nameInput.value.given);
+  const surname = nameInput.value.surname;
   return (
     <section class="card">
       <h2>{t(L, 'suggestTitle')}</h2>
@@ -95,6 +107,31 @@ export function NameSuggest() {
       </label>
       <p class="muted small">{t(L, 'suggestGenderNote')}</p>
       {opts.nameCharsOnly && <p class="muted small">{t(L, 'suggestPoolNote')}</p>}
+      <label class="inline">
+        {t(L, 'suggestPrefer')}
+        <input
+          type="text"
+          size={8}
+          maxLength={12}
+          value={opts.prefer}
+          onInput={(e) => set({ prefer: e.currentTarget.value })}
+        />
+      </label>
+      <label class="inline">
+        <input
+          type="checkbox"
+          checked={opts.preferAll}
+          disabled={preferred.length < 2}
+          onChange={(e) => set({ preferAll: e.currentTarget.checked })}
+        />
+        {t(L, 'suggestPreferAll')}
+      </label>
+      {preferred.length > 0 && <p class="muted small">{t(L, 'suggestPreferNote')}</p>}
+      {unknownPreferred.length > 0 && (
+        <p class="muted small">
+          {fmt(t(L, 'suggestPreferUnknown'), { chars: unknownPreferred.join(' ') })}
+        </p>
+      )}
       {!chart && <p class="muted small">{t(L, 'suggestNeedChart')}</p>}
       {!surnameOk && <p class="muted small">{t(L, 'suggestNeedSurname')}</p>}
       <p>
@@ -129,31 +166,63 @@ export function NameSuggest() {
             </p>
           )}
           {view.result.evidence && <p class="muted small">{t(L, 'suggestEvidenceNote')}</p>}
+          {view.result.hidden > 0 && (
+            <p class="muted small">{fmt(t(L, 'suggestHidden'), { n: view.result.hidden })}</p>
+          )}
           {view.result.candidates.length === 0 ? (
             <p class="muted">{t(L, 'suggestNone')}</p>
           ) : (
             <ol class="name-suggest-list" start={view.offset + 1}>
-              {view.result.candidates.map((c) => (
-                <li key={c.given}>
-                  <strong>
-                    {nameInput.value.surname}
-                    {c.given}
-                  </strong>{' '}
-                  {c.total.toFixed(1)}{' '}
-                  <button type="button" onClick={() => adoptGiven(c.given)}>
-                    {t(L, 'suggestUse')}
-                  </button>
-                  {c.use && (
-                    <span class="muted small" title={t(L, 'suggestSeenTip')}>
-                      {' '}
-                      {fmt(t(L, c.use.g >= 0 ? 'suggestSeenMen' : 'suggestSeenWomen'), {
-                        n: c.use.n,
-                        share: Math.round(50 + Math.abs(c.use.g) / 2),
-                      })}
-                    </span>
-                  )}
-                </li>
-              ))}
+              {view.result.candidates.map((c, i, all) => {
+                const level = c.same && all[i - 1]?.total !== c.total;
+                return (
+                  <li key={c.given}>
+                    <strong>
+                      {surname}
+                      {Array.from(c.given).map((ch, k) => (
+                        <button
+                          key={k}
+                          type="button"
+                          class="name-char"
+                          title={fmt(t(L, 'suggestCharTip'), { ch })}
+                          aria-expanded={
+                            open?.row === c.given &&
+                            open.query.kind === 'char' &&
+                            open.query.ch === ch
+                          }
+                          onClick={() => void openMore(c.given, { kind: 'char', ch })}
+                        >
+                          {ch}
+                        </button>
+                      ))}
+                    </strong>{' '}
+                    {c.total.toFixed(1)}{' '}
+                    {level && (
+                      <button
+                        type="button"
+                        class="name-badge"
+                        aria-expanded={open?.row === c.given && open.query.kind === 'score'}
+                        onClick={() => void openMore(c.given, { kind: 'score', total: c.total })}
+                      >
+                        {fmt(t(L, 'suggestSame'), { n: c.same ?? 0 })}
+                      </button>
+                    )}{' '}
+                    <button type="button" onClick={() => adoptGiven(c.given)}>
+                      {t(L, 'suggestUse')}
+                    </button>
+                    {c.use && (
+                      <span class="muted small" title={t(L, 'suggestSeenTip')}>
+                        {' '}
+                        {fmt(t(L, c.use.g >= 0 ? 'suggestSeenMen' : 'suggestSeenWomen'), {
+                          n: c.use.n,
+                          share: Math.round(50 + Math.abs(c.use.g) / 2),
+                        })}
+                      </span>
+                    )}
+                    <NameMore row={c.given} />
+                  </li>
+                );
+              })}
             </ol>
           )}
           {view.result.candidates.length > 0 && (view.page > 1 || view.hasNext) && (
@@ -183,6 +252,35 @@ export function NameSuggest() {
             <p class="muted small">{t(L, 'suggestPagesNote')}</p>
           )}
         </>
+      )}
+      {chart && formGiven.length > 0 && formGiven.length <= 2 && (
+        <div class="name-form-alt">
+          <h3 class="small">{t(L, 'suggestFormTitle')}</h3>
+          <p class="muted small">{t(L, 'suggestFormNote')}</p>
+          <p>
+            <strong>
+              {surname}
+              {nameInput.value.given}
+            </strong>{' '}
+            {formGiven.map((ch, index) => (
+              <button
+                key={index}
+                type="button"
+                aria-expanded={
+                  open?.row === 'form' &&
+                  open.query.kind === 'replace' &&
+                  open.query.index === index
+                }
+                onClick={() =>
+                  void openMore('form', { kind: 'replace', given: nameInput.value.given, index })
+                }
+              >
+                {fmt(t(L, 'suggestFormButton'), { ch })}
+              </button>
+            ))}
+          </p>
+          <NameMore row="form" />
+        </div>
       )}
     </section>
   );
