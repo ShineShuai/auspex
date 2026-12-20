@@ -5,7 +5,8 @@ const en = {
   suggestOne: '1',
   suggestTwo: '2',
   suggestCount: 'How many',
-  suggestWider: 'Include less common characters (GB 2312 level 2)',
+  suggestWider:
+    'All 8,105 characters of the national standard list, not only the commonest (matters with the option below)',
   suggestAnyChar: 'Also characters that names rarely use',
   suggestRun: 'Suggest',
   suggestRunning: 'Searching…',
@@ -40,7 +41,7 @@ const zh: Record<keyof typeof en, string> = {
   suggestOne: '1',
   suggestTwo: '2',
   suggestCount: '数量',
-  suggestWider: '包含较生僻的字（GB 2312 二级）',
+  suggestWider: '使用通用规范汉字表的全部 8105 个字，不只常用字（与下一项合用时才有差别）',
   suggestAnyChar: '包括人名少用的字',
   suggestRun: '推荐',
   suggestRunning: '搜索中…',
