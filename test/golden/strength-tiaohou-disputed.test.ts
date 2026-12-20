@@ -1,5 +1,5 @@
-// 穷通宝鉴: the 9 cells where an edition names another first stem than the table (decision B-D10: disputed);
-// 3 more were settled by reading a third text and now agree.
+// 穷通宝鉴: the 3 cells where the book itself names both orders (decision B-D10: disputed); 9 more were
+// settled by reading the full text and now agree with the edition.
 import { describe, expect, it } from 'vitest';
 import data from '../../data/tiaohou.json';
 import edition from '../../src/data/tiaohouEdition.json';
@@ -48,16 +48,24 @@ describe('the edition beside the 穷通宝鉴 table', () => {
     }
   });
 
-  it('disagrees on the first stem in exactly these 9 cells and agrees in 111', () => {
-    expect(new Set(cells())).toEqual(
-      new Set(['甲丑', '乙未', '丁寅', '丁亥', '己申', '己酉', '己戌', '辛午', '辛子']),
-    );
-    expect(cells()).toHaveLength(9);
-    expect(CLASSIC_CELLS - disputedCells().length).toBe(111);
+  it('disagrees on the first stem in exactly these 3 cells and agrees in 117', () => {
+    expect(new Set(cells())).toEqual(new Set(['丁亥', '辛午', '辛子']));
+    expect(cells()).toHaveLength(3);
+    expect(CLASSIC_CELLS - disputedCells().length).toBe(117);
   });
 
-  it("has settled 甲申, 甲戌 and 庚寅 by a third text: the table now has the edition's first stem", () => {
-    expect(ruledCells()).toEqual(['甲申', '甲戌', '庚寅']);
+  it("has settled 9 cells by the full text: the table now has the edition's first stem", () => {
+    expect(ruledCells()).toEqual([
+      '甲申',
+      '甲戌',
+      '庚寅',
+      '甲丑',
+      '乙未',
+      '丁寅',
+      '己申',
+      '己酉',
+      '己戌',
+    ]);
     const ruled = data.classic.meta.ruled as Record<string, { was: string; now: string }>;
     for (const name of ruledCells()) {
       const day = STEMS.indexOf(name[0] ?? '');
@@ -83,28 +91,29 @@ describe('the edition beside the 穷通宝鉴 table', () => {
         if (dispute) differing++;
       }
     }
-    expect(differing).toBe(9);
+    expect(differing).toBe(3);
   });
 
   it('asks for no element in a disputed cell with the table method, and keeps the table listed', () => {
-    const v = run(0, 1, 'qiongtong'); // 甲丑: the table names 丁 first, the edition 庚
+    const v = run(3, 11, 'qiongtong'); // 丁亥: the table names 甲 first, the edition 庚
     expect(v.needs).toEqual([]);
-    expect(v.classic.map(stemChar).join('')).toBe('丁庚丙');
-    expect(v.disputed).toMatchObject({ cell: '甲丑', edition: [6, 3] });
+    expect(v.classic.map(stemChar).join('')).toBe('甲庚');
+    expect(v.disputed).toMatchObject({ cell: '丁亥', edition: [6, 0] });
   });
 
   it('is unchanged where the sources agree, and for the seasonal method', () => {
     expect(run(0, 4, 'qiongtong').needs).toEqual([3]); // 甲辰
     expect(run(0, 4, 'qiongtong').disputed).toBeNull();
     // the seasonal rule never looks at the edition, but the value still says that the cell is disputed
-    expect(run(0, 1, 'seasonal').needs).toEqual([1]); // 丑 is cold: fire
-    expect(run(0, 1, 'seasonal').disputed).not.toBeNull();
+    expect(run(3, 11, 'seasonal').needs).toEqual([1]); // 亥 is cold: fire
+    expect(run(3, 11, 'seasonal').disputed).not.toBeNull();
   });
 
-  it('names the book condition where the edition has one (丁亥, 己戌, 乙未, 辛午, 辛子), in both languages', () => {
+  it('names the book condition where the edition has one (丁亥, 辛午, 辛子), in both languages', () => {
     const note = run(3, 11, 'qiongtong').disputed?.note; // 丁亥
     expect(note?.zh).toContain('甲木为尊');
     expect(note?.en).toContain('甲木为尊');
-    expect(run(0, 1, 'qiongtong').disputed?.note).toEqual({ en: '', zh: '' }); // 甲丑: the main sentence only
+    expect(run(7, 6, 'qiongtong').disputed?.note.zh).toContain('己壬兼用'); // 辛午
+    expect(run(7, 0, 'qiongtong').disputed?.note.zh).toContain('壬丙两透'); // 辛子
   });
 });

@@ -81,7 +81,7 @@ export const classicCellName = cellName;
 /**
  * 调候. seasonal: the temperature of the month decides whether warmth or cooling helps (火 in 亥 子 丑,
  * 水 in 巳 午 未, nothing else). qiongtong: the element of the first stem of the 穷通宝鉴 table for the day
- * stem and the month, unless a second source names another first stem (9 of 120 cells): then it asks for
+ * stem and the month, unless a second source names another first stem (3 of 120 cells): then it asks for
  * nothing. chartAware (qiongtong only): ask for it only when the chart does not show that stem (透).
  */
 export const tiaohouModule = defineModule<

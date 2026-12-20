@@ -14,7 +14,7 @@
       "reviewed": false,
       "order": "day stem -> months 寅 卯 辰 巳 午 未 申 酉 戌 亥 子 丑; stems in order of preference",
       "source": "The grid of knowyourbazi.com/zh-hans/qiongtong (states it is AI-compiled from circulated tables, with 甲 巳午未酉 and 辛 亥子丑 checked against the text); read 2026-12.",
-      "crossCheck": "Checked against a second digitised edition (src/data/tiaohouEdition.json): the first stem agrees in 111 of 120 cells. The table is an AI-compiled grid; where it differed and a third text could be read, the text sided with the edition in every case (3 of 3).",
+      "crossCheck": "Checked against a second digitised edition (src/data/tiaohouEdition.json): the first stem agreed in 108 of 120 cells. The other 12 were read in the full text; the text sided with the edition in 9 of them, which are corrected here. The table is an AI-compiled grid, so it is the table that was wrong.",
       "ruled": {
         "甲申": {
           "was": "庚丁壬",
@@ -30,9 +30,40 @@
           "was": "戊甲壬丙丁",
           "now": "丙甲丁",
           "text": "正月庚金：先用丙，次甲疏土；丙甲为上，丁火次之"
+        },
+        "甲丑": {
+          "was": "丁庚丙",
+          "now": "庚丁",
+          "text": "十二月甲木：先用庚劈甲，方引丁火，故丁次之"
+        },
+        "乙未": {
+          "was": "癸丙",
+          "now": "丙癸",
+          "text": "三夏乙木总论：五六月先丙後癸，夏至前仍用癸水；六月：柱多金水，丙火为尊。章末“夏月之乙木，端用癸水”与之不同，书不一致，取月令与总论"
+        },
+        "丁寅": {
+          "was": "甲庚",
+          "now": "庚甲",
+          "text": "正月丁火：非庚不能劈甲，何以引丁，姑用庚金"
+        },
+        "己申": {
+          "was": "丙癸",
+          "now": "癸丙",
+          "text": "三秋己土总论：癸先丙後"
+        },
+        "己酉": {
+          "was": "丙癸",
+          "now": "癸丙",
+          "text": "三秋己土总论：癸先丙後"
+        },
+        "己戌": {
+          "was": "甲丙癸",
+          "now": "癸丙",
+          "text": "三秋己土总论：癸先丙後，九月土盛宜甲木疏之"
         }
       },
-      "ruledSources": "Search excerpts of the Wikisource 《窮通寶鑑》 and of blog transcriptions of the same text (read 2026-12-20); no page images."
+      "ruledSources": "The full text of 卷二 to 卷五 on guwendao.net (古文岛), read 2026-12-20, and excerpts of the Wikisource 《窮通寶鑑》 and blog transcriptions of it for the first three cells; no page images, one text family (余春台, with 徐乐吾's notes).",
+      "open": "3 cells stay disputed because the book itself names both orders: 丁亥 (端用庚甲 in its paragraph, 甲木为尊 庚金佐之 in the summary of 三冬), 辛午 (己壬兼用, 壬己并用), 辛子 (壬丙两透, 须丙温暖)."
     },
     "stems": {
       "甲": [
@@ -47,7 +78,7 @@
         "丁壬癸庚",
         "庚丁丙戊",
         "丁庚丙",
-        "丁庚丙"
+        "庚丁"
       ],
       "乙": [
         "丙癸",
@@ -55,7 +86,7 @@
         "癸丙戊",
         "癸",
         "癸丙",
-        "癸丙",
+        "丙癸",
         "丙癸己",
         "癸丙丁",
         "癸辛",
@@ -78,7 +109,7 @@
         "壬甲"
       ],
       "丁": [
-        "甲庚",
+        "庚甲",
         "庚甲",
         "甲庚",
         "甲庚",
@@ -112,9 +143,9 @@
         "癸丙",
         "癸丙",
         "癸丙",
-        "丙癸",
-        "丙癸",
-        "甲丙癸",
+        "癸丙",
+        "癸丙",
+        "癸丙",
         "丙甲戊",
         "丙甲戊",
         "丙甲戊"

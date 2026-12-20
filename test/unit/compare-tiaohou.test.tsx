@@ -105,14 +105,14 @@ describe('seasonal regulation view', () => {
     throw new Error('no such date');
   };
 
-  it('says where the table and the edition differ: 甲 in 丑月 (table 丁, edition 庚)', () => {
-    birth.value = { ...DEFAULT_BIRTH, date: dateWith('2027-01-08', 0, 1) };
+  it('says where the table and the edition differ: 丁 in 亥月 (table 甲, edition 庚)', () => {
+    birth.value = { ...DEFAULT_BIRTH, date: dateWith('2026-11-08', 3, 11) };
     render(<ComparePage />, root);
-    expect(text()).toContain('Birth month 丑, day master 甲 (Wood)');
+    expect(text()).toContain('Birth month 亥, day master 丁 (Fire)');
     expect(text()).toContain(
-      'The first stem differs: the table says 丁 (Fire), the edition 庚 (Metal).',
+      'The first stem differs: the table says 甲 (Wood), the edition 庚 (Metal).',
     );
-    expect(text()).toMatch(/one of the 9 cells of 120/);
+    expect(text()).toMatch(/one of the 3 cells of 120/);
     expect(root.querySelector('.tiaohou .diff-note')).not.toBeNull();
     expect(root.querySelector('.tiaohou td.diff')?.textContent).toBe('庚 (Metal)');
   });

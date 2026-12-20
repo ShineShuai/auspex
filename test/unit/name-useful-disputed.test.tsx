@@ -6,13 +6,13 @@ import type { TiaohouValue } from '../../src/engine/modules';
 import { Useful } from '../../src/ui/components/Useful';
 import { lang } from '../../src/ui/state';
 
-// 甲丑: the table names 丁 first (stem 3), the edition 庚 (stem 6) then 丁.
+// 丁亥: the table names 甲 first (stem 0), the edition 庚 (stem 6) then 甲.
 const tiaohou = (patch: Partial<TiaohouValue>): TiaohouValue => ({
   temperature: 0,
   needs: [],
   method: 'qiongtong',
-  classic: [3, 6, 2],
-  disputed: { cell: '甲丑', edition: [6, 3], note: { en: '', zh: '' } },
+  classic: [0, 6],
+  disputed: { cell: '丁亥', edition: [6, 0], note: { en: '', zh: '' } },
   revealed: false,
   ...patch,
 });
@@ -35,11 +35,11 @@ describe('the useful-elements card for a disputed 穷通宝鉴 cell', () => {
     const root = show(tiaohou({}));
     const text = root.textContent ?? '';
     expect(text).toContain(
-      'agrees in 108 of 120 cells; 3 more were settled by reading a third text; 9 are disputed',
+      'agrees in 108 of 120 cells; 9 more were settled by reading a third text; 3 are disputed',
     );
-    expect(text).toContain('For 甲丑 the table names 丁 first and the edition names 庚丁');
+    expect(text).toContain('For 丁亥 the table names 甲 first and the edition names 庚甲');
     expect(text).toContain('asks for no element for this chart');
-    expect(text).toContain('乙未'); // the list of disputed cells
+    expect(text).toContain('辛午'); // the list of disputed cells
     const badge = root.querySelector('.badge.warn[title]');
     expect(badge?.textContent).toBe('disputed');
     expect(badge?.getAttribute('title')).toContain('different first stem');
@@ -60,7 +60,7 @@ describe('the useful-elements card for a disputed 穷通宝鉴 cell', () => {
     );
     const text = root.textContent ?? '';
     expect(text).toContain('108 格一致');
-    expect(text).toContain('9 格有争议');
+    expect(text).toContain('3 格有争议');
     expect(text).toContain('丁亥：通行表首选甲，该版本为庚甲');
     expect(text).toContain('甲木为尊');
     expect(text).toContain('不提出任何五行需求');

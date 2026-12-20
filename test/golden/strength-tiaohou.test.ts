@@ -69,10 +69,12 @@ describe('调候 method', () => {
     expect(run(0, 2, 'qiongtong')?.needs).toEqual([1]); // 甲寅: 丙, fire
     expect(run(0, 4, 'qiongtong')?.needs).toEqual([3]); // 甲辰: 庚, metal (the edition agrees)
     expect(run(8, 6, 'qiongtong')?.needs).toEqual([4]); // 壬午: 癸, water
-    expect(run(0, 8, 'qiongtong')?.needs).toEqual([1]); // 甲申: 丁, fire (settled by a third text)
+    expect(run(0, 8, 'qiongtong')?.needs).toEqual([1]); // 甲申: 丁, fire (settled by the full text)
+    expect(run(0, 1, 'qiongtong')?.needs).toEqual([3]); // 甲丑: 庚, metal (the table said 丁)
+    expect(run(5, 8, 'qiongtong')?.needs).toEqual([4]); // 己申: 癸, water (the table said 丙)
   });
 
-  it('is silent in 6 of 12 months with the simple rule and in 9 of 120 cells with the table', () => {
+  it('is silent in 6 of 12 months with the simple rule and in 3 of 120 cells with the table', () => {
     let simple = 0;
     let table = 0;
     for (let day = 0; day < 10; day++) {
@@ -82,7 +84,7 @@ describe('调候 method', () => {
       }
     }
     expect(simple).toBe(60); // 6 months for every day stem
-    expect(table).toBe(9);
+    expect(table).toBe(3);
   });
 
   it('travels in a share link; a link without it, or with nonsense, gets the table', async () => {
@@ -104,13 +106,19 @@ describe('调候 method', () => {
 
 describe('调候 chart-aware option', () => {
   // 甲寅: the table's first stem is 丙 (stem 2). The hour pillar carries the stem under test.
-  const chart = (hourStem: number, hourKnown: boolean, params: object, monthBranch = 2) =>
+  const chart = (
+    hourStem: number,
+    hourKnown: boolean,
+    params: object,
+    monthBranch = 2,
+    dayStem = 0,
+  ) =>
     tiaohouModule.run(
       {
         pillars: {
           year: { stem: 8, branch: 0 },
           month: { stem: 0, branch: monthBranch },
-          day: { stem: 0, branch: 4 },
+          day: { stem: dayStem, branch: 4 },
           hour: { stem: hourStem, branch: 0 },
         },
         hourKnown,
@@ -147,8 +155,8 @@ describe('调候 chart-aware option', () => {
       needs: [],
       method: 'seasonal',
     });
-    // 甲丑 is disputed: nothing is asked for with or without the option
-    const disputed = chart(3, true, { chartAware: true }, 1);
+    // 丁亥 is disputed (first stem 甲, which the month stem shows): nothing is asked for either way
+    const disputed = chart(3, true, { chartAware: true }, 11, 3);
     expect(disputed?.value).toMatchObject({ needs: [], revealed: true });
     expect(disputed?.trace[0]?.rule).toBe('tiaohou-qiongtong-disputed');
   });
