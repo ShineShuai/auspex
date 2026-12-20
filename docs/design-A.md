@@ -59,6 +59,10 @@ The partner's and the parents' data are page state, outside `SharedState`: not i
 Text colours reach WCAG AA on both surfaces (`test/unit/contrast.test.ts` computes the ratio of every text token of the three theme blocks); controls and `summary` are at least 24 px high. Structure is checked in
 jsdom (`compare-a11y.test.tsx`); contrast, focus, tap targets and sideways scrolling are checked in a real browser (`docs/handoff-A/browser-check/`).
 
+## Seasonal regulation, three views
+
+The compare route has a tab "调候" (`CompareTiaohou.tsx`, `engine/lunar/tiaohouCompare.ts`): the simplified method (its fixed temperature scale, the month marked), the 穷通宝鉴 table of the app (its stems in order, each with where it is in the chart: revealed in another pillar's stem, hidden in a branch with its share of the branch's hidden stems, or absent) and a second edition (`src/data/tiaohouEdition.json`) with its notes. Facts and counts only: the module's scores do not read it. The counts (how often the simplified method is silent or agrees) are computed from the module and the data on every render, so they move when the table is ruled; `test/golden/lunar-tiaohou.test.ts` recomputes them with an independent loop.
+
 ## Layout
 
 jsdom has no layout, so layout is checked only in a real browser (`docs/handoff-A/browser-check/check.mjs`). Three things are checked, because a page can fit the window and still be broken: the page is not wider than the window; the contents of a card stay inside the card; two cards never overlap. The widths are 390 px (phone), 900 px (tablet) and 1280 px (desktop), and a sweep resizes every route through 11 widths from 320 to 1440 px in both languages (a layout breaks between two fixed widths: the compare page at 420 to 620 px in English, the name page at 768 to 1280 px); 320 px is the reflow width of WCAG 1.4.10.

@@ -161,7 +161,7 @@ describe('hours view', () => {
   it('the Chinese interface', async () => {
     lang.value = 'zh';
     render(<ComparePage />, root);
-    expect([...root.querySelectorAll('.tabs button')].at(-1)?.textContent).toBe('时辰');
+    expect([...root.querySelectorAll('.tabs button')][4]?.textContent).toBe('时辰');
     expect(grid()[0]?.[0]).toBe('子 早 (00–01)');
     expect(grid()[12]?.[0]).toBe('子 晚 (23–24)');
     expect(root.textContent).toContain('已输入');

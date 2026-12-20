@@ -470,10 +470,16 @@ async function enterState(page, state) {
     });
     return;
   }
-  if (state === 'luck' || state === 'family' || state === 'partner' || state === 'hours') {
+  if (
+    state === 'luck' ||
+    state === 'family' ||
+    state === 'partner' ||
+    state === 'hours' ||
+    state === 'tiaohou'
+  ) {
     await page.evaluate(
       (i) => document.querySelectorAll('.tabs button')[i]?.click(),
-      { luck: 1, family: 2, partner: 3, hours: 4 }[state],
+      { luck: 1, family: 2, partner: 3, hours: 4, tiaohou: 5 }[state],
     );
     if (state === 'partner') {
       await page.evaluate(() => [...document.querySelectorAll('.card > button')][0]?.click());
@@ -588,6 +594,7 @@ const SWEEP_EXPECT = {
   unknownhour: '.note',
   capped: 'p.badge, .note',
   bands: '.param-reset',
+  tiaohou: '.tiaohou-scale',
 };
 const SWEEP_PAGES = [
   ['chart', ''],
@@ -603,6 +610,7 @@ const SWEEP_PAGES = [
   ['compare', 'family'],
   ['compare', 'partner'],
   ['compare', 'hours'],
+  ['compare', 'tiaohou'],
   ['rules', ''],
   ['learn', ''],
 ];
@@ -645,14 +653,14 @@ if (args['sweep-only']) {
 for (const route of ['chart', 'compare']) await audit('phone', 'light', route, '', 'zh');
 await audit('phone', 'light', 'chart', 'months', 'zh');
 await audit('phone', 'light', 'chart', 'bands', 'zh');
-for (const state of ['luck', 'family', 'partner', 'hours'])
+for (const state of ['luck', 'family', 'partner', 'hours', 'tiaohou'])
   await audit('phone', 'light', 'compare', state, 'zh');
 for (const vp of Object.keys(VIEWPORTS)) {
   const full = vp !== 'tablet'; // the tablet width only needs the layout of every route, in the light scheme
   for (const scheme of full ? ['light', 'dark'] : ['light']) {
     for (const route of ROUTES) await audit(vp, scheme, route);
     if (!full) continue;
-    for (const state of ['luck', 'family', 'partner', 'hours'])
+    for (const state of ['luck', 'family', 'partner', 'hours', 'tiaohou'])
       await audit(vp, scheme, 'compare', state);
     await audit(vp, scheme, 'chart', 'months');
     await audit(vp, scheme, 'chart', 'bands');
