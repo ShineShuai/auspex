@@ -3,7 +3,9 @@ import numerology from '../../data/numerology81.json';
 import { analyze, DEFAULT_RULES, DEFAULT_SELECTION, evaluate } from '../../src/engine';
 import {
   buildNameContext,
+  confidenceOf,
   createCharTable,
+  FIT_DEFAULTS,
   grids,
   nameChartFrom,
   numberElement,
@@ -144,6 +146,39 @@ describe('nameChartFrom', () => {
       band: [strength?.edges[1], strength?.edges[2]],
     });
     expect(nameChartFrom(val, { agree: 0.75 })?.agree).toBe(0.75);
+  });
+  it("carries the user's strength edges to the confidence of 扶抑 (the name score)", () => {
+    // 甲子 丙寅 戊辰 壬戌 with the month counted once: strength 46.25, a weak lean 3.75 from 50.
+    const input = {
+      hourKnown: true,
+      pillars: {
+        year: { stem: 0, branch: 0 },
+        month: { stem: 2, branch: 2 },
+        day: { stem: 4, branch: 4 },
+        hour: { stem: 8, branch: 10 },
+      },
+    };
+    const chartFor = (strength: Record<string, number>) => {
+      const ev = evaluate(input, {
+        enabled: ['fuyi', 'tiaohou'],
+        params: { tally: { monthK: 1 }, strength },
+      });
+      const chart = nameChartFrom(
+        <R>(id: string) => (ev.results[id]?.value as R | undefined) ?? null,
+      );
+      if (!chart) throw new Error('no chart');
+      return chart;
+    };
+    const byDefault = chartFor({});
+    expect(byDefault.band).toEqual([42, 58]);
+    expect(confidenceOf(byDefault, FIT_DEFAULTS).a).toBeCloseTo(3.75 / 8, 9);
+    const narrow = chartFor({ weakBelow: 46, strongAbove: 54 }); // fully sure 4 from 50
+    expect(narrow.band).toEqual([46, 54]);
+    expect(confidenceOf(narrow, FIT_DEFAULTS).a).toBeCloseTo(3.75 / 4, 9);
+    const asymmetric = chartFor({ weakBelow: 36, strongAbove: 60 }); // the weak side decides: 14 from 50
+    expect(confidenceOf(asymmetric, FIT_DEFAULTS).a).toBeCloseTo(3.75 / 14, 9);
+    const none = chartFor({ weakBelow: 50 }); // the band starts at 50: no doubt at all
+    expect(confidenceOf(none, FIT_DEFAULTS).a).toBe(1);
   });
   it('is null without any analysis value', () => {
     expect(nameChartFrom(() => null)).toBeNull();

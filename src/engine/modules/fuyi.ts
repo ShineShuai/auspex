@@ -5,6 +5,11 @@ export interface FuyiValue {
   lean: 'weak' | 'strong';
   /** The strength band is "balanced": the supplement is mild either way. */
   balanced: boolean;
+  /**
+   * The edges of the balanced band that were used: the user's `weakBelow` and `strongAbove` of the strength
+   * module (42 and 58 by default). Anything that says "balanced" reads them here, not from the defaults.
+   */
+  band: [number, number];
   /** Element indices (0 wood .. 4 water). */
   useful: number[];
   avoid: number[];
@@ -16,8 +21,9 @@ export interface FuyiValue {
 
 /**
  * 扶抑: a weak day master is supported (same element, resource); a strong one is drained or restrained.
- * The lean flips at a score of exactly 50, but the \"balanced\" band (42 to 58) is wider: there the other
- * reading is as fair, so it is part of the value (`other`) and the chart card shows both.
+ * The lean flips at a score of exactly 50, but the \"balanced\" band (42 to 58 by default, the user's edges
+ * otherwise) is wider: there the other reading is as fair, so it is part of the value (`other`) and the chart
+ * card shows both.
  */
 export const fuyiModule = defineModule<NoParams, FuyiValue>({
   id: 'fuyi',
@@ -35,12 +41,20 @@ export const fuyiModule = defineModule<NoParams, FuyiValue>({
     const avoid = lean === 'weak' ? draining : supporting;
     const other = { useful: avoid, avoid: useful };
     return {
-      value: { lean, balanced: s.band === 2, useful, avoid, score: s.score, other },
+      value: {
+        lean,
+        balanced: s.band === 2,
+        band: [s.edges[1], s.edges[2]],
+        useful,
+        avoid,
+        score: s.score,
+        other,
+      },
       trace: [
         {
           id: 'fuyi',
           rule: `fuyi-${lean}`,
-          in: { score: s.score, band: s.band },
+          in: { score: s.score, band: s.band, edges: [s.edges[1], s.edges[2]] },
           out: { useful, avoid, balanced: s.band === 2 },
         },
       ],

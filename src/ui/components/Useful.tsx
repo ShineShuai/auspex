@@ -5,7 +5,6 @@ import {
   disputedCells,
   type FuyiValue,
   ruledCells,
-  STRENGTH_BANDS,
   type TiaohouValue,
 } from '../../engine/modules';
 import { fmt, t } from '../../i18n';
@@ -43,8 +42,8 @@ function Balanced({ fuyi }: { fuyi: FuyiValue }) {
         {t(L, 'usefulBalanced')}{' '}
         {fmt(t(L, 'usefulBalancedSide'), {
           score: fuyi.score.toFixed(1),
-          lo: STRENGTH_BANDS[1],
-          hi: STRENGTH_BANDS[2],
+          lo: fuyi.band[0],
+          hi: fuyi.band[1],
           side: side(fuyi.lean),
         })}
       </p>

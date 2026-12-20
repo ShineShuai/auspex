@@ -14,19 +14,23 @@
 - **Kangxi strokes** come from `shunshi-kangxi-core`, **not** from Unihan (`kRSKangXi` is withdrawn: `docs/review-A-round0.md`, R3). The
   generator cross-checks them against a count derived from Unihan alone: the radical's strokes as the Kangxi dictionary counts them (it
   orders its 214 radicals by strokes; Unicode's count differs for one radical, 禸, which has five strokes there, and the generator checks
-  the other 213) plus the residual strokes of `kRSUnicode`, through a simplified character's traditional variants. 20,663 of 20,777 are
-  confirmed (99.5%). The other 114 were looked up in the dictionary's own radical and residual strokes, `kRSKangXi` of an old Unihan
-  release (`cjk-unihan` 0.0.3, with OpenCC's simplified-traditional tables; `tools/gen_chars_strokes_review.py`, record
-  `data/chars-strokes-review.json`, [B-S5](next-B.md)): 17 are the count of the character itself, 30 the count of its traditional form and
-  12 the count of a variant form that Unihan names (姬 is 9 because the Japanese 姫 is; 姬 is 10 in the dictionary, left as it is until a
-  printed page says so). 55 stay in `meta.strokesUnconfirmed`: 23 simplified characters whose count differs by one or two from the one
-  both Unihan derivations give for the traditional form, and 32 characters whose count differs from the dictionary's (often by one: the
-  dictionary prints 者 and 郎 with a stroke more than the modern glyph, which neither derivation can see). A dictionary difference (成 = 7),
-  an estimator miss (万, 禹) and a source error (母 = 4) look alike in the first check. 57 counts the table has wrong are overridden in
-  `data/chars-strokes.json`, only where the arithmetic is unambiguous: 22 in patch 4, and in patch 14 the 35 rare characters under 立,
-  which the table counted one above both derivations while 站 童 端 竣 竦 竭 agree with them. No automatic rule is safe ("lower than the modern count" would change 熙,
-  which is 13, and "simplified differs from traditional" changes 线 and 节). A stroke school of an overridden character is computed from the
-  corrected count.
+  the other 213) plus the residual strokes of `kRSUnicode`, through a simplified character's traditional variants. 20,676 of 20,777 are
+  confirmed (99.5%). The other 101 were looked up with `tools/gen_chars_strokes_review.py` (record `data/chars-strokes-review.json`,
+  [B-S5](next-B.md)): 17 are the count of the character itself in `kRSKangXi` (the dictionary's own radical and residual strokes, from
+  an old Unihan release in `cjk-unihan` 0.0.3), 30 the count of its traditional form, 27 are decided by **the order of the book**, and 8
+  count a variant form that Unihan names. The book order is the independent evidence: the dictionary lists the characters of a radical by
+  their strokes beyond the radical, and the digitised text (`kangxiDictText`) gives every entry its page and position, so the entries
+  before and after a character, whose count the table and `kRSKangXi` agree on, bracket its count. It confirms the table where
+  `kRSKangXi` is wrong: 暑 is 13 (not 12), 姬 9 (not 10), 廊 13 (not 12), 妍 7 (not 9), because the dictionary prints 者, 臣 and 郎 with other
+  strokes than the modern glyph. Checked on 3,000 characters whose count is agreed, the bracket holds for 98.3% (the rest are supplement
+  sections of the book, where the order is not by strokes), so it only counts where both neighbours give the same number. **19
+  characters stay open** (厩 咔 响 夔 导 朊 樨 漤 珏 疴 礴 笄 笾 糨 羲 芈 荆 览 赜) and the 8 variants (暨 檐 熙 碱 莜 蟒 郄 颐) count a form that
+  the table chose and that no source can call wrong: both need a page of the dictionary, which `tools/gen_chars_zdic_kangxi.py` reads from zdic.net
+  (`康熙筆画`). 70 counts the table has wrong are overridden in `data/chars-strokes.json`: 22 in patch 4 (arithmetic from the parts), 35 in
+  patch 14 (the rare characters under 立, one above both derivations while 站 童 端 竣 竦 竭 agree with them) and 13 in patch 15 (勐 咴 埝 幞
+  捻 桊 沓 狍 珉 肷 苘 count as their own entry; 绁 and 鳌 as 紲 and 鰲), where the book order and `kRSKangXi` give the same count and no named
+  form explains the table's. No automatic rule is safe (\"lower than the modern count\" would change 熙, which is 13, and \"simplified differs
+  from traditional\" changes 线 and 节). A stroke school of an overridden character is computed from the corrected count.
 - **Variants.** Traditional forms have their own records. Compatibility ideographs (459, e.g. U+F914 for 樂) had none: names and the
   avoid list are NFC-normalised.
 
@@ -177,9 +181,13 @@
 
 - **Method.** `score` = 100 × (weight of the day master's element and of the element that produces it) / (weight of all five), from the
   weighted tally (hidden stems counted, month position ×1.5). It covers 得令, 得地 and 得助. Bands: below 25 very weak, to 42 weak, to 58
-  balanced, to 75 strong, above very strong; within 3 of an edge is `borderline`. The edges are symmetric around 50 and were chosen,
-  not fitted.
-- **Decision: do not fit them to cases for now.** There is no common standard (practitioners decide the useful elements by 调候, 格局,
+  balanced, to 75 strong, above very strong; within 3 of an edge is `borderline`. Those are the defaults; the user sets the four edges and
+  the window (module parameters of `strength`, each in a range of its own, so the edges stay in order and the balanced band always holds
+  50). The defaults are symmetric around 50 and were chosen, not fitted. **Everything that says \"balanced\" reads the edges in use** (patch
+  15): `FuyiValue.band` is the user's `weakBelow` and `strongAbove`, the useful-elements card prints it, and the name fit takes the
+  confidence of 扶抑 from the edge on the lean's side of 50 (`NameChart.band`; a band that starts at 50 leaves no doubt, an asymmetric
+  band is read on the side of the lean). Before, the card printed 42 to 58 whatever the user had set.
+- **Decision: do not fit the defaults to cases for now.** (The user's own edges need no fitting: they are the user's.) There is no common standard (practitioners decide the useful elements by 调候, 格局,
   病药 and 专旺, and in summer and winter 调候 comes first); the cases that exist state a verdict in prose by their author's own method;
   about twenty-five cases cannot fix four thresholds; the owner cannot judge such verdicts and will compare when there is enough data.
 - **What exists.** `test/fixtures/classic-cases.json` has four charts whose source says weak or strong (`reviewed: false`);
@@ -187,5 +195,5 @@
 
 ## Known gaps
 
-Four GB 2312 characters (酚 嗯 肀 鲼) are missing from the source table ([B-S11](next-B.md)); 154 Kangxi counts are unconfirmed; the
+Four GB 2312 characters (酚 嗯 肀 鲼) are missing from the source table ([B-S11](next-B.md)); 19 Kangxi counts are open and 8 count a variant form (B-S5, B-S24); the
 weights and the 81/三才 grades are conventions; the name data ends with people born in 2008 and says nothing about whole names.

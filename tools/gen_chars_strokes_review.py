@@ -12,10 +12,19 @@ release that still has the field) whether the table's count is the dictionary's:
   variant      the count of a variant form that Unihan names (semantic, z-, specialized or
                compatibility variant), of the character or of its traditional form
 
-What is in none of the three stays "unconfirmed" and needs a printed dictionary. "variant" says what
-the number counts, not that this is the form that should be counted.
+  book         the count of the character itself or of a traditional form, decided by the book's own order:
+               the Kangxi dictionary lists the characters of a radical by their strokes beyond the radical,
+               so the entries before and after a character (whose count the table and kRSKangXi agree on)
+               bracket its count; the character is "book" when both sides give the same count and it is the
+               table's. This is independent of Unihan: the digitised text of the dictionary gives each entry
+               its page and position.
 
-Usage:  python3 tools/gen_chars_strokes_review.py [--cache DIR]
+What is in none of the four stays "unconfirmed" and needs a printed dictionary. "variant" says what the
+number counts, not that this is the form that should be counted. The tool also prints proposals: counts that
+the book's order and kRSKangXi both give for a character that has no other form and that differ from the
+table's; they are applied by hand in data/chars-strokes.json.
+
+Usage:  python3 tools/gen_chars_strokes_review.py [--cache DIR]   (the first run downloads 14 MB)
 Standard library only; the network fills an empty cache (pinned below, verified by hash).
 Run after `node tools/gen_chars.mjs`, then run that again: it reads the file this writes.
 The two sources are only read here: nothing of them is shipped, only the counts derived from them.
@@ -31,6 +40,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import unicodedata
 import urllib.request
 from pathlib import Path
 
@@ -48,6 +58,13 @@ OPENCC_FILES = {
     "TSCharacters.txt": "737c21c66f55a419dd6956cb3089476cdefc5a36877452631617696df1e5d925",
 }
 OPENCC_URL = "https://raw.githubusercontent.com/BYVoid/OpenCC/%s/data/dictionary/%s"
+
+# The digitised Kangxi dictionary (MIT): one line per entry, with volume, radical, page and position.
+BOOK_REPO = "7468696e6b/kangxiDictText"
+BOOK_COMMIT = "b6d94ad625a8a332a44a3b4d5133d08e18c95ff4"
+BOOK_FILE = "kangxizidian-v3f.txt"
+BOOK_SHA256 = "c8758d3cf693315a4ed2d0d2b49b9a77fce1c8fd7562fd5b8b36b07abecae8a7"
+BOOK_URL = "https://raw.githubusercontent.com/%s/%s/%s" % (BOOK_REPO, BOOK_COMMIT, BOOK_FILE)
 
 # The Kangxi dictionary orders its 214 radicals by strokes: (first radical number, strokes).
 RADICAL_GROUPS = [
@@ -119,7 +136,9 @@ def prepare(cache):
             if len(parts) == 2:
                 mapping[parts[0]] = parts[1].split()
         tables[name] = mapping
-    return db, tables["STCharacters.txt"], tables["TSCharacters.txt"]
+    book = cache / BOOK_FILE
+    fetch(BOOK_URL, book, lambda data: hashlib.sha256(data).hexdigest() == BOOK_SHA256)
+    return db, tables["STCharacters.txt"], tables["TSCharacters.txt"], book
 
 
 def code_points(text):
@@ -172,18 +191,113 @@ class Unihan:
         return found
 
 
-def classify(unihan, ch, count):
-    """('dictionary', n), ('traditional', form, n), ('variant', form, n) or None."""
+ENTRY = re.compile(r"^(\S+)\t\t《康熙字典》〈([^〉]*)〉【([^】]*)】頁(\d+)第(\d+)")
+
+
+class Book:
+    """The digitised dictionary in book order, and the counts that the order alone allows."""
+
+    def __init__(self, path, unihan, count_of, unsure):
+        self.unihan = unihan
+        self.count_of = count_of
+        self.unsure = unsure
+        radicals = {
+            unicodedata.normalize("NFKC", chr(0x2F00 + n - 1)): n for n in range(1, 215)
+        }
+        self.entries = []
+        for line in path.read_text(encoding="utf8").splitlines():
+            m = ENTRY.match(line)
+            if not m:
+                continue
+            ch, volume, section = m.group(1), m.group(2), m.group(3)
+            radical = radicals.get(section.replace("字部", "").replace("部", ""))
+            if radical is not None:
+                self.entries.append((ch, volume, section, radical))
+        self.sections = {}
+        self.first = {}
+        for i, (ch, volume, section, _) in enumerate(self.entries):
+            self.sections.setdefault((volume, section), []).append(i)
+            self.first.setdefault(ch, i)
+
+    def agreed(self, ch):
+        """The table's count of a character it and kRSKangXi agree on (and that is not under review)."""
+        if ch in self.unsure:
+            return None
+        count = self.count_of.get(ch)
+        return count if count in self.unihan.kangxi(ch) else None
+
+    def window(self, ch):
+        """(low, high, radical strokes) of a character's count from its nearest agreed neighbours, or None."""
+        i = self.first.get(ch)
+        if i is None:
+            return None
+        _, volume, section, radical = self.entries[i]
+        order = self.sections[(volume, section)]
+        at = order.index(i)
+        strokes = radical_strokes(radical)
+        low = high = None
+        for j in range(at - 1, max(-1, at - 25), -1):
+            low = self.agreed(self.entries[order[j]][0])
+            if low is not None:
+                break
+        for j in range(at + 1, min(len(order), at + 25)):
+            high = self.agreed(self.entries[order[j]][0])
+            if high is not None:
+                break
+        if low is None or high is None or low > high:
+            return None
+        return low, high, strokes
+
+    def decided(self, ch):
+        """The count of a character when the entries on both sides give the same one, else None."""
+        w = self.window(ch)
+        return w[0] if w and w[0] == w[1] else None
+
+
+def classify(unihan, book, ch, count):
+    """('dictionary', n), ('traditional', form, n), ('book', form, n), ('variant', form, n) or None."""
     if count in unihan.kangxi(ch):
         return ("dictionary", count)
     forms = unihan.traditional(ch)
     for form in forms:
         if count in unihan.kangxi(form):
             return ("traditional", form, count)
+    for form in [ch, *forms]:
+        if book.decided(form) == count:
+            return ("book", form, count)
     for base in [ch, *forms]:
         for form in sorted(unihan.variants(base)):
             if count in unihan.kangxi(form):
                 return ("variant", form, count)
+    return None
+
+
+def proposal(unihan, book, ch, count):
+    """A count that the book's order and kRSKangXi both give and that is not the table's, or None.
+
+    Only for a character that has no other form to count as, whose table count no named variant
+    explains (those were classified before), or for a simplified character without an entry of its
+    own whose traditional forms all agree on one count.
+    """
+    forms = unihan.traditional(ch)
+    own = unihan.kangxi(ch)
+    if not forms:
+        n = book.decided(ch)
+        if n is not None and own == [n] and n != count:
+            return ch, n
+        return None
+    if book.first.get(ch) is not None:
+        return None  # an entry of its own and a traditional form: which one counts is a convention
+    agreed = {
+        (form, book.decided(form))
+        for form in forms
+        if book.decided(form) is not None and unihan.kangxi(form) == [book.decided(form)]
+    }
+    counts = {n for _, n in agreed}
+    if len(counts) == 1 and len(agreed) == len([f for f in forms if unihan.kangxi(f)]):
+        n = counts.pop()
+        if n != count:
+            return sorted(agreed)[0]
     return None
 
 
@@ -200,15 +314,21 @@ def main():
     candidates = set(doc["meta"]["strokesUnconfirmed"])
     if review_path.exists():
         old = json.loads(review_path.read_text(encoding="utf8"))
-        for kind in ("dictionary", "traditional", "variant"):
-            candidates |= set(old[kind])
+        for kind in ("dictionary", "traditional", "book", "variant"):
+            candidates |= set(old.get(kind, {}))
 
-    db, st, ts = prepare(args.cache)
+    db, st, ts, book_path = prepare(args.cache)
     unihan = Unihan(db, st, ts)
-    review = {"dictionary": {}, "traditional": {}, "variant": {}}
+    fixes = json.loads((ROOT / "data" / "chars-strokes.json").read_text(encoding="utf8"))["kangxi"]
+    book = Book(book_path, unihan, count_of, candidates | set(fixes))
+    review = {"dictionary": {}, "traditional": {}, "book": {}, "variant": {}}
+    proposals = []
     for ch in sorted(candidates):
-        verdict = classify(unihan, ch, count_of[ch])
+        verdict = classify(unihan, book, ch, count_of[ch])
         if verdict is None:
+            found = proposal(unihan, book, ch, count_of[ch])
+            if found:
+                proposals.append((ch, count_of[ch], *found))
             continue
         if verdict[0] == "dictionary":
             review["dictionary"][ch] = verdict[1]
@@ -235,6 +355,14 @@ def main():
                 "field": "kRSKangXi, kTraditionalVariant, kSimplifiedVariant, k*Variant",
             },
             {
+                "name": "kangxiDictText",
+                "repo": BOOK_REPO,
+                "commit": BOOK_COMMIT,
+                "license": "MIT (the text is the public-domain dictionary)",
+                "sha256": BOOK_SHA256,
+                "field": "volume, radical, page and position of each entry: the order of the book",
+            },
+            {
                 "name": "OpenCC",
                 "tag": "ver.1.4.2",
                 "commit": OPENCC_COMMIT,
@@ -250,16 +378,19 @@ def main():
         subprocess.run([str(biome), "format", "--write", str(review_path)], check=True)
     total = sum(len(review[kind]) for kind in review)
     print(
-        "wrote %s: %d of %d reviewed (dictionary %d, traditional %d, variant %d)"
+        "wrote %s: %d of %d reviewed (dictionary %d, traditional %d, book %d, variant %d)"
         % (
             review_path.relative_to(ROOT),
             total,
             len(candidates),
             len(review["dictionary"]),
             len(review["traditional"]),
+            len(review["book"]),
             len(review["variant"]),
         )
     )
+    for ch, count, form, n in proposals:
+        print("proposal: %s %d -> %d (counting %s)" % (ch, count, n, form))
 
 
 if __name__ == "__main__":
