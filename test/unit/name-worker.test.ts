@@ -68,6 +68,7 @@ describe('suggest worker protocol', () => {
         top: null,
         ties: 0,
         evidence: false,
+        left: 0,
       });
   });
 
