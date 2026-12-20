@@ -14,6 +14,7 @@ import { compareMode } from '../components/CompareFamilyState';
 import { CompareHours } from '../components/CompareHours';
 import { CompareLuck } from '../components/CompareLuck';
 import { ComparePartner } from '../components/ComparePartner';
+import { CompareTiaohou } from '../components/CompareTiaohou';
 import { lang } from '../state';
 
 type Ok = Extract<Analysis, { status: 'ok' }>;
@@ -169,7 +170,7 @@ export function ComparePage() {
   return (
     <section class="card">
       <div class="tabs">
-        {(['rules', 'luck', 'family', 'partner', 'hours'] as const).map((m) => (
+        {(['rules', 'luck', 'family', 'partner', 'hours', 'tiaohou'] as const).map((m) => (
           <button
             type="button"
             key={m}
@@ -189,7 +190,9 @@ export function ComparePage() {
                     ? 'compareTabFamily'
                     : m === 'partner'
                       ? 'compareTabPartner'
-                      : 'compareTabHours',
+                      : m === 'hours'
+                        ? 'compareTabHours'
+                        : 'compareTabTiaohou',
             )}
           </button>
         ))}
@@ -202,8 +205,10 @@ export function ComparePage() {
         <CompareFamily />
       ) : mode === 'partner' ? (
         <ComparePartner />
-      ) : (
+      ) : mode === 'hours' ? (
         <CompareHours />
+      ) : (
+        <CompareTiaohou />
       )}
     </section>
   );

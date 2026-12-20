@@ -174,6 +174,6 @@ describe.each(['en', 'zh'] as const)('accessibility smoke test (%s)', (L) => {
     const pressed = [...root.querySelectorAll('.tabs button')].map((b) =>
       b.getAttribute('aria-pressed'),
     );
-    expect(pressed).toEqual(['false', 'true', 'false', 'false', 'false']);
+    expect(pressed).toEqual(['false', 'true', 'false', 'false', 'false', 'false']);
   });
 });

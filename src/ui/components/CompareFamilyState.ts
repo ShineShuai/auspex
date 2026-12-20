@@ -7,7 +7,9 @@ import { type BirthInput, birth } from '../chartState';
  */
 export type Parent = 'father' | 'mother';
 
-export const compareMode = signal<'rules' | 'luck' | 'family' | 'partner' | 'hours'>('rules');
+export const compareMode = signal<'rules' | 'luck' | 'family' | 'partner' | 'hours' | 'tiaohou'>(
+  'rules',
+);
 export const parents = signal<Record<Parent, BirthInput | null>>({ father: null, mother: null });
 /** The reading chosen for a skipped or repeated clock time, per parent. */
 export const parentPicks = signal<Record<Parent, number | undefined>>({
