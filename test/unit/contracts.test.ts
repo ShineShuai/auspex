@@ -58,7 +58,7 @@ describe('type contracts', () => {
 
   it('share link state', () => {
     expectTypeOf<keyof SharedState>().toEqualTypeOf<
-      'v' | 'rules' | 'modules' | 'birth' | 'name'
+      'v' | 'rules' | 'modules' | 'birth' | 'name' | 'conventions'
     >();
     expectTypeOf<keyof SharedBirth>().toEqualTypeOf<
       'date' | 'time' | 'hourKnown' | 'lon' | 'tz' | 'placeId' | 'gender' | 'calendar' | 'leap'

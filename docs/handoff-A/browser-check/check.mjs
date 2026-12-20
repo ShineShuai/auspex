@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import zlib from 'node:zlib';
 import { launch } from './launch.mjs';
 
 const { values: args } = parseArgs({
@@ -766,7 +767,32 @@ const expect = (area, ok, msg) => note(ok ? 'ok' : 'FAIL', area, ok ? msg : `exp
       undefined,
     'link opens without errors',
   );
+  const noticeOf = (p) =>
+    p.evaluate(() => document.querySelector('main p.note.warn[role="status"]')?.textContent ?? '');
+  expect(
+    'flow share',
+    (await noticeOf(page2)) === '',
+    "the app's own link shows no conventions notice",
+  );
   await page2.close();
+  // the same link with an older conventions version says so, and still opens the same chart
+  const token = /[?&]s=([^&]+)/.exec(link)?.[1] ?? '';
+  const older = JSON.parse(zlib.inflateRawSync(Buffer.from(token, 'base64url')).toString());
+  older.conventions = 1;
+  const oldLink = link.replace(
+    token,
+    zlib.deflateRawSync(Buffer.from(JSON.stringify(older))).toString('base64url'),
+  );
+  const page3 = await newPage('desktop');
+  await page3.goto(oldLink, { waitUntil: 'networkidle0' });
+  await sleep(2200);
+  const shown = await noticeOf(page3);
+  expect(
+    'flow share',
+    shown.includes('conventions v1') && (await text(page3)).includes('己亥'),
+    'a link from other conventions shows the notice (and stays while nothing is edited) and the chart',
+  );
+  await page3.close();
 
   // compare: luck tab, family tab with real typing and focus
   await page.goto(`${BASE}#/compare`, { waitUntil: 'networkidle0' });

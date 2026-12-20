@@ -15,7 +15,7 @@
 - Sensitivity: time-axis ribbon and rule-axis matrix; a chart is "unstable" if either changes a pillar.
 - Tests use independent oracles (lunar-javascript, tyme4ts, HKO as oracle only), never the generator.
 - Privacy: share modes (rules only by default); fixtures are synthetic or public figures only.
-- Share link: `#/chart?s=<base64url(deflate-raw(JSON))>`, JSON = `{v:1, rules, birth?}`; decoded input is
+- Share link: `#/chart?s=<base64url(deflate-raw(JSON))>`, JSON = `{v:1, rules, modules?, birth?, name?, conventions?}`; decoded input is
   validated, never trusted. Profile ID = 8-char non-cryptographic hash of canonical JSON of
   `{conventions version, rules}`.
 - Stability: time axis = pillar changes within +-120 min (scan, bisect to 1 s; "near" = within 15 min);

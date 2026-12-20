@@ -15,6 +15,8 @@ const en = {
   soon: 'Planned for a later milestone.',
   profileLabel: 'Profile',
   conventionsVersion: 'conventions v{n}',
+  linkConventionsOld:
+    'This link was made with calculation conventions v{from}; this app uses v{to}, so the results may differ from what the sender saw.',
 } as const;
 
 const zh: Record<keyof typeof en, string> = {
@@ -33,6 +35,7 @@ const zh: Record<keyof typeof en, string> = {
   soon: '计划在后续里程碑实现。',
   profileLabel: '规则档',
   conventionsVersion: '约定 v{n}',
+  linkConventionsOld: '此链接按计算约定 v{from} 生成，本应用为 v{to}，结果可能与发送者所见不同。',
 };
 
 export const core = { en, zh };

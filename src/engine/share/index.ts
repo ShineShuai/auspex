@@ -2,12 +2,20 @@ import type { ModuleSelection } from '../modules/registry';
 import type { TimeRules } from '../pillars';
 import { parseBirth, type SharedBirth } from './birth';
 import { MAX_INFLATED_BYTES, MAX_TOKEN_CHARS, packToken, unpackToken } from './codec';
+import { parseConventions } from './conventions';
 import { parseModules } from './modules';
 import { parseName, type SharedName } from './name';
 import { isRecord } from './util';
 
 export type { SharedBirth, SharedName };
-export { MAX_INFLATED_BYTES, MAX_TOKEN_CHARS, parseBirth, parseModules, parseName };
+export {
+  MAX_INFLATED_BYTES,
+  MAX_TOKEN_CHARS,
+  parseBirth,
+  parseConventions,
+  parseModules,
+  parseName,
+};
 
 /**
  * What a share link carries. Rules only by default; birth data only when the user opts in.
@@ -20,6 +28,8 @@ export interface SharedState {
   modules?: ModuleSelection;
   birth?: SharedBirth;
   name?: SharedName;
+  /** `CONVENTIONS_VERSION` of the app that made the link; absent in links from before it was written. */
+  conventions?: number;
 }
 
 type OptionalField = Exclude<keyof SharedState, 'v' | 'rules'>;
@@ -30,6 +40,7 @@ const FIELD_PARSERS: { [K in OptionalField]: (x: unknown) => SharedState[K] | un
     modules: parseModules,
     birth: parseBirth,
     name: parseName,
+    conventions: parseConventions,
   };
 
 export async function encodeShared(state: SharedState): Promise<string> {

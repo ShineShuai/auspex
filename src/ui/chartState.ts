@@ -1,4 +1,4 @@
-import { computed, signal } from '@preact/signals';
+import { computed, effect, signal } from '@preact/signals';
 import { cityIdOf } from '../data/cities';
 import { placeById } from '../data/places';
 import { type Analysis, analyze } from '../engine/analysis';
@@ -14,7 +14,7 @@ import {
   strengthSpread,
 } from '../engine/modules';
 import type { TimeRules } from '../engine/pillars';
-import { DEFAULT_RULES, type Profile } from '../engine/profile';
+import { CONVENTIONS_VERSION, DEFAULT_RULES, type Profile } from '../engine/profile';
 import { parseBirth } from '../engine/share/birth';
 import { registerShareHook } from './shareHooks';
 
@@ -140,6 +140,32 @@ export function resolvedSelection(sel: ModuleSelection): ModuleSelection {
   return { enabled: sel.enabled, params };
 }
 
+/**
+ * The conventions version of the link that was opened, when it is not this app's (null otherwise).
+ * It shows a notice, and goes away at the first edit: from then on the chart is the user's own.
+ */
+export const linkConventions = signal<number | null>(null);
+let stopLinkWatch: (() => void) | undefined;
+
+function noteLinkConventions(version: number | undefined): void {
+  stopLinkWatch?.();
+  stopLinkWatch = undefined;
+  linkConventions.value =
+    version === undefined || version === CONVENTIONS_VERSION ? null : version;
+  if (linkConventions.value === null) return;
+  let first = true;
+  stopLinkWatch = effect(() => {
+    void [birth.value, rules.value, modules.value];
+    if (first) {
+      first = false;
+      return;
+    }
+    linkConventions.value = null;
+    stopLinkWatch?.();
+    stopLinkWatch = undefined;
+  });
+}
+
 /** The chart's share hook: rules, module selection (all parameters explicit), and (opt-in) the birth data. */
 registerShareHook({
   collect: ({ includeBirth }) => {
@@ -159,6 +185,7 @@ registerShareHook({
     return {
       rules: rules.value,
       modules: resolvedSelection(modules.value),
+      conventions: CONVENTIONS_VERSION,
       ...(includeBirth && parseBirth(shared) ? { birth: shared } : {}),
     };
   },
@@ -172,6 +199,7 @@ registerShareHook({
       birth.value = { ...rest, gender: gender ?? '', placeId: known ? placeId : 'custom' };
       pick.value = undefined;
     }
+    noteLinkConventions(state.conventions);
   },
 });
 

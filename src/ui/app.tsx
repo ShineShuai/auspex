@@ -1,4 +1,5 @@
 import { type MessageKey, t } from '../i18n';
+import { ConventionsNotice } from './components/ConventionsNotice';
 import { PAGES } from './pages';
 import { lang, ROUTES, type Route, route, type Theme, theme } from './state';
 
@@ -45,6 +46,7 @@ export function App() {
         ))}
       </nav>
       <main>
+        <ConventionsNotice />
         <Page />
       </main>
     </div>
