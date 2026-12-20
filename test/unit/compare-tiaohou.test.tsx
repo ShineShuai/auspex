@@ -105,16 +105,24 @@ describe('seasonal regulation view', () => {
     throw new Error('no such date');
   };
 
-  it('says where the table and the edition differ: 甲 in 申月 (table 庚, edition 丁)', () => {
+  it('says where the table and the edition differ: 甲 in 丑月 (table 丁, edition 庚)', () => {
+    birth.value = { ...DEFAULT_BIRTH, date: dateWith('2027-01-08', 0, 1) };
+    render(<ComparePage />, root);
+    expect(text()).toContain('Birth month 丑, day master 甲 (Wood)');
+    expect(text()).toContain(
+      'The first stem differs: the table says 丁 (Fire), the edition 庚 (Metal).',
+    );
+    expect(text()).toMatch(/one of the 9 cells of 120/);
+    expect(root.querySelector('.tiaohou .diff-note')).not.toBeNull();
+    expect(root.querySelector('.tiaohou td.diff')?.textContent).toBe('庚 (Metal)');
+  });
+
+  it('agrees where a third text settled the cell: 甲 in 申月 (丁 first in both)', () => {
     birth.value = { ...DEFAULT_BIRTH, date: dateWith('2026-08-08', 0, 8) };
     render(<ComparePage />, root);
     expect(text()).toContain('Birth month 申, day master 甲 (Wood)');
-    expect(text()).toContain(
-      'The first stem differs: the table says 庚 (Metal), the edition 丁 (Fire).',
-    );
-    expect(text()).toMatch(/one of the 12 cells of 120/);
-    expect(root.querySelector('.tiaohou .diff-note')).not.toBeNull();
-    expect(root.querySelector('.tiaohou td.diff')?.textContent).toBe('丁 (Fire)');
+    expect(text()).toContain('The first stem agrees with the table.');
+    expect(root.querySelector('.tiaohou td.diff')).toBeNull();
   });
 
   it('prints the edition\u2019s note where the book says it depends (甲 in 戌月: 独爱丁火)', () => {

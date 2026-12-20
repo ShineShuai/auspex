@@ -115,6 +115,8 @@ Both of us editing `docs/NEXT.md`, `docs/DESIGN.md`, `tools/README.md` and the n
    never by a relative link: the owner may rename or merge the file, and the link then fails the other side's tests at merge time
    (this turned CI red in Round 3). Links stay allowed inside one's own files and to shared files. IDs written before this rule
    (`R1`, `X2`, ...) stay as they are: cite them with the file name in code style (`review-A-round0.md` R3).
+   An ID that is defined only in a patch that is not merged yet is written in code style (`B-R10`) until it is, or the ID test
+   fails when the two developers' patches are merged in the other order; the same holds for a file name.
 4. **Answer in your own file.** A request `A-Q3` is answered by a row in the answerer's `next-<B>.md` section "Answers" that starts
    with `A-Q3` and says done (patch and file), declined (why) or later (when). The asker does not edit anything. A finding `B-R2`
    about the other's work is answered the same way, by the developer whose work it is.

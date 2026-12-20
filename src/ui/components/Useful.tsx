@@ -4,6 +4,7 @@ import {
   classicCellName,
   disputedCells,
   type FuyiValue,
+  ruledCells,
   STRENGTH_BANDS,
   type TiaohouValue,
 } from '../../engine/modules';
@@ -60,9 +61,15 @@ function Balanced({ fuyi }: { fuyi: FuyiValue }) {
 function Checked() {
   const L = lang.value;
   const n = disputedCells().length;
+  const ruled = ruledCells().length;
   return (
     <p class="muted small">
-      {fmt(t(L, 'usefulChecked'), { agree: CLASSIC_CELLS - n, cells: CLASSIC_CELLS, n })}
+      {fmt(t(L, 'usefulChecked'), {
+        agree: CLASSIC_CELLS - n - ruled,
+        ruled,
+        cells: CLASSIC_CELLS,
+        n,
+      })}
     </p>
   );
 }
@@ -87,7 +94,7 @@ function Disputed({ tiaohou }: { tiaohou: TiaohouValue }) {
         edition: names(d.edition),
         cells,
       })}
-      {d.note !== '' && ` (${d.note})`}
+      {d.note[L] !== '' && ` (${d.note[L]})`}
       {tiaohou.method === 'qiongtong' && <> {t(L, 'usefulDisputedEmpty')}</>}
     </p>
   );
@@ -136,14 +143,22 @@ export function Useful({
           )}
           {tiaohou.classic.length > 0 && (
             <p class="small">
-              {fmt(t(L, 'usefulClassic'), { stems: tiaohou.classic.map(stemChar).join('、') })}{' '}
-              <span class="badge warn">{t(L, 'usefulUnreviewed')}</span>
+              {fmt(t(L, 'usefulClassic'), { stems: tiaohou.classic.map(stemChar).join('、') })}
               {tiaohou.method === 'qiongtong' && tiaohou.needs.length > 0 && (
                 <>
                   <br />
                   {t(L, 'usefulClassicUsed')} <Chips elements={tiaohou.needs} />
                 </>
               )}
+              {tiaohou.method === 'qiongtong' &&
+                tiaohou.needs.length === 0 &&
+                tiaohou.revealed &&
+                !tiaohou.disputed && (
+                  <>
+                    <br />
+                    {fmt(t(L, 'usefulRevealed'), { stem: stemChar(tiaohou.classic[0] ?? 0) })}
+                  </>
+                )}
             </p>
           )}
           {tiaohou.classic.length > 0 && <Checked />}

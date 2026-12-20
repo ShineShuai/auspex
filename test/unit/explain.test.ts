@@ -99,7 +99,7 @@ describe('receipt explanations', () => {
       out: { temperature: 0, needs: [], classic: [6, 3, 9], edition: [3, 6] },
     };
     expect(explain(step as never, 'en')).toBe(
-      'Month branch 申, day stem 甲: the 穷通宝鉴 table (circulated) names 庚 first, an edition names 丁庚; two sources differ, so no element counts.',
+      'Month branch 申, day stem 甲: the 穷通宝鉴 table names 庚 first, an edition names 丁庚; two sources differ, so no element counts.',
     );
     expect(explain(step as never, 'zh')).toContain('两个来源不一致');
   });

@@ -14,8 +14,25 @@
       "reviewed": false,
       "order": "day stem -> months 寅 卯 辰 巳 午 未 申 酉 戌 亥 子 丑; stems in order of preference",
       "source": "The grid of knowyourbazi.com/zh-hans/qiongtong (states it is AI-compiled from circulated tables, with 甲 巳午未酉 and 辛 亥子丑 checked against the text); read 2026-12.",
-      "crossCheck": "A second circulated list (blog.sina.com.cn/s/blog_67cfcf33010312qf.html) has the same first stem in 118 of 120 cells and the same stems in 113. For 甲酉 and 甲未, quotations of the text agree with the grid.",
-      "open": "甲申: the text (Wikisource) heads the autumn months with 先丁後庚, both tables put 庚 first. Kept as the tables have it."
+      "crossCheck": "Checked against a second digitised edition (src/data/tiaohouEdition.json): the first stem agrees in 111 of 120 cells. The table is an AI-compiled grid; where it differed and a third text could be read, the text sided with the edition in every case (3 of 3).",
+      "ruled": {
+        "甲申": {
+          "was": "庚丁壬",
+          "now": "丁庚壬",
+          "text": "七月甲木：丁火为尊，庚金次之（先丁后庚）"
+        },
+        "甲戌": {
+          "was": "庚甲丁壬癸",
+          "now": "丁壬癸庚",
+          "text": "九月甲木：独爱丁火，壬癸滋扶；庚金得所"
+        },
+        "庚寅": {
+          "was": "戊甲壬丙丁",
+          "now": "丙甲丁",
+          "text": "正月庚金：先用丙，次甲疏土；丙甲为上，丁火次之"
+        }
+      },
+      "ruledSources": "Search excerpts of the Wikisource 《窮通寶鑑》 and of blog transcriptions of the same text (read 2026-12-20); no page images."
     },
     "stems": {
       "甲": [
@@ -25,9 +42,9 @@
         "癸丁庚",
         "癸丁庚",
         "丁庚癸",
-        "庚丁壬",
+        "丁庚壬",
         "丁丙庚",
-        "庚甲丁壬癸",
+        "丁壬癸庚",
         "庚丁丙戊",
         "丁庚丙",
         "丁庚丙"
@@ -103,7 +120,7 @@
         "丙甲戊"
       ],
       "庚": [
-        "戊甲壬丙丁",
+        "丙甲丁",
         "丁甲庚丙",
         "甲丁壬癸",
         "壬戊丙丁",
@@ -158,169 +175,6 @@
         "丙辛",
         "丙丁"
       ]
-    },
-    "edition": {
-      "name": "《穷通宝鉴(简)》, ascribed to 余春台, as digitised by the open project 殆知阁 (daizhige.org, from github.com/daizhige-org/daizhigev20)",
-      "transcribedBy": "Dev A, read 2026-12-17: for every day stem and month the stems that the main sentence of that month's paragraph names, in the order it names them; a transcription, not the text (docs/handoff-A/qiongtong-check.py in Round 16)",
-      "order": "day stem -> months 寅 卯 辰 巳 午 未 申 酉 戌 亥 子 丑, like `stems`",
-      "stems": {
-        "甲": [
-          "丙癸",
-          "庚",
-          "庚壬",
-          "癸丁",
-          "癸丁庚",
-          "丁庚",
-          "丁庚",
-          "丁丙庚",
-          "丁壬癸",
-          "庚丁丙",
-          "丁庚丙",
-          "庚丁"
-        ],
-        "乙": [
-          "丙癸",
-          "丙癸",
-          "癸丙",
-          "癸丙",
-          "癸丙",
-          "丙癸",
-          "丙癸",
-          "癸丙",
-          "癸辛",
-          "丙戊",
-          "丙",
-          "丙"
-        ],
-        "丙": [
-          "壬庚",
-          "壬己",
-          "壬甲",
-          "壬庚",
-          "壬庚",
-          "壬庚",
-          "壬戊",
-          "壬癸",
-          "甲壬",
-          "甲戊庚",
-          "壬戊",
-          "壬甲"
-        ],
-        "丁": [
-          "庚",
-          "庚甲",
-          "甲庚",
-          "甲庚",
-          "壬甲",
-          "甲壬",
-          "甲庚丙",
-          "甲庚丙",
-          "甲庚",
-          "庚甲",
-          "甲庚",
-          "甲庚"
-        ],
-        "戊": [
-          "丙甲癸",
-          "丙甲癸",
-          "甲丙癸",
-          "甲丙癸",
-          "壬甲丙",
-          "癸丙甲",
-          "丙癸甲",
-          "丙癸",
-          "甲癸丙",
-          "甲丙",
-          "丙甲",
-          "丙甲"
-        ],
-        "己": [
-          "丙",
-          "甲癸",
-          "丙癸甲",
-          "癸丙",
-          "癸丙",
-          "癸丙",
-          "癸丙",
-          "癸丙",
-          "癸丙",
-          "丙甲",
-          "丙甲",
-          "丙甲"
-        ],
-        "庚": [
-          "丙甲丁",
-          "丁甲庚",
-          "甲丁",
-          "壬戊丙",
-          "壬癸",
-          "丁甲",
-          "丁甲",
-          "丁甲丙",
-          "甲壬",
-          "丁丙",
-          "丁甲丙",
-          "丙丁甲"
-        ],
-        "辛": [
-          "己壬庚",
-          "壬甲",
-          "壬甲",
-          "壬癸甲",
-          "己壬癸",
-          "壬庚甲",
-          "壬甲戊",
-          "壬甲",
-          "壬甲",
-          "壬丙",
-          "壬丙",
-          "丙壬戊己"
-        ],
-        "壬": [
-          "庚丙戊",
-          "戊辛庚",
-          "甲庚",
-          "壬辛庚",
-          "癸庚辛",
-          "辛甲癸",
-          "戊丁",
-          "甲庚",
-          "甲丙",
-          "戊丙庚",
-          "戊丙",
-          "丙甲"
-        ],
-        "癸": [
-          "辛丙庚",
-          "庚辛",
-          "丙辛甲",
-          "辛庚",
-          "庚辛壬",
-          "庚辛",
-          "丁甲",
-          "辛丙",
-          "辛甲",
-          "庚辛",
-          "丙辛",
-          "丙"
-        ]
-      },
-      "notes": {
-        "甲卯": "庚金得所; 丁 when it shows, 戊 with 庚",
-        "甲戌": "独爱丁火; but with much wood 庚 first ('端用庚金为妙')",
-        "乙午": "first half of the month 癸, second half 丙癸; 柱多金水 -> 丙 first",
-        "乙未": "柱多金水 -> 丙 first; before 夏至 癸",
-        "乙酉": "before 秋分 癸 first, after it 丙 first",
-        "丁巳": "取甲引丁, 必用庚劈甲; 甲多 -> 庚 first",
-        "丁午": "壬 or 甲 (with 庚) depending on the chart",
-        "丙亥": "甲戊庚 named together; 木旺宜庚 水旺宜戊 火旺用壬",
-        "丁亥": "端用庚甲, but the summary of 三冬 says 甲木为尊, 庚金佐之",
-        "己戌": "三秋 summary: 癸先丙後, 九月土盛宜甲木疏之",
-        "辛午": "己壬兼用, 壬癸己 all three used",
-        "辛子": "须丙温暖; 壬丙两透",
-        "戊戌": "见金先用癸水, 後取丙火"
-      },
-      "inferred": ["丁丑", "丁子", "丁酉", "乙丑"]
     }
   }
 }

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { analyze } from '../../src/engine/analysis';
 import { pillarName } from '../../src/engine/ganzhi';
 import { DEFAULT_SELECTION, normalizeSelection } from '../../src/engine/modules';
@@ -43,6 +43,12 @@ describe('App', () => {
     pick.value = undefined;
     shareMode.value = 'rules';
     location.hash = '';
+  });
+
+  // Unmounting stops the share-link effect; a promise that settles after the test would read `location`
+  // when jsdom is already gone (an unhandled error in a slow full run).
+  afterEach(() => {
+    act(() => render(null, root));
   });
 
   it('shows the four pillars of the default input', () => {
@@ -117,7 +123,7 @@ describe('App', () => {
         ?.querySelector('input');
     await act(() => {
       box('Support / restrain')?.click();
-      box('Seasonal temperature')?.click();
+      box('Seasonal need')?.click();
     });
     expect(root.textContent).not.toContain('Useful elements');
     await act(() => {

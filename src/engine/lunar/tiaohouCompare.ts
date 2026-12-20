@@ -5,26 +5,20 @@ import tiaohouData from '../../../data/tiaohou.json';
 import edition from '../../data/tiaohouEdition.json';
 import { stemChar, stemElement } from '../ganzhi';
 import { evaluate } from '../modules';
-import { classicStems, type TiaohouValue } from '../modules/tiaohou';
+import { classicStems, editionStems, type TiaohouValue } from '../modules/tiaohou';
 import type { Pillars } from '../pillars';
 import type { PillarKey } from '../sensitivity';
 import { HIDDEN_STEMS, HIDDEN_WEIGHTS } from '../stems';
 
 /** The months of both tables, 寅 first (branch 2). */
 export const TABLE_MONTHS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 1] as const;
-const tableIndex = (branch: number): number => (branch + 10) % 12;
 
 export interface EditionNote {
   en: string;
   zh: string;
 }
 
-/** The stems that the edition's paragraph for this day stem and month names, the first one preferred. */
-export function editionStems(dayStem: number, monthBranch: number): number[] {
-  const cells = (edition.stems as Record<string, string[]>)[stemChar(dayStem)];
-  const cell = cells?.[tableIndex(monthBranch)] ?? '';
-  return Array.from(cell, (ch) => Array.from({ length: 10 }, (_, i) => stemChar(i)).indexOf(ch));
-}
+export { editionStems };
 
 /** The note of the edition's cell ("it depends"), and whether the paragraph is inferred from a summary. */
 export function editionNote(dayStem: number, monthBranch: number): EditionNote | undefined {

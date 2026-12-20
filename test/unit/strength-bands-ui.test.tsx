@@ -2,7 +2,7 @@
 // The user sets the score ranges of the day-master strength in the modules panel; the card shows them.
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_SELECTION } from '../../src/engine/modules';
 import { DEFAULT_RULES } from '../../src/engine/profile';
 import { bandName } from '../../src/i18n/glossary';
@@ -42,6 +42,12 @@ describe('the strength bands in the modules panel', () => {
     pick.value = undefined;
     shareMode.value = 'rules';
     location.hash = '';
+  });
+
+  // Unmounting stops the share-link effect; a promise that settles after the test would read `location`
+  // when jsdom is already gone (an unhandled error in a slow full run).
+  afterEach(() => {
+    act(() => render(null, root));
   });
 
   const slider = (label: string): HTMLInputElement => {

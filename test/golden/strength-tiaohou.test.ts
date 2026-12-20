@@ -14,9 +14,18 @@ const cell = (pillar: string): string =>
     .map(stemChar)
     .join('');
 const run = (dayStem: number, branch: number, method: 'seasonal' | 'qiongtong') =>
-  tiaohouModule.run({ pillars: { day: { stem: dayStem }, month: { branch } } } as never, {
-    method,
-  })?.value as TiaohouValue | undefined;
+  tiaohouModule.run(
+    {
+      pillars: {
+        year: { stem: 9, branch: 0 },
+        month: { stem: 9, branch },
+        day: { stem: dayStem, branch: 0 },
+        hour: { stem: 9, branch: 0 },
+      },
+      hourKnown: true,
+    } as never,
+    { method, chartAware: false },
+  )?.value as TiaohouValue | undefined;
 
 describe('穷通宝鉴 table', () => {
   it('has for every day stem and month a list of distinct stems', () => {
@@ -49,8 +58,9 @@ describe('穷通宝鉴 table', () => {
 });
 
 describe('调候 method', () => {
-  it('keeps the seasonal rule as the default, with the table listed beside it', () => {
-    expect(tiaohouModule.params.method).toMatchObject({ default: 'seasonal' });
+  it('takes the table as the default, with the simple rule selectable', () => {
+    expect(tiaohouModule.params.method).toMatchObject({ default: 'qiongtong' });
+    expect(tiaohouModule.params.chartAware).toMatchObject({ default: false });
     expect(run(0, 2, 'seasonal')).toMatchObject({ needs: [], method: 'seasonal' });
     expect(run(0, 2, 'seasonal')?.classic.map(stemChar).join('')).toBe('丙癸');
   });
@@ -59,19 +69,87 @@ describe('调候 method', () => {
     expect(run(0, 2, 'qiongtong')?.needs).toEqual([1]); // 甲寅: 丙, fire
     expect(run(0, 4, 'qiongtong')?.needs).toEqual([3]); // 甲辰: 庚, metal (the edition agrees)
     expect(run(8, 6, 'qiongtong')?.needs).toEqual([4]); // 壬午: 癸, water
+    expect(run(0, 8, 'qiongtong')?.needs).toEqual([1]); // 甲申: 丁, fire (settled by a third text)
   });
 
-  it('travels in a share link, and an old link without it keeps the seasonal rule', async () => {
+  it('is silent in 6 of 12 months with the simple rule and in 9 of 120 cells with the table', () => {
+    let simple = 0;
+    let table = 0;
+    for (let day = 0; day < 10; day++) {
+      for (let branch = 0; branch < 12; branch++) {
+        if (run(day, branch, 'seasonal')?.needs.length === 0) simple++;
+        if (run(day, branch, 'qiongtong')?.needs.length === 0) table++;
+      }
+    }
+    expect(simple).toBe(60); // 6 months for every day stem
+    expect(table).toBe(9);
+  });
+
+  it('travels in a share link; a link without it, or with nonsense, gets the table', async () => {
     const chosen = normalizeSelection({
       ...DEFAULT_SELECTION,
-      params: { tiaohou: { method: 'qiongtong' } },
+      params: { tiaohou: { method: 'seasonal' } },
     });
     const token = await encodeShared({ v: 1, rules: DEFAULT_RULES, modules: chosen });
     const back = await decodeShared(token);
-    expect(back?.modules?.params.tiaohou).toEqual({ method: 'qiongtong' });
-    // An old link has no such option; an unknown value is no better. Both mean the seasonal rule.
+    expect(back?.modules?.params.tiaohou).toEqual({ method: 'seasonal' });
     const specs = tiaohouModule.params;
-    expect(resolveParams(specs, undefined)).toEqual({ method: 'seasonal' });
-    expect(resolveParams(specs, { method: 'nonsense' })).toEqual({ method: 'seasonal' });
+    expect(resolveParams(specs, undefined)).toEqual({ method: 'qiongtong', chartAware: false });
+    expect(resolveParams(specs, { method: 'nonsense' })).toEqual({
+      method: 'qiongtong',
+      chartAware: false,
+    });
+  });
+});
+
+describe('调候 chart-aware option', () => {
+  // 甲寅: the table's first stem is 丙 (stem 2). The hour pillar carries the stem under test.
+  const chart = (hourStem: number, hourKnown: boolean, params: object, monthBranch = 2) =>
+    tiaohouModule.run(
+      {
+        pillars: {
+          year: { stem: 8, branch: 0 },
+          month: { stem: 0, branch: monthBranch },
+          day: { stem: 0, branch: 4 },
+          hour: { stem: hourStem, branch: 0 },
+        },
+        hourKnown,
+      } as never,
+      { method: 'qiongtong', chartAware: false, ...params },
+    );
+
+  it('asks for the stem when the chart lacks it, as before', () => {
+    expect(chart(4, true, { chartAware: true })?.value).toMatchObject({
+      needs: [1],
+      revealed: false,
+    });
+  });
+
+  it('keeps asking when the option is off, even if the chart shows the stem', () => {
+    expect(chart(2, true, {})?.value).toMatchObject({ needs: [1], revealed: true });
+  });
+
+  it('asks for nothing when the chart shows the first stem, and says why in the trace', () => {
+    const out = chart(2, true, { chartAware: true });
+    expect(out?.value).toMatchObject({ needs: [], revealed: true });
+    expect(out?.trace[0]?.rule).toBe('tiaohou-qiongtong-revealed');
+  });
+
+  it('ignores the hour pillar when the hour is unknown', () => {
+    expect(chart(2, false, { chartAware: true })?.value).toMatchObject({
+      needs: [1],
+      revealed: false,
+    });
+  });
+
+  it('does not change the simple rule, and does not undo a dispute', () => {
+    expect(chart(2, true, { method: 'seasonal', chartAware: true })?.value).toMatchObject({
+      needs: [],
+      method: 'seasonal',
+    });
+    // 甲丑 is disputed: nothing is asked for with or without the option
+    const disputed = chart(3, true, { chartAware: true }, 1);
+    expect(disputed?.value).toMatchObject({ needs: [], revealed: true });
+    expect(disputed?.trace[0]?.rule).toBe('tiaohou-qiongtong-disputed');
   });
 });

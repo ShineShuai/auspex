@@ -2,6 +2,7 @@
   "name": "auspex",
   "private": true,
   "version": "0.0.0",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,6 +13,7 @@
     "lint": "biome ci .",
     "format": "biome check --write .",
     "verify:data": "vitest run test/data",
+    "bench": "vitest run --config bench/vitest.config.ts",
     "check:patch": "node --disable-warning=ExperimentalWarning tools/check-ownership.mjs"
   },
   "dependencies": {

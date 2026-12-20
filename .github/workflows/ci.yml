@@ -27,10 +27,8 @@ jobs:
       - run: npm test
       - run: npm run build # runs tsc --noEmit first
       # Real browser: layout, contrast, focus, tap targets, flows, the birth form (docs/handoff-A/browser-check).
-      # Informational until the name page passes at 900 px (A-Q5): then delete the continue-on-error line.
       - name: browser check
         if: matrix.node == 24
-        continue-on-error: true
         run: |
           mkdir "$RUNNER_TEMP/bc" && cd "$RUNNER_TEMP/bc"
           npm init -y > /dev/null
