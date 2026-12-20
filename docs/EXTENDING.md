@@ -27,6 +27,10 @@ export const card: CardDef = {
 
 It is discovered automatically (`import.meta.glob`): no shared file changes. Card ids must be unique.
 
+A component that has a form and a result keeps the same tree shape in every state: give each part a fixed slot and
+render `null` for an empty one. When the position of a form in the tree changes, Preact rebuilds it and the field
+loses its focus and its text.
+
 ## Add an analysis module
 
 Create `src/engine/modules/<name>.ts` with `defineModule({ id, kind: 'analysis', deps, params, run })`

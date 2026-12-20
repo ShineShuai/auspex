@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+
+import { Solar } from 'lunar-typescript';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -173,11 +175,18 @@ describe('App', () => {
     expect(root.textContent).not.toContain('need a gender');
     const periods = root.querySelectorAll('.luck > li');
     expect(periods).toHaveLength(8);
-    // 2026-12-01: 丙午 year (yang) and 己亥 month; a man runs forward, so the first pillar is 庚子
-    // (expected values from lunar-typescript).
-    expect(periods[0]?.textContent).toMatch(/^庚子/);
+    // The default birth is in a yang year: a man runs forward, a woman reverse. The expected first
+    // pillars come from lunar-typescript, so they follow the default birth if it ever changes.
+    const first = (sex: 0 | 1) => {
+      const [y = 0, m = 0, d = 0] = DEFAULT_BIRTH.date.split('-').map(Number);
+      const eight = Solar.fromYmdHms(y, m, d, 12, 0, 0).getLunar().getEightChar();
+      return eight.getYun(sex, 2).getDaYun(10)[1]?.getGanZhi() ?? '';
+    };
+    expect(periods[0]?.textContent).toMatch(new RegExp(`^${first(1)}`));
     await act(() => updateBirth({ gender: 'f' }));
-    expect(root.querySelectorAll('.luck > li')[0]?.textContent).toMatch(/^戊戌/); // reverse
+    expect(root.querySelectorAll('.luck > li')[0]?.textContent).toMatch(
+      new RegExp(`^${first(0)}`),
+    );
   });
 
   it('a chosen luck direction works without a gender, and unchecking luck removes the card', async () => {

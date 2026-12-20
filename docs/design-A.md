@@ -24,7 +24,8 @@ How Dev A's parts work and why. State, open items and registers are in `docs/nex
   (`engine/lunar/input.ts`). UI in `LunarDateField.tsx`. The lunar year field shows what is typed (it can be emptied); the date follows only a whole year of one to four digits.
 - **Links are untrusted input, and also output.** `share/birth.ts` bounds every field and ties `leap` to the lunar calendar; the share hook leaves out a birth the parser would refuse, so the app never
   produces a link it cannot open. `resolvedSelection(modules)` spells out every parameter of every active module, so an omitted parameter can never mean "the default of the day". A changed
-  module _algorithm_ is not caught by this: that needs a conventions version in the link (a contract change, decision A-D2).
+  module _algorithm_ is not caught by this, so the link also carries `conventions` (the `CONVENTIONS_VERSION` of the app that made it). `ConventionsNotice` (in the shell) says so when a link of another version is
+  opened, until the first edit; a link from before the field has none and shows nothing. Bump the version with every change of a default or a calculation (decision A-D2).
 
 ## Luck, months, now
 
