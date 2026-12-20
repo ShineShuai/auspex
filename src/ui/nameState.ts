@@ -25,6 +25,7 @@ import {
   readingKey,
   type ScoreReport,
   type SuggestOptions,
+  type SuggestRequest,
   type SuggestResult,
   scoreName,
   suggestNames,
@@ -206,7 +207,21 @@ export function applyFitChoice(choice: Exclude<FitChoice, 'custom'>): void {
 export type SuggestView =
   | { status: 'idle' }
   | { status: 'running' }
-  | { status: 'done'; result: SuggestResult; ms: number }
+  | {
+      status: 'done';
+      /** The page on show. */
+      result: SuggestResult;
+      ms: number;
+      /** 1-based number of the page on show, and how many pages exist so far. */
+      page: number;
+      pages: number;
+      /** Names on the earlier pages: the numbering of this page continues after them. */
+      offset: number;
+      /** A next page exists, or can be computed. */
+      hasNext: boolean;
+      /** The next page is being computed: the list stays on screen. */
+      busy: boolean;
+    }
   | { status: 'error'; message: string };
 
 export const suggestOptions = signal<SuggestOptions>(DEFAULT_SUGGEST);
@@ -329,11 +344,54 @@ function inWorker(
 }
 
 /** Runs the search in a worker (inline where there is no Worker, as in tests). */
+/** One search and the pages computed so far; a new search drops them. The request is kept, so that a next page answers the same question. */
+interface Search {
+  req: SuggestRequest;
+  pages: { result: SuggestResult; ms: number }[];
+  index: number;
+}
+let search: Search | null = null;
+
+async function computePage(
+  s: Loaded,
+  req: SuggestRequest,
+): Promise<{ result: SuggestResult; ms: number }> {
+  const evidence = await ensureWholeNames();
+  if (typeof Worker === 'undefined') {
+    await new Promise((r) => setTimeout(r, 0)); // let the "searching" state render first
+    const t0 = performance.now();
+    const result = suggestNames(s.table, req, evidence?.names);
+    return { result, ms: performance.now() - t0 };
+  }
+  return inWorker(s, { type: 'suggest', id: nextId++, req }, evidence?.doc ?? null);
+}
+
+function publish(busy = false): void {
+  const cur = search;
+  const page = cur?.pages[cur.index];
+  if (!cur || !page) return;
+  suggestView.value = {
+    status: 'done',
+    result: page.result,
+    ms: page.ms,
+    page: cur.index + 1,
+    pages: cur.pages.length,
+    offset: cur.pages.slice(0, cur.index).reduce((n, p) => n + p.result.candidates.length, 0),
+    hasNext: cur.index + 1 < cur.pages.length || page.result.left > 0,
+    busy,
+  };
+}
+
+const failure = (err: unknown): SuggestView => ({
+  status: 'error',
+  message: err instanceof Error ? err.message : String(err),
+});
+
 export async function runSuggest(): Promise<void> {
   const s = tableState.value;
   if (s.status !== 'ready') return;
   suggestView.value = { status: 'running' };
-  const req = {
+  const req: SuggestRequest = {
     surname: nameInput.value.surname,
     readings: readingChoices.value,
     chart: nameChart.value,
@@ -341,27 +399,45 @@ export async function runSuggest(): Promise<void> {
     selection: nameSelection.value,
     options: { ...suggestOptions.value, gender: resolvedGender() },
   };
+  search = null;
   try {
-    const evidence = await ensureWholeNames();
-    if (typeof Worker === 'undefined') {
-      await new Promise((r) => setTimeout(r, 0)); // let the "searching" state render first
-      const t0 = performance.now();
-      const result = suggestNames(s.table, req, evidence?.names);
-      suggestView.value = { status: 'done', result, ms: performance.now() - t0 };
-    } else {
-      const { result, ms } = await inWorker(
-        s,
-        { type: 'suggest', id: nextId++, req },
-        evidence?.doc ?? null,
-      );
-      suggestView.value = { status: 'done', result, ms };
-    }
+    const page = await computePage(s, req);
+    search = { req, pages: [page], index: 0 };
+    publish();
   } catch (err) {
-    suggestView.value = {
-      status: 'error',
-      message: err instanceof Error ? err.message : String(err),
-    };
+    suggestView.value = failure(err);
   }
+}
+
+/** The next page: the names the earlier pages showed are left out. Pages already computed come back at once. */
+export async function suggestNext(): Promise<void> {
+  const cur = search;
+  const s = tableState.value;
+  if (!cur || s.status !== 'ready') return;
+  if (cur.index + 1 < cur.pages.length) {
+    cur.index++;
+    publish();
+    return;
+  }
+  const last = cur.pages[cur.index];
+  if (!last || last.result.left <= 0) return;
+  publish(true);
+  try {
+    const skip = cur.pages.flatMap((p) => p.result.candidates.map((c) => c.given));
+    const page = await computePage(s, { ...cur.req, skip });
+    if (search !== cur) return; // a new search started meanwhile
+    cur.pages.push(page);
+    cur.index = cur.pages.length - 1;
+    publish();
+  } catch (err) {
+    if (search === cur) suggestView.value = failure(err);
+  }
+}
+
+export function suggestPrev(): void {
+  if (!search || search.index === 0) return;
+  search.index--;
+  publish();
 }
 
 /** Use a suggested given name. */

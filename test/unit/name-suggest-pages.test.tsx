@@ -1,0 +1,132 @@
+// @vitest-environment jsdom
+import { render } from 'preact';
+import { act } from 'preact/test-utils';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { DEFAULT_SELECTION } from '../../src/engine/modules';
+import { DEFAULT_NAME_SELECTION, DEFAULT_SUGGEST } from '../../src/engine/name';
+import { DEFAULT_RULES } from '../../src/engine/profile';
+import { birth, DEFAULT_BIRTH, modules, rules } from '../../src/ui/chartState';
+import {
+  avoidText,
+  nameInput,
+  nameSelection,
+  suggestGender,
+  suggestOptions,
+  suggestView,
+  tableState,
+} from '../../src/ui/nameState';
+import { NamePage } from '../../src/ui/pages/NamePage';
+import { lang } from '../../src/ui/state';
+
+const sleep = (ms: number) => act(() => new Promise<void>((r) => setTimeout(r, ms)));
+async function waitUntil(cond: () => boolean): Promise<void> {
+  for (let i = 0; i < 300 && !cond(); i++) await sleep(20);
+  expect(cond()).toBe(true);
+}
+const click = (el: Element | null | undefined) =>
+  act(() => {
+    (el as HTMLElement).click();
+  });
+const view = () => {
+  const v = suggestView.value;
+  if (v.status !== 'done') throw new Error(`view is ${v.status}`);
+  return v;
+};
+
+describe('pages of suggestions', () => {
+  let root: HTMLElement;
+  const button = (text: string) =>
+    Array.from(root.querySelectorAll('.name-pager button')).find((b) => b.textContent === text);
+  const names = () =>
+    Array.from(root.querySelectorAll('.name-suggest-list li strong')).map(
+      (e) => e.textContent?.slice(1) ?? '',
+    );
+  const search = async () => {
+    await click(
+      Array.from(root.querySelectorAll('button')).find((b) =>
+        b.textContent?.startsWith('Suggest'),
+      ),
+    );
+    await waitUntil(() => suggestView.value.status === 'done');
+  };
+
+  beforeEach(async () => {
+    document.body.replaceChildren();
+    root = document.createElement('div');
+    document.body.append(root);
+    lang.value = 'en';
+    birth.value = { ...DEFAULT_BIRTH, date: '1992-12-29', time: '10:30', gender: 'm' };
+    rules.value = DEFAULT_RULES;
+    modules.value = DEFAULT_SELECTION;
+    nameInput.value = { surname: '李', given: '炎垚' };
+    avoidText.value = '';
+    nameSelection.value = DEFAULT_NAME_SELECTION;
+    suggestOptions.value = { ...DEFAULT_SUGGEST, poolSize: 12, count: 5 };
+    suggestGender.value = 'auto';
+    suggestView.value = { status: 'idle' };
+    render(<NamePage />, root);
+    await waitUntil(() => tableState.value.status === 'ready');
+  });
+  afterEach(() => render(null, root));
+
+  it('has no pager before there is a second page, and a Next after a search with more names', async () => {
+    expect(root.querySelector('.name-pager')).toBeNull();
+    await search();
+    expect(names()).toHaveLength(5);
+    expect(root.querySelector('.name-suggest-list')?.getAttribute('start')).toBe('1');
+    expect((button('Previous') as HTMLButtonElement).disabled).toBe(true);
+    expect((button('Next') as HTMLButtonElement).disabled).toBe(false);
+    expect(root.querySelector('.name-pager')?.textContent).toContain('Page 1:');
+  });
+
+  it('Next shows other names, numbered on; Previous brings the first page back unchanged', async () => {
+    await search();
+    const first = names();
+    await click(button('Next'));
+    await waitUntil(() => view().page === 2);
+    const second = names();
+    expect(second).toHaveLength(5);
+    expect(second.filter((n) => first.includes(n))).toEqual([]);
+    expect(root.querySelector('.name-suggest-list')?.getAttribute('start')).toBe('6');
+    expect((button('Previous') as HTMLButtonElement).disabled).toBe(false);
+    await click(button('Previous'));
+    expect(view().page).toBe(1);
+    expect(names()).toEqual(first);
+    await click(button('Next')); // a page already computed comes back at once
+    expect(view().page).toBe(2);
+    expect(names()).toEqual(second);
+  });
+
+  it('walks through every name once and ends with Next off', async () => {
+    await search();
+    const total = view().result.candidates.length + view().result.left;
+    const seen = [...names()];
+    for (let i = 0; i < 80 && !(button('Next') as HTMLButtonElement).disabled; i++) {
+      const page = view().page;
+      await click(button('Next'));
+      await waitUntil(() => suggestView.value.status === 'done' && view().page === page + 1);
+      seen.push(...names());
+    }
+    expect((button('Next') as HTMLButtonElement).disabled).toBe(true);
+    expect(view().hasNext).toBe(false);
+    expect(new Set(seen).size).toBe(seen.length); // no name twice over the pages
+    expect(seen.length).toBe(total); // and none left out
+  });
+
+  it('a new search starts again on the first page', async () => {
+    await search();
+    await click(button('Next'));
+    await waitUntil(() => view().page === 2);
+    await search();
+    expect(view().page).toBe(1);
+    expect(view().pages).toBe(1);
+  });
+
+  it('speaks Chinese', async () => {
+    await search();
+    lang.value = 'zh';
+    await sleep(0);
+    expect(root.querySelector('.name-pager')?.textContent).toContain('下一页');
+    expect(root.querySelector('.name-pager')?.textContent).toContain('第 1 页');
+  });
+});

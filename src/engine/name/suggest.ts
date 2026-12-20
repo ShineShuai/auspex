@@ -61,6 +61,11 @@ export interface SuggestRequest {
   avoid: string[];
   selection: NameSelection;
   options: SuggestOptions;
+  /**
+   * Given names that earlier pages already showed: they are left out, so that the next page continues with
+   * other names. Each page keeps the order of its own names, but is not ordered against the earlier ones.
+   */
+  skip?: readonly string[];
 }
 
 export interface Candidate {
@@ -82,6 +87,8 @@ export interface SuggestResult {
   ties: number;
   /** The whole-name table was used (names that exist in it come first among equal scores). */
   evidence: boolean;
+  /** Scored names that neither this page nor `skip` shows: a next page has something to show while this is above zero. */
+  left: number;
 }
 
 const BUILTIN_TABOO: Record<string, string> = taboo.chars;
@@ -320,8 +327,66 @@ export function suggestNames(
       top: null,
       ties: 0,
       evidence: names !== undefined,
+      left: 0,
     };
   }
+  const scan = scanOf(table, req, family, names);
+  const skip = req.skip?.length ? new Set(req.skip) : null;
+  const rest = skip ? scan.sorted.filter((c) => !skip.has(c.given)) : scan.sorted;
+  const top = rest[0]?.total ?? null;
+  const ties = top === null ? 0 : rest.filter((c) => cell(c.total) === cell(top)).length;
+  const candidates = distinct(rest, Math.max(0, req.options.count)).sort(scan.order);
+  return {
+    candidates,
+    pool: scan.pool,
+    evaluated: scan.evaluated,
+    top,
+    ties,
+    evidence: names !== undefined,
+    left: rest.length - candidates.length,
+  };
+}
+
+/** Everything a search computes that the pages of one search share: the scored names, best first. */
+interface Scan {
+  pool: number;
+  evaluated: number;
+  sorted: Candidate[];
+  order: (x: Candidate, y: Candidate) => number;
+}
+
+/** The last scan: the next page of the same search only filters and picks again, it does not score 40,000 names again. */
+let lastScan: { table: CharTable; names: WholeNames | undefined; key: string; scan: Scan } | null =
+  null;
+
+/** What decides the scores: the request without the page (`skip`) and the page size (`count`). */
+function scanKey(req: SuggestRequest): string {
+  const { skip: _skip, ...rest } = req;
+  const { count: _count, ...options } = rest.options;
+  return JSON.stringify({ ...rest, options });
+}
+
+function scanOf(
+  table: CharTable,
+  req: SuggestRequest,
+  family: ReturnType<typeof applyReadings>,
+  names: WholeNames | undefined,
+): Scan {
+  const key = scanKey(req);
+  if (lastScan && lastScan.table === table && lastScan.names === names && lastScan.key === key) {
+    return lastScan.scan;
+  }
+  const scan = scoreAll(table, req, family, names);
+  lastScan = { table, names, key, scan };
+  return scan;
+}
+
+function scoreAll(
+  table: CharTable,
+  req: SuggestRequest,
+  family: ReturnType<typeof applyReadings>,
+  names: WholeNames | undefined,
+): Scan {
   const pool = buildPool(table, req);
   const records = pool.map((ch) => ({ ch, record: table.get(ch) }));
   const scored: Candidate[] = [];
@@ -379,14 +444,5 @@ export function suggestNames(
     backed(y.given) - backed(x.given) ||
     (x.given < y.given ? -1 : x.given > y.given ? 1 : 0);
   scored.sort(order);
-  const top = scored[0]?.total ?? null;
-  const ties = top === null ? 0 : scored.filter((c) => cell(c.total) === cell(top)).length;
-  return {
-    candidates: distinct(scored, Math.max(0, req.options.count)).sort(order),
-    pool: pool.length,
-    evaluated,
-    top,
-    ties,
-    evidence: names !== undefined,
-  };
+  return { pool: pool.length, evaluated, sorted: scored, order };
 }

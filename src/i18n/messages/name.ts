@@ -189,6 +189,12 @@ const en = {
   nameWeightsCover: 'Wanted elements the name carries: {covered}. Missing: {missing}.',
   nameExplainElementFitCoverage:
     '{chars} carry the elements {elements}. Weights {names}: {weights}. Units {units}; value {value} (worst name {lo}, best {hi}); score {score}.',
+  suggestPager: 'Pages of suggestions',
+  suggestPrev: 'Previous',
+  suggestNext: 'Next',
+  suggestPage: 'Page {page}: {left} more names not shown yet',
+  suggestPagesNote:
+    'A page lists names that share no character, best first. The next page continues with the names not shown yet, so a name appears once; a later page may hold a better name than the end of an earlier one.',
 } as const;
 
 const zh: Record<keyof typeof en, string> = {
@@ -374,6 +380,12 @@ const zh: Record<keyof typeof en, string> = {
   nameWeightsCover: '名字已有的所需五行：{covered}；尚缺：{missing}。',
   nameExplainElementFitCoverage:
     '{chars} 的五行为 {elements}。各五行权重（{names}）：{weights}；单位数 {units}；取值 {value}（最差名 {lo}，最佳名 {hi}）；得分 {score}。',
+  suggestPager: '建议名字分页',
+  suggestPrev: '上一页',
+  suggestNext: '下一页',
+  suggestPage: '第 {page} 页：还有 {left} 个名字未显示',
+  suggestPagesNote:
+    '每一页的名字互不含相同的字，按得分从高到低。下一页接着列出尚未显示的名字，所以同一个名字只出现一次；后面一页里可能有比前一页末尾更高分的名字。',
 };
 
 export const name = { en, zh };

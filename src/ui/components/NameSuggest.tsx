@@ -8,7 +8,9 @@ import {
   resolvedGender,
   runSuggest,
   suggestGender,
+  suggestNext,
   suggestOptions,
+  suggestPrev,
   suggestView,
 } from '../nameState';
 import { lang } from '../state';
@@ -117,7 +119,7 @@ export function NameSuggest() {
               ms: Math.round(view.ms),
             })}
           </p>
-          {view.result.ties > 1 && view.result.top !== null && (
+          {view.page === 1 && view.result.ties > 1 && view.result.top !== null && (
             <p class="muted small">
               {fmt(t(L, 'suggestTies'), {
                 ties: view.result.ties,
@@ -130,7 +132,7 @@ export function NameSuggest() {
           {view.result.candidates.length === 0 ? (
             <p class="muted">{t(L, 'suggestNone')}</p>
           ) : (
-            <ol class="name-suggest-list">
+            <ol class="name-suggest-list" start={view.offset + 1}>
               {view.result.candidates.map((c) => (
                 <li key={c.given}>
                   <strong>
@@ -153,6 +155,32 @@ export function NameSuggest() {
                 </li>
               ))}
             </ol>
+          )}
+          {view.result.candidates.length > 0 && (view.page > 1 || view.hasNext) && (
+            <nav class="name-pager" aria-label={t(L, 'suggestPager')}>
+              <button
+                type="button"
+                onClick={() => suggestPrev()}
+                disabled={view.page <= 1 || view.busy}
+              >
+                {t(L, 'suggestPrev')}
+              </button>
+              <span class="muted small" aria-live="polite">
+                {view.busy
+                  ? t(L, 'suggestRunning')
+                  : fmt(t(L, 'suggestPage'), { page: view.page, left: view.result.left })}
+              </span>
+              <button
+                type="button"
+                onClick={() => void suggestNext()}
+                disabled={!view.hasNext || view.busy}
+              >
+                {t(L, 'suggestNext')}
+              </button>
+            </nav>
+          )}
+          {view.result.candidates.length > 0 && (view.page > 1 || view.hasNext) && (
+            <p class="muted small">{t(L, 'suggestPagesNote')}</p>
           )}
         </>
       )}
