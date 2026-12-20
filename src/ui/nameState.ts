@@ -1,6 +1,8 @@
 /** State of the name page: the name, the scoring selection, the character table and the suggest search. */
 import { computed, effect, signal } from '@preact/signals';
 import {
+  type AltQuery,
+  type AltResult,
   buildNameContext,
   type CharDoc,
   type CharTable,
@@ -15,6 +17,8 @@ import {
   loadChars,
   loadElementsExt,
   loadWholeNamesDoc,
+  type MoreQuery,
+  type MoreResult,
   type NameChart,
   type NameContext,
   type NameInputIssue,
@@ -29,6 +33,8 @@ import {
   type SuggestRequest,
   type SuggestResult,
   scoreName,
+  suggestAlternatives,
+  suggestMore as suggestMoreFor,
   suggestNames,
   type WholeNames,
   type WholeNamesDoc,
@@ -350,11 +356,18 @@ function getWorker({ doc, elements, table }: Loaded): { worker: Worker; ready: P
   return { worker, ready: workerReady };
 }
 
-function inWorker(
+type Job = Extract<WorkerRequest, { id: number }>;
+type Answer<J extends Job> = J extends { type: 'suggest' }
+  ? SuggestResult
+  : J extends { type: 'more' }
+    ? MoreResult
+    : AltResult;
+
+function inWorker<J extends Job>(
   loaded: Loaded,
-  req: WorkerRequest & { type: 'suggest' },
+  req: J,
   names: WholeNamesDoc | null,
-): Promise<{ result: SuggestResult; ms: number }> {
+): Promise<{ result: Answer<J>; ms: number }> {
   const { worker: w, ready } = getWorker(loaded);
   if (names && workerNames !== names) {
     workerNames = names;
@@ -371,8 +384,8 @@ function inWorker(
           const m = e.data;
           if (m.type === 'ready' || m.id !== req.id) return;
           done();
-          if (m.type === 'result') resolve({ result: m.result, ms: m.ms });
-          else reject(new Error(m.message));
+          if (m.type === 'error') reject(new Error(m.message));
+          else resolve({ result: m.result as Answer<J>, ms: m.ms });
         };
         // A worker that dies mid-search would leave the page "searching" for ever.
         const onError = (e: ErrorEvent) => {
@@ -395,6 +408,18 @@ interface Search {
   index: number;
 }
 let search: Search | null = null;
+
+/** The question the inputs ask now. */
+function currentRequest(): SuggestRequest {
+  return {
+    surname: nameInput.value.surname,
+    readings: readingChoices.value,
+    chart: nameChart.value,
+    avoid: avoidChars.value,
+    selection: nameSelection.value,
+    options: { ...suggestOptions.value, gender: resolvedGender() },
+  };
+}
 
 async function computePage(
   s: Loaded,
@@ -435,14 +460,8 @@ export async function runSuggest(): Promise<void> {
   const s = tableState.value;
   if (s.status !== 'ready') return;
   suggestView.value = { status: 'running' };
-  const req: SuggestRequest = {
-    surname: nameInput.value.surname,
-    readings: readingChoices.value,
-    chart: nameChart.value,
-    avoid: avoidChars.value,
-    selection: nameSelection.value,
-    options: { ...suggestOptions.value, gender: resolvedGender() },
-  };
+  const req = currentRequest();
+  moreView.value = null;
   search = null;
   try {
     const page = await computePage(s, req);
@@ -460,6 +479,7 @@ export async function suggestNext(): Promise<void> {
   if (!cur || s.status !== 'ready') return;
   if (cur.index + 1 < cur.pages.length) {
     cur.index++;
+    moreView.value = null;
     publish();
     return;
   }
@@ -472,6 +492,7 @@ export async function suggestNext(): Promise<void> {
     if (search !== cur) return; // a new search started meanwhile
     cur.pages.push(page);
     cur.index = cur.pages.length - 1;
+    moreView.value = null;
     publish();
   } catch (err) {
     if (search === cur) suggestView.value = failure(err);
@@ -481,7 +502,154 @@ export async function suggestNext(): Promise<void> {
 export function suggestPrev(): void {
   if (!search || search.index === 0) return;
   search.index--;
+  moreView.value = null;
   publish();
+}
+
+// --- more names of the same search: with a character, with a score, or another character in a name -------
+
+export type MoreKind =
+  | { kind: 'char'; ch: string }
+  | { kind: 'score'; total: number }
+  | { kind: 'replace'; given: string; index: number };
+
+export interface MoreItem {
+  given: string;
+  total: number;
+  /** `replace`: the character that takes the place, the change against the name as it is, the score of each module. */
+  ch?: string;
+  delta?: number | null;
+  modules?: Record<string, number | null>;
+  use?: NameUse;
+}
+
+export interface MoreView {
+  /** Where it opens: a listed given name, or `form` for the name in the form. */
+  row: string;
+  query: MoreKind;
+  items: MoreItem[];
+  /** `replace`: the score of the name as it is. */
+  current: number | null;
+  /** Matching names that are not on screen yet. */
+  left: number;
+  busy: boolean;
+  error: string | null;
+}
+
+export const moreView = signal<MoreView | null>(null);
+const MORE_COUNT = 10;
+let moreSeq = 0; // an answer for a view that was closed or replaced is dropped
+
+const sameKind = (a: MoreKind, b: MoreKind): boolean =>
+  a.kind === b.kind &&
+  (a.kind === 'char'
+    ? a.ch === (b as typeof a).ch
+    : a.kind === 'score'
+      ? a.total === (b as typeof a).total
+      : a.given === (b as typeof a).given && a.index === (b as typeof a).index);
+
+const pageNames = (): string[] =>
+  search?.pages[search.index]?.result.candidates.map((c) => c.given) ?? [];
+
+async function loadMore(view: MoreView, seq: number, base: SuggestRequest): Promise<void> {
+  const s = tableState.value;
+  if (s.status !== 'ready') return;
+  try {
+    const evidence = await ensureWholeNames();
+    const inline = typeof Worker === 'undefined';
+    if (inline) await new Promise((r) => setTimeout(r, 0));
+    const q = view.query;
+    const shown = view.items.map((i) => i.given);
+    let items: MoreItem[];
+    let left: number;
+    let current = view.current;
+    if (q.kind === 'replace') {
+      const query: AltQuery = { given: q.given, index: q.index, skip: shown, count: MORE_COUNT };
+      const answer = inline
+        ? { result: suggestAlternatives(s.table, base, query, evidence?.names) }
+        : await inWorker(
+            s,
+            { type: 'alternatives', id: nextId++, req: base, query },
+            evidence?.doc ?? null,
+          );
+      items = answer.result.candidates;
+      left = answer.result.left;
+      current = answer.result.current;
+    } else {
+      const query: MoreQuery = {
+        ...(q.kind === 'char' ? { contains: q.ch } : { total: q.total }),
+        skip: [...pageNames(), ...shown],
+        count: MORE_COUNT,
+      };
+      const answer = inline
+        ? { result: suggestMoreFor(s.table, base, query, evidence?.names) }
+        : await inWorker(
+            s,
+            { type: 'more', id: nextId++, req: base, query },
+            evidence?.doc ?? null,
+          );
+      items = answer.result.candidates;
+      left = answer.result.left;
+    }
+    if (seq !== moreSeq) return;
+    moreView.value = {
+      ...view,
+      items: [...view.items, ...items],
+      left,
+      current,
+      busy: false,
+      error: null,
+    };
+  } catch (err) {
+    if (seq === moreSeq) {
+      moreView.value = {
+        ...view,
+        busy: false,
+        error: err instanceof Error ? err.message : String(err),
+      };
+    }
+  }
+}
+
+/**
+ * Opens a view under a listed name (`row`), or under the name in the form (`form`); the same button again closes
+ * it. A listed name's views ask the search that listed it; the form's asks the inputs as they are now.
+ */
+export async function openMore(row: string, query: MoreKind): Promise<void> {
+  const cur = moreView.value;
+  if (cur && cur.row === row && sameKind(cur.query, query)) {
+    closeMore();
+    return;
+  }
+  const base = row === 'form' ? currentRequest() : search?.req;
+  if (!base || tableState.value.status !== 'ready') return;
+  const view: MoreView = {
+    row,
+    query,
+    items: [],
+    current: null,
+    left: 0,
+    busy: true,
+    error: null,
+  };
+  moreView.value = view;
+  await loadMore(view, ++moreSeq, base);
+}
+
+/** The next names of the open view. */
+export async function showMore(): Promise<void> {
+  const cur = moreView.value;
+  if (!cur || cur.busy || cur.left <= 0) return;
+  const base = cur.row === 'form' ? currentRequest() : search?.req;
+  if (!base) return;
+  const view = { ...cur, busy: true, error: null };
+  moreView.value = view;
+  await loadMore(view, ++moreSeq, base);
+}
+
+export function closeMore(): void {
+  moreSeq++;
+  moreView.value = null;
 }
 
 /** Use a suggested given name. */

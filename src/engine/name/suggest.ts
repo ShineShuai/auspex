@@ -40,6 +40,10 @@ export interface SuggestOptions {
   nameCharsOnly: boolean;
   /** Leaves out the characters that at least 80% of their bearers of the other sex carry; `any` leaves out none. */
   gender: Gender;
+  /** Characters the user prefers (up to six): a name must contain one of them, or all of them with `preferAll`. */
+  prefer: string;
+  /** With `prefer`: a name must contain every preferred character, not only one. */
+  preferAll: boolean;
 }
 
 export type Gender = 'any' | 'boy' | 'girl';
@@ -51,6 +55,8 @@ export const DEFAULT_SUGGEST: SuggestOptions = {
   commonOnly: true,
   nameCharsOnly: true,
   gender: 'any',
+  prefer: '',
+  preferAll: false,
 };
 
 export interface SuggestRequest {
@@ -73,6 +79,8 @@ export interface Candidate {
   total: number;
   /** What the whole-name table says about this name: absent where it has no record or no table was given. */
   use?: NameUse;
+  /** Names with exactly this score that this page does not show (absent: none). */
+  same?: number;
 }
 
 export interface SuggestResult {
@@ -89,6 +97,8 @@ export interface SuggestResult {
   evidence: boolean;
   /** Scored names that neither this page nor `skip` shows: a next page has something to show while this is above zero. */
   left: number;
+  /** Names that this page does not show although they score at least as much as its last name: they share a character with a listed one. */
+  hidden: number;
 }
 
 const BUILTIN_TABOO: Record<string, string> = taboo.chars;
@@ -219,14 +229,27 @@ function fitParamsFor(selection: NameSelection): ElementFitParams {
 }
 
 /** The candidate characters, best first within each tone, interleaved so that every tone is present. */
-export function buildPool(table: CharTable, req: SuggestRequest): string[] {
+/** The characters the user prefers: Han characters, once each, at most six. */
+export function preferredChars(options: Pick<SuggestOptions, 'prefer'>): string[] {
+  const han = /^\p{Script=Han}$/u;
+  return Array.from(
+    new Set(Array.from((options.prefer ?? '').normalize('NFC')).filter((c) => han.test(c))),
+  ).slice(0, 6);
+}
+
+/**
+ * The characters a search combines. `all` is for replacing one character of a name: every candidate the options
+ * allow, in no order and without the chart steering the choice (the score ranks them), no size limit.
+ */
+export function buildPool(table: CharTable, req: SuggestRequest, all = false): string[] {
   const { selection, options } = req;
   const fit = fitParamsFor(selection);
   const scheme = (fit.scheme ?? 'auto') as ElementScheme;
   const tabooOn = selection.enabled.includes('taboo') && selection.params.taboo?.builtin !== false;
-  const steer = steeringOf(req, fit);
+  const steer = all ? UNSTEERED : steeringOf(req, fit);
   const favorable = steer.favorable;
   const excluded = new Set([...Array.from(req.surname), ...req.avoid]);
+  const limit = all ? Number.POSITIVE_INFINITY : options.poolSize;
 
   const levels: (1 | 2)[] = options.commonOnly ? [1] : [1, 2];
   const ranked: Ranked[] = [];
@@ -274,11 +297,11 @@ export function buildPool(table: CharTable, req: SuggestRequest): string[] {
     (a.ch.codePointAt(0) ?? 0) - (b.ch.codePointAt(0) ?? 0);
   ranked.sort(better);
 
-  const quota = Math.ceil(options.poolSize / TONES.length);
+  const quota = Math.ceil(Math.min(limit, ranked.length) / TONES.length);
   const picked = new Set<string>();
   const out: string[] = [];
   const take = (r: Ranked | undefined): void => {
-    if (r && !picked.has(r.ch) && out.length < options.poolSize) {
+    if (r && !picked.has(r.ch) && out.length < limit) {
       picked.add(r.ch);
       out.push(r.ch);
     }
@@ -300,6 +323,12 @@ export function buildPool(table: CharTable, req: SuggestRequest): string[] {
   const groups = TONES.map((tone) => ranked.filter((r) => r.tone === tone));
   for (let i = 0; i < quota; i++) for (const g of groups) take(g[i]);
   for (const r of ranked) take(r); // top up when a tone has fewer than its quota
+  if (!all) {
+    // A character the user prefers is searched whatever its element or rank: the score says how well it fits.
+    for (const ch of preferredChars(options)) {
+      if (!out.includes(ch) && !excluded.has(ch) && table.get(ch)) out.push(ch);
+    }
+  }
   return out;
 }
 
@@ -321,6 +350,16 @@ function distinct(sorted: readonly Candidate[], count: number): Candidate[] {
   return picked.concat(repeats.slice(0, count - picked.length));
 }
 
+type Family = ReturnType<typeof applyReadings>;
+type Rec = { ch: string; record: ReturnType<CharTable['get']> };
+
+/** The surname as characters with their readings, or null when the search cannot use it. */
+function familyOf(table: CharTable, req: SuggestRequest): Family | null {
+  const surname = Array.from(req.surname);
+  const family = applyReadings(surnameChars(req.surname, table), req.readings ?? {});
+  return surname.length < 1 || surname.length > 2 || family.some((c) => !c.record) ? null : family;
+}
+
 /** Scores every one- or two-character given name from the pool and returns the best `count`. */
 export function suggestNames(
   table: CharTable,
@@ -328,9 +367,8 @@ export function suggestNames(
   names?: WholeNames,
 ): SuggestResult {
   const req = { ...request, surname: request.surname.normalize('NFC') };
-  const surname = Array.from(req.surname);
-  const family = applyReadings(surnameChars(req.surname, table), req.readings ?? {});
-  if (surname.length < 1 || surname.length > 2 || family.some((c) => !c.record)) {
+  const family = familyOf(table, req);
+  if (!family) {
     return {
       candidates: [],
       pool: 0,
@@ -339,6 +377,7 @@ export function suggestNames(
       ties: 0,
       evidence: names !== undefined,
       left: 0,
+      hidden: 0,
     };
   }
   const scan = scanOf(table, req, family, names);
@@ -346,7 +385,23 @@ export function suggestNames(
   const rest = skip ? scan.sorted.filter((c) => !skip.has(c.given)) : scan.sorted;
   const top = rest[0]?.total ?? null;
   const ties = top === null ? 0 : rest.filter((c) => cell(c.total) === cell(top)).length;
-  const candidates = distinct(rest, Math.max(0, req.options.count)).sort(scan.order);
+  const picked = distinct(rest, Math.max(0, req.options.count)).sort(scan.order);
+  // Names with the same score that the page does not show, for the badge of a score; and the names that score
+  // as much as the page's last one and are not on it (they share a character with a listed name).
+  const onPage = new Set(picked.map((c) => c.given));
+  const lowest = picked.length > 0 ? Math.min(...picked.map((c) => cell(c.total))) : null;
+  const levels = new Map<number, number>();
+  let hidden = 0;
+  for (const c of rest) {
+    const level = cell(c.total);
+    if (onPage.has(c.given)) continue;
+    levels.set(level, (levels.get(level) ?? 0) + 1);
+    if (lowest !== null && level >= lowest) hidden++;
+  }
+  const candidates = picked.map((c) => {
+    const same = levels.get(cell(c.total)) ?? 0;
+    return same > 0 ? { ...c, same } : c;
+  });
   return {
     candidates,
     pool: scan.pool,
@@ -354,7 +409,8 @@ export function suggestNames(
     top,
     ties,
     evidence: names !== undefined,
-    left: rest.length - candidates.length,
+    left: rest.length - picked.length,
+    hidden,
   };
 }
 
@@ -380,7 +436,7 @@ function scanKey(req: SuggestRequest): string {
 function scanOf(
   table: CharTable,
   req: SuggestRequest,
-  family: ReturnType<typeof applyReadings>,
+  family: Family,
   names: WholeNames | undefined,
 ): Scan {
   const key = scanKey(req);
@@ -392,41 +448,51 @@ function scanOf(
   return scan;
 }
 
-function scoreAll(
+interface Scored {
+  given: string;
+  /** Null when no module could score the name. */
+  total: number | null;
+  use?: NameUse;
+  modules: Record<string, number | null>;
+}
+
+/** One given name scored; null when the whole-name table says it is the other sex's. */
+function scoreGiven(
   table: CharTable,
   req: SuggestRequest,
-  family: ReturnType<typeof applyReadings>,
+  family: Family,
   names: WholeNames | undefined,
-): Scan {
-  const pool = buildPool(table, req);
-  const records = pool.map((ch) => ({ ch, record: table.get(ch) }));
-  const scored: Candidate[] = [];
-  let evaluated = 0;
-  const score = (given: { ch: string; record: ReturnType<CharTable['get']> }[]): void => {
-    const ctx: NameContext = {
-      name: { surname: req.surname, given: given.map((g) => g.ch).join('') },
-      chars: [
-        ...family,
-        ...given.map((g) => ({ ch: g.ch, role: 'given' as const, record: g.record })),
-      ],
-      table,
-      chart: req.chart,
-      avoid: req.avoid,
-    };
-    const use = names?.get(ctx.name.given);
-    if (use && isOtherSexsName(use, req.options.gender)) {
-      return; // the name, not only its characters, is the other sex's
-    }
-    evaluated++;
-    const total = scoreName(ctx, req.selection).total;
-    if (total !== null)
-      scored.push(use ? { given: ctx.name.given, total, use } : { given: ctx.name.given, total });
+  given: Rec[],
+): Scored | null {
+  const ctx: NameContext = {
+    name: { surname: req.surname, given: given.map((g) => g.ch).join('') },
+    chars: [
+      ...family,
+      ...given.map((g) => ({ ch: g.ch, role: 'given' as const, record: g.record })),
+    ],
+    table,
+    chart: req.chart,
+    avoid: req.avoid,
   };
-  if (req.options.givenLength === 1) {
-    for (const a of records) score([a]);
-  } else {
-    for (const a of records) for (const b of records) if (a.ch !== b.ch) score([a, b]);
+  const use = names?.get(ctx.name.given);
+  if (use && isOtherSexsName(use, req.options.gender)) {
+    return null; // the name, not only its characters, is the other sex's
   }
+  const report = scoreName(ctx, req.selection);
+  return {
+    given: ctx.name.given,
+    total: report.total,
+    ...(use && { use }),
+    modules: Object.fromEntries(report.modules.map((m) => [m.id, m.score])),
+  };
+}
+
+/** The order of two names: score, then names that exist, the chosen sex's, common characters, the chart's backing. */
+function makeOrder(
+  table: CharTable,
+  req: SuggestRequest,
+  pool: readonly string[],
+): (x: Candidate, y: Candidate) => number {
   const favorable = steeringOf(req, fitParamsFor(req.selection)).favorable;
   const backing = new Map(pool.map((ch) => [ch, support(table, ch, favorable)]));
   const backed = (given: string): number =>
@@ -442,13 +508,175 @@ function scoreAll(
         : req.options.gender === 'girl'
           ? -c.use.g
           : 0;
-  const order = (x: Candidate, y: Candidate): number =>
+  return (x, y) =>
     cell(y.total) - cell(x.total) ||
     (y.use ? 1 : 0) - (x.use ? 1 : 0) ||
     lean(y) - lean(x) ||
     usage(x.given) - usage(y.given) ||
     backed(y.given) - backed(x.given) ||
     (x.given < y.given ? -1 : x.given > y.given ? 1 : 0);
+}
+
+function scoreAll(
+  table: CharTable,
+  req: SuggestRequest,
+  family: Family,
+  names: WholeNames | undefined,
+): Scan {
+  const pool = buildPool(table, req);
+  const records = pool.map((ch) => ({ ch, record: table.get(ch) }));
+  let scored: Candidate[] = [];
+  let evaluated = 0;
+  const score = (given: Rec[]): void => {
+    const r = scoreGiven(table, req, family, names, given);
+    if (!r) return;
+    evaluated++;
+    if (r.total !== null) {
+      scored.push(
+        r.use
+          ? { given: r.given, total: r.total, use: r.use }
+          : { given: r.given, total: r.total },
+      );
+    }
+  };
+  if (req.options.givenLength === 1) {
+    for (const a of records) score([a]);
+  } else {
+    for (const a of records) for (const b of records) if (a.ch !== b.ch) score([a, b]);
+  }
+  // Preferred characters: a name holds one of them (or all of them).
+  const prefer = preferredChars(req.options);
+  if (prefer.length > 0) {
+    const holds = (given: string): boolean =>
+      req.options.preferAll
+        ? prefer.every((ch) => given.includes(ch))
+        : prefer.some((ch) => given.includes(ch));
+    scored = scored.filter((c) => holds(c.given));
+  }
+  const order = makeOrder(table, req, pool);
   scored.sort(order);
   return { pool: pool.length, evaluated, sorted: scored, order };
+}
+
+// --- more of the same search -----------------------------------------------------------------------
+
+/** What to list from a search: the names with a character, or with one score; best first, repeats allowed. */
+export interface MoreQuery {
+  /** Names that contain this character. */
+  contains?: string;
+  /** Names with exactly this score. */
+  total?: number;
+  /** Names already on screen. */
+  skip: readonly string[];
+  count: number;
+}
+
+export interface MoreResult {
+  candidates: Candidate[];
+  /** Matching names not in `candidates` and not skipped. */
+  left: number;
+}
+
+/** A view of the search's scored names: it reads the scan the page of names came from, so it costs no scoring. */
+export function suggestMore(
+  table: CharTable,
+  request: SuggestRequest,
+  query: MoreQuery,
+  names?: WholeNames,
+): MoreResult {
+  const req = { ...request, surname: request.surname.normalize('NFC') };
+  const family = familyOf(table, req);
+  if (!family) return { candidates: [], left: 0 };
+  const scan = scanOf(table, req, family, names);
+  const skip = new Set(query.skip);
+  const level = query.total === undefined ? null : cell(query.total);
+  const rest = scan.sorted.filter(
+    (c) =>
+      !skip.has(c.given) &&
+      (query.contains === undefined || c.given.includes(query.contains)) &&
+      (level === null || cell(c.total) === level),
+  );
+  const candidates = rest.slice(0, Math.max(0, query.count));
+  return { candidates, left: rest.length - candidates.length };
+}
+
+// --- replacing one character -----------------------------------------------------------------------
+
+export interface AltQuery {
+  /** The name whose character is replaced, and which one (0-based). */
+  given: string;
+  index: number;
+  /** Alternatives already on screen (given names). */
+  skip: readonly string[];
+  count: number;
+}
+
+export interface Alternative {
+  /** The character that takes the place. */
+  ch: string;
+  given: string;
+  total: number;
+  /** Against the name as it is (null when that name has no score). */
+  delta: number | null;
+  /** The score of each module for this name. */
+  modules: Record<string, number | null>;
+  use?: NameUse;
+}
+
+export interface AltResult {
+  /** The score of the name as it is. */
+  current: number | null;
+  candidates: Alternative[];
+  left: number;
+}
+
+/**
+ * The characters that could replace one character of a name, best name first. The other characters stay; every
+ * character the options allow is tried (the chart does not narrow the choice: the score ranks them).
+ */
+export function suggestAlternatives(
+  table: CharTable,
+  request: SuggestRequest,
+  query: AltQuery,
+  names?: WholeNames,
+): AltResult {
+  const req = { ...request, surname: request.surname.normalize('NFC') };
+  const family = familyOf(table, req);
+  const given = Array.from(query.given.normalize('NFC'));
+  if (!family || query.index < 0 || query.index >= given.length) {
+    return { current: null, candidates: [], left: 0 };
+  }
+  const record = (ch: string): Rec => ({ ch, record: table.get(ch) });
+  const here = given.map(record);
+  const current = here.every((r) => r.record)
+    ? (scoreGiven(table, req, family, names, here)?.total ?? null)
+    : null;
+  const pool = buildPool(table, req, true);
+  const keep = new Set(given.filter((_, i) => i !== query.index));
+  const skip = new Set(query.skip);
+  const order = makeOrder(table, req, pool);
+  const found: (Candidate & { ch: string; modules: Scored['modules'] })[] = [];
+  for (const ch of pool) {
+    if (ch === given[query.index] || keep.has(ch)) continue;
+    const next = given.map((g, i) => (i === query.index ? record(ch) : record(g)));
+    const r = scoreGiven(table, req, family, names, next);
+    if (!r || r.total === null || skip.has(r.given)) continue;
+    found.push({
+      given: r.given,
+      total: r.total,
+      ch,
+      modules: r.modules,
+      ...(r.use && { use: r.use }),
+    });
+  }
+  found.sort(order);
+  const candidates = found.slice(0, Math.max(0, query.count)).map((c) => ({
+    ch: c.ch,
+    given: c.given,
+    total: c.total,
+    delta: current === null ? null : c.total - current,
+    modules: c.modules,
+    ...(c.use && { use: c.use }),
+  }));
+  return { current, candidates, left: found.length - candidates.length };
 }

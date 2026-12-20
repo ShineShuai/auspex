@@ -165,7 +165,10 @@ describe('NamePage', () => {
       /names tie at 100\.0, so the order inside the tie is a tie-break/,
     );
     const given = items[0]?.querySelector('strong')?.textContent?.slice(1) ?? '';
-    await click(items[0]?.querySelector('button') ?? null);
+    const use = Array.from(items[0]?.querySelectorAll('button') ?? []).find(
+      (b) => b.textContent === 'Use',
+    );
+    await click(use ?? null);
     expect(nameInput.value.given).toBe(given);
     expect((root.querySelectorAll('.fields input')[1] as HTMLInputElement).value).toBe(given);
   });
