@@ -15,6 +15,21 @@ const en = {
   nameErrGiven: 'The given name must be one or two Han characters.',
   nameErrHan: 'Use Han characters only.',
   nameLoading: 'Loading the character table…',
+  namePageLoading: 'Loading the name page…',
+  namePageLoadError: 'The name page could not be loaded.',
+  nameWholeLoading: 'Checking the whole name against real names…',
+  nameWholeSeenMen:
+    '“{given}” exists as a whole name: {n}+ people in the Guangdong data, {share}% men.',
+  nameWholeSeenWomen:
+    '“{given}” exists as a whole name: {n}+ people in the Guangdong data, {share}% women.',
+  nameWholeNone:
+    '“{given}” is not in the Guangdong data: it lists names from 50 people on, and it is mostly adults, so recent fashions are missing. That does not make it a bad name.',
+  nameWholeTip:
+    'Evidence, not part of the score. The data is that of Pan et al. (AAAI 2023): the given names of company registrants, mostly adults, with the numbers of men and women. The count is rounded down to 50, 100, 200 and so on.',
+  nameWholeAgainstBoy:
+    'For a boy: at least 80% of the people called “{given}” are women. The score does not take this into account.',
+  nameWholeAgainstGirl:
+    'For a girl: at least 80% of the people called “{given}” are men. The score does not take this into account.',
   nameLoadError: 'The character table could not be loaded.',
   nameRetry: 'Retry',
   nameChartNone: 'No chart: the element module is skipped. Enter a birth on the Chart page.',
@@ -212,6 +227,17 @@ const zh: Record<keyof typeof en, string> = {
   nameErrGiven: '名须为一至两个汉字。',
   nameErrHan: '请只输入汉字。',
   nameLoading: '正在加载字库…',
+  namePageLoading: '正在加载起名页面…',
+  namePageLoadError: '起名页面加载失败。',
+  nameWholeLoading: '正在用真实人名核对整个名字…',
+  nameWholeSeenMen: '“{given}”是真实存在的名字：广东数据里有 {n} 人以上，男 {share}%。',
+  nameWholeSeenWomen: '“{given}”是真实存在的名字：广东数据里有 {n} 人以上，女 {share}%。',
+  nameWholeNone:
+    '“{given}”不在广东数据里（数据从 50 人起收录，且多为成年人，近年流行的名字可能缺失）。这不代表它不是好名字。',
+  nameWholeTip:
+    '仅作参考，不计入得分。数据取自 Pan 等人（AAAI 2023）：企业登记人员的名字，多为成年人，并附男女人数。人数向下取整到 50、100、200 等。',
+  nameWholeAgainstBoy: '男孩用：叫“{given}”的人至少 80% 是女性。得分没有考虑这一点。',
+  nameWholeAgainstGirl: '女孩用：叫“{given}”的人至少 80% 是男性。得分没有考虑这一点。',
   nameLoadError: '字库加载失败。',
   nameRetry: '重试',
   nameChartNone: '没有命盘：五行模块将被跳过。请先在“命盘”页输入出生信息。',

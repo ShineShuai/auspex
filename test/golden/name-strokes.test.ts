@@ -41,9 +41,51 @@ const ARITHMETIC: Record<string, [number, number]> = {
   鹰: [11, 13], // 鳥, counted as 鷹
 };
 
+// The rare characters under 立 (a radical of five strokes): remaining strokes. 竞 counts as its traditional form 競.
+const UNDER_LI: Record<string, number> = {
+  竌: 2,
+  竍: 2,
+  竎: 3,
+  竏: 3,
+  竐: 4,
+  竑: 4,
+  竒: 4,
+  竓: 4,
+  竔: 4,
+  竗: 4,
+  竘: 5,
+  竚: 5,
+  竛: 5,
+  竜: 5,
+  竝: 5,
+  竞: 15,
+  竡: 6,
+  竢: 7,
+  竤: 7,
+  竧: 7,
+  竨: 8,
+  竩: 8,
+  竪: 8,
+  竫: 8,
+  竬: 9,
+  竮: 11,
+  竰: 9,
+  竱: 11,
+  竲: 12,
+  竳: 12,
+  竴: 12,
+  竵: 13,
+  競: 15,
+  竷: 15,
+  竸: 17,
+};
+
 describe('data/chars-strokes.json', () => {
   it('has for every entry the sum of radical and remaining strokes', () => {
-    const sums = Object.entries(ARITHMETIC).map(([ch, [radical, rest]]) => [ch, radical + rest]);
+    const sums = [
+      ...Object.entries(ARITHMETIC).map(([ch, [radical, rest]]) => [ch, radical + rest]),
+      ...Object.entries(UNDER_LI).map(([ch, rest]) => [ch, 5 + rest]),
+    ];
     expect(fixes.kangxi).toEqual(Object.fromEntries(sums));
   });
 

@@ -11,14 +11,15 @@ import {
   FIT_PRESETS,
   type FitPresetId,
   type Gender,
+  isOtherSexsName,
   loadChars,
   loadElementsExt,
   loadWholeNamesDoc,
   type NameChart,
   type NameContext,
-  type NameInput,
   type NameInputIssue,
   type NameSelection,
+  type NameUse,
   nameChartFrom,
   parseWholeNames,
   type ReadingChoices,
@@ -34,9 +35,10 @@ import {
 } from '../engine/name';
 import type { WorkerRequest, WorkerResponse } from '../worker/protocol';
 import { analysis, birth, moduleEval, spread } from './chartState';
-import { registerShareHook } from './shareHooks';
+import { nameInput } from './components/NameShare';
 
-export const nameInput = signal<NameInput>({ surname: '李', given: '沐宸' });
+// The name itself and its share hook are eager (components/NameShare.ts); this file loads with the page.
+export { nameInput };
 /** Characters to avoid, as typed (anything that is not a Han character is ignored). */
 export const avoidText = signal('');
 export const nameSelection = signal<NameSelection>(DEFAULT_NAME_SELECTION);
@@ -244,20 +246,62 @@ let workerTable: CharTable | null = null;
 let workerNames: WholeNamesDoc | null = null;
 let nextId = 1;
 
-// The whole-name table is its own lazy chunk, fetched when the first suggestion is asked for. Without it
-// (a failed load) the suggestions still work, only without the evidence of real names.
-let wholeNames: Promise<{ doc: WholeNamesDoc; names: WholeNames } | null> | null = null;
+// The whole-name table is its own lazy chunk. It is fetched when the first name is scored or the first
+// suggestion is asked for. Without it (a failed load) both still work, only without the evidence of real names.
+export type WholeState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'ready'; doc: WholeNamesDoc; names: WholeNames }
+  | { status: 'unavailable' };
+
+export const wholeState = signal<WholeState>({ status: 'idle' });
+
+let wholeLoad: Promise<{ doc: WholeNamesDoc; names: WholeNames } | null> | null = null;
 
 function ensureWholeNames(): Promise<{ doc: WholeNamesDoc; names: WholeNames } | null> {
-  wholeNames ??= loadWholeNamesDoc().then(
-    (doc) => ({ doc, names: parseWholeNames(doc) }),
+  if (wholeLoad) return wholeLoad;
+  wholeState.value = { status: 'loading' };
+  wholeLoad = loadWholeNamesDoc().then(
+    (doc) => {
+      const names = parseWholeNames(doc);
+      wholeState.value = { status: 'ready', doc, names };
+      return { doc, names };
+    },
     () => {
-      wholeNames = null; // the next search tries again
+      wholeLoad = null; // the next edit or search tries again
+      wholeState.value = { status: 'unavailable' };
       return null;
     },
   );
-  return wholeNames;
+  return wholeLoad;
 }
+
+// A valid name in the table: look it up among real names, in the background.
+effect(() => {
+  if (nameView.value.kind === 'ok') void ensureWholeNames();
+});
+
+/** What the whole-name data says about the typed given name. */
+export type NameEvidence =
+  | { kind: 'loading' }
+  | { kind: 'none'; given: string }
+  | { kind: 'seen'; given: string; use: NameUse; against: Gender | null };
+
+/**
+ * Null while there is nothing to say (no valid name, or the data could not be loaded). `against` is the
+ * chosen sex when the name's own record says it is mostly the other sex's: the rule the suggestions use.
+ */
+export const nameEvidence = computed<NameEvidence | null>(() => {
+  const view = nameView.value;
+  const whole = wholeState.value;
+  if (view.kind !== 'ok' || whole.status === 'unavailable' || whole.status === 'idle') return null;
+  if (whole.status === 'loading') return { kind: 'loading' };
+  const given = view.ctx.name.given.normalize('NFC');
+  const use = whole.names.get(given);
+  if (!use) return { kind: 'none', given };
+  const gender = resolvedGender();
+  return { kind: 'seen', given, use, against: isOtherSexsName(use, gender) ? gender : null };
+});
 
 type Loaded = Extract<TableState, { status: 'ready' }>;
 
@@ -449,16 +493,3 @@ export function adoptGiven(given: string): void {
   );
   setGiven(given);
 }
-
-// --- share links: the name travels only when the user opts into personal data ---
-registerShareHook({
-  collect: ({ includeBirth }) => {
-    const { surname, given } = nameInput.value;
-    return includeBirth && surname !== '' && given !== ''
-      ? { name: { surname, given } }
-      : undefined;
-  },
-  apply: (state) => {
-    if (state.name) nameInput.value = { surname: state.name.surname, given: state.name.given };
-  },
-});

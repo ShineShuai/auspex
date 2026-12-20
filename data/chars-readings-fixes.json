@@ -1,7 +1,7 @@
 {
   "meta": {
     "reviewed": false,
-    "note": "Default readings ruled by hand where the 8105 list or the sources give a neutral, rarer or wrong one (2026-12). 'kept' lists the GB 2312 level 1 characters that the 8105 list itself marks to be verified (`->`) or as disputed (`?->`) and whose listed value stays the default after review: a test fails when a new flagged level 1 character is in neither table. Not ruled: the 107 flagged level 2 characters (rare) and the 10 disputed ones in 'kept', which are left as listed (佛 fú and 似 shì are the least convincing). Every reading stays selectable."
+    "note": "Default readings ruled by hand where the 8105 list or the sources give a neutral, rarer or wrong one (2026-12). 'kept' lists the GB 2312 level 1 characters that the 8105 list itself marks to be verified (`->`) or as disputed (`?->`) and whose listed value stays the default after review; 'keptLevel2' does the same for level 2. A test fails when a flagged character of either level is in neither table. Method (patch 14, level 2 and 佛 似): the default changes only where three things agree: the list's own flag, an independent source, and the way words and names use the character. For 18 level 2 characters the national standard table (TGHZ2013, the same table the list comes from) lists a single reading, and it is the one the list flags; 伽 佛 似 are decided by usage (the list calls them disputed). The 92 that stay: 47 where the standard table lists only the default (氇 lu and 蓿 xu are neutral there, and no toned reading is on record: left, although a neutral default weakens the tone checks), 42 where it lists several and the usage is split, and 伲 嗳 镦 where the sources disagree with each other. Not ruled: the 8 disputed level 1 characters in 'kept' (丧 为 乾 予 仔 们 俩 倒). Every reading stays selectable."
   },
   "readings": {
     "了": "liǎo",
@@ -17,7 +17,28 @@
     "肋": "lèi",
     "茄": "qié",
     "长": "cháng",
-    "辗": "zhǎn"
+    "辗": "zhǎn",
+    "剌": "là",
+    "呷": "xiā",
+    "嗄": "shà",
+    "嘬": "zuō",
+    "坻": "dǐ",
+    "孱": "chán",
+    "珲": "hún",
+    "窨": "yìn",
+    "綮": "qìng",
+    "纥": "hé",
+    "菟": "tù",
+    "虺": "huǐ",
+    "遛": "liù",
+    "酢": "zuò",
+    "酾": "shī",
+    "铍": "pí",
+    "铤": "tǐng",
+    "隗": "wěi",
+    "伽": "jiā",
+    "佛": "fó",
+    "似": "sì"
   },
   "why": {
     "了": "neutral in the list; names read liǎo",
@@ -33,7 +54,29 @@
     "肋": "lèi in 肋骨; lē only in 肋脦 (the list flags it; kTGHZ2013 has lèi first)",
     "茄": "qié in 茄子 番茄; jiā only in 雪茄 (the list flags it)",
     "长": "names read cháng (长江 长青); zhǎng stays selectable and is set for the compound surname 长孙",
-    "辗": "zhǎn in 辗转, the only common word; niǎn is the variant of 碾 (the list flags it; kTGHZ2013 has zhǎn first)"
+    "辗": "zhǎn in 辗转, the only common word; niǎn is the variant of 碾 (the list flags it; kTGHZ2013 has zhǎn first)",
+    "剌": "là: the standard table (TGHZ2013) lists only là, and the list flags it; lá is a dialect word",
+    "呷": "xiā: the standard table lists only xiā (呷一口), and the list flags it",
+    "嗄": "shà: the standard table lists only shà (嗄哑), and the list flags it; á is an interjection",
+    "嘬": "zuō: the standard table lists only zuō (嘬奶), and the list flags it; chuài only in 囊嘬",
+    "坻": "dǐ: the standard table lists only dǐ (宝坻), and the list flags it; chí is the classical islet",
+    "孱": "chán: the standard table lists only chán (孱弱), and the list flags it; càn only in 孱头",
+    "珲": "hún: the standard table lists only hún (珲春), and the list flags it; huī only in 瑷珲",
+    "窨": "yìn: the standard table lists only yìn (窨井), and the list flags it; xūn \"scent tea\" is written 熏 now",
+    "綮": "qìng: the standard table lists only qìng (肯綮), and the list flags it; qǐ only in the classical 綮戟",
+    "纥": "hé: the standard table lists only hé (回纥), and the list flags it; gē only in rare words",
+    "菟": "tù: the standard table lists only tù (菟丝子), and the list flags it; tú only in 於菟",
+    "虺": "huǐ: the standard table lists only huǐ (the snake), and the list flags it; huī only in 虺隤",
+    "遛": "liù: the standard table lists only liù (遛弯, 遛狗), and the list flags it",
+    "酢": "zuò: the standard table lists only zuò (酬酢), and the list flags it; cù is the old 醋",
+    "酾": "shī: the standard table lists only shī (酾酒), and the list flags it",
+    "铍": "pí: the standard table lists only pí (the element beryllium), and the list flags it; pī only for an old weapon",
+    "铤": "tǐng: the standard table lists only tǐng (铤而走险), and the list flags it; dìng is the old 锭",
+    "隗": "wěi: the standard table lists only wěi (郭隗, 隗嚣, 先从隗始), and the list flags it; kuí is a rare surname reading",
+    "伽": "jiā: in 瑜伽 and 伽利略 and as a Unihan first reading; qié only in 伽蓝, gā only in 伽马 (the list calls it disputed; the dictionaries list all three)",
+    "佛": "fó: in 佛教 佛像 佛祖 and the word itself; fú only in 仿佛 (the list calls it disputed; both dictionaries list both)",
+    "似": "sì: in 相似 类似 似乎 近似; shì only in 似的 (the list calls it disputed; both dictionaries list both)"
   },
-  "kept": "兴几切划刹削剥占卷只吭咯咽哗哩嘛嚼场坷处姥尽帖干悄扎折抢拽挝挣掖揣擞斗晕更曾朝柞桔槛氓沤炮熬率畜瘪禁粘糊累缝翘肖脯莎落蒙藉蛤血行调貉贾载辟逮量钥铣铺露馏丧为乾予仔们似佛俩倒"
+  "kept": "兴几切划刹削剥占卷只吭咯咽哗哩嘛嚼场坷处姥尽帖干悄扎折抢拽挝挣掖揣擞斗晕更曾朝柞桔槛氓沤炮熬率畜瘪禁粘糊累缝翘肖脯莎落蒙藉蛤血行调貉贾载辟逮量钥铣铺露馏丧为乾予仔们俩倒",
+  "keptLevel2": "仡伲俟偻剡叨吒吡呙呤呱呲咔哕唔唠啁啉啜嗌嗒嗳嘌埏堇峒庳徕挲捋掊掴晟杓枸椹歙沓浍涫湫溱焯犴玟瘅眭睢睥砬硌笮箢簸缥耥腌艮芫苕茈荑荨莞莳葚蕻蛸蜇蜊蠡衩裼褚贲趄迤郇铴锪镝镡镦镪陴隽骀骜骠鹄氇蓿"
 }

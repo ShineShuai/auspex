@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "generator": "tools/gen_chars_strokes_review.py",
+    "reviewed": false,
+    "note": "Characters whose Kangxi count the Unihan-derived check of tools/gen_chars.mjs does not confirm, looked up in the Kangxi dictionary's own radical and residual strokes (kRSKangXi). dictionary: the count of the character itself. traditional: the count of the listed traditional form. variant: the count of the listed variant form (it says what the number counts, not that this is the form to count). Each value is the table's count, which the generator checks. Characters in none of the three stay unconfirmed.",
+    "sources": [
+      {
+        "name": "cjk-unihan",
+        "version": "0.0.3",
+        "license": "MIT (the data is Unihan: Unicode License)",
+        "integrity": "sha512-DZIlhKGqqjTFDgfIeurTrf2iAdSahm7RtWwXLyMI4nuzWyYE8llz3yXHEC0beISaqiR1IEyIE9Ycc1PppQ9O/Q==",
+        "field": "kRSKangXi, kTraditionalVariant, kSimplifiedVariant, k*Variant"
+      },
+      {
+        "name": "OpenCC",
+        "tag": "ver.1.4.2",
+        "commit": "025f371dc76b598d77384fbdab90c937471844d8",
+        "license": "Apache-2.0",
+        "files": {
+          "STCharacters.txt": "a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b",
+          "TSCharacters.txt": "737c21c66f55a419dd6956cb3089476cdefc5a36877452631617696df1e5d925"
+        }
+      }
+    ]
+  },
+  "dictionary": {
+    "卿": 11,
+    "城": 10,
+    "奔": 9,
+    "巡": 7,
+    "成": 7,
+    "戴": 18,
+    "撇": 16,
+    "滋": 14,
+    "琉": 12,
+    "瘟": 15,
+    "盛": 12,
+    "睡": 13,
+    "磁": 15,
+    "翼": 18,
+    "莽": 14,
+    "萬": 15,
+    "蒸": 16
+  },
+  "traditional": {
+    "万": ["萬", 15],
+    "冢": ["塚", 13],
+    "净": ["淨", 12],
+    "凄": ["悽", 12],
+    "凶": ["兇", 6],
+    "劝": ["勸", 19],
+    "勋": ["勳", 16],
+    "叹": ["歎", 15],
+    "啮": ["齧", 21],
+    "岳": ["嶽", 17],
+    "异": ["異", 12],
+    "扎": ["紮", 11],
+    "涌": ["湧", 13],
+    "涩": ["澀", 16],
+    "炖": ["燉", 16],
+    "狱": ["獄", 14],
+    "璇": ["璿", 19],
+    "瓮": ["甕", 18],
+    "疟": ["瘧", 15],
+    "痴": ["癡", 19],
+    "线": ["線", 15],
+    "腌": ["醃", 15],
+    "腼": ["靦", 16],
+    "蚝": ["蠔", 20],
+    "蝎": ["蠍", 19],
+    "诚": ["誠", 14],
+    "谥": ["諡", 16],
+    "跖": ["蹠", 18],
+    "鲫": ["鯽", 20],
+    "鼗": ["鞀", 14]
+  },
+  "variant": {
+    "喷": ["歕", 16],
+    "姬": ["姫", 9],
+    "廊": ["廊", 13],
+    "暨": ["曁", 16],
+    "檐": ["簷", 19],
+    "熙": ["煕", 13],
+    "碱": ["堿", 12],
+    "莜": ["蓧", 17],
+    "蟒": ["蠎", 18],
+    "郄": ["郤", 14],
+    "颐": ["頣", 15],
+    "鳌": ["鼇", 23]
+  }
+}

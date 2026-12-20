@@ -243,11 +243,40 @@ for (const [c, py] of Object.entries(READING_FIXES)) {
 // kRSUnicode. For a simplified character the Kangxi count belongs to its traditional form, so a count
 // derived from any traditional variant also confirms it. The rest is "unconfirmed": a dictionary
 // difference (成 is 7 in the Kangxi dictionary), an estimator miss (万) or an error in the source (母).
+// The radical's own stroke count is the Kangxi dictionary's: it orders its 214 radicals by strokes, so the
+// count follows from the first radical number of each stroke group. Unicode's kTotalStrokes of the radical
+// differs for one radical, 禸 (114), which has five strokes in the dictionary and four there: using it made
+// every character under 禸 (禹 禺 禽 ...) look unconfirmed. The loop below checks the table against Unicode's.
+const RADICAL_GROUPS = [
+  [1, 1],
+  [7, 2],
+  [30, 3],
+  [61, 4],
+  [95, 5],
+  [118, 6],
+  [147, 7],
+  [167, 8],
+  [176, 9],
+  [187, 10],
+  [195, 11],
+  [201, 12],
+  [205, 13],
+  [209, 14],
+  [211, 15],
+  [212, 16],
+  [214, 17],
+];
 const radicalStrokes = [0];
 for (let n = 1; n <= 214; n++) {
+  radicalStrokes.push(RADICAL_GROUPS.findLast(([first]) => first <= n)[1]);
   const rc = String.fromCodePoint(0x2f00 + n - 1);
   const full = radicalStroke.getEquivalentIdeograph(rc.codePointAt(0)) ?? rc;
-  radicalStrokes.push(radicalStroke.getTotalStrokes(full.codePointAt(0)) ?? 0);
+  const unicode = radicalStroke.getTotalStrokes(full.codePointAt(0)) ?? 0;
+  if (n !== 114 && unicode !== radicalStrokes[n]) {
+    throw new Error(
+      `radical ${n}: ${radicalStrokes[n]} strokes in the Kangxi index, ${unicode} in Unicode`,
+    );
+  }
 }
 const derivedKangxi = (c) => {
   const rs = radicalStroke.getRadicalStroke(c.codePointAt(0));
@@ -270,6 +299,27 @@ chars.forEach((c, i) => {
   else if (candidates.has(col.k[i])) strokesViaTraditional++;
   else strokesUnconfirmed.push(c);
 });
+
+// Reviewed by tools/gen_chars_strokes_review.py against the dictionary's own radical and residual strokes
+// (data/chars-strokes-review.json). A character leaves the unconfirmed list only with the table's count
+// recorded there, so a changed count is noticed (run the review tool again).
+const strokeReview = JSON.parse(
+  readFileSync(join(root, 'data', 'chars-strokes-review.json'), 'utf8'),
+);
+const strokesReviewed = { dictionary: [], traditional: [], variant: [] };
+for (const kind of Object.keys(strokesReviewed)) {
+  for (const [c, entry] of Object.entries(strokeReview[kind])) {
+    const n = Array.isArray(entry) ? entry[1] : entry;
+    const at = strokesUnconfirmed.indexOf(c);
+    if (at < 0) throw new Error(`chars-strokes-review.json: ${c} is not unconfirmed any more`);
+    if (col.k[chars.indexOf(c)] !== n) {
+      throw new Error(`chars-strokes-review.json: ${c} is ${col.k[chars.indexOf(c)]}, not ${n}`);
+    }
+    strokesUnconfirmed.splice(at, 1);
+    strokesReviewed[kind].push(c);
+  }
+}
+const strokesReviewedCount = Object.values(strokesReviewed).reduce((a, l) => a + l.length, 0);
 
 // --- GB 2312-80: level 1 (3755 most common hanzi, rows 16-55) and level 2 (3008, rows 56-87), read
 // through the platform's own decoder. The suggest feature draws its candidates from these lists.
@@ -311,8 +361,12 @@ const doc = {
       compared: strokesCompared,
       exact: strokesExact,
       viaTraditional: strokesViaTraditional,
+      reviewed: strokesReviewedCount,
       unconfirmed: strokesUnconfirmed.length,
     },
+    strokesReviewed: Object.fromEntries(
+      Object.entries(strokesReviewed).map(([kind, list]) => [kind, list.join('')]),
+    ),
     strokesUnconfirmed: strokesUnconfirmed.join(''),
     commonLevels: { g1: gbLevels[1].length, g2: gbLevels[2].length },
     manualOverrides: Object.keys(em).length,
@@ -376,5 +430,5 @@ console.log(
   `wrote data/numerology81.json: ${shuli.length} grades, ${Object.keys(sancai).length} 三才 combinations`,
 );
 console.log(
-  `wrote ${out}: ${chars.length} characters; pinyin agrees with Unihan for ${pinyinAgree}/${pinyinCompared}; Kangxi strokes confirmed for ${strokesExact + strokesViaTraditional}/${strokesCompared}`,
+  `wrote ${out}: ${chars.length} characters; pinyin agrees with Unihan for ${pinyinAgree}/${pinyinCompared}; Kangxi strokes confirmed for ${strokesExact + strokesViaTraditional}/${strokesCompared}, reviewed ${strokesReviewedCount}, open ${strokesUnconfirmed.length}`,
 );
