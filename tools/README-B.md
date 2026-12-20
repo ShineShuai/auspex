@@ -26,6 +26,7 @@ Two generators are Python (standard library only) and deterministic:
 python3 tools/gen_chars_elements.py                     # data/chars-elements*.json from the committed .csv.gz
 python3 tools/gen_chars_elements.py --import TABLE.csv  # replace the source with a new export, then build
 python3 tools/gen_chars_names.py                        # data/chars-names.json (ChineseNames; the network, or a copy of the pinned file as argument)
-python3 tools/gen_chars_strokes_review.py                      # data/chars-strokes-review.json: the stroke counts that the Unihan check does not confirm, looked up in the dictionary's own radical and residual strokes (kRSKangXi of cjk-unihan 0.0.3, OpenCC ver.1.4.2; both pinned by hash, the network fills a cache; run after gen_chars.mjs, then run that again)
+python3 tools/gen_chars_strokes_review.py                      # data/chars-strokes-review.json: the stroke counts that the Unihan check does not confirm, looked up in the dictionary's own radical and residual strokes (kRSKangXi of cjk-unihan 0.0.3, OpenCC ver.1.4.2 and the order of the digitised dictionary kangxiDictText; all pinned by hash, the network fills a cache; prints proposals; run after gen_chars.mjs, then run that again)
+python3 tools/gen_chars_zdic_kangxi.py                                  # the Kangxi stroke count that zdic.net prints for the characters still open (needs the network; not used by the build)
 python3 tools/gen_chars_names_whole.py                        # data/chars-names-whole.json (CHGAT 58M Names; the network, or a copy of the pinned file; run after gen_chars_names.py)
 ```

@@ -128,7 +128,7 @@ describe('chars.json: Kangxi strokes confirmed by a second, Unihan-derived count
       reviewed: number;
       unconfirmed: number;
     };
-    strokesReviewed: { dictionary: string; traditional: string; variant: string };
+    strokesReviewed: { dictionary: string; traditional: string; book: string; variant: string };
     strokesUnconfirmed: string;
   };
   const unconfirmed = Array.from(meta.strokesUnconfirmed);
@@ -145,13 +145,13 @@ describe('chars.json: Kangxi strokes confirmed by a second, Unihan-derived count
     expect(unconfirmed).toHaveLength(meta.strokeCrossCheck.unconfirmed);
     expect(new Set(unconfirmed).size).toBe(unconfirmed.length);
     for (const ch of unconfirmed) expect(table.get(ch), ch).not.toBeNull();
-    expect(unconfirmed.length).toBeLessThan(60);
+    expect(unconfirmed.length).toBeLessThan(25);
   });
 
   it('the reviewed characters are counted once, apart from the unconfirmed ones, and the record has the table counts', () => {
     expect(reviewed).toHaveLength(meta.strokeCrossCheck.reviewed);
     expect(new Set([...reviewed, ...unconfirmed]).size).toBe(reviewed.length + unconfirmed.length);
-    for (const kind of ['dictionary', 'traditional', 'variant'] as const) {
+    for (const kind of ['dictionary', 'traditional', 'book', 'variant'] as const) {
       const entries = Object.entries(review[kind]) as [string, number | [string, number]][];
       expect(entries.map(([ch]) => ch).join(''), kind).toBe(meta.strokesReviewed[kind]);
       for (const [ch, entry] of entries) {
@@ -174,6 +174,16 @@ describe('chars.json: Kangxi strokes confirmed by a second, Unihan-derived count
     expect(Array.from('禸禹禺禼禽竌竝競竸竞').filter((ch) => unconfirmed.includes(ch))).toEqual(
       [],
     );
+  });
+
+  it("counts by the order of the dictionary where it decides: 暑 13, 姬 9, 廊 13 (not kRSKangXi's 12, 10, 12), 珉 10, 捻 12", () => {
+    const counts = (list: string) => Array.from(list).map((ch) => table.get(ch)?.kangxi);
+    expect(counts('暑姬廊妍珉捻沓绁鳌')).toEqual([13, 9, 13, 7, 10, 12, 8, 11, 22]);
+    expect(Array.from('暑姬廊妍').filter((ch) => unconfirmed.includes(ch))).toEqual([]);
+    for (const ch of '暑姬廊妍') expect(meta.strokesReviewed.book, ch).toContain(ch);
+    expect(
+      Array.from('珉捻沓绁鳌勐咴埝幞桊狍肷苘').filter((ch) => unconfirmed.includes(ch)),
+    ).toEqual([]);
   });
 
   it('under 立 only the simplified forms and two characters with a longer Kangxi glyph differ from the modern count', () => {

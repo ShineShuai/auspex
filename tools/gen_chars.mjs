@@ -306,7 +306,7 @@ chars.forEach((c, i) => {
 const strokeReview = JSON.parse(
   readFileSync(join(root, 'data', 'chars-strokes-review.json'), 'utf8'),
 );
-const strokesReviewed = { dictionary: [], traditional: [], variant: [] };
+const strokesReviewed = { dictionary: [], traditional: [], book: [], variant: [] };
 for (const kind of Object.keys(strokesReviewed)) {
   for (const [c, entry] of Object.entries(strokeReview[kind])) {
     const n = Array.isArray(entry) ? entry[1] : entry;

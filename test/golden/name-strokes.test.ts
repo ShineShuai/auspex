@@ -80,11 +80,30 @@ const UNDER_LI: Record<string, number> = {
   竸: 17,
 };
 
+// Patch 15: counted by the order of the dictionary itself and kRSKangXi, as [radical, remaining strokes].
+// 绁 counts as 紲 and 鳌 as 鰲.
+const BY_BOOK: Record<string, [number, number]> = {
+  勐: [2, 8], // 力
+  咴: [3, 6], // 口
+  埝: [3, 8], // 土
+  幞: [3, 12], // 巾
+  捻: [4, 8], // 手 (the table had 16, the count of 撚)
+  桊: [4, 6], // 木
+  沓: [4, 4], // 水 + 曰 (the table had 17)
+  狍: [4, 5], // 犬
+  珉: [5, 5], // 玉 + 民
+  肷: [6, 4], // 肉
+  苘: [6, 5], // 艸
+  绁: [6, 5], // 紲: 糸
+  鳌: [11, 11], // 鰲: 魚
+};
+
 describe('data/chars-strokes.json', () => {
   it('has for every entry the sum of radical and remaining strokes', () => {
     const sums = [
       ...Object.entries(ARITHMETIC).map(([ch, [radical, rest]]) => [ch, radical + rest]),
       ...Object.entries(UNDER_LI).map(([ch, rest]) => [ch, 5 + rest]),
+      ...Object.entries(BY_BOOK).map(([ch, [radical, rest]]) => [ch, radical + rest]),
     ];
     expect(fixes.kangxi).toEqual(Object.fromEntries(sums));
   });

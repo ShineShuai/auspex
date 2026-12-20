@@ -10,6 +10,7 @@ import { lang } from '../../src/ui/state';
 const fuyi = (patch: Partial<FuyiValue>): FuyiValue => ({
   lean: 'weak',
   balanced: false,
+  band: [42, 58],
   useful: [2, 1],
   avoid: [3, 4, 0],
   score: 30,
@@ -59,6 +60,16 @@ describe('the useful-elements card in the balanced band', () => {
     expect(text).toContain('52.0');
     expect(text).toContain('50 的强一侧');
     expect(text).toContain('若按日主弱来取');
+  });
+
+  it("prints the user's own band, not the defaults", () => {
+    lang.value = 'en';
+    const text = show(fuyi({ balanced: true, score: 33.3, band: [30, 61] })).textContent ?? '';
+    expect(text).toContain('balanced: 30 to 61');
+    expect(text).not.toContain('42 to 58');
+    lang.value = 'zh';
+    const zh = show(fuyi({ balanced: true, score: 33.3, band: [30, 61] })).textContent ?? '';
+    expect(zh).toContain('中和范围 30 至 61');
   });
 
   it('shows one list outside the band', () => {
