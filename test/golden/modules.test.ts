@@ -133,7 +133,7 @@ describe('tiaohou (simplified seasonal)', () => {
     value<TiaohouValue>(
       evaluate(
         { ...chart, pillars: { ...chart.pillars, month: { stem: 2, branch } } },
-        sel(['tiaohou']),
+        sel(['tiaohou'], { tiaohou: { method: 'seasonal' } }),
       ),
       'tiaohou',
     ).needs;

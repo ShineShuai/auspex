@@ -126,7 +126,8 @@ describe('the element fit on the name page: choices and sources', () => {
   });
 
   it('a source that has nothing to say on this chart is named, not hidden', async () => {
-    updateBirth({ date: '2026-04-10', time: '12:00' }); // a mild month: no season need
+    updateBirth({ date: '2026-04-10', time: '12:00' }); // a mild month: no season need ...
+    modules.value = { ...DEFAULT_SELECTION, params: { tiaohou: { method: 'seasonal' } } }; // ... for the simple rule
     await choose(readingSelect(root), 'tiaohou');
     expect(root.textContent).toContain('nothing to say');
     expect(root.textContent).toContain('调候');

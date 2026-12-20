@@ -1,3 +1,4 @@
+import { Fragment } from 'preact';
 import { registry, resolveParams } from '../../engine/modules';
 import { fmt, type MessageKey, t } from '../../i18n';
 import { modules, setModuleEnabled, setModuleParam } from '../chartState';
@@ -23,10 +24,20 @@ const PARAM_KEYS: Record<string, MessageKey> = {
   'relations.half': 'paramRelationsHalf',
   'relations.adjacentOnly': 'paramRelationsAdjacentOnly',
   'tiaohou.method': 'paramTiaohouMethod',
+  'tiaohou.chartAware': 'paramTiaohouChart',
   'luck.direction': 'paramLuckDirection',
   'luck.start': 'paramLuckStart',
   'luck.age': 'paramLuckAge',
   'luck.count': 'paramLuckCount',
+};
+/** One line under a select that says what the chosen option does. */
+const OPTION_HINTS: Record<string, MessageKey> = {
+  'tiaohou.method.seasonal': 'hintTiaohouSeasonal',
+  'tiaohou.method.qiongtong': 'hintTiaohouQiongtong',
+};
+/** A parameter that only means something while another one has a given value. */
+const ONLY_WHEN: Record<string, [param: string, value: string]> = {
+  'tiaohou.chartAware': ['method', 'qiongtong'],
 };
 const OPTION_KEYS: Record<string, MessageKey> = {
   'tiaohou.method.seasonal': 'optTiaohouSeasonal',
@@ -90,12 +101,15 @@ export function ModulesPanel() {
               Object.entries(m.params).map(([key, spec]) => {
                 const label = t(L, PARAM_KEYS[`${m.id}.${key}`] ?? 'modulesTitle');
                 const value = values[key];
+                const only = ONLY_WHEN[`${m.id}.${key}`];
+                const off = only !== undefined && values[only[0]] !== only[1];
                 if (spec.type === 'boolean') {
                   return (
                     <label class="inline param" key={key}>
                       <input
                         type="checkbox"
                         checked={value === true}
+                        disabled={off}
                         onChange={(e) => setModuleParam(m.id, key, e.currentTarget.checked)}
                       />
                       {label}
@@ -118,22 +132,26 @@ export function ModulesPanel() {
                     </label>
                   );
                 }
+                const hintKey = OPTION_HINTS[`${m.id}.${key}.${String(value)}`];
                 return (
-                  <label class="inline param" key={key}>
-                    {label}
-                    <select
-                      value={String(value)}
-                      onChange={(e) => setModuleParam(m.id, key, e.currentTarget.value)}
-                    >
-                      {spec.options.map((o) => (
-                        <option key={o} value={o}>
-                          {OPTION_KEYS[`${m.id}.${key}.${o}`]
-                            ? t(L, OPTION_KEYS[`${m.id}.${key}.${o}`] as MessageKey)
-                            : o}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <Fragment key={key}>
+                    <label class="inline param">
+                      {label}
+                      <select
+                        value={String(value)}
+                        onChange={(e) => setModuleParam(m.id, key, e.currentTarget.value)}
+                      >
+                        {spec.options.map((o) => (
+                          <option key={o} value={o}>
+                            {OPTION_KEYS[`${m.id}.${key}.${o}`]
+                              ? t(L, OPTION_KEYS[`${m.id}.${key}.${o}`] as MessageKey)
+                              : o}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {hintKey ? <p class="muted small param-hint">{t(L, hintKey)}</p> : null}
+                  </Fragment>
                 );
               })}
           </div>

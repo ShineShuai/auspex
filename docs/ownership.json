@@ -136,6 +136,7 @@
       "test/fixtures/*",
       "docs/**",
       "README.md",
+      "LICENSE",
       "THIRD_PARTY_NOTICES.md",
       "data/PROVENANCE.md",
       "tools/README.md"

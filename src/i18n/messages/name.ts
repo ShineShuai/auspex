@@ -122,11 +122,10 @@ const en = {
   nameCharStrokes: 'Kangxi {k} strokes · modern {m}',
   nameCharReading: 'Reading',
   // The chart's 调候 card (here because this message file is Dev B's).
-  usefulClassic: '穷通宝鉴 table (circulated): {stems}',
+  usefulClassic: '穷通宝鉴 table: {stems}',
   usefulClassicUsed: 'The first stem counts as needed:',
-  usefulUnreviewed: 'unreviewed',
   usefulChecked:
-    'Checked against one edition, 《穷通宝鉴(简)》 (余春台, text of the project 殆知阁, transcribed by Dev A): the first stem agrees in {agree} of {cells} cells and is disputed in {n}.',
+    'Checked against a second edition, 《穷通宝鉴(简)》 (余春台, text of the project 殆知阁): the first stem agrees in {agree} of {cells} cells; {ruled} more were settled by reading a third text; {n} are disputed.',
   usefulDisputed: 'disputed',
   usefulDisputedTip:
     'The table and the edition name a different first stem for this day stem and month.',
@@ -350,11 +349,10 @@ const zh: Record<keyof typeof en, string> = {
   nameCharStrokes: '康熙 {k} 画 · 现代 {m} 画',
   nameCharReading: '读音',
   // The chart's 调候 card (here because this message file is Dev B's).
-  usefulClassic: '《穷通宝鉴》调候用神（通行表）：{stems}',
+  usefulClassic: '《穷通宝鉴》调候用神（表）：{stems}',
   usefulClassicUsed: '首选天干计入调候：',
-  usefulUnreviewed: '未校对',
   usefulChecked:
-    '已对照一个版本《穷通宝鉴(简)》（余春台，殆知阁文本，由 Dev A 转录）：首选天干在 {cells} 格中 {agree} 格一致，{n} 格有争议。',
+    '已对照第二个版本《穷通宝鉴(简)》（余春台，殆知阁文本）：首选天干在 {cells} 格中 {agree} 格一致；另 {ruled} 格已按第三个文本裁定；{n} 格有争议。',
   usefulDisputed: '有争议',
   usefulDisputedTip: '通行表与该版本对这个日干、月份给出的首选天干不同。',
   usefulDisputedNote:

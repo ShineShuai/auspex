@@ -85,12 +85,16 @@ const T = {
     en: 'Month branch {branch}, seasonal temperature {t} (−3 cold … +3 hot): {need}.',
   },
   tiaohouClassic: {
-    zh: '月支{branch}，日干{day}：《穷通宝鉴》（通行表）列 {stems}，首选{need}。',
-    en: 'Month branch {branch}, day stem {day}: the 穷通宝鉴 table (circulated) lists {stems}; the first, {need}, counts.',
+    zh: '月支{branch}，日干{day}：《穷通宝鉴》表列 {stems}，首选{need}。',
+    en: 'Month branch {branch}, day stem {day}: the 穷通宝鉴 table lists {stems}; the first, {need}, counts.',
+  },
+  tiaohouRevealed: {
+    zh: '月支{branch}，日干{day}：《穷通宝鉴》表首选{stem}，命盘天干已透出，所以不再取。',
+    en: 'Month branch {branch}, day stem {day}: the 穷通宝鉴 table names {stem} first and the chart already shows it among its heavenly stems, so it is not asked for.',
   },
   tiaohouDisputed: {
-    zh: '月支{branch}，日干{day}：《穷通宝鉴》通行表首选{table}，另一版本首选{edition}；两个来源不一致，所以这里不取任何五行。',
-    en: 'Month branch {branch}, day stem {day}: the 穷通宝鉴 table (circulated) names {table} first, an edition names {edition}; two sources differ, so no element counts.',
+    zh: '月支{branch}，日干{day}：《穷通宝鉴》表首选{table}，另一版本首选{edition}；两个来源不一致，所以这里不取任何五行。',
+    en: 'Month branch {branch}, day stem {day}: the 穷通宝鉴 table names {table} first, an edition names {edition}; two sources differ, so no element counts.',
   },
   relations: {
     zh: '合冲刑害：共 {count} 项（{kinds}）。合只列出，不作化合处理。',
@@ -205,6 +209,13 @@ export function explain(step: Step, lang: Lang): string {
           day: stemChar(num(i.dayStem)),
           table: nums(o.classic).slice(0, 1).map(stemChar).join(''),
           edition: nums(o.edition).map(stemChar).join(''),
+        });
+      }
+      if (step.rule === 'tiaohou-qiongtong-revealed') {
+        return fmt(T.tiaohouRevealed[lang], {
+          branch: branchChar(num(i.monthBranch)),
+          day: stemChar(num(i.dayStem)),
+          stem: nums(o.classic).slice(0, 1).map(stemChar).join(''),
         });
       }
       if (step.rule === 'tiaohou-qiongtong') {

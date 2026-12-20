@@ -194,7 +194,7 @@ describe('the counts over the 120 combinations (an independent loop)', () => {
   });
 
   it('says what it says today: the simplified method is silent in 60 cells and agrees with the table in 39 of the other 60', () => {
-    // the numbers of docs/review-A-round16.md; they move when Dev B rules the table's cells (then update the review)
+    // the scale never changes with the table; the agreement with the table moves when cells are ruled
     expect([a.silent, a.speaks]).toEqual([60, 60]);
     expect(a.agreeTable).toBeGreaterThanOrEqual(30);
     expect(a.agreeTable).toBeLessThanOrEqual(60);
