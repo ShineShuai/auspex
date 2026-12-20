@@ -5,8 +5,9 @@ import type { TimeRules } from './pillars';
 
 /** Bump when a default convention changes; shared links keep the version they were made with. */
 // v2: profile IDs hash the normalized module selection; v3: luck.start defaults to 'days';
-// v4: tiaohou.method defaults to 'qiongtong' (the 穷通宝鉴 table), the first stems of 3 cells corrected.
-export const CONVENTIONS_VERSION = 4;
+// v4: tiaohou.method defaults to 'qiongtong' (the 穷通宝鉴 table); v5: the first stems of 9 cells of the table
+// corrected after the full text.
+export const CONVENTIONS_VERSION = 5;
 
 export const DEFAULT_RULES: TimeRules = { solar: 'true', rollover: '23' };
 
