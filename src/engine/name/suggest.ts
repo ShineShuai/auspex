@@ -1,7 +1,8 @@
 /**
  * Name suggestions. A full search over the table (about 20,000 characters, hundreds of millions of
- * pairs) is out of the question, so the candidates come from a small pool: GB 2312 characters (level 1,
- * optionally level 2), by default only those that given names use (data/chars-names.json), that fit the
+ * pairs) is out of the question, so the candidates come from a small pool: characters of the national
+ * standard list (data/chars-standard.json, 8,105; by default the commonest of them), by default only those
+ * that given names use (data/chars-names.json), that fit the
  * chart, spread over the four tones, ranked by element fit, how many traditions back that fit and how
  * much names use them. Every pair of the pool is then scored with the real modules, so a suggestion's
  * score is the score `scoreName` gives that name. Equal scores are ordered by how much given names use their
@@ -13,6 +14,7 @@
  * characters say: 胜男 is a girl's name.
  */
 import nameChars from '../../../data/chars-names.json';
+import standard from '../../../data/chars-standard.json';
 import taboo from '../../../data/chars-taboo.json';
 import { resolveParams } from '../modules/registry';
 import { nameRegistry, scoreName } from './all';
@@ -34,7 +36,10 @@ export interface SuggestOptions {
   count: number;
   /** Characters in the pool; two-character names score about poolSize squared pairs. */
   poolSize: number;
-  /** Only GB 2312 level 1 (3755 most common characters); false adds level 2 (3008 more). */
+  /**
+   * Only the commonest characters: GB 2312 level 1 (3,755) and the characters that given names use (the 1,000 of
+   * data/chars-names.json); false offers every character of the 通用规范汉字表, the 8,105 standard characters.
+   */
   commonOnly: boolean;
   /** Only characters that given names use: element fit alone also offers 剖, 凄 and their like. */
   nameCharsOnly: boolean;
@@ -134,6 +139,8 @@ const cell = (x: number): number => Math.round(x / SAME_SCORE);
 
 /** The characters that "names use": the first of `data/chars-names.json`, the most used in the latest birth cohort. */
 const COMMON = nameChars.meta.common;
+/** The 8,105 characters of the 通用规范汉字表 (2013): every candidate is one of them. */
+const STANDARD: readonly string[] = Array.from(standard.c);
 const NAME_RANK = new Map(Array.from(nameChars.c).map((ch, i) => [ch, i]));
 /** 0 = the character given names use most; characters they do not use share the last place. */
 const nameRank = (ch: string): number => NAME_RANK.get(ch) ?? NAME_RANK.size;
@@ -146,7 +153,8 @@ interface Ranked {
   /** The character's element (the first, when it has several); null when unknown or not asked for. */
   primary: number | null;
   points: number;
-  level: 1 | 2;
+  /** GB 2312 level 1 or 2, or 3 for a character outside GB 2312. */
+  level: number;
   strokes: number;
   support: number;
 }
@@ -251,42 +259,42 @@ export function buildPool(table: CharTable, req: SuggestRequest, all = false): s
   const excluded = new Set([...Array.from(req.surname), ...req.avoid]);
   const limit = all ? Number.POSITIVE_INFINITY : options.poolSize;
 
-  const levels: (1 | 2)[] = options.commonOnly ? [1] : [1, 2];
   const ranked: Ranked[] = [];
-  for (const level of levels) {
-    for (const ch of table.common(level)) {
-      if (excluded.has(ch) || (tabooOn && ch in BUILTIN_TABOO)) continue;
-      if (options.nameCharsOnly && (NAME_RANK.get(ch) ?? Number.POSITIVE_INFINITY) >= COMMON) {
-        continue;
-      }
-      if (
-        (options.gender === 'boy' && GIRLS.has(ch)) ||
-        (options.gender === 'girl' && BOYS.has(ch))
-      ) {
-        continue;
-      }
-      const record = table.get(ch);
-      const syllable = record ? parsePinyin(record.pinyin) : null;
-      if (!record || !syllable || record.kangxi <= 0) continue;
-      let points = NEUTRAL;
-      let primary: number | null = null;
-      if (favorable.size > 0) {
-        const info = table.element(ch, scheme, record.pinyin);
-        primary = info.element;
-        if (info.element !== null) points = steer.points(info.elements ?? [info.element]);
-      }
-      if (steer.excludes(points)) continue;
-      const backing = support(table, ch, favorable);
-      ranked.push({
-        ch,
-        tone: syllable.tone,
-        primary,
-        points,
-        level,
-        strokes: record.kangxi,
-        support: backing,
-      });
+  for (const ch of STANDARD) {
+    const level = table.commonLevel(ch) || 3; // GB 2312 level 1, level 2, or neither
+    // The commonest: level 1 of GB 2312 and the characters that given names use (梓 睿 昊 are not in level 1)
+    if (options.commonOnly && level !== 1 && !NAME_RANK.has(ch)) continue;
+    if (excluded.has(ch) || (tabooOn && ch in BUILTIN_TABOO)) continue;
+    if (options.nameCharsOnly && (NAME_RANK.get(ch) ?? Number.POSITIVE_INFINITY) >= COMMON) {
+      continue;
     }
+    if (
+      (options.gender === 'boy' && GIRLS.has(ch)) ||
+      (options.gender === 'girl' && BOYS.has(ch))
+    ) {
+      continue;
+    }
+    const record = table.get(ch);
+    const syllable = record ? parsePinyin(record.pinyin) : null;
+    if (!record || !syllable || record.kangxi <= 0) continue;
+    let points = NEUTRAL;
+    let primary: number | null = null;
+    if (favorable.size > 0) {
+      const info = table.element(ch, scheme, record.pinyin);
+      primary = info.element;
+      if (info.element !== null) points = steer.points(info.elements ?? [info.element]);
+    }
+    if (steer.excludes(points)) continue;
+    const backing = support(table, ch, favorable);
+    ranked.push({
+      ch,
+      tone: syllable.tone,
+      primary,
+      points,
+      level,
+      strokes: record.kangxi,
+      support: backing,
+    });
   }
   const better = (a: Ranked, b: Ranked): number =>
     b.points - a.points ||

@@ -21,7 +21,7 @@ import {
 const table = createCharTable(chars as unknown as CharDoc);
 // fire and earth are useful, fire is what the season asks for, water is to be avoided
 const chart: NameChart = { useful: [1, 2], avoid: [4], needs: [1], weighted: [3, 1, 2, 2, 2] };
-// These tests are about element and tone steering, so they search all of GB 2312.
+// These tests are about element and tone steering, so they search all the commonest characters, not only those that names use.
 const WIDE = { ...DEFAULT_SUGGEST, nameCharsOnly: false };
 const req = (over: Partial<SuggestRequest> = {}): SuggestRequest => ({
   surname: '李',
@@ -35,10 +35,10 @@ const req = (over: Partial<SuggestRequest> = {}): SuggestRequest => ({
 describe('buildPool', () => {
   const pool = buildPool(table, req());
 
-  it('draws from GB 2312 level 1 only, up to the pool size, without repeats', () => {
+  it('draws from the commonest characters only, up to the pool size, without repeats', () => {
     expect(pool.length).toBe(80);
     expect(new Set(pool).size).toBe(80);
-    expect(pool.every((c) => table.commonLevel(c) === 1)).toBe(true);
+    expect(pool.every((c) => table.commonLevel(c) === 1 || names.c.includes(c))).toBe(true);
   });
 
   it('keeps the characters that fit the chart: no avoided element, favorable first', () => {
@@ -91,17 +91,13 @@ describe('buildPool', () => {
     expect(wide.some((c) => c in taboo.chars)).toBe(false);
   });
 
-  it('level 2 characters join only when asked', () => {
-    const more = buildPool(
-      table,
-      req({ options: { ...WIDE, poolSize: 3000, commonOnly: false } }),
-    );
-    expect(more.some((c) => table.commonLevel(c) === 2)).toBe(true);
-    expect(
-      buildPool(table, req({ options: { ...WIDE, poolSize: 3000 } })).every(
-        (c) => table.commonLevel(c) === 1,
-      ),
-    ).toBe(true);
+  it('the commonest characters are GB 2312 level 1 and those that names use; the whole standard list joins when asked', () => {
+    const common = buildPool(table, req({ options: { ...WIDE, poolSize: 8000 } }));
+    expect(common.every((c) => table.commonLevel(c) === 1 || names.c.includes(c))).toBe(true);
+    const all = buildPool(table, req({ options: { ...WIDE, poolSize: 8000, commonOnly: false } }));
+    expect(all.some((c) => table.commonLevel(c) === 2)).toBe(true);
+    expect(all.length).toBeGreaterThan(common.length);
+    expect(common.every((c) => all.includes(c))).toBe(true);
   });
 
   it('is deterministic', () => {
