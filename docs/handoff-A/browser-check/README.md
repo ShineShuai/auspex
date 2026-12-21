@@ -6,8 +6,8 @@ the repository (a headless Chromium is bundled inside `@sparticuz/chromium`, so 
 
 ```
 mkdir /tmp/browser-check && cd /tmp/browser-check
-npm init -y && npm i puppeteer-core @sparticuz/chromium
-cp /path/to/repo/docs/handoff-A/browser-check/*.mjs .        # check.mjs, explore.mjs and launch.mjs belong together
+cp /path/to/repo/docs/handoff-A/browser-check/* .            # the .mjs files belong together; package.json and the lockfile pin the two packages
+npm ci --ignore-scripts                                      # locked, and none of the 26 packages runs an install script
 node check.mjs --dist /path/to/repo/dist --out ./out        # exit code 1 when a FAIL is recorded
 ```
 
@@ -53,3 +53,5 @@ calendar or the share link.
 
 The luck card marks what is in force today, so `check.mjs` gives every page a fixed clock (`DEFAULT_NOW`, 2026-12-14 12:00 UTC, a fortnight after the default birth). A flow that
 needs another day passes it as the fourth argument of `newPage` (the "luck now" flow uses 2030-05-10). `explore.mjs` does not depend on the clock.
+
+**The page's Content-Security-Policy.** The built page blocks inline `<style>` and `<script>` (`vite.config.ts`). A check must not add them with `page.addStyleTag` or `page.addScriptTag`: use `page.evaluate` (a constructable stylesheet for CSS), or the policy would hide a real problem.

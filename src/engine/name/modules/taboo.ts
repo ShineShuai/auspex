@@ -19,6 +19,7 @@ const VETO_PENALTY = 60;
 export const tabooModule = defineScoreModule<TabooParams>({
   id: 'taboo',
   needs: [],
+  role: 'defect',
   defaultWeight: 10,
   params: { builtin: { type: 'boolean', default: true } },
   score(ctx, p) {

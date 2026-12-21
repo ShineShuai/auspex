@@ -190,6 +190,10 @@ export function setNameVeto(veto: NameSelection['veto']): void {
   nameSelection.value = { ...nameSelection.value, veto };
 }
 
+export function setNameCombine(combine: 'mean' | 'penalty'): void {
+  nameSelection.value = { ...nameSelection.value, combine };
+}
+
 /** Preset choices of the element-fit module: the two older modes, and the combined reading and its sources alone. */
 export type FitChoice = FitPresetId | 'useful' | 'balance' | 'custom';
 

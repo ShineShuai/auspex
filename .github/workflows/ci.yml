@@ -17,12 +17,13 @@ jobs:
       matrix:
         node: [22, 24] # docs/PROTOCOL.md asks for both; 24 is .nvmrc and the one that deploys
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
           cache: npm
-      - run: npm ci
+      # no install scripts: only fsevents has one, and it is for macOS
+      - run: npm ci --ignore-scripts
       - run: npm run lint
       - run: npm test
       - run: npm run build # runs tsc --noEmit first
@@ -31,13 +32,14 @@ jobs:
         if: matrix.node == 24
         run: |
           mkdir "$RUNNER_TEMP/bc" && cd "$RUNNER_TEMP/bc"
-          npm init -y > /dev/null
-          npm i --no-audit --no-fund puppeteer-core@26.2.0 @sparticuz/chromium@158.0.1
+          # the packages and everything under them are locked, and none of them runs an install script
+          cp "$GITHUB_WORKSPACE"/docs/handoff-A/browser-check/package*.json .
+          npm ci --ignore-scripts --no-audit --no-fund
           cp "$GITHUB_WORKSPACE"/docs/handoff-A/browser-check/*.mjs .
           node check.mjs --dist "$GITHUB_WORKSPACE/dist" --out "$RUNNER_TEMP/bc-out"
           node explore.mjs --dist "$GITHUB_WORKSPACE/dist" --repo "$GITHUB_WORKSPACE"
       - if: matrix.node == 24 && github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
   deploy:
@@ -56,10 +58,10 @@ jobs:
     steps:
       # Mitigation for intermittent Pages deploy failures; root cause unverified.
       - id: d1
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         continue-on-error: true
       - if: steps.d1.outcome == 'failure'
         run: sleep 30
       - id: d2
         if: steps.d1.outcome == 'failure'
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
