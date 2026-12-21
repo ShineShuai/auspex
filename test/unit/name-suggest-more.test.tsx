@@ -193,6 +193,35 @@ describe('more names under a suggestion', () => {
     expect(given.every((g) => g.includes('林'))).toBe(true);
   });
 
+  it('each name once: with the option the names behind a badge do not come back on the next page', async () => {
+    const pageNames = () =>
+      rows().map((r) => r.querySelector('strong')?.textContent?.slice(1) ?? '');
+    /** Opens the badge, remembers the names behind it, goes to the next page and returns both. */
+    const behindAndNext = async () => {
+      await search();
+      const li = rows().find((r) => r.querySelector('.name-badge')) as HTMLElement;
+      await click(li.querySelector('.name-badge'));
+      await settled();
+      const behind = names(li);
+      expect(behind.length).toBeGreaterThan(0);
+      await click(button(root, 'Next'));
+      await waitUntil(() => done().page === 2);
+      return { behind, next: pageNames() };
+    };
+
+    const off = await behindAndNext();
+    expect(off.next.filter((n) => off.behind.includes(n)).length).toBeGreaterThan(0); // a reminder
+
+    const label = Array.from(root.querySelectorAll('label')).find((l) =>
+      l.textContent?.startsWith('Show each name once'),
+    );
+    await click(label?.querySelector('input'));
+    expect(suggestOptions.value.uniqueNames).toBe(true);
+    const on = await behindAndNext();
+    expect(on.next).toHaveLength(5);
+    expect(on.next.filter((n) => on.behind.includes(n))).toEqual([]);
+  });
+
   it('speaks Chinese', async () => {
     await search();
     lang.value = 'zh';

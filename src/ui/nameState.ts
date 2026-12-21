@@ -488,7 +488,11 @@ export async function suggestNext(): Promise<void> {
   publish(true);
   try {
     const skip = cur.pages.flatMap((p) => p.result.candidates.map((c) => c.given));
-    const page = await computePage(s, { ...cur.req, skip });
+    // Each name once: what folds under "+n same score" on the pages so far does not come back
+    const skipLevels = cur.req.options.uniqueNames
+      ? cur.pages.flatMap((p) => p.result.candidates.filter((c) => c.same).map((c) => c.total))
+      : undefined;
+    const page = await computePage(s, { ...cur.req, skip, ...(skipLevels && { skipLevels }) });
     if (search !== cur) return; // a new search started meanwhile
     cur.pages.push(page);
     cur.index = cur.pages.length - 1;

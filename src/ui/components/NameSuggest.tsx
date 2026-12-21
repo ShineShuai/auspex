@@ -126,6 +126,14 @@ export function NameSuggest() {
         />
         {t(L, 'suggestPreferAll')}
       </label>
+      <label class="inline">
+        <input
+          type="checkbox"
+          checked={opts.uniqueNames}
+          onChange={(e) => set({ uniqueNames: e.currentTarget.checked })}
+        />
+        {t(L, 'suggestUnique')}
+      </label>
       {preferred.length > 0 && <p class="muted small">{t(L, 'suggestPreferNote')}</p>}
       {unknownPreferred.length > 0 && (
         <p class="muted small">

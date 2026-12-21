@@ -13,6 +13,7 @@ import {
   parseWholeNames,
   type SuggestRequest,
   type SuggestResult,
+  suggestMore,
   suggestNames,
 } from '../../src/engine/name';
 
@@ -141,5 +142,94 @@ describe('pages', () => {
     const plain = suggestNames(table, request(), names);
     expect(plain.candidates.length).toBe(30);
     expect(plain.left).toBeGreaterThan(1000);
+  });
+});
+
+describe('each name once: the names that fold under a score', () => {
+  const cell = (x: number): number => Math.round(x / 1e-9);
+  const base = request({ options: { ...DEFAULT_SUGGEST, poolSize: 14, count: 6, gender: 'boy' } });
+
+  /** Walks the pages the way the page does; with `unique` the folded scores are passed on. */
+  function walk(unique: boolean) {
+    const req = { ...base, options: { ...base.options, uniqueNames: unique } };
+    const pages: SuggestResult[] = [];
+    const shown: string[] = [];
+    const levels: number[] = [];
+    for (let i = 0; i < 200; i++) {
+      const page = suggestNames(
+        table,
+        {
+          ...req,
+          skip: [...shown],
+          ...(unique && levels.length > 0 && { skipLevels: [...levels] }),
+        },
+        names,
+      );
+      if (page.candidates.length === 0) break;
+      pages.push(page);
+      shown.push(...page.candidates.map((c) => c.given));
+      if (unique) levels.push(...page.candidates.filter((c) => c.same).map((c) => c.total));
+      if (page.left === 0) break;
+    }
+    return { req, pages, shown };
+  }
+
+  /** The names behind each badge, opened the way the page opens them: the names with that score, not on the page. */
+  function folded(req: SuggestRequest, pages: SuggestResult[]): string[] {
+    const out: string[] = [];
+    for (const page of pages) {
+      const onPage = page.candidates.map((c) => c.given);
+      for (const total of new Set(page.candidates.filter((c) => c.same).map((c) => c.total))) {
+        out.push(
+          ...suggestMore(
+            table,
+            req,
+            { total, skip: onPage, count: 100_000 },
+            names,
+          ).candidates.map((c) => c.given),
+        );
+      }
+    }
+    return out;
+  }
+
+  it('without the option a name behind a badge comes back on a later page', () => {
+    const { req, pages, shown } = walk(false);
+    expect(folded(req, pages.slice(0, 1)).some((g) => shown.includes(g))).toBe(true);
+  });
+
+  it('with the option every name is on exactly one page or behind exactly one badge, and none is lost', () => {
+    const { req, pages, shown } = walk(true);
+    const behind = folded(req, pages);
+    expect(new Set(shown).size).toBe(shown.length); // no name on two pages
+    expect(new Set(behind).size).toBe(behind.length); // behind one badge only
+    expect(behind.filter((g) => shown.includes(g))).toEqual([]); // not on a page as well
+    const all = pagesOf(request({ options: base.options }), 1000).flatMap((p) => p.candidates);
+    expect(shown.length + behind.length).toBe(all.length); // every scored name is somewhere
+  });
+
+  it('`skipLevels` leaves out exactly the names with those scores', () => {
+    const first = suggestNames(table, base, names);
+    const level = first.candidates.find((c) => c.same)?.total;
+    if (level === undefined) throw new Error('no tie on the first page');
+    const rest = suggestNames(
+      table,
+      { ...base, skip: first.candidates.map((c) => c.given), skipLevels: [level] },
+      names,
+    );
+    expect(rest.candidates.some((c) => cell(c.total) === cell(level))).toBe(false);
+    const without = suggestNames(
+      table,
+      { ...base, skip: first.candidates.map((c) => c.given) },
+      names,
+    );
+    const group = suggestMore(
+      table,
+      base,
+      { total: level, skip: first.candidates.map((c) => c.given), count: 100_000 },
+      names,
+    );
+    expect(without.left - rest.left).toBe(group.candidates.length);
+    expect(group.candidates.length).toBeGreaterThan(0);
   });
 });
