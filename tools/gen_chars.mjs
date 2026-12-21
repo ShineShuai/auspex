@@ -306,12 +306,19 @@ chars.forEach((c, i) => {
 const strokeReview = JSON.parse(
   readFileSync(join(root, 'data', 'chars-strokes-review.json'), 'utf8'),
 );
-const strokesReviewed = { dictionary: [], traditional: [], book: [], variant: [] };
+const strokesNotCrossChecked = [...strokesUnconfirmed];
+const strokesReviewed = { dictionary: [], traditional: [], book: [], zdic: [], variant: [] };
 for (const kind of Object.keys(strokesReviewed)) {
-  for (const [c, entry] of Object.entries(strokeReview[kind])) {
+  for (const [c, entry] of Object.entries(strokeReview[kind] ?? {})) {
     const n = Array.isArray(entry) ? entry[1] : entry;
     const at = strokesUnconfirmed.indexOf(c);
-    if (at < 0) throw new Error(`chars-strokes-review.json: ${c} is not unconfirmed any more`);
+    if (at < 0) {
+      // Confirmed by the check since the review was written (a count was overridden): the record is stale.
+      console.warn(
+        `chars-strokes-review.json: ${c} is confirmed now; run tools/gen_chars_strokes_review.py`,
+      );
+      continue;
+    }
     if (col.k[chars.indexOf(c)] !== n) {
       throw new Error(`chars-strokes-review.json: ${c} is ${col.k[chars.indexOf(c)]}, not ${n}`);
     }
@@ -367,6 +374,7 @@ const doc = {
     strokesReviewed: Object.fromEntries(
       Object.entries(strokesReviewed).map(([kind, list]) => [kind, list.join('')]),
     ),
+    strokesNotCrossChecked: strokesNotCrossChecked.join(''),
     strokesUnconfirmed: strokesUnconfirmed.join(''),
     commonLevels: { g1: gbLevels[1].length, g2: gbLevels[2].length },
     manualOverrides: Object.keys(em).length,

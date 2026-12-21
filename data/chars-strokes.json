@@ -1,7 +1,7 @@
 {
   "meta": {
     "reviewed": false,
-    "note": "Kangxi stroke counts that replace shunshi-kangxi-core's. Each is the radical in full form plus the remaining strokes, the same in two Unihan derivations. Left out: 熙 姬 颐 (𦣞 has six strokes there: 熙 is 13, zdic.net), 碱 朊 芈 (another form or radical could be meant) and 鼗 (the element table has two sources agreeing on 14). Added in patch 14: the 35 rare 立-radical characters (竌 ... 竸, 競, 竞), whose count was one above both derivations (kRSUnicode, and kRSKangXi of the old Unihan release in `data/chars-strokes-review.json`) while 站 童 端 竣 竦 竭 agree with them: 立 has five strokes. Added in patch 15: 13 more, where the order of the Kangxi dictionary itself (the entries before and after the character, via `data/chars-strokes-review.json`) and kRSKangXi give the same count and the table's number is explained by no named form: 勐 咴 埝 幞 捻 桊 沓 狍 珉 肷 苘 count as their own entry; 绁 and 鳌 count as 紲 and 鰲 (11 and 22; 鰲 is 22 in the table, in kRSKangXi and in book order)."
+    "note": "Kangxi stroke counts that replace shunshi-kangxi-core's. Each is the radical in full form plus the remaining strokes, the same in two Unihan derivations. Left out: 熙 姬 颐 (𦣞 has six strokes there: 熙 is 13, zdic.net), 碱 朊 芈 (another form or radical could be meant) and 鼗 (the element table has two sources agreeing on 14). Added in patch 14: the 35 rare 立-radical characters (竌 ... 竸, 競, 竞), whose count was one above both derivations (kRSUnicode, and kRSKangXi of the old Unihan release in `data/chars-strokes-review.json`) while 站 童 端 竣 竦 竭 agree with them: 立 has five strokes. Added in patch 15: 13 more, where the order of the Kangxi dictionary itself (the entries before and after the character, via `data/chars-strokes-review.json`) and kRSKangXi give the same count and the table's number is explained by no named form: 勐 咴 埝 幞 捻 桊 沓 狍 珉 肷 苘 count as their own entry; 绁 and 鳌 count as 紲 and 鰲 (11 and 22; 鰲 is 22 in the table, in kRSKangXi and in book order). Added in patch 17, from the owner's zdic run (data/chars-strokes-zdic.json), where zdic, kRSKangXi and the arithmetic agree and no source explains the table's number: 咔 檐 莜 郄 count as their own entry (a character with no traditional form named by Unihan or OpenCC counts as written); 厩 漤 疴 碱 count as their traditional forms 廄 灠 痾 鹼 (14, 25, 13, 24), the documented rule for a simplified character."
   },
   "kangxi": {
     "剩": 12,
@@ -73,6 +73,14 @@
     "肷": 10,
     "苘": 11,
     "绁": 11,
-    "鳌": 22
+    "鳌": 22,
+    "咔": 8,
+    "厩": 14,
+    "漤": 25,
+    "疴": 13,
+    "碱": 24,
+    "檐": 17,
+    "莜": 13,
+    "郄": 13
   }
 }

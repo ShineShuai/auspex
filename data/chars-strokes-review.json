@@ -2,7 +2,7 @@
   "meta": {
     "generator": "tools/gen_chars_strokes_review.py",
     "reviewed": false,
-    "note": "Characters whose Kangxi count the Unihan-derived check of tools/gen_chars.mjs does not confirm, looked up in the Kangxi dictionary's own radical and residual strokes (kRSKangXi). dictionary: the count of the character itself. traditional: the count of the listed traditional form. variant: the count of the listed variant form (it says what the number counts, not that this is the form to count). Each value is the table's count, which the generator checks. Characters in none of the three stay unconfirmed.",
+    "note": "Characters whose Kangxi count the Unihan-derived check of tools/gen_chars.mjs does not confirm, looked up elsewhere. dictionary: the count of the character itself in the dictionary's own radical and residual strokes (kRSKangXi). traditional: the count of the listed traditional form. book: the count of the listed form that the order of the dictionary itself gives (the entries before and after it have that count). zdic: the count of the listed form that zdic.net prints. variant: the count of the listed variant form (it says what the number counts, not that this is the form to count). Each value is the table's count, which the generator checks. Characters in none of the five stay unconfirmed.",
     "sources": [
       {
         "name": "cjk-unihan",
@@ -18,6 +18,11 @@
         "license": "MIT (the text is the public-domain dictionary)",
         "sha256": "c8758d3cf693315a4ed2d0d2b49b9a77fce1c8fd7562fd5b8b36b07abecae8a7",
         "field": "volume, radical, page and position of each entry: the order of the book"
+      },
+      {
+        "name": "zdic.net",
+        "file": "data/chars-strokes-zdic.json",
+        "field": "康熙筆画, read by tools/gen_chars_zdic_kangxi.py (run by hand, not pinned)"
       },
       {
         "name": "OpenCC",
@@ -65,12 +70,14 @@
     "扎": ["紮", 11],
     "涌": ["湧", 13],
     "涩": ["澀", 16],
+    "漤": ["灠", 25],
     "炖": ["燉", 16],
     "狱": ["獄", 14],
     "璇": ["璿", 19],
     "瓮": ["甕", 18],
     "疟": ["瘧", 15],
     "痴": ["癡", 19],
+    "碱": ["鹼", 24],
     "线": ["線", 15],
     "腌": ["醃", 15],
     "腼": ["靦", 16],
@@ -111,14 +118,25 @@
     "迟": ["遲", 18],
     "铩": ["鎩", 18]
   },
-  "variant": {
-    "暨": ["曁", 16],
-    "檐": ["簷", 19],
-    "熙": ["煕", 13],
-    "碱": ["堿", 12],
-    "莜": ["蓧", 17],
-    "蟒": ["蠎", 18],
-    "郄": ["郤", 14],
-    "颐": ["頣", 15]
-  }
+  "zdic": {
+    "响": ["响", 22],
+    "夔": ["夔", 23],
+    "导": ["导", 16],
+    "暨": ["暨", 16],
+    "朊": ["朊", 7],
+    "樨": ["樨", 16],
+    "熙": ["熙", 13],
+    "珏": ["珏", 9],
+    "礴": ["礴", 22],
+    "笄": ["笄", 10],
+    "笾": ["笾", 24],
+    "糨": ["糨", 18],
+    "羲": ["羲", 17],
+    "荆": ["荊", 14],
+    "蟒": ["蟒", 18],
+    "览": ["览", 22],
+    "赜": ["赜", 17],
+    "颐": ["颐", 15]
+  },
+  "variant": {}
 }

@@ -128,7 +128,14 @@ describe('chars.json: Kangxi strokes confirmed by a second, Unihan-derived count
       reviewed: number;
       unconfirmed: number;
     };
-    strokesReviewed: { dictionary: string; traditional: string; book: string; variant: string };
+    strokesReviewed: {
+      dictionary: string;
+      traditional: string;
+      book: string;
+      zdic: string;
+      variant: string;
+    };
+    strokesNotCrossChecked: string;
     strokesUnconfirmed: string;
   };
   const unconfirmed = Array.from(meta.strokesUnconfirmed);
@@ -145,13 +152,13 @@ describe('chars.json: Kangxi strokes confirmed by a second, Unihan-derived count
     expect(unconfirmed).toHaveLength(meta.strokeCrossCheck.unconfirmed);
     expect(new Set(unconfirmed).size).toBe(unconfirmed.length);
     for (const ch of unconfirmed) expect(table.get(ch), ch).not.toBeNull();
-    expect(unconfirmed.length).toBeLessThan(25);
+    expect(unconfirmed.length).toBeLessThan(5);
   });
 
   it('the reviewed characters are counted once, apart from the unconfirmed ones, and the record has the table counts', () => {
     expect(reviewed).toHaveLength(meta.strokeCrossCheck.reviewed);
     expect(new Set([...reviewed, ...unconfirmed]).size).toBe(reviewed.length + unconfirmed.length);
-    for (const kind of ['dictionary', 'traditional', 'book', 'variant'] as const) {
+    for (const kind of ['dictionary', 'traditional', 'book', 'zdic', 'variant'] as const) {
       const entries = Object.entries(review[kind]) as [string, number | [string, number]][];
       expect(entries.map(([ch]) => ch).join(''), kind).toBe(meta.strokesReviewed[kind]);
       for (const [ch, entry] of entries) {
@@ -184,6 +191,25 @@ describe('chars.json: Kangxi strokes confirmed by a second, Unihan-derived count
     expect(
       Array.from('珉捻沓绁鳌勐咴埝幞桊狍肷苘').filter((ch) => unconfirmed.includes(ch)),
     ).toEqual([]);
+  });
+
+  it('lists what the check cannot confirm: the reviewed and the unconfirmed, once each', () => {
+    const open = Array.from(meta.strokesNotCrossChecked);
+    expect(new Set(open).size).toBe(open.length);
+    expect([...open].sort()).toEqual([...reviewed, ...unconfirmed].sort());
+  });
+
+  it("counts by zdic's Kangxi stroke counts (patch 17): own entry, or the traditional form for 厩 漤 疴 碱", () => {
+    const counts = (list: string) => Array.from(list).map((ch) => table.get(ch)?.kangxi);
+    expect(counts('咔厩漤疴碱檐莜郄')).toEqual([8, 14, 25, 13, 24, 17, 13, 13]);
+    // zdic prints these as the table has them: the dictionary's own count where Unihan said otherwise
+    expect(counts('响夔导朊樨珏礴笄笾糨羲荆览赜暨熙蟒颐')).toEqual([
+      22, 23, 16, 7, 16, 9, 22, 10, 24, 18, 17, 14, 22, 17, 16, 13, 18, 15,
+    ]);
+    for (const ch of '响夔导朊樨珏礴笄笾糨羲荆览赜暨熙蟒颐') {
+      expect(meta.strokesReviewed.zdic, ch).toContain(ch);
+    }
+    expect(unconfirmed).toEqual(['芈']); // zdic has no entry: look it up by hand
   });
 
   it('under 立 only the simplified forms and two characters with a longer Kangxi glyph differ from the modern count', () => {

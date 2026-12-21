@@ -14,22 +14,25 @@
 - **Kangxi strokes** come from `shunshi-kangxi-core`, **not** from Unihan (`kRSKangXi` is withdrawn: `docs/review-A-round0.md`, R3). The
   generator cross-checks them against a count derived from Unihan alone: the radical's strokes as the Kangxi dictionary counts them (it
   orders its 214 radicals by strokes; Unicode's count differs for one radical, 禸, which has five strokes there, and the generator checks
-  the other 213) plus the residual strokes of `kRSUnicode`, through a simplified character's traditional variants. 20,676 of 20,777 are
-  confirmed (99.5%). The other 101 were looked up with `tools/gen_chars_strokes_review.py` (record `data/chars-strokes-review.json`,
-  [B-S5](next-B.md)): 17 are the count of the character itself in `kRSKangXi` (the dictionary's own radical and residual strokes, from
-  an old Unihan release in `cjk-unihan` 0.0.3), 30 the count of its traditional form, 27 are decided by **the order of the book**, and 8
-  count a variant form that Unihan names. The book order is the independent evidence: the dictionary lists the characters of a radical by
-  their strokes beyond the radical, and the digitised text (`kangxiDictText`) gives every entry its page and position, so the entries
-  before and after a character, whose count the table and `kRSKangXi` agree on, bracket its count. It confirms the table where
-  `kRSKangXi` is wrong: 暑 is 13 (not 12), 姬 9 (not 10), 廊 13 (not 12), 妍 7 (not 9), because the dictionary prints 者, 臣 and 郎 with other
-  strokes than the modern glyph. Checked on 3,000 characters whose count is agreed, the bracket holds for 98.3% (the rest are supplement
-  sections of the book, where the order is not by strokes), so it only counts where both neighbours give the same number. **19
-  characters stay open** (厩 咔 响 夔 导 朊 樨 漤 珏 疴 礴 笄 笾 糨 羲 芈 荆 览 赜) and the 8 variants (暨 檐 熙 碱 莜 蟒 郄 颐) count a form that
-  the table chose and that no source can call wrong: both need a page of the dictionary, which `tools/gen_chars_zdic_kangxi.py` reads from zdic.net
-  (`康熙筆画`). 70 counts the table has wrong are overridden in `data/chars-strokes.json`: 22 in patch 4 (arithmetic from the parts), 35 in
-  patch 14 (the rare characters under 立, one above both derivations while 站 童 端 竣 竦 竭 agree with them) and 13 in patch 15 (勐 咴 埝 幞
-  捻 桊 沓 狍 珉 肷 苘 count as their own entry; 绁 and 鳌 as 紲 and 鰲), where the book order and `kRSKangXi` give the same count and no named
-  form explains the table's. No automatic rule is safe (\"lower than the modern count\" would change 熙, which is 13, and \"simplified differs
+  the other 213) plus the residual strokes of `kRSUnicode`, through a simplified character's traditional variants. 20,682 of 20,777 are
+  confirmed (99.5%). The other 95 were looked up with `tools/gen_chars_strokes_review.py` (record `data/chars-strokes-review.json`,
+  [B-S5](next-B.md)), which takes exactly the list the generator leaves (`meta.strokesNotCrossChecked`): 17 are the count of the character
+  itself in `kRSKangXi` (the dictionary's own radical and residual strokes, from an old Unihan release in `cjk-unihan` 0.0.3), 32 the
+  count of its traditional form, 27 are decided by **the order of the book**, and 18 by **zdic.net**; 1 stays open (芈). The book order
+  is independent of Unihan: the dictionary lists the characters of a radical by their strokes beyond the radical, and the digitised text
+  (`kangxiDictText`) gives every entry its page and position, so the entries before and after a character, whose count the table and
+  `kRSKangXi` agree on, bracket its count. Checked on 3,000 characters whose count is agreed, the bracket holds for 98.3% (the rest are
+  supplement sections, where the order is not by strokes), so it only counts where both neighbours give the same number. zdic prints the
+  dictionary's own count (`康熙筆画`) for each character; the owner ran `tools/gen_chars_zdic_kangxi.py` on 2026-12-20 for the 27 that the
+  other sources left (`data/chars-strokes-zdic.json`). Both show that `kRSKangXi` is wrong where the dictionary prints a component with other
+  strokes than the modern glyph: 暑 is 13 (not 12), 姬 9 (not 10), 廊 13, 妍 7 (not 9), 导 16 (not 15), 响 22 (not 20), 颐 15. **78 counts the
+  table has wrong are overridden** in `data/chars-strokes.json`: 22 in patch 4 (arithmetic from the parts), 35 in patch 14 (the rare
+  characters under 立, one above both derivations while 站 童 端 竣 竦 竭 agree with them), 13 in patch 15 (勐 咴 埝 幞 捻 桊 沓 狍 珉 肷 苘
+  count as their own entry; 绁 and 鳌 as 紲 and 鰲) and 8 in patch 17 from the zdic run (咔 檐 莜 郄 as their own entry; 厩 漤 疴 碱 as their
+  traditional forms 廄 灠 痾 鹼). **The rule for which form counts** (B-S24): a character that Unihan or OpenCC give a traditional form
+  counts as that form (the generator's documented convention for a simplified character); any other counts as written, as its own entry
+  in the dictionary. The table had followed the older form for 檐 (簷, 19), 莜 (蓧, 17) and 郄 (郤, 14), which none of the sources names as
+  the traditional form. No automatic rule is safe (\"lower than the modern count\" would change 熙, which is 13, and \"simplified differs
   from traditional\" changes 线 and 节). A stroke school of an overridden character is computed from the corrected count.
 - **Variants.** Traditional forms have their own records. Compatibility ideographs (459, e.g. U+F914 for 樂) had none: names and the
   avoid list are NFC-normalised.
@@ -195,5 +198,5 @@
 
 ## Known gaps
 
-Four GB 2312 characters (酚 嗯 肀 鲼) are missing from the source table ([B-S11](next-B.md)); 19 Kangxi counts are open and 8 count a variant form (B-S5, B-S24); the
+Four GB 2312 characters (酚 嗯 肀 鲼) are missing from the source table ([B-S11](next-B.md)); one Kangxi count (芈) is open (B-S5); the
 weights and the 81/三才 grades are conventions; the name data ends with people born in 2008 and says nothing about whole names.
