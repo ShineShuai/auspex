@@ -48,6 +48,7 @@ describe('receipt explanations', () => {
       'fuyi',
       'tiaohou',
       'relations',
+      'extras',
       'luck',
     ]);
     for (const step of steps) {

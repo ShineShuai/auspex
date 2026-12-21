@@ -1,0 +1,37 @@
+/* The extras table: one row per item, one column per pillar. It scrolls inside its own box on a narrow screen. */
+.extras-wrap {
+  overflow-x: auto;
+}
+
+.extras-table {
+  width: 100%;
+}
+
+/* A Chinese name stays on one line; a narrow column wraps the English gloss instead. */
+.extras-table [lang="zh"] {
+  white-space: nowrap;
+}
+
+.extras-table th,
+.extras-table td {
+  white-space: normal;
+  overflow-wrap: break-word;
+  vertical-align: top;
+  text-align: center;
+}
+
+.extras-table th[scope="row"] {
+  text-align: left;
+  word-break: keep-all; /* (纳音) is not split between its two characters */
+}
+
+.extras-table .gloss {
+  display: block;
+}
+
+.extras-palaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+}

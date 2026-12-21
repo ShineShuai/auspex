@@ -88,6 +88,10 @@ const T = {
     zh: '月支{branch}，日干{day}：《穷通宝鉴》表列 {stems}，首选{need}。',
     en: 'Month branch {branch}, day stem {day}: the 穷通宝鉴 table lists {stems}; the first, {need}, counts.',
   },
+  extras: {
+    zh: '纳音按六十甲子每两柱一组查出；空亡由各柱所在的旬得出；十二长生以日主和各柱本身的天干，查其在各柱地支的位置；胎元为月柱天干进一、地支进三；命宫由月支与时支推出。',
+    en: "Nayin comes from the sixty-cycle in pairs; the void branches from the ten-day group (旬) of each pillar; the life stages from the day master and from each pillar's own stem against each branch; the conception pillar is the month stem one on and the month branch three on; the life palace comes from the month and hour branches.",
+  },
   tiaohouRevealed: {
     zh: '月支{branch}，日干{day}：《穷通宝鉴》表首选{stem}，命盘天干已透出，所以不再取。',
     en: 'Month branch {branch}, day stem {day}: the 穷通宝鉴 table names {stem} first and the chart already shows it among its heavenly stems, so it is not asked for.',
@@ -123,6 +127,8 @@ export function explain(step: Step, lang: Lang): string {
         off: fmtOffset(num(o.civilOffsetMs)),
       });
     }
+    case 'extras':
+      return T.extras[lang];
     case 'month':
       return fmt(T.month[lang], {
         jie: str(o.jie),

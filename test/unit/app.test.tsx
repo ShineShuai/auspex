@@ -62,7 +62,7 @@ describe('App', () => {
     for (const p of Object.values(a.result.pillars)) {
       expect(root.querySelector('.pillars')?.textContent).toContain(pillarName(p).charAt(0));
     }
-    expect(root.querySelectorAll('.receipt li')).toHaveLength(9); // 4 chart steps + 5 modules (luck needs a gender)
+    expect(root.querySelectorAll('.receipt li')).toHaveLength(10); // 4 chart steps + 6 modules (luck needs a gender)
   });
 
   it('switches language', async () => {

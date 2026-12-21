@@ -939,6 +939,31 @@ const expect = (area, ok, msg) => note(ok ? 'ok' : 'FAIL', area, ok ? msg : `exp
   await page.close();
 }
 
+// the extras card on a phone: four rows, the default chart's 纳音 and stages, no sideways scrolling of the page
+{
+  const page = await newPage('phone', 'light', 'en');
+  await page.goto(`${BASE}#/chart`, { waitUntil: 'networkidle0' });
+  const m = await page.evaluate(() => {
+    const table = document.querySelector('.extras-table');
+    return {
+      rows: table?.querySelectorAll('tbody tr').length ?? 0,
+      text: (table?.textContent ?? '').replace(/\s+/g, ' '),
+      over: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+  expect(
+    'flow extras',
+    m.rows === 4 &&
+      m.text.includes('天河水') &&
+      m.text.includes('平地木') &&
+      m.text.includes('临官'),
+    `four rows with the nayin and the stages of the default chart (${m.rows} rows)`,
+  );
+  expect('flow extras', m.over <= 0, `the phone page does not scroll sideways (by ${m.over}px)`);
+  for (const p of page.problems) note('FAIL', 'flow extras', p);
+  await page.close();
+}
+
 // luck "now" on a phone, at 2030-05-10: inside the first luck pillar (庚子 from 2028-11-21), the year 庚戌, the month 辛巳
 {
   const page = await newPage('phone', 'light', 'en', Date.UTC(2030, 4, 10, 12));

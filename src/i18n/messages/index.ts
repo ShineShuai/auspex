@@ -8,6 +8,7 @@ import { chart } from './chart';
 import { cities } from './cities';
 import { compare } from './compare';
 import { core } from './core';
+import { extras } from './extras';
 import { input } from './input';
 import { luck } from './luck';
 import { lunar } from './lunar';
@@ -28,6 +29,7 @@ export const FEATURES = {
   sensitivity,
   share,
   modules,
+  extras,
   luck,
   relations,
   spread,
@@ -46,6 +48,7 @@ export const en = {
   ...sensitivity.en,
   ...share.en,
   ...modules.en,
+  ...extras.en,
   ...luck.en,
   ...relations.en,
   ...spread.en,
@@ -66,6 +69,7 @@ export const zh: Record<MessageKey, string> = {
   ...sensitivity.zh,
   ...share.zh,
   ...modules.zh,
+  ...extras.zh,
   ...luck.zh,
   ...relations.zh,
   ...spread.zh,

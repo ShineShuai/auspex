@@ -27,6 +27,55 @@ const PILLAR_EN: Record<PillarKey, string> = {
 export const elementName = (lang: Lang, i: number): string =>
   (lang === 'zh' ? ELEMENT_ZH[i] : ELEMENT_EN[i]) ?? '';
 export const tenGodEnglish = (i: number): string => TEN_GOD_EN[i] ?? '';
+
+const NAYIN_EN = [
+  'Metal in the sea',
+  'Fire in the furnace',
+  'Great forest wood',
+  'Roadside earth',
+  'Sword-edge metal',
+  'Mountain-top fire',
+  'Stream water',
+  'City-wall earth',
+  'White-wax metal',
+  'Willow wood',
+  'Spring water',
+  'Roof-tile earth',
+  'Thunderbolt fire',
+  'Pine and cypress wood',
+  'Long-flowing water',
+  'Metal in the sand',
+  'Foothill fire',
+  'Plain wood',
+  'Wall earth',
+  'Gold-foil metal',
+  'Lamp fire',
+  'Heavenly river water',
+  'Great post-station earth',
+  'Hairpin metal',
+  'Mulberry wood',
+  'Great stream water',
+  'Earth in the sand',
+  'Fire in the heavens',
+  'Pomegranate wood',
+  'Great sea water',
+] as const;
+const STAGE_EN = [
+  'Growth',
+  'Bath',
+  'Crown',
+  'Office',
+  'Peak',
+  'Decline',
+  'Illness',
+  'Death',
+  'Tomb',
+  'Extinction',
+  'Embryo',
+  'Nurture',
+] as const;
+export const nayinEnglish = (i: number): string => NAYIN_EN[i] ?? '';
+export const stageEnglish = (i: number): string => STAGE_EN[i] ?? '';
 export const pillarName = (lang: Lang, k: PillarKey): string =>
   lang === 'zh' ? PILLAR_ZH[k] : PILLAR_EN[k];
 export const pillarInitial = (lang: Lang, k: PillarKey): string =>

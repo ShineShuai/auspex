@@ -170,6 +170,7 @@ describe('registry', () => {
       'fuyi',
       'tiaohou',
       'relations',
+      'extras',
       'luck',
     ]);
   });
