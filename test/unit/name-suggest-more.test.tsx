@@ -222,6 +222,35 @@ describe('more names under a suggestion', () => {
     expect(on.next.filter((n) => on.behind.includes(n))).toEqual([]);
   });
 
+  it('the number on a badge is the number of names behind it, on a later page too', async () => {
+    const behind = async (): Promise<{ n: number; got: number }> => {
+      const li = rows().find((r) => r.querySelector('.name-badge')) as HTMLElement;
+      const n = Number(
+        /\+(\d+) same score/.exec(li.querySelector('.name-badge')?.textContent ?? '')?.[1],
+      );
+      await click(li.querySelector('.name-badge'));
+      await settled();
+      for (let i = 0; i < 40 && button(li, /^Show \d+ more/); i++) {
+        const before = names(li).length;
+        await click(button(li, /^Show \d+ more/));
+        await waitUntil(() => names(li).length > before);
+      }
+      return { n, got: names(li).length };
+    };
+    await search();
+    const first = await behind();
+    expect(first.got).toBe(first.n);
+    await click(button(root, 'Next'));
+    await waitUntil(() => done().page === 2);
+    const second = await behind();
+    expect(second.n).toBeGreaterThan(0);
+    expect(second.got).toBe(second.n);
+    await click(button(root, 'Previous')); // the first page's badge counted the names of the second page too
+    await waitUntil(() => done().page === 1);
+    const back = await behind();
+    expect(back.got).toBe(back.n);
+  });
+
   it('speaks Chinese', async () => {
     await search();
     lang.value = 'zh';
