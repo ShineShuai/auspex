@@ -1,7 +1,7 @@
 # auspex
 
 BaZi / five-element analysis and Chinese name scoring. Static web app (zh/en), TypeScript + Vite + Preact.
-Charts with analysis modules (tally, strength, 扶抑, 调候, relations, luck pillars), a lunar-calendar birth input
+Charts with analysis modules (tally, strength, 扶抑, 调候, relations, pillar extras (纳音, 空亡, 十二长生, 胎元, 命宫), luck pillars), a lunar-calendar birth input
 with city search, a compare view, and name scoring and suggestions. Design: `docs/DESIGN.md`; rules, ownership and
 contracts: `docs/PROTOCOL.md`; per developer: `docs/design-A.md`, `docs/design-B.md`, `docs/next-A.md`, `docs/next-B.md`;
 how to extend: `docs/EXTENDING.md`.

@@ -64,6 +64,15 @@ jsdom (`compare-a11y.test.tsx`); contrast, focus, tap targets and sideways scrol
 
 The compare route has a tab "调候" (`CompareTiaohou.tsx`, `engine/lunar/tiaohouCompare.ts`): the simplified method (its fixed temperature scale, the month marked), the 穷通宝鉴 table of the app (its stems in order, each with where it is in the chart: revealed in another pillar's stem, hidden in a branch with its share of the branch's hidden stems, or absent) and a second edition (`src/data/tiaohouEdition.json`) with its notes. The tab shows facts and counts only. The edition is also the cross-check of the table: `modules/tiaohou.ts` reads the same file, and where the first stems differ the table method asks for nothing (a disputed cell). Cells settled by reading a third text are corrected in `data/tiaohou.json` (`classic.meta.ruled`, with the text that decided each); the others stay disputed. The counts (how often the simplified method is silent or agrees) are computed from the module and the data on every render, so they move when the table is ruled; `test/golden/lunar-tiaohou.test.ts` recomputes them with an independent loop.
 
+## Pillar extras
+
+`modules/extras.ts` adds what the chart table lacks and every chart program shows: the 纳音 of each pillar (30 names, two
+pillars each), the two void branches (空亡) of each pillar's 旬 with the pillars they hit in the day's and the year's 旬, the
+十二长生 stage of the day master in each branch (星运) and of each pillar's own stem (自坐), the 胎元 and the 命宫. The data are
+classical tables; `test/golden/extras.test.ts` checks them against lunar-typescript for all 60 pillars and for 2500 random
+instants (including the 命宫 formula). The one choice that schools make differently is where 戊 and 己 are born: the module
+parameter `earth` (default `fire`, like the oracle). Not built, on purpose: 身宫 (one source only) and 神煞 (no agreed list).
+
 ## Layout
 
 jsdom has no layout, so layout is checked only in a real browser (`docs/handoff-A/browser-check/check.mjs`). Three things are checked, because a page can fit the window and still be broken: the page is not wider than the window; the contents of a card stay inside the card; two cards never overlap. The widths are 390 px (phone), 900 px (tablet) and 1280 px (desktop), and a sweep resizes every route through 11 widths from 320 to 1440 px in both languages (a layout breaks between two fixed widths: the compare page at 420 to 620 px in English, the name page at 768 to 1280 px); 320 px is the reflow width of WCAG 1.4.10.

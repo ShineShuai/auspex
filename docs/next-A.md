@@ -11,6 +11,7 @@ of this round. How Dev A's parts work and why: `docs/design-A.md`. Per-feature h
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | Cities             | `tools/gen_cities.py`, `data/cities.json`, `PlaceSearch.tsx`                                                                           | `test/data/cities.verify.test.ts`, `test/unit/place-search.test.tsx` |
 | Lunar calendar     | `tools/gen_lunar.py`, `data/lunar.json`, `engine/lunar/`, `LunarDateField.tsx`                                                         | `test/data/lunar.verify.test.ts`, `test/golden/lunar-hko.test.ts`    |
+| Pillar extras      | `modules/extras.ts`, `cards/extras.tsx`, `Extras.tsx`: 纳音, 空亡, 十二长生 (星运, 自坐), 胎元, 命宫                                   | `test/golden/extras.test.ts`, `test/unit/extras-card.test.tsx`       |
 | Luck, months, now  | `modules/luck.ts`, `engine/lunar/months.ts`, `now.ts`, `Luck.tsx`                                                                      | `test/golden/luck.test.ts`, `lunar-months`, `lunar-now`              |
 | Date finder        | `engine/lunar/finder.ts`, `LunarPillarFinder.tsx`                                                                                      | `test/golden/lunar-finder.test.ts`                                   |
 | Share links        | `share/birth.ts`, `chartState.ts` (`resolvedSelection`)                                                                                | `test/unit/input-share-links.test.tsx`, `share-hooks.test.ts`        |
@@ -29,6 +30,9 @@ of this round. How Dev A's parts work and why: `docs/design-A.md`. Per-feature h
 - 调候 default is the 穷通宝鉴 table (`CONVENTIONS_VERSION` 5); the simple method stays selectable. A cell where two sources
   differ asks for nothing. 9 cells were settled by reading the full text (甲申 甲戌 庚寅 甲丑 乙未 丁寅 己申 己酉 己戌),
   3 stay disputed because the book itself names both orders (丁亥, 辛午, 辛子).
+- Pillar extras: a yin stem runs its 十二长生 backward (阴阳顺逆); 戊 and 己 are born with 丙 and 丁 (火土同宫) unless the
+  setting says 壬 and 癸 (水土同宫). Only 胎元 and 命宫 are shown: 身宫 has no second source to check it against, and 神煞 lists differ
+  by school. The 命宫 needs the hour.
 - DST reading of a recorded time is parked by the owner (`docs/handoff-A/dst-reading.md`).
 
 ## 3. Open items

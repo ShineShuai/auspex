@@ -10,6 +10,7 @@ const MODULE_KEYS: Record<string, MessageKey> = {
   fuyi: 'modFuyi',
   tiaohou: 'modTiaohou',
   relations: 'modRelations',
+  extras: 'modExtras',
   luck: 'modLuck',
 };
 const PARAM_KEYS: Record<string, MessageKey> = {
@@ -25,6 +26,7 @@ const PARAM_KEYS: Record<string, MessageKey> = {
   'relations.adjacentOnly': 'paramRelationsAdjacentOnly',
   'tiaohou.method': 'paramTiaohouMethod',
   'tiaohou.chartAware': 'paramTiaohouChart',
+  'extras.earth': 'paramExtrasEarth',
   'luck.direction': 'paramLuckDirection',
   'luck.start': 'paramLuckStart',
   'luck.age': 'paramLuckAge',
@@ -34,6 +36,8 @@ const PARAM_KEYS: Record<string, MessageKey> = {
 const OPTION_HINTS: Record<string, MessageKey> = {
   'tiaohou.method.seasonal': 'hintTiaohouSeasonal',
   'tiaohou.method.qiongtong': 'hintTiaohouQiongtong',
+  'extras.earth.fire': 'hintExtrasEarthFire',
+  'extras.earth.water': 'hintExtrasEarthWater',
 };
 /** A parameter that only means something while another one has a given value. */
 const ONLY_WHEN: Record<string, [param: string, value: string]> = {
@@ -42,6 +46,8 @@ const ONLY_WHEN: Record<string, [param: string, value: string]> = {
 const OPTION_KEYS: Record<string, MessageKey> = {
   'tiaohou.method.seasonal': 'optTiaohouSeasonal',
   'tiaohou.method.qiongtong': 'optTiaohouQiongtong',
+  'extras.earth.fire': 'optExtrasEarthFire',
+  'extras.earth.water': 'optExtrasEarthWater',
   'luck.direction.auto': 'optLuckDirectionAuto',
   'luck.direction.forward': 'optLuckDirectionForward',
   'luck.direction.reverse': 'optLuckDirectionReverse',

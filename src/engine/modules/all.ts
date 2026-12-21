@@ -1,4 +1,5 @@
 /** The assembled registry, default selection and selection normalization (no re-exports: see index.ts). */
+import { extrasModule } from './extras';
 import { fuyiModule } from './fuyi';
 import { luckModule } from './luck';
 import { createRegistry, type ModuleSelection, resolveParams } from './registry';
@@ -13,12 +14,13 @@ export const registry = createRegistry([
   fuyiModule,
   tiaohouModule,
   relationsModule,
+  extrasModule,
   luckModule,
 ]);
 export const evaluate = registry.evaluate;
 
 export const DEFAULT_SELECTION: ModuleSelection = {
-  enabled: ['tally', 'strength', 'fuyi', 'tiaohou', 'relations', 'luck'],
+  enabled: ['tally', 'strength', 'fuyi', 'tiaohou', 'relations', 'extras', 'luck'],
   params: {},
 };
 

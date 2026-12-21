@@ -1,4 +1,5 @@
 export * from './all';
+export * from './extras';
 export * from './fuyi';
 export * from './luck';
 export * from './registry';
