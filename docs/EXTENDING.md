@@ -17,7 +17,7 @@ Create `src/ui/cards/<name>.tsx`:
 import type { CardDef } from './types';
 export const card: CardDef = {
   id: 'my-card',
-  order: 55, // existing: 10 table, 15 extras, 20 elements, 30 strength, 40 useful, 50 relations, 60 luck, 70 sensitivity, 90 receipt
+  order: 55, // existing: 10 table, 15 extras, 20 elements, 30 strength, 40 useful, 50 relations, 60 luck, 70 sensitivity, 90 receipt, 95 export
   render: ({ a, ev, val }) => {
     const v = val<MyValue>('my-module');
     return v ? <MyCard v={v} /> : null;

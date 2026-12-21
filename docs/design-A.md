@@ -64,6 +64,18 @@ jsdom (`compare-a11y.test.tsx`); contrast, focus, tap targets and sideways scrol
 
 The compare route has a tab "调候" (`CompareTiaohou.tsx`, `engine/lunar/tiaohouCompare.ts`): the simplified method (its fixed temperature scale, the month marked), the 穷通宝鉴 table of the app (its stems in order, each with where it is in the chart: revealed in another pillar's stem, hidden in a branch with its share of the branch's hidden stems, or absent) and a second edition (`src/data/tiaohouEdition.json`) with its notes. The tab shows facts and counts only. The edition is also the cross-check of the table: `modules/tiaohou.ts` reads the same file, and where the first stems differ the table method asks for nothing (a disputed cell). Cells settled by reading a third text are corrected in `data/tiaohou.json` (`classic.meta.ruled`, with the text that decided each); the others stay disputed. The counts (how often the simplified method is silent or agrees) are computed from the module and the data on every render, so they move when the table is ruled; `test/golden/lunar-tiaohou.test.ts` recomputes them with an independent loop.
 
+## Export
+
+The owner is a researcher, so a chart can leave the app in a form that can be checked. `engine/export.ts` builds one JSON
+object (language-free; the input, the rules, the module settings with every parameter spelled out, each module's value, the
+receipt, the conventions version and the profile ID). `i18n/summary.ts` writes the same chart as a few lines of plain text in
+the language of the page (the profile, the birth, the rules, the pillars, the nayin, the day master, the strength, the useful
+elements, the seasonal need and the first three luck pillars; a line is left out when its module is off). The export card is
+the last card; it makes the file with `Blob` and a link, so no server is involved. Printing is the browser's: `@media print`
+hides the header, the navigation and everything marked `no-print` (the input panels and the export card), prints light
+colours whatever the theme, keeps a card on one page, and shows `PrintHead` (the birth, the rules, the profile), because the
+input panel is not on paper. Not built: an image export and an in-app PDF (the browser's "Save as PDF" does the job).
+
 ## Pillar extras
 
 `modules/extras.ts` adds what the chart table lacks and every chart program shows: the 纳音 of each pillar (30 names, two

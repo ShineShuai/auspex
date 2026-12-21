@@ -6,6 +6,7 @@ import { CARDS } from '../cards';
 import { analysis, moduleEval, pick } from '../chartState';
 import { InputPanel } from '../components/InputPanel';
 import { ModulesPanel } from '../components/ModulesPanel';
+import { PrintHead } from '../components/PrintHead';
 import { SharePanel } from '../components/SharePanel';
 import { lang } from '../state';
 
@@ -49,6 +50,7 @@ function ChartResults() {
       const ctx = { a, ev, val };
       return (
         <>
+          <PrintHead a={a} />
           {CARDS.map((card) => (
             <Fragment key={card.id}>{card.render(ctx)}</Fragment>
           ))}
@@ -68,7 +70,7 @@ function ChartResults() {
 export function ChartPage() {
   return (
     <div class="layout">
-      <div class="stack">
+      <div class="stack no-print">
         <InputPanel />
         <ModulesPanel />
         <SharePanel />

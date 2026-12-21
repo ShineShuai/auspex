@@ -7,17 +7,18 @@ of this round. How Dev A's parts work and why: `docs/design-A.md`. Per-feature h
 
 ## 1. What Dev A owns
 
-| Area               | Code                                                                                                                                   | Checked by                                                           |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Cities             | `tools/gen_cities.py`, `data/cities.json`, `PlaceSearch.tsx`                                                                           | `test/data/cities.verify.test.ts`, `test/unit/place-search.test.tsx` |
-| Lunar calendar     | `tools/gen_lunar.py`, `data/lunar.json`, `engine/lunar/`, `LunarDateField.tsx`                                                         | `test/data/lunar.verify.test.ts`, `test/golden/lunar-hko.test.ts`    |
-| Pillar extras      | `modules/extras.ts`, `cards/extras.tsx`, `Extras.tsx`: 纳音, 空亡, 十二长生 (星运, 自坐), 胎元, 命宫                                   | `test/golden/extras.test.ts`, `test/unit/extras-card.test.tsx`       |
-| Luck, months, now  | `modules/luck.ts`, `engine/lunar/months.ts`, `now.ts`, `Luck.tsx`                                                                      | `test/golden/luck.test.ts`, `lunar-months`, `lunar-now`              |
-| Date finder        | `engine/lunar/finder.ts`, `LunarPillarFinder.tsx`                                                                                      | `test/golden/lunar-finder.test.ts`                                   |
-| Share links        | `share/birth.ts`, `chartState.ts` (`resolvedSelection`)                                                                                | `test/unit/input-share-links.test.tsx`, `share-hooks.test.ts`        |
-| Compare route      | `ComparePage.tsx`, `Compare*.tsx`, `engine/lunar/tiaohouCompare.ts`; tabs: time rules, luck, family, partner (facts only), hours, 调候 | `test/unit/compare*`, `test/golden/lunar-tiaohou.test.ts`            |
-| 穷通宝鉴 edition   | `src/data/tiaohouEdition.json` (the one copy; the engine and the compare tab both read it)                                             | `test/golden/strength-tiaohou-disputed.test.ts`                      |
-| Real-browser check | `docs/handoff-A/browser-check/` (README there)                                                                                         | CI step in `.github/workflows/ci.yml`                                |
+| Area               | Code                                                                                                                                         | Checked by                                                           |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Cities             | `tools/gen_cities.py`, `data/cities.json`, `PlaceSearch.tsx`                                                                                 | `test/data/cities.verify.test.ts`, `test/unit/place-search.test.tsx` |
+| Lunar calendar     | `tools/gen_lunar.py`, `data/lunar.json`, `engine/lunar/`, `LunarDateField.tsx`                                                               | `test/data/lunar.verify.test.ts`, `test/golden/lunar-hko.test.ts`    |
+| Export             | `engine/export.ts`, `i18n/summary.ts`, `cards/export.tsx`, `ExportCard.tsx`, `PrintHead.tsx`, print rules in `styles.css`: JSON, text, print | `test/unit/export.test.tsx`, browser check flow "print"              |
+| Pillar extras      | `modules/extras.ts`, `cards/extras.tsx`, `Extras.tsx`: 纳音, 空亡, 十二长生 (星运, 自坐), 胎元, 命宫                                         | `test/golden/extras.test.ts`, `test/unit/extras-card.test.tsx`       |
+| Luck, months, now  | `modules/luck.ts`, `engine/lunar/months.ts`, `now.ts`, `Luck.tsx`                                                                            | `test/golden/luck.test.ts`, `lunar-months`, `lunar-now`              |
+| Date finder        | `engine/lunar/finder.ts`, `LunarPillarFinder.tsx`                                                                                            | `test/golden/lunar-finder.test.ts`                                   |
+| Share links        | `share/birth.ts`, `chartState.ts` (`resolvedSelection`)                                                                                      | `test/unit/input-share-links.test.tsx`, `share-hooks.test.ts`        |
+| Compare route      | `ComparePage.tsx`, `Compare*.tsx`, `engine/lunar/tiaohouCompare.ts`; tabs: time rules, luck, family, partner (facts only), hours, 调候       | `test/unit/compare*`, `test/golden/lunar-tiaohou.test.ts`            |
+| 穷通宝鉴 edition   | `src/data/tiaohouEdition.json` (the one copy; the engine and the compare tab both read it)                                                   | `test/golden/strength-tiaohou-disputed.test.ts`                      |
+| Real-browser check | `docs/handoff-A/browser-check/` (README there)                                                                                               | CI step in `.github/workflows/ci.yml`                                |
 
 ## 2. Conventions that are decided
 
@@ -30,6 +31,9 @@ of this round. How Dev A's parts work and why: `docs/design-A.md`. Per-feature h
 - 调候 default is the 穷通宝鉴 table (`CONVENTIONS_VERSION` 5); the simple method stays selectable. A cell where two sources
   differ asks for nothing. 9 cells were settled by reading the full text (甲申 甲戌 庚寅 甲丑 乙未 丁寅 己申 己酉 己戌),
   3 stay disputed because the book itself names both orders (丁亥, 辛午, 辛子).
+- Export: the JSON (`format: 'auspex-chart'`, `version: 1`) holds the input, rules, resolved module settings, every module value
+  and the full receipt, with the conventions version and the profile ID: a result can be checked elsewhere. It is made in the
+  browser on a click; nothing is sent. Paper shows the cards only, in light colours, under a header with the birth and the profile.
 - Pillar extras: a yin stem runs its 十二长生 backward (阴阳顺逆); 戊 and 己 are born with 丙 and 丁 (火土同宫) unless the
   setting says 壬 and 癸 (水土同宫). Only 胎元 and 命宫 are shown: 身宫 has no second source to check it against, and 神煞 lists differ
   by school. The 命宫 needs the hour.
