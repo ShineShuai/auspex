@@ -12,6 +12,7 @@ import {
   applyFitChoice,
   type FitChoice,
   nameSelection,
+  setNameCombine,
   setNameEnabled,
   setNameParam,
   setNameVeto,
@@ -177,6 +178,19 @@ export function NameModules() {
           </div>
         );
       })}
+      <label class="inline param">
+        {t(L, 'nameCombine')}
+        <select
+          value={sel.combine ?? 'mean'}
+          onChange={(e) =>
+            setNameCombine(e.currentTarget.value === 'penalty' ? 'penalty' : 'mean')
+          }
+        >
+          <option value="mean">{t(L, 'nameOptCombineMean')}</option>
+          <option value="penalty">{t(L, 'nameOptCombinePenalty')}</option>
+        </select>
+      </label>
+      {sel.combine === 'penalty' && <p class="muted small">{t(L, 'nameCombineNote')}</p>}
       <label class="inline param">
         {t(L, 'nameVeto')}
         <select

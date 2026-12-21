@@ -24,6 +24,7 @@ const SAME_SYLLABLE_AND_TONE = 30;
 export const yinlvModule = defineScoreModule<YinlvParams>({
   id: 'yinlv',
   needs: ['chars'],
+  role: 'defect',
   defaultWeight: 15,
   params: {
     variety: { type: 'boolean', default: true },

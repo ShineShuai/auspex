@@ -131,7 +131,12 @@ function Modules({ report }: { report: ScoreReport }) {
               <th scope="row">{key ? t(L, key) : m.id}</th>
               <td>{m.score.toFixed(1)}</td>
               <td class="muted small">
-                {fmt(t(L, 'nameShare'), { weight: Math.round(m.share * 100) })}
+                {report.combine === 'penalty' && m.role === 'defect'
+                  ? fmt(t(L, 'nameDeduct'), {
+                      points: Math.abs(m.points).toFixed(1),
+                      max: m.weight,
+                    })
+                  : fmt(t(L, 'nameShare'), { weight: Math.round(m.share * 100) })}
               </td>
               <td class="name-parts">
                 {m.parts.map((p) => {

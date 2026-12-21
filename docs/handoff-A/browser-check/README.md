@@ -6,8 +6,8 @@ the repository (a headless Chromium is bundled inside `@sparticuz/chromium`, so 
 
 ```
 mkdir /tmp/browser-check && cd /tmp/browser-check
-npm init -y && npm i puppeteer-core @sparticuz/chromium
-cp /path/to/repo/docs/handoff-A/browser-check/*.mjs .        # check.mjs, explore.mjs and launch.mjs belong together
+cp /path/to/repo/docs/handoff-A/browser-check/* .            # the .mjs files belong together; package.json and the lockfile pin the two packages
+npm ci --ignore-scripts                                      # locked, and none of the 26 packages runs an install script
 node check.mjs --dist /path/to/repo/dist --out ./out        # exit code 1 when a FAIL is recorded
 ```
 
