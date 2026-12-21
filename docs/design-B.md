@@ -18,7 +18,7 @@
   confirmed (99.5%). The other 95 were looked up with `tools/gen_chars_strokes_review.py` (record `data/chars-strokes-review.json`,
   [B-S5](next-B.md)), which takes exactly the list the generator leaves (`meta.strokesNotCrossChecked`): 17 are the count of the character
   itself in `kRSKangXi` (the dictionary's own radical and residual strokes, from an old Unihan release in `cjk-unihan` 0.0.3), 32 the
-  count of its traditional form, 27 are decided by **the order of the book**, and 18 by **zdic.net**; 1 stays open (芈). The book order
+  count of its traditional form, 27 are decided by **the order of the book**, and 18 by **zdic.net**; none stays open: 芈 is kept at 6 by a ruling (`kept` in `data/chars-strokes.json`): kangxizidian.org prints the same entry for 芈 and 羋 (羊 radical, page 951, entry 2) with 6 strokes, the table and the modern glyph have 6, zdic has no entry, and Unihan's 7 is the lone dissent. The book order
   is independent of Unihan: the dictionary lists the characters of a radical by their strokes beyond the radical, and the digitised text
   (`kangxiDictText`) gives every entry its page and position, so the entries before and after a character, whose count the table and
   `kRSKangXi` agree on, bracket its count. Checked on 3,000 characters whose count is agreed, the bracket holds for 98.3% (the rest are
@@ -143,7 +143,8 @@
   name) and 浩宇 is not 宇浩. `data/chars-names-whole.json` (the CHGAT dataset of Pan et al., AAAI 2023; the authors allow use and copying with a
   citation) says, for 49,152 names of the 500 common characters that at least 50 people have, how many people (eight size classes) and the
   share of men (sixteen classes); it is a 500 x 500 table of one byte per pair, 78 kB gzipped, loaded as its own chunk in the background once a valid name is
-  shown (the first search needs it too) and handed to the worker in a message of its own (without it the search and the name score still work). It is **one province and mostly adults**: the names are
+  shown, unless the browser says the user saves data (`Save-Data`, or a 2G connection; `navigator.connection`, Chrome only): then the result card has a
+  \"Check against real names (about 80 kB)\" button instead (the first search loads it either way, [B-S22](next-B.md)) and handed to the worker in a message of its own (without it the search and the name score still work). It is **one province and mostly adults**: the names are
   those of company registrants, the counts come from a Guangdong government service; 俊杰 秀英 海燕 志强 are its commonest names. So it is
   used for what it can tell (a name exists; which sex bears it), not for fashion. Three effects, none of them changes a score: with boy or girl a
   name at least 80% of the other sex is left out whatever its characters say; among equal scores the names that exist come first, those that the
@@ -198,5 +199,5 @@
 
 ## Known gaps
 
-Four GB 2312 characters (酚 嗯 肀 鲼) are missing from the source table ([B-S11](next-B.md)); one Kangxi count (芈) is open (B-S5); the
+Four GB 2312 characters (酚 嗯 肀 鲼) are missing from the source table ([B-S11](next-B.md)); no Kangxi count is open (B-S5); the
 weights and the 81/三才 grades are conventions; the name data ends with people born in 2008 and says nothing about whole names.

@@ -29,18 +29,19 @@
       "compared": 20777,
       "exact": 19129,
       "viaTraditional": 1553,
-      "reviewed": 94,
-      "unconfirmed": 1
+      "reviewed": 95,
+      "unconfirmed": 0
     },
     "strokesReviewed": {
       "dictionary": "卿城奔巡成戴撇滋琉瘟盛睡磁翼莽萬蒸",
       "traditional": "万冢净凄凶劝勋叹啮岳异扎涌涩漤炖狱璇瓮疟痴碱线腌腼蚝蝎诚谥跖鲫鼗",
       "book": "喷妍姬岍廊慨搜攥暑榔榘橥涤渚漓着稆筑署节茏萨著趼踺迟铩",
       "zdic": "响夔导暨朊樨熙珏礴笄笾糨羲荆蟒览赜颐",
+      "kept": "芈",
       "variant": ""
     },
     "strokesNotCrossChecked": "万冢净凄凶劝勋卿叹响啮喷城夔奔妍姬导岍岳巡廊异慨成戴扎搜撇攥暑暨朊榔榘樨橥涌涤涩渚滋漓漤炖熙狱珏琉璇瓮疟痴瘟盛着睡碱磁礴稆笄笾筑糨线署羲翼腌腼节芈茏荆莽萨萬著蒸蚝蝎蟒览诚谥赜趼跖踺迟铩颐鲫鼗",
-    "strokesUnconfirmed": "芈",
+    "strokesUnconfirmed": "",
     "commonLevels": { "g1": 3754, "g2": 3005 },
     "manualOverrides": 0
   },

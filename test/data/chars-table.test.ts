@@ -2,6 +2,7 @@
 // by hand from the counting rule, known pronunciations, and structural invariants.
 import { describe, expect, it } from 'vitest';
 import chars from '../../data/chars.json';
+import strokeFixes from '../../data/chars-strokes.json';
 import review from '../../data/chars-strokes-review.json';
 import taboo from '../../data/chars-taboo.json';
 import numerology from '../../data/numerology81.json';
@@ -133,6 +134,7 @@ describe('chars.json: Kangxi strokes confirmed by a second, Unihan-derived count
       traditional: string;
       book: string;
       zdic: string;
+      kept: string;
       variant: string;
     };
     strokesNotCrossChecked: string;
@@ -209,7 +211,15 @@ describe('chars.json: Kangxi strokes confirmed by a second, Unihan-derived count
     for (const ch of '响夔导朊樨珏礴笄笾糨羲荆览赜暨熙蟒颐') {
       expect(meta.strokesReviewed.zdic, ch).toContain(ch);
     }
-    expect(unconfirmed).toEqual(['芈']); // zdic has no entry: look it up by hand
+    expect(unconfirmed).toEqual([]);
+  });
+
+  it("keeps 芈 at 6 by a ruling with its reason (zdic has no entry; Unihan's 7 is the lone dissent)", () => {
+    expect(table.get('芈')?.kangxi).toBe(6);
+    expect(meta.strokesReviewed.kept).toBe('芈');
+    expect(Object.keys(strokeFixes.kept)).toEqual(['芈']);
+    expect(strokeFixes.kept.芈?.count).toBe(6);
+    expect(strokeFixes.kept.芈?.why).toContain('kangxizidian.org');
   });
 
   it('under 立 only the simplified forms and two characters with a longer Kangxi glyph differ from the modern count', () => {

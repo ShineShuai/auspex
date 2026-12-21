@@ -175,9 +175,10 @@ const toIndex = (v) =>
     ? v
     : (WX[v] ?? { wood: 0, fire: 1, earth: 2, metal: 3, water: 4 }[v] ?? -1);
 
-const strokeFixes = JSON.parse(
-  readFileSync(join(root, 'data', 'chars-strokes.json'), 'utf8'),
-).kangxi;
+const strokeFile = JSON.parse(readFileSync(join(root, 'data', 'chars-strokes.json'), 'utf8'));
+const strokeFixes = strokeFile.kangxi;
+// Counts the table keeps by a ruling, with the reason: { char: { count, why } }.
+const strokesKept = strokeFile.kept ?? {};
 
 const col = { k: [], m: [], r: [], p: [], er: [], et: [] };
 const em = {};
@@ -307,7 +308,14 @@ const strokeReview = JSON.parse(
   readFileSync(join(root, 'data', 'chars-strokes-review.json'), 'utf8'),
 );
 const strokesNotCrossChecked = [...strokesUnconfirmed];
-const strokesReviewed = { dictionary: [], traditional: [], book: [], zdic: [], variant: [] };
+const strokesReviewed = {
+  dictionary: [],
+  traditional: [],
+  book: [],
+  zdic: [],
+  kept: [],
+  variant: [],
+};
 for (const kind of Object.keys(strokesReviewed)) {
   for (const [c, entry] of Object.entries(strokeReview[kind] ?? {})) {
     const n = Array.isArray(entry) ? entry[1] : entry;
@@ -325,6 +333,16 @@ for (const kind of Object.keys(strokesReviewed)) {
     strokesUnconfirmed.splice(at, 1);
     strokesReviewed[kind].push(c);
   }
+}
+for (const [c, { count }] of Object.entries(strokesKept)) {
+  const at = strokesUnconfirmed.indexOf(c);
+  if (at < 0)
+    throw new Error(`chars-strokes.json: kept ${c} is not unconfirmed (remove the ruling)`);
+  if (col.k[chars.indexOf(c)] !== count) {
+    throw new Error(`chars-strokes.json: kept ${c} is ${col.k[chars.indexOf(c)]}, not ${count}`);
+  }
+  strokesUnconfirmed.splice(at, 1);
+  strokesReviewed.kept.push(c);
 }
 const strokesReviewedCount = Object.values(strokesReviewed).reduce((a, l) => a + l.length, 0);
 

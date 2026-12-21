@@ -18,6 +18,7 @@ const en = {
   namePageLoading: 'Loading the name page…',
   namePageLoadError: 'The name page could not be loaded.',
   nameWholeLoading: 'Checking the whole name against real names…',
+  nameWholeCheck: 'Check against real names (about 80 kB)',
   nameWholeSeenMen:
     '“{given}” exists as a whole name: {n}+ people in the Guangdong data, {share}% men.',
   nameWholeSeenWomen:
@@ -254,6 +255,7 @@ const zh: Record<keyof typeof en, string> = {
   namePageLoading: '正在加载起名页面…',
   namePageLoadError: '起名页面加载失败。',
   nameWholeLoading: '正在用真实人名核对整个名字…',
+  nameWholeCheck: '用真实人名核对（约 80 kB）',
   nameWholeSeenMen: '“{given}”是真实存在的名字：广东数据里有 {n} 人以上，男 {share}%。',
   nameWholeSeenWomen: '“{given}”是真实存在的名字：广东数据里有 {n} 人以上，女 {share}%。',
   nameWholeNone:

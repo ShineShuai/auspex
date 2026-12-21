@@ -16,6 +16,7 @@ import {
 import { fmt, type Lang, type MessageKey, t } from '../../i18n';
 import { elementName } from '../../i18n/glossary';
 import {
+  checkWholeName,
   chooseReading,
   type NameEvidence,
   nameChart,
@@ -261,6 +262,15 @@ function NameWeights({ report }: { report: ScoreReport }) {
 /** What real names say about the whole given name: that it exists, how many carry it, and a warning when it is the other sex's. */
 function WholeName({ evidence }: { evidence: NameEvidence }) {
   const L = lang.value;
+  if (evidence.kind === 'off') {
+    return (
+      <p class="muted small">
+        <button type="button" onClick={checkWholeName}>
+          {t(L, 'nameWholeCheck')}
+        </button>
+      </p>
+    );
+  }
   if (evidence.kind === 'loading') return <p class="muted small">{t(L, 'nameWholeLoading')}</p>;
   const { given } = evidence;
   if (evidence.kind === 'none') {
