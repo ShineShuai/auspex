@@ -53,3 +53,5 @@ calendar or the share link.
 
 The luck card marks what is in force today, so `check.mjs` gives every page a fixed clock (`DEFAULT_NOW`, 2026-12-14 12:00 UTC, a fortnight after the default birth). A flow that
 needs another day passes it as the fourth argument of `newPage` (the "luck now" flow uses 2030-05-10). `explore.mjs` does not depend on the clock.
+
+**The page's Content-Security-Policy.** The built page blocks inline `<style>` and `<script>` (`vite.config.ts`). A check must not add them with `page.addStyleTag` or `page.addScriptTag`: use `page.evaluate` (a constructable stylesheet for CSS), or the policy would hide a real problem.

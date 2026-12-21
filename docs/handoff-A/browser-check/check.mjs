@@ -626,7 +626,12 @@ async function runSweep() {
       );
       await openRoute(page, route, state);
       // a phone has overlay scrollbars; headless Chromium would take 12-15 px of the width for a classic one
-      await page.addStyleTag({ content: 'html { scrollbar-width: none; }' });
+      // not addStyleTag: that adds an inline <style>, which the page's Content-Security-Policy blocks
+      await page.evaluate(() => {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync('html { scrollbar-width: none; }');
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+      });
       await sleep(250);
       await enterState(page, state);
       const expected = SWEEP_EXPECT[state];
