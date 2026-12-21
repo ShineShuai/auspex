@@ -7,10 +7,16 @@ import { DEFAULT_NAME_SELECTION, DEFAULT_SUGGEST } from '../../src/engine/name';
 import { DEFAULT_RULES } from '../../src/engine/profile';
 import { birth, DEFAULT_BIRTH, modules, rules } from '../../src/ui/chartState';
 import {
+  adoptGiven,
   avoidText,
+  chooseReading,
   moreView,
   nameInput,
   nameSelection,
+  openMore,
+  setGiven,
+  setNameCombine,
+  setSurname,
   suggestGender,
   suggestOptions,
   suggestView,
@@ -163,6 +169,42 @@ describe('more names under a suggestion', () => {
     const first = got[0] ?? '';
     await click(button(region.querySelector('.name-more-list li') as HTMLElement, 'Use'));
     expect(nameInput.value.given).toBe(first);
+  });
+
+  it('says that the list is old once an input it depends on changes', async () => {
+    const stale = () => root.textContent?.includes('The inputs changed since this search');
+    await search();
+    expect(stale()).toBe(false);
+    // neither the given name nor its picked reading takes part in a search
+    await act(() => {
+      adoptGiven('沐宸');
+      chooseReading(1, '沐', 'mu');
+    });
+    expect(stale()).toBe(false);
+    await act(() => setSurname('王'));
+    expect(stale()).toBe(true);
+    await act(() => setSurname('李'));
+    expect(stale()).toBe(false);
+    await act(() => {
+      suggestOptions.value = { ...suggestOptions.value, count: 4 };
+    });
+    expect(stale()).toBe(true);
+    await search();
+    await waitUntil(() => stale() === false);
+    await act(() => setNameCombine('penalty'));
+    expect(stale()).toBe(true);
+    await act(() => setNameCombine('mean'));
+    await act(() => {
+      suggestOptions.value = { ...suggestOptions.value, nameCharsOnly: false };
+    });
+    expect(stale()).toBe(true);
+  });
+
+  it("closes the form's alternatives when the name they are for changes", async () => {
+    await act(() => openMore('form', { kind: 'replace', given: '炎垚', index: 0 }));
+    await settled();
+    await act(() => setGiven('沐宸'));
+    expect(moreView.value).toBeNull();
   });
 
   it('a new page closes the open view', async () => {

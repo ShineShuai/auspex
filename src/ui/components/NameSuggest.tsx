@@ -14,6 +14,7 @@ import {
   suggestNext,
   suggestOptions,
   suggestPrev,
+  suggestStale,
   suggestView,
   tableState,
 } from '../nameState';
@@ -161,6 +162,11 @@ export function NameSuggest() {
       )}
       {view.status === 'done' && (
         <>
+          {suggestStale.value && (
+            <p class="note warn" role="status">
+              {t(L, 'suggestStale')}
+            </p>
+          )}
           <p class="muted small">
             {fmt(t(L, 'suggestResult'), {
               n: view.result.candidates.length,
