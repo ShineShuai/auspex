@@ -232,6 +232,8 @@ const en = {
   suggestFormNote:
     'Keeps the other character and lists the characters that give the best score, best first.',
   suggestFormButton: 'Replace {ch}',
+  suggestUnique:
+    'Show each name once: the names behind “+n same score” do not come back on later pages (open the badge to see them)',
 } as const;
 
 const zh: Record<keyof typeof en, string> = {
@@ -454,6 +456,7 @@ const zh: Record<keyof typeof en, string> = {
   suggestFormTitle: '上面这个名字的另一个字',
   suggestFormNote: '保留另一个字，列出得分最高的替换字，从高到低。',
   suggestFormButton: '替换「{ch}」',
+  suggestUnique: '每个名字只出现一次：“另有 n 个同分”里的名字不会再出现在后面的页中（点标记查看）',
 };
 
 export const name = { en, zh };

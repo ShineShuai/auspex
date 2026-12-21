@@ -488,7 +488,11 @@ export async function suggestNext(): Promise<void> {
   publish(true);
   try {
     const skip = cur.pages.flatMap((p) => p.result.candidates.map((c) => c.given));
-    const page = await computePage(s, { ...cur.req, skip });
+    // Each name once: what folds under "+n same score" on the pages so far does not come back
+    const skipLevels = cur.req.options.uniqueNames
+      ? cur.pages.flatMap((p) => p.result.candidates.filter((c) => c.same).map((c) => c.total))
+      : undefined;
+    const page = await computePage(s, { ...cur.req, skip, ...(skipLevels && { skipLevels }) });
     if (search !== cur) return; // a new search started meanwhile
     cur.pages.push(page);
     cur.index = cur.pages.length - 1;
@@ -551,6 +555,12 @@ const sameKind = (a: MoreKind, b: MoreKind): boolean =>
 const pageNames = (): string[] =>
   search?.pages[search.index]?.result.candidates.map((c) => c.given) ?? [];
 
+/** The names on the pages up to the one on show: what a page's "+n same score" leaves out when it counts. */
+const namesThroughPage = (): string[] =>
+  search?.pages
+    .slice(0, search.index + 1)
+    .flatMap((p) => p.result.candidates.map((c) => c.given)) ?? [];
+
 async function loadMore(view: MoreView, seq: number, base: SuggestRequest): Promise<void> {
   const s = tableState.value;
   if (s.status !== 'ready') return;
@@ -578,7 +588,8 @@ async function loadMore(view: MoreView, seq: number, base: SuggestRequest): Prom
     } else {
       const query: MoreQuery = {
         ...(q.kind === 'char' ? { contains: q.ch } : { total: q.total }),
-        skip: [...pageNames(), ...shown],
+        // the badge counts the names not on this page nor on an earlier one, so the score view lists those
+        skip: [...(q.kind === 'score' ? namesThroughPage() : pageNames()), ...shown],
         count: MORE_COUNT,
       };
       const answer = inline

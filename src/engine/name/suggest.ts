@@ -49,6 +49,11 @@ export interface SuggestOptions {
   prefer: string;
   /** With `prefer`: a name must contain every preferred character, not only one. */
   preferAll: boolean;
+  /**
+   * Each name once: the names that fold under "+n same score" on a page (the others with a listed name's score)
+   * do not come back on the pages after it; they stay one click away. Off: they come back, a reminder.
+   */
+  uniqueNames: boolean;
 }
 
 export type Gender = 'any' | 'boy' | 'girl';
@@ -62,6 +67,7 @@ export const DEFAULT_SUGGEST: SuggestOptions = {
   gender: 'any',
   prefer: '',
   preferAll: false,
+  uniqueNames: false,
 };
 
 export interface SuggestRequest {
@@ -77,6 +83,8 @@ export interface SuggestRequest {
    * other names. Each page keeps the order of its own names, but is not ordered against the earlier ones.
    */
   skip?: readonly string[];
+  /** Scores whose names are left out (the names that fold under a score on earlier pages; see `uniqueNames`). */
+  skipLevels?: readonly number[];
 }
 
 export interface Candidate {
@@ -390,7 +398,11 @@ export function suggestNames(
   }
   const scan = scanOf(table, req, family, names);
   const skip = req.skip?.length ? new Set(req.skip) : null;
-  const rest = skip ? scan.sorted.filter((c) => !skip.has(c.given)) : scan.sorted;
+  const folded = req.skipLevels?.length ? new Set(req.skipLevels.map(cell)) : null;
+  const rest =
+    skip || folded
+      ? scan.sorted.filter((c) => !skip?.has(c.given) && !folded?.has(cell(c.total)))
+      : scan.sorted;
   const top = rest[0]?.total ?? null;
   const ties = top === null ? 0 : rest.filter((c) => cell(c.total) === cell(top)).length;
   const picked = distinct(rest, Math.max(0, req.options.count)).sort(scan.order);
@@ -436,7 +448,7 @@ let lastScan: { table: CharTable; names: WholeNames | undefined; key: string; sc
 
 /** What decides the scores: the request without the page (`skip`) and the page size (`count`). */
 function scanKey(req: SuggestRequest): string {
-  const { skip: _skip, ...rest } = req;
+  const { skip: _skip, skipLevels: _levels, ...rest } = req;
   const { count: _count, ...options } = rest.options;
   return JSON.stringify({ ...rest, options });
 }
