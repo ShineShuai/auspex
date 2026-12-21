@@ -9,12 +9,13 @@ import {
   DEFAULT_SUGGEST,
   type ElementDoc,
   type NameChart,
+  type NameContext,
   type NameSelection,
   scoreName,
-  suggestMore,
   suggestNames,
   VETO_CAP,
 } from '../../src/engine/name';
+import { createNameRegistry, defineScoreModule } from '../../src/engine/name/registry';
 
 const table = createCharTable(chars as unknown as CharDoc, [elements as unknown as ElementDoc]);
 const chart: NameChart = {
@@ -165,33 +166,47 @@ describe('combining the module scores', () => {
     }
   });
 
-  it('the search follows the combination: the same names, ranked differently', () => {
-    // The whole ranking (every scored name), not the first page: the top names are nearly the same either way,
-    // because they have a perfect sound, so a list of 30 can come out equal.
-    const ranking = (selection: NameSelection) =>
-      suggestMore(
-        table,
+  it('the combination can change the order of two names: a small merit lead against a clear defect', () => {
+    // Stub modules with fixed scores, so that the test does not depend on the data or on the element reading
+    // (with the older reading every name of a pool scores 100 on the elements, and both orders agree).
+    const MERIT: Record<string, number> = { 甲: 90, 乙: 80 };
+    const DEFECT: Record<string, number> = { 甲: 60, 乙: 100 }; // 100 = no defect
+    const stub = (
+      id: string,
+      role: 'merit' | 'defect',
+      scores: Record<string, number>,
+      w: number,
+    ) =>
+      defineScoreModule({
+        id,
+        role,
+        needs: [],
+        defaultWeight: w,
+        params: {},
+        score: (ctx) => ({ score: scores[ctx.name.given] ?? 0, parts: [], flags: [], trace: [] }),
+      });
+    const registry = createNameRegistry([
+      stub('merit', 'merit', MERIT, 40),
+      stub('defect', 'defect', DEFECT, 15),
+    ]);
+    const total = (given: string, combine: 'mean' | 'penalty'): number =>
+      registry.scoreName(
         {
-          surname: '王',
-          chart,
+          name: { surname: '王', given },
+          chars: [],
+          table,
+          chart: null,
           avoid: [],
-          selection,
-          options: { ...DEFAULT_SUGGEST, poolSize: 60 },
-        },
-        { skip: [], count: 100_000 },
-      ).candidates;
-    const byMean = ranking(mean);
-    const byPenalty = ranking(penalty);
-    expect(byMean.length).toBeGreaterThan(1000);
-    expect(new Set(byPenalty.map((c) => c.given))).toEqual(new Set(byMean.map((c) => c.given)));
-    expect(byPenalty.map((c) => c.given)).not.toEqual(byMean.map((c) => c.given));
-    // and each ranking is ordered by its own totals
-    for (const [list, selection] of [
-      [byMean, mean],
-      [byPenalty, penalty],
-    ] as const) {
-      const totals = list.slice(0, 200).map((c) => report(c.given, selection).total ?? Number.NaN);
-      expect(totals.every((t, i) => i === 0 || t <= (totals[i - 1] ?? 0) + 1e-9)).toBe(true);
-    }
+        } as unknown as NameContext,
+        { enabled: ['merit', 'defect'], weights: {}, params: {}, veto: 'flag', combine },
+      ).total ?? Number.NaN;
+    // the mean: (40 * 90 + 15 * 60) / 55 = 81.8 against (40 * 80 + 15 * 100) / 55 = 85.5: 乙 first
+    expect(total('甲', 'mean')).toBeCloseTo(81.818, 3);
+    expect(total('乙', 'mean')).toBeCloseTo(85.455, 3);
+    // the penalty: 90 - 15 * 0.4 = 84 against 80 - 0 = 80: 甲 first
+    expect(total('甲', 'penalty')).toBeCloseTo(84, 9);
+    expect(total('乙', 'penalty')).toBeCloseTo(80, 9);
+    expect(total('甲', 'mean') < total('乙', 'mean')).toBe(true);
+    expect(total('甲', 'penalty') > total('乙', 'penalty')).toBe(true);
   });
 });
