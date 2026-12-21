@@ -1,5 +1,6 @@
 /** State of the name page: the name, the scoring selection, the character table and the suggest search. */
 import { computed, effect, signal } from '@preact/signals';
+import { canonicalJson } from '../engine/hash';
 import {
   type AltQuery,
   type AltResult,
@@ -431,17 +432,32 @@ interface Search {
 }
 let search: Search | null = null;
 
+/** The picked readings of the surname's characters: the only ones a search uses. */
+function surnameReadings(): ReadingChoices {
+  const family = Array.from(nameInput.value.surname).length;
+  return Object.fromEntries(
+    Object.entries(readingChoices.value).filter(([key]) => Number.parseInt(key, 10) < family),
+  );
+}
+
 /** The question the inputs ask now. */
 function currentRequest(): SuggestRequest {
   return {
     surname: nameInput.value.surname,
-    readings: readingChoices.value,
+    readings: surnameReadings(),
     chart: nameChart.value,
     avoid: avoidChars.value,
     selection: nameSelection.value,
     options: { ...suggestOptions.value, gender: resolvedGender() },
   };
 }
+
+const requestKey = computed(() => canonicalJson(currentRequest()));
+const searchedKey = signal<string | null>(null);
+/** The listed names answer inputs that have changed since. */
+export const suggestStale = computed(
+  () => searchedKey.value !== null && searchedKey.value !== requestKey.value,
+);
 
 async function computePage(
   s: Loaded,
@@ -485,9 +501,11 @@ export async function runSuggest(): Promise<void> {
   const req = currentRequest();
   moreView.value = null;
   search = null;
+  searchedKey.value = null;
   try {
     const page = await computePage(s, req);
     search = { req, pages: [page], index: 0 };
+    searchedKey.value = canonicalJson(req);
     publish();
   } catch (err) {
     suggestView.value = failure(err);
@@ -688,9 +706,12 @@ export function closeMore(): void {
 /** Use a suggested given name. */
 export function adoptGiven(given: string): void {
   // A suggestion was scored with the default readings of its characters: keep only the surname's.
-  const family = Array.from(nameInput.value.surname).length;
-  readingChoices.value = Object.fromEntries(
-    Object.entries(readingChoices.value).filter(([key]) => Number.parseInt(key, 10) < family),
-  );
+  readingChoices.value = surnameReadings();
   setGiven(given);
 }
+
+// The form's alternatives are for the name and inputs they were opened with.
+effect(() => {
+  void [requestKey.value, nameInput.value.given];
+  if (moreView.peek()?.row === 'form') closeMore();
+});
