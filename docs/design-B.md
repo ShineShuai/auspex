@@ -109,7 +109,7 @@
   `import()` on the first visit (it says that it loads, shows an error with a Retry button when the chunk fails). `components/NameShare.ts`
   holds the `nameInput` signal and its share hook and is eager, so a link with a name works on every route; `nameState.ts` re-exports the
   signal. No registry change was needed, because the wrapper is the registered component. Main bundle 304.5 kB raw (122.8 gzipped) before,
-  242.9 (96.6) after; the page chunk is 66.2 (27.8) with 2.5 of CSS. `test/unit/name-lazy.test.tsx` walks the static imports from
+  242.9 (96.6) after; the page chunk is 66.2 (27.8) with 2.5 of CSS. The wrapper also requests the character data (`chars.json`, `chars-elements.json`) in the same call that loads the page chunk, instead of after the page has rendered ([B-S23](next-B.md); the engine imports the same chunks later, nothing is fetched twice). Measured in Chromium against a gzip server, cache off: on Slow 4G (1.6 Mbit/s, 150 ms) the first result came after 2,500 ms before and 2,242 ms after, on Fast 4G (9 Mbit/s, 100 ms) after 850 and 724 ms; the form appears 250 ms (Slow 4G) and 64 ms (Fast 4G) later, because the downloads share the bandwidth. `test/unit/name-lazy.test.tsx` walks the static imports from
   `main.tsx` and fails when they reach the name engine, the name state, the worker or a name component other than `NameShare`.
 - **Share.** Only the name travels (`{ surname, given }`), and only with the birth data: `SharedName` is a frozen contract ([B-D2](next-B.md)).
 - **Loader.** `createCharLoader` caches the parsed table and forgets a failed load, so Retry works. The page hands the document to the

@@ -60,6 +60,10 @@ describe('the name page is a lazy chunk', () => {
     expect(eager.has('src/ui/pages/NamePage.tsx')).toBe(true);
   });
 
+  it('the wrapper has no static import of the character data (it would land in the main bundle)', () => {
+    expect(sources['/src/ui/pages/NamePage.tsx']).not.toMatch(/^import .*\/data\//m);
+  });
+
   it('a link applies and collects the name without the page', async () => {
     const token = await encodeShared({
       v: 1,
@@ -99,6 +103,28 @@ describe('NamePage loads its body on the first visit', () => {
     await wait(() => root.querySelector('.name-layout') !== null);
     expect(root.querySelector('.name-layout')).not.toBeNull();
     expect(root.querySelector('[role="status"]')).toBeNull();
+  });
+
+  it('asks for the character data together with the page chunk, not after the page has run (B-S23)', async () => {
+    const asked: string[] = [];
+    vi.doMock('../../data/chars.json', () => {
+      asked.push('chars');
+      return { default: {} };
+    });
+    vi.doMock('../../data/chars-elements.json', () => {
+      asked.push('elements');
+      return { default: {} };
+    });
+    const { loadNameBody } = await import('../../src/ui/pages/NamePage');
+    expect(asked).toEqual([]); // nothing before the page is asked for
+    loadNameBody(); // no component is rendered: only the wrapper can have asked
+    for (let i = 0; i < 50 && asked.length < 2; i++) await new Promise((r) => setTimeout(r, 10));
+    expect(asked.sort()).toEqual(['chars', 'elements']);
+    loadNameBody(); // a second call does not ask again
+    await new Promise((r) => setTimeout(r, 20));
+    expect(asked).toHaveLength(2);
+    vi.doUnmock('../../data/chars.json');
+    vi.doUnmock('../../data/chars-elements.json');
   });
 
   it('reports a failed load and loads again on Retry', async () => {
