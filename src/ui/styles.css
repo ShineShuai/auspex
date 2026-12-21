@@ -446,3 +446,51 @@ td.diff {
   font-size: 13px;
   white-space: nowrap; /* one line, so the 999px radius is a pill; wrapped it would be drawn in pieces */
 }
+
+/* Paper: the chart cards alone, in light colours, one card never split over two pages. */
+.print-only {
+  display: none;
+}
+
+@media print {
+  html:root,
+  html:root[data-theme="dark"],
+  html:root:not([data-theme="light"]) {
+    --bg: #fff;
+    --card: #fff;
+    --text: #000;
+    --muted: #444;
+    --border: #bbb;
+    --accent: #b3322b;
+    --wood: #287a42;
+    --fire: #bd3c37;
+    --earth: #8b6420;
+    --metal: #626b78;
+    --water: #2b6cb0;
+    color-scheme: light;
+  }
+
+  header,
+  nav,
+  .no-print {
+    display: none;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  .layout {
+    display: block;
+  }
+
+  .shell {
+    max-width: none;
+    padding: 0;
+  }
+
+  .card {
+    break-inside: avoid;
+    margin-bottom: 8px;
+  }
+}

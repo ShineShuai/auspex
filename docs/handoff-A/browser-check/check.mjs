@@ -939,6 +939,63 @@ const expect = (area, ok, msg) => note(ok ? 'ok' : 'FAIL', area, ok ? msg : `exp
   await page.close();
 }
 
+// paper: the dark theme prints light, the input panels, the header and the export card stay off the sheet, and the
+// sheet says whose chart it is
+{
+  const page = await newPage('desktop', 'dark', 'en');
+  await page.goto(`${BASE}#/chart`, { waitUntil: 'networkidle0' });
+  await page.emulateMediaType('print');
+  const m = await page.evaluate(() => {
+    const shown = (el) => !!el && getComputedStyle(el).display !== 'none';
+    const cards = [...document.querySelectorAll('.layout > .stack:last-child > section.card')];
+    return {
+      header: shown(document.querySelector('header')),
+      nav: shown(document.querySelector('nav')),
+      input: shown(document.querySelector('.layout > .stack.no-print')),
+      exportCard: shown(cards.at(-1)),
+      cards: cards.filter(shown).length,
+      head: document.querySelector('.print-head')?.textContent ?? '',
+      headShown: shown(document.querySelector('.print-head')),
+      bg: getComputedStyle(document.body).backgroundColor,
+      text: getComputedStyle(document.body).color,
+      over: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+  expect(
+    'flow print',
+    !m.header && !m.nav && !m.input && !m.exportCard && m.cards >= 6,
+    `header, navigation, input panels and the export card are hidden on paper; ${m.cards} cards remain`,
+  );
+  expect(
+    'flow print',
+    m.headShown && m.head.includes('2026-12-01 12:00') && m.head.includes('conventions v'),
+    'the sheet starts with the birth, the rules and the profile',
+  );
+  expect(
+    'flow print',
+    m.bg === 'rgb(255, 255, 255)' && m.text === 'rgb(0, 0, 0)',
+    `the dark theme prints black on white (${m.bg} / ${m.text})`,
+  );
+  const pdf = await page.pdf({ format: 'A4' });
+  const pages = (
+    Buffer.from(pdf)
+      .toString('latin1')
+      .match(/\/Type\s*\/Page[^s]/g) ?? []
+  ).length;
+  expect(
+    'flow print',
+    pdf.length > 5000 && pages >= 1,
+    `a PDF of ${pages} page(s) is made (${pdf.length} bytes)`,
+  );
+  await page.emulateMediaType('screen');
+  const onScreen = await page.evaluate(
+    () => getComputedStyle(document.querySelector('.print-head')).display,
+  );
+  expect('flow print', onScreen === 'none', 'the print header is hidden on screen');
+  for (const p of page.problems) note('FAIL', 'flow print', p);
+  await page.close();
+}
+
 // the extras card on a phone: four rows, the default chart's 纳音 and stages, no sideways scrolling of the page
 {
   const page = await newPage('phone', 'light', 'en');
