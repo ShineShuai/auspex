@@ -9,7 +9,8 @@ import { lang } from '../state';
 
 /**
  * The name page loads on its first visit: its components, scoring engine and messages stay out of
- * the main bundle. Only this wrapper and `components/NameShare.ts` are eager.
+ * the main bundle. Only this wrapper and `components/NameShare.ts` are eager. The character data is
+ * requested together with the page chunk (B-S23), not after it.
  */
 type BodyState =
   | { status: 'idle' }
@@ -24,6 +25,11 @@ export function loadNameBody(): void {
   const { status } = body.value;
   if (status === 'loading' || status === 'ready') return;
   body.value = { status: 'loading' };
+  // The page asks for the character data as soon as it renders. Ask now, beside the page chunk, not after
+  // the chunk has run: the chunks are the ones the engine imports later (same modules), so nothing is
+  // fetched twice, and only a visit of this page starts them. A failure is the engine's to report.
+  void import('../../../data/chars.json').catch(() => undefined);
+  void import('../../../data/chars-elements.json').catch(() => undefined);
   import('../components/NameBody').then(
     (m) => {
       body.value = { status: 'ready', Body: m.NameBody };
