@@ -11,6 +11,7 @@ import {
   type NameChart,
   type NameSelection,
   scoreName,
+  suggestMore,
   suggestNames,
   VETO_CAP,
 } from '../../src/engine/name';
@@ -164,15 +165,33 @@ describe('combining the module scores', () => {
     }
   });
 
-  it('the search follows the combination: the same names can be ranked differently', () => {
-    const search = (selection: NameSelection) =>
-      suggestNames(table, {
-        surname: '王',
-        chart,
-        avoid: [],
-        selection,
-        options: { ...DEFAULT_SUGGEST, poolSize: 60, count: 30 },
-      }).candidates.map((c) => c.given);
-    expect(search(penalty)).not.toEqual(search(mean));
+  it('the search follows the combination: the same names, ranked differently', () => {
+    // The whole ranking (every scored name), not the first page: the top names are nearly the same either way,
+    // because they have a perfect sound, so a list of 30 can come out equal.
+    const ranking = (selection: NameSelection) =>
+      suggestMore(
+        table,
+        {
+          surname: '王',
+          chart,
+          avoid: [],
+          selection,
+          options: { ...DEFAULT_SUGGEST, poolSize: 60 },
+        },
+        { skip: [], count: 100_000 },
+      ).candidates;
+    const byMean = ranking(mean);
+    const byPenalty = ranking(penalty);
+    expect(byMean.length).toBeGreaterThan(1000);
+    expect(new Set(byPenalty.map((c) => c.given))).toEqual(new Set(byMean.map((c) => c.given)));
+    expect(byPenalty.map((c) => c.given)).not.toEqual(byMean.map((c) => c.given));
+    // and each ranking is ordered by its own totals
+    for (const [list, selection] of [
+      [byMean, mean],
+      [byPenalty, penalty],
+    ] as const) {
+      const totals = list.slice(0, 200).map((c) => report(c.given, selection).total ?? Number.NaN);
+      expect(totals.every((t, i) => i === 0 || t <= (totals[i - 1] ?? 0) + 1e-9)).toBe(true);
+    }
   });
 });

@@ -21,6 +21,17 @@ import { lang } from '../state';
 import { NameMore } from './NameMore';
 import './name.css';
 
+/** The two options behind the one choice of candidates; the fourth combination (names only, whole list) is the first. */
+const candidatesOf = (o: { nameCharsOnly: boolean; commonOnly: boolean }): string =>
+  o.nameCharsOnly ? 'names' : o.commonOnly ? 'common' : 'all';
+
+const candidateOptions = (v: string): { nameCharsOnly: boolean; commonOnly: boolean } =>
+  v === 'common'
+    ? { nameCharsOnly: false, commonOnly: true }
+    : v === 'all'
+      ? { nameCharsOnly: false, commonOnly: false }
+      : { nameCharsOnly: true, commonOnly: true };
+
 function genderName(L: Lang): string {
   const g = resolvedGender('auto');
   return t(
@@ -90,22 +101,16 @@ export function NameSuggest() {
         </label>
       </div>
       <label class="inline">
-        <input
-          type="checkbox"
-          checked={!opts.commonOnly}
-          onChange={(e) => set({ commonOnly: !e.currentTarget.checked })}
-        />
-        {t(L, 'suggestWider')}
+        {t(L, 'suggestCandidates')}
+        <select
+          value={candidatesOf(opts)}
+          onChange={(e) => set(candidateOptions(e.currentTarget.value))}
+        >
+          <option value="names">{t(L, 'suggestCandNames')}</option>
+          <option value="common">{t(L, 'suggestCandCommon')}</option>
+          <option value="all">{t(L, 'suggestCandAll')}</option>
+        </select>
       </label>
-      <label class="inline">
-        <input
-          type="checkbox"
-          checked={!opts.nameCharsOnly}
-          onChange={(e) => set({ nameCharsOnly: !e.currentTarget.checked })}
-        />
-        {t(L, 'suggestAnyChar')}
-      </label>
-      <p class="muted small">{t(L, 'suggestGenderNote')}</p>
       {opts.nameCharsOnly && <p class="muted small">{t(L, 'suggestPoolNote')}</p>}
       <label class="inline">
         {t(L, 'suggestPrefer')}

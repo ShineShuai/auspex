@@ -251,6 +251,29 @@ describe('more names under a suggestion', () => {
     expect(back.got).toBe(back.n);
   });
 
+  it('one choice of candidates: the names that names use most, the commonest, or the whole standard list', async () => {
+    const label = Array.from(root.querySelectorAll('label')).find((l) =>
+      l.textContent?.startsWith('Characters to choose from'),
+    );
+    const select = label?.querySelector('select') as HTMLSelectElement;
+    const choose = (value: string) =>
+      act(() => {
+        select.value = value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    expect(select.value).toBe('names');
+    expect(suggestOptions.value).toMatchObject({ nameCharsOnly: true, commonOnly: true });
+    expect(root.textContent).toContain('ChineseNames'); // the name database note, for the names choice
+    await choose('common');
+    expect(suggestOptions.value).toMatchObject({ nameCharsOnly: false, commonOnly: true });
+    expect(root.textContent).not.toContain('ChineseNames');
+    await choose('all');
+    expect(suggestOptions.value).toMatchObject({ nameCharsOnly: false, commonOnly: false });
+    expect(select.value).toBe('all');
+    await choose('names');
+    expect(suggestOptions.value).toMatchObject({ nameCharsOnly: true, commonOnly: true });
+  });
+
   it('speaks Chinese', async () => {
     await search();
     lang.value = 'zh';
