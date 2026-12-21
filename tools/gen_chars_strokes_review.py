@@ -19,14 +19,18 @@ release that still has the field) whether the table's count is the dictionary's:
                table's. This is independent of Unihan: the digitised text of the dictionary gives each entry
                its page and position.
 
-What is in none of the four stays "unconfirmed" and needs a printed dictionary. "variant" says what the
+  zdic         the count that zdic.net prints for the character or a traditional form (`康熙筆画`),
+               read by tools/gen_chars_zdic_kangxi.py into data/chars-strokes-zdic.json.
+
+What is in none of the five stays "unconfirmed" and needs a printed dictionary. "variant" says what the
 number counts, not that this is the form that should be counted. The tool also prints proposals: counts that
 the book's order and kRSKangXi both give for a character that has no other form and that differ from the
 table's; they are applied by hand in data/chars-strokes.json.
 
 Usage:  python3 tools/gen_chars_strokes_review.py [--cache DIR]   (the first run downloads 14 MB)
 Standard library only; the network fills an empty cache (pinned below, verified by hash).
-Run after `node tools/gen_chars.mjs`, then run that again: it reads the file this writes.
+Run after `node tools/gen_chars.mjs` (it lists `meta.strokesNotCrossChecked`), then run that again: it reads
+the file this writes.
 The two sources are only read here: nothing of them is shipped, only the counts derived from them.
 """
 
@@ -254,8 +258,8 @@ class Book:
         return w[0] if w and w[0] == w[1] else None
 
 
-def classify(unihan, book, ch, count):
-    """('dictionary', n), ('traditional', form, n), ('book', form, n), ('variant', form, n) or None."""
+def classify(unihan, book, zdic, ch, count):
+    """('dictionary', n), ('traditional', form, n), ('book', form, n), ('zdic', form, n), ('variant', form, n) or None."""
     if count in unihan.kangxi(ch):
         return ("dictionary", count)
     forms = unihan.traditional(ch)
@@ -265,6 +269,9 @@ def classify(unihan, book, ch, count):
     for form in [ch, *forms]:
         if book.decided(form) == count:
             return ("book", form, count)
+    for form in [ch, *forms]:
+        if count in zdic.get(form, []):
+            return ("zdic", form, count)
     for base in [ch, *forms]:
         for form in sorted(unihan.variants(base)):
             if count in unihan.kangxi(form):
@@ -311,20 +318,19 @@ def main():
     review_path = ROOT / "data" / "chars-strokes-review.json"
     doc = json.loads(chars_path.read_text(encoding="utf8"))
     count_of = dict(zip(doc["c"], doc["k"]))
-    candidates = set(doc["meta"]["strokesUnconfirmed"])
-    if review_path.exists():
-        old = json.loads(review_path.read_text(encoding="utf8"))
-        for kind in ("dictionary", "traditional", "book", "variant"):
-            candidates |= set(old.get(kind, {}))
+    # What the generator's own check could not confirm: still open, or explained by an earlier run of this tool.
+    candidates = set(doc["meta"]["strokesNotCrossChecked"])
+    fixes = json.loads((ROOT / "data" / "chars-strokes.json").read_text(encoding="utf8"))["kangxi"]
+    zdic_path = ROOT / "data" / "chars-strokes-zdic.json"
+    zdic = json.loads(zdic_path.read_text(encoding="utf8"))["totals"] if zdic_path.exists() else {}
 
     db, st, ts, book_path = prepare(args.cache)
     unihan = Unihan(db, st, ts)
-    fixes = json.loads((ROOT / "data" / "chars-strokes.json").read_text(encoding="utf8"))["kangxi"]
     book = Book(book_path, unihan, count_of, candidates | set(fixes))
-    review = {"dictionary": {}, "traditional": {}, "book": {}, "variant": {}}
+    review = {"dictionary": {}, "traditional": {}, "book": {}, "zdic": {}, "variant": {}}
     proposals = []
     for ch in sorted(candidates):
-        verdict = classify(unihan, book, ch, count_of[ch])
+        verdict = classify(unihan, book, zdic, ch, count_of[ch])
         if verdict is None:
             found = proposal(unihan, book, ch, count_of[ch])
             if found:
@@ -340,11 +346,14 @@ def main():
         "reviewed": False,
         "note": (
             "Characters whose Kangxi count the Unihan-derived check of tools/gen_chars.mjs does not "
-            "confirm, looked up in the Kangxi dictionary's own radical and residual strokes "
-            "(kRSKangXi). dictionary: the count of the character itself. traditional: the count of "
-            "the listed traditional form. variant: the count of the listed variant form (it says "
-            "what the number counts, not that this is the form to count). Each value is the table's "
-            "count, which the generator checks. Characters in none of the three stay unconfirmed."
+            "confirm, looked up elsewhere. dictionary: the count of the character itself in the "
+            "dictionary's own radical and residual strokes (kRSKangXi). traditional: the count of "
+            "the listed traditional form. book: the count of the listed form that the order of the "
+            "dictionary itself gives (the entries before and after it have that count). zdic: the "
+            "count of the listed form that zdic.net prints. variant: the count of the listed variant "
+            "form (it says what the number counts, not that this is the form to count). Each value "
+            "is the table's count, which the generator checks. Characters in none of the five stay "
+            "unconfirmed."
         ),
         "sources": [
             {
@@ -363,6 +372,11 @@ def main():
                 "field": "volume, radical, page and position of each entry: the order of the book",
             },
             {
+                "name": "zdic.net",
+                "file": "data/chars-strokes-zdic.json",
+                "field": "康熙筆画, read by tools/gen_chars_zdic_kangxi.py (run by hand, not pinned)",
+            },
+            {
                 "name": "OpenCC",
                 "tag": "ver.1.4.2",
                 "commit": OPENCC_COMMIT,
@@ -378,7 +392,7 @@ def main():
         subprocess.run([str(biome), "format", "--write", str(review_path)], check=True)
     total = sum(len(review[kind]) for kind in review)
     print(
-        "wrote %s: %d of %d reviewed (dictionary %d, traditional %d, book %d, variant %d)"
+        "wrote %s: %d of %d reviewed (dictionary %d, traditional %d, book %d, zdic %d, variant %d)"
         % (
             review_path.relative_to(ROOT),
             total,
@@ -386,6 +400,7 @@ def main():
             len(review["dictionary"]),
             len(review["traditional"]),
             len(review["book"]),
+            len(review["zdic"]),
             len(review["variant"]),
         )
     )

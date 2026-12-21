@@ -98,12 +98,26 @@ const BY_BOOK: Record<string, [number, number]> = {
   鳌: [11, 11], // 鰲: 魚
 };
 
+// Patch 17, from the owner's zdic run (data/chars-strokes-zdic.json): [radical, remaining strokes].
+// 厩 漤 疴 碱 count as their traditional forms 廄 灠 痾 鹼; the others as written.
+const BY_ZDIC: Record<string, [number, number]> = {
+  咔: [3, 5], // 口 + 卡
+  厩: [3, 11], // 廄: 广
+  漤: [4, 21], // 灠: 水
+  疴: [5, 8], // 痾: 疒
+  碱: [11, 13], // 鹼: 鹵
+  檐: [4, 13], // 木 + 詹 (the table had 19, the count of 簷)
+  莜: [6, 7], // 艸 + 攸 (the table had 17)
+  郄: [7, 6], // 邑
+};
+
 describe('data/chars-strokes.json', () => {
   it('has for every entry the sum of radical and remaining strokes', () => {
     const sums = [
       ...Object.entries(ARITHMETIC).map(([ch, [radical, rest]]) => [ch, radical + rest]),
       ...Object.entries(UNDER_LI).map(([ch, rest]) => [ch, 5 + rest]),
       ...Object.entries(BY_BOOK).map(([ch, [radical, rest]]) => [ch, radical + rest]),
+      ...Object.entries(BY_ZDIC).map(([ch, [radical, rest]]) => [ch, radical + rest]),
     ];
     expect(fixes.kangxi).toEqual(Object.fromEntries(sums));
   });
