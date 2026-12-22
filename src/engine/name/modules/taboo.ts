@@ -22,6 +22,10 @@ export const tabooModule = defineScoreModule<TabooParams>({
   role: 'defect',
   defaultWeight: 10,
   params: { builtin: { type: 'boolean', default: true } },
+  traits(c, ctx, p) {
+    if (ctx.avoid.includes(c.ch)) return { own: 'avoid' };
+    return { own: p.builtin && BUILTIN[c.ch] ? 'listed' : '' };
+  },
   score(ctx, p) {
     const flags: Flag[] = [];
     let warn = 0;

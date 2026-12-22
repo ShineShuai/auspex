@@ -31,6 +31,14 @@ export const yinlvModule = defineScoreModule<YinlvParams>({
     alternation: { type: 'boolean', default: true },
     homophone: { type: 'boolean', default: true },
   },
+  traits(c, ctx, p) {
+    const syllable = parsePinyin(c.record?.pinyin ?? '');
+    if (!syllable) return { own: '?' };
+    // the syllable itself matters only against a neighbour: the surname's last one, or the other given one
+    const last = parsePinyin(ctx.chars.at(-1)?.record?.pinyin ?? '');
+    const echo = p.homophone && syllable.base === last?.base ? '=' : '';
+    return { own: `${syllable.tone}${echo}`, ...(p.homophone && { link: syllable.base }) };
+  },
   score(ctx, p) {
     const syl = ctx.chars.map((c) => parsePinyin(c.record?.pinyin ?? ''));
     if (syl.some((s) => s === null)) return null;

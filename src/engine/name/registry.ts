@@ -7,12 +7,25 @@
  */
 import { type AnySpec, type ParamSpecs, resolveParams } from '../modules/registry';
 import type { Step } from '../receipt';
-import type { Flag, NameContext, ScoreResult } from './types';
+import type { Flag, NameChar, NameContext, ScoreResult } from './types';
 
 export type Need = 'chart' | 'chars';
 
 /** `merit`: a high score is a good sign in itself. `defect`: 100 only says that no defect was found. */
 export type ModuleRole = 'merit' | 'defect';
+
+/**
+ * What a score reads from one given-name character, so that the suggestion search can score many names at
+ * once. Characters with equal `own` score alike in any name, except that a name of two characters with an
+ * equal `link` (the same syllable) may score differently; only the equality of the links may matter.
+ */
+export interface Traits {
+  own: string;
+  link?: string;
+}
+
+/** What every name of one search shares; `chars` are the surname's. */
+export type SearchContext = Pick<NameContext, 'table' | 'avoid' | 'chars'>;
 
 export interface ScoreModuleDef<P> {
   id: string;
@@ -23,6 +36,8 @@ export interface ScoreModuleDef<P> {
   role?: ModuleRole;
   params: ParamSpecs<P>;
   score(ctx: NameContext, params: P): ScoreResult | null;
+  /** Absent: the search scores every character by itself for this module (exact, but much slower). */
+  traits?(c: NameChar, ctx: SearchContext, params: P): Traits;
 }
 
 export interface RegisteredScoreModule {
@@ -32,18 +47,27 @@ export interface RegisteredScoreModule {
   role: ModuleRole;
   params: Record<string, AnySpec>;
   run(ctx: NameContext, raw: Record<string, unknown> | undefined): ScoreResult | null;
+  /** `run` with the parameters resolved once, for scoring many names. */
+  bind(raw: Record<string, unknown> | undefined): (ctx: NameContext) => ScoreResult | null;
+  traits(c: NameChar, ctx: SearchContext, raw: Record<string, unknown> | undefined): Traits;
 }
 
 export function defineScoreModule<P>(def: ScoreModuleDef<P>): RegisteredScoreModule {
   const specs = def.params as Record<string, AnySpec>;
+  // The one unchecked cast: resolveParams returns exactly the keys declared by `specs`.
+  const resolve = (raw: Record<string, unknown> | undefined): P => resolveParams(specs, raw) as P;
   return {
     id: def.id,
     needs: def.needs,
     defaultWeight: def.defaultWeight,
     role: def.role ?? 'merit',
     params: specs,
-    // The one unchecked cast: resolveParams returns exactly the keys declared by `specs`.
-    run: (ctx, raw) => def.score(ctx, resolveParams(specs, raw) as P),
+    run: (ctx, raw) => def.score(ctx, resolve(raw)),
+    bind: (raw) => {
+      const params = resolve(raw);
+      return (ctx) => def.score(ctx, params);
+    },
+    traits: (c, ctx, raw) => def.traits?.(c, ctx, resolve(raw)) ?? { own: c.ch },
   };
 }
 
@@ -100,7 +124,19 @@ const clampWeight = (w: number): number => Math.min(100, Math.max(0, Number.isFi
 export function createNameRegistry(modules: readonly RegisteredScoreModule[]) {
   const byId = new Map(modules.map((m) => [m.id, m]));
 
-  function scoreName(ctx: NameContext, selection: NameSelection): ScoreReport {
+  function scorer(selection: NameSelection): (ctx: NameContext) => ScoreReport {
+    const runs = new Map(modules.map((m) => [m.id, m.bind(selection.params[m.id])]));
+    return (ctx) => score(ctx, selection, runs);
+  }
+
+  const scoreName = (ctx: NameContext, selection: NameSelection): ScoreReport =>
+    scorer(selection)(ctx);
+
+  function score(
+    ctx: NameContext,
+    selection: NameSelection,
+    runs: ReadonlyMap<string, ReturnType<RegisteredScoreModule['bind']>>,
+  ): ScoreReport {
     const modulesOut: ModuleScore[] = [];
     const skipped: ScoreReport['skipped'] = [];
     const flags: Flag[] = [];
@@ -124,7 +160,7 @@ export function createNameRegistry(modules: readonly RegisteredScoreModule[]) {
       else if (m.needs.includes('chars') && !allKnown)
         skipped.push({ id, reason: 'unknown-char' });
       else {
-        const r = m.run(ctx, selection.params[id]);
+        const r = runs.get(id)?.(ctx) ?? null;
         if (r) computed.push({ m, r, weight });
         else skipped.push({ id, reason: 'not-computable' });
       }
@@ -180,5 +216,28 @@ export function createNameRegistry(modules: readonly RegisteredScoreModule[]) {
     };
   }
 
-  return { modules, scoreName };
+  /** The traits of a given-name character under all the modules that can change a total. */
+  function traitsFor(
+    ctx: SearchContext,
+    hasChart: boolean,
+    selection: NameSelection,
+  ): (c: NameChar) => { key: string; links: string[] } {
+    const active = [...new Set(selection.enabled)]
+      .map((id) => byId.get(id))
+      .filter((m) => m !== undefined)
+      .filter((m) => clampWeight(selection.weights[m.id] ?? m.defaultWeight) > 0)
+      .filter((m) => hasChart || !m.needs.includes('chart'));
+    return (c) => {
+      const traits = active.map((m) => ({
+        id: m.id,
+        ...m.traits(c, ctx, selection.params[m.id]),
+      }));
+      return {
+        key: JSON.stringify(traits.map((t) => t.own)),
+        links: traits.flatMap((t) => (t.link === undefined ? [] : [`${t.id}:${t.link}`])),
+      };
+    };
+  }
+
+  return { modules, scoreName, scorer, traitsFor };
 }

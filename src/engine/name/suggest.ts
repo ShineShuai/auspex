@@ -1,23 +1,21 @@
 /**
- * Name suggestions. A full search over the table (about 20,000 characters, hundreds of millions of
- * pairs) is out of the question, so the candidates come from a small pool: characters of the national
- * standard list (data/chars-standard.json, 8,105; by default the commonest of them), by default only those
- * that given names use (data/chars-names.json), that fit the
- * chart, spread over the four tones, ranked by element fit, how many traditions back that fit and how
- * much names use them. Every pair of the pool is then scored with the real modules, so a suggestion's
- * score is the score `scoreName` gives that name. Equal scores are ordered by how much given names use their
- * characters (the latest birth cohort), then by how many traditions back their elements,
- * and the list does not repeat a character. With `gender` the pool leaves out the characters of the other
- * sex. `ties` counts the names that share the best score: their order is that tie-break, not a score.
- * Where the whole-name table is given (`names`, data/chars-names-whole.json), names that exist in it come first among
- * equal scores (those that the chosen sex bears more often first), and with `gender` a name that is at least 80% of the other sex is left out whatever its
- * characters say: 胜男 is a girl's name.
+ * Name suggestions. The search covers every name of the chosen set of characters: the national standard
+ * list (data/chars-standard.json, 8,105), the commonest of them, or those that given names use
+ * (data/chars-names.json), minus what the 吉凶, sex, taboo and avoid filters leave out. Names are grouped by
+ * score (./space.ts), so a suggestion's score is the score `scoreName` gives that name, and every name
+ * turns up at its place when one pages or opens a score. Equal scores are ordered by how much given names
+ * use their characters (the latest birth cohort), then by how many traditions back their elements, and the
+ * list does not repeat a character. `ties` counts the names that share the best score: their order is that
+ * tie-break, not a score. Where the whole-name table is given (`names`, data/chars-names-whole.json), names
+ * that exist in it come first among equal scores (those that the chosen sex bears more often first), and
+ * with `gender` a name that is at least 80% of the other sex is left out whatever its characters say: 胜男
+ * is a girl's name.
  */
 import nameChars from '../../../data/chars-names.json';
 import standard from '../../../data/chars-standard.json';
 import taboo from '../../../data/chars-taboo.json';
 import { resolveParams } from '../modules/registry';
-import { nameRegistry, scoreName } from './all';
+import { nameRegistry, scoreName, scorer, traitsFor } from './all';
 import type { CharTable, ElementScheme } from './chars';
 import type { NameChart } from './chart';
 import { fitWeights, wantedElements } from './fit';
@@ -26,6 +24,7 @@ import { type ElementFitParams, fitParamsOf, usefulPoints } from './modules/elem
 import { parsePinyin } from './pinyin';
 import type { NameSelection } from './registry';
 import type { School } from './schools';
+import { cell, createSpace, type Level, type NameSpace, SAME_SCORE } from './space';
 import { surnameChars } from './surname';
 import { applyReadings, type NameContext, type ReadingChoices } from './types';
 import type { NameUse, WholeNames } from './whole';
@@ -35,8 +34,11 @@ export interface SuggestOptions {
   givenLength: 1 | 2;
   /** How many names to return. */
   count: number;
-  /** Characters in the pool; two-character names score about poolSize squared pairs. */
-  poolSize: number;
+  /**
+   * A cap on the characters searched, the best for the chart first (tests and benchmarks). Absent, as in
+   * the app: every character of the chosen set, in every combination.
+   */
+  poolSize?: number;
   /**
    * Only the commonest characters: GB 2312 level 1 (3,755) and the characters that given names use (the 1,000 of
    * data/chars-names.json); false offers every character of the 通用规范汉字表, the 8,105 standard characters.
@@ -64,7 +66,6 @@ export type Gender = 'any' | 'boy' | 'girl';
 export const DEFAULT_SUGGEST: SuggestOptions = {
   givenLength: 2,
   count: 10,
-  poolSize: 200,
   commonOnly: true,
   nameCharsOnly: true,
   luck: 'any',
@@ -102,9 +103,9 @@ export interface Candidate {
 
 export interface SuggestResult {
   candidates: Candidate[];
-  /** Characters in the pool. */
+  /** Characters searched. */
   pool: number;
-  /** Names that were scored. */
+  /** Names that the search ranked. */
   evaluated: number;
   /** The best score, or null when no name was scored. */
   top: number | null;
@@ -144,11 +145,6 @@ const BOYS = new Set(
 const GIRLS = new Set(
   Array.from(nameChars.c).filter((_, i) => (nameChars.g[i] ?? 0) <= -GENDER_STRONG),
 );
-/** Scores that differ by less than this are the same score: sums in a different order differ by rounding. */
-const SAME_SCORE = 1e-9;
-/** A score on a grid of SAME_SCORE: comparing grid cells is a transitive order, comparing distances is not. */
-const cell = (x: number): number => Math.round(x / SAME_SCORE);
-
 /** The characters that "names use": the first of `data/chars-names.json`, the most used in the latest birth cohort. */
 const COMMON = nameChars.meta.common;
 /** The 8,105 characters of the 通用规范汉字表 (2013): every candidate is one of them. */
@@ -278,12 +274,14 @@ export function preferredChars(options: Pick<SuggestOptions, 'prefer'>): string[
 export function buildPool(table: CharTable, req: SuggestRequest, all = false): string[] {
   const { selection, options } = req;
   const fit = fitParamsFor(selection);
+  // Steering decides who makes a cap. Without one there is nothing to decide: the score ranks every name.
+  const limit = all ? Number.POSITIVE_INFINITY : (options.poolSize ?? Number.POSITIVE_INFINITY);
+  const capped = Number.isFinite(limit);
   const scheme = (fit.scheme ?? 'auto') as ElementScheme;
   const tabooOn = selection.enabled.includes('taboo') && selection.params.taboo?.builtin !== false;
-  const steer = all ? UNSTEERED : steeringOf(req, fit);
+  const steer = capped ? steeringOf(req, fit) : UNSTEERED;
   const favorable = steer.favorable;
   const excluded = new Set([...Array.from(req.surname), ...req.avoid]);
-  const limit = all ? Number.POSITIVE_INFINITY : options.poolSize;
 
   const ranked: Ranked[] = [];
   for (const ch of STANDARD) {
@@ -362,18 +360,19 @@ export function buildPool(table: CharTable, req: SuggestRequest, all = false): s
 }
 
 /** The best names that share no character; repeats fill the list only when it would run short. */
-function distinct(sorted: readonly Candidate[], count: number): Candidate[] {
+function distinct(sorted: Iterable<Candidate>, count: number): Candidate[] {
   const used = new Set<string>();
   const picked: Candidate[] = [];
   const repeats: Candidate[] = [];
+  if (count <= 0) return picked;
   for (const candidate of sorted) {
-    if (picked.length >= count) break;
     const chars = Array.from(candidate.given);
     if (chars.some((ch) => used.has(ch))) {
-      repeats.push(candidate);
+      if (repeats.length < count) repeats.push(candidate);
       continue;
     }
     picked.push(candidate);
+    if (picked.length === count) break;
     for (const ch of chars) used.add(ch);
   }
   return picked.concat(repeats.slice(0, count - picked.length));
@@ -389,7 +388,27 @@ function familyOf(table: CharTable, req: SuggestRequest): Family | null {
   return surname.length < 1 || surname.length > 2 || family.some((c) => !c.record) ? null : family;
 }
 
-/** Scores every one- or two-character given name from the pool and returns the best `count`. */
+/** The names of these levels in order, without the ones in `skip`. */
+function* namesOf(
+  space: NameSpace,
+  levels: readonly Level[],
+  skip: ReadonlySet<string>,
+): Generator<Candidate> {
+  for (const level of levels) {
+    for (const name of space.walk(level)) if (!skip.has(name.given)) yield name;
+  }
+}
+
+/** How many of these names each level holds. */
+function perLevel(names: Iterable<Candidate | null>): Map<number, number> {
+  const out = new Map<number, number>();
+  for (const name of names) {
+    if (name) out.set(cell(name.total), (out.get(cell(name.total)) ?? 0) + 1);
+  }
+  return out;
+}
+
+/** Ranks every given name of the search and returns the best `count`. */
 export function suggestNames(
   table: CharTable,
   request: SuggestRequest,
@@ -409,53 +428,49 @@ export function suggestNames(
       hidden: 0,
     };
   }
-  const scan = scanOf(table, req, family, names);
-  const skip = req.skip?.length ? new Set(req.skip) : null;
-  const folded = req.skipLevels?.length ? new Set(req.skipLevels.map(cell)) : null;
-  const rest =
-    skip || folded
-      ? scan.sorted.filter((c) => !skip?.has(c.given) && !folded?.has(cell(c.total)))
-      : scan.sorted;
-  const top = rest[0]?.total ?? null;
-  const ties = top === null ? 0 : rest.filter((c) => cell(c.total) === cell(top)).length;
-  const picked = distinct(rest, Math.max(0, req.options.count)).sort(scan.order);
+  const { pool, space, order } = scanOf(table, req, family, names);
+  const skip = new Set(req.skip);
+  const folded = new Set(req.skipLevels?.map(cell));
+  const skipped = perLevel(Array.from(skip, space.get));
+  /** The names of a level that are still to be shown. */
+  const open = (level: Level): number =>
+    folded.has(level.cell) ? 0 : level.count - (skipped.get(level.cell) ?? 0);
+  const levels = space.levels.filter((level) => open(level) > 0);
+  const [best] = levels;
+  const picked = distinct(namesOf(space, levels, skip), req.options.count).sort(order);
   // Names with the same score that the page does not show, for the badge of a score; and the names that score
   // as much as the page's last one and are not on it (they share a character with a listed name).
-  const onPage = new Set(picked.map((c) => c.given));
-  const lowest = picked.length > 0 ? Math.min(...picked.map((c) => cell(c.total))) : null;
-  const levels = new Map<number, number>();
-  let hidden = 0;
-  for (const c of rest) {
-    const level = cell(c.total);
-    if (onPage.has(c.given)) continue;
-    levels.set(level, (levels.get(level) ?? 0) + 1);
-    if (lowest !== null && level >= lowest) hidden++;
-  }
+  const onPage = perLevel(picked);
+  const behind = (level: Level): number => open(level) - (onPage.get(level.cell) ?? 0);
+  const lowest = Math.min(...picked.map((c) => cell(c.total)));
+  const byCell = new Map(levels.map((level) => [level.cell, level]));
   const candidates = picked.map((c) => {
-    const same = levels.get(cell(c.total)) ?? 0;
+    const level = byCell.get(cell(c.total));
+    const same = level ? behind(level) : 0;
     return same > 0 ? { ...c, same } : c;
   });
   return {
     candidates,
-    pool: scan.pool,
-    evaluated: scan.evaluated,
-    top,
-    ties,
+    pool,
+    evaluated: space.size,
+    top: best?.total ?? null,
+    ties: best ? open(best) : 0,
     evidence: names !== undefined,
-    left: rest.length - picked.length,
-    hidden,
+    left: levels.reduce((n, level) => n + open(level), 0) - picked.length,
+    hidden: levels
+      .filter((level) => level.cell >= lowest)
+      .reduce((n, level) => n + behind(level), 0),
   };
 }
 
-/** Everything a search computes that the pages of one search share: the scored names, best first. */
+/** Everything a search computes that the pages of one search share. */
 interface Scan {
   pool: number;
-  evaluated: number;
-  sorted: Candidate[];
+  space: NameSpace;
   order: (x: Candidate, y: Candidate) => number;
 }
 
-/** The last scan: the next page of the same search only filters and picks again, it does not score 40,000 names again. */
+/** The last scan: the next page of the same search only picks again, it does not score anew. */
 let lastScan: { table: CharTable; names: WholeNames | undefined; key: string; scan: Scan } | null =
   null;
 
@@ -476,7 +491,8 @@ function scanOf(
   if (lastScan && lastScan.table === table && lastScan.names === names && lastScan.key === key) {
     return lastScan.scan;
   }
-  const scan = scoreAll(table, req, family, names);
+  lastScan = null; // free the old one before building the new
+  const scan = scanAll(table, req, family, names);
   lastScan = { table, names, key, scan };
   return scan;
 }
@@ -489,15 +505,14 @@ interface Scored {
   modules: Record<string, number | null>;
 }
 
-/** One given name scored; null when the whole-name table says it is the other sex's. */
-function scoreGiven(
+/** One given name as the modules see it. */
+function contextOf(
   table: CharTable,
   req: SuggestRequest,
   family: Family,
-  names: WholeNames | undefined,
   given: Rec[],
-): Scored | null {
-  const ctx: NameContext = {
+): NameContext {
+  return {
     name: { surname: req.surname, given: given.map((g) => g.ch).join('') },
     chars: [
       ...family,
@@ -507,13 +522,24 @@ function scoreGiven(
     chart: req.chart,
     avoid: req.avoid,
   };
-  const use = names?.get(ctx.name.given);
+}
+
+/** One given name scored; null when the whole-name table says it is the other sex's. */
+function scoreGiven(
+  table: CharTable,
+  req: SuggestRequest,
+  family: Family,
+  names: WholeNames | undefined,
+  given: Rec[],
+): Scored | null {
+  const name = given.map((g) => g.ch).join('');
+  const use = names?.get(name);
   if (use && isOtherSexsName(use, req.options.gender)) {
     return null; // the name, not only its characters, is the other sex's
   }
-  const report = scoreName(ctx, req.selection);
+  const report = scoreName(contextOf(table, req, family, given), req.selection);
   return {
-    given: ctx.name.given,
+    given: name,
     total: report.total,
     ...(use && { use }),
     modules: Object.fromEntries(report.modules.map((m) => [m.id, m.score])),
@@ -550,45 +576,35 @@ function makeOrder(
     (x.given < y.given ? -1 : x.given > y.given ? 1 : 0);
 }
 
-function scoreAll(
+function scanAll(
   table: CharTable,
   req: SuggestRequest,
   family: Family,
   names: WholeNames | undefined,
 ): Scan {
   const pool = buildPool(table, req);
-  const records = pool.map((ch) => ({ ch, record: table.get(ch) }));
-  let scored: Candidate[] = [];
-  let evaluated = 0;
-  const score = (given: Rec[]): void => {
-    const r = scoreGiven(table, req, family, names, given);
-    if (!r) return;
-    evaluated++;
-    if (r.total !== null) {
-      scored.push(
-        r.use
-          ? { given: r.given, total: r.total, use: r.use }
-          : { given: r.given, total: r.total },
-      );
-    }
-  };
-  if (req.options.givenLength === 1) {
-    for (const a of records) score([a]);
-  } else {
-    for (const a of records) for (const b of records) if (a.ch !== b.ch) score([a, b]);
-  }
-  // Preferred characters: a name holds one of them (or all of them).
-  const prefer = preferredChars(req.options);
-  if (prefer.length > 0) {
-    const holds = (given: string): boolean =>
-      req.options.preferAll
-        ? prefer.every((ch) => given.includes(ch))
-        : prefer.some((ch) => given.includes(ch));
-    scored = scored.filter((c) => holds(c.given));
-  }
   const order = makeOrder(table, req, pool);
-  scored.sort(order);
-  return { pool: pool.length, evaluated, sorted: scored, order };
+  const traits = traitsFor(
+    { table, avoid: req.avoid, chars: family },
+    req.chart !== null,
+    req.selection,
+  );
+  const report = scorer(req.selection);
+  const records = new Map(pool.map((ch) => [ch, { ch, record: table.get(ch) }]));
+  const recordOf = (ch: string): Rec => records.get(ch) as Rec;
+  const space = createSpace({
+    chars: pool,
+    length: req.options.givenLength,
+    prefer: preferredChars(req.options),
+    preferAll: req.options.preferAll,
+    traits: (ch) => traits({ ...recordOf(ch), role: 'given' }),
+    score: (given) => report(contextOf(table, req, family, Array.from(given, recordOf))).total,
+    use: (given) => names?.get(given),
+    rejects: (use) => isOtherSexsName(use, req.options.gender),
+    recorded: names ? pool.filter((ch) => NAME_RANK.has(ch)) : [],
+    order,
+  });
+  return { pool: pool.length, space, order };
 }
 
 // --- more of the same search -----------------------------------------------------------------------
@@ -610,7 +626,7 @@ export interface MoreResult {
   left: number;
 }
 
-/** A view of the search's scored names: it reads the scan the page of names came from, so it costs no scoring. */
+/** A view of the search's names: it reads the scan the page of names came from, so it costs no scoring. */
 export function suggestMore(
   table: CharTable,
   request: SuggestRequest,
@@ -620,17 +636,26 @@ export function suggestMore(
   const req = { ...request, surname: request.surname.normalize('NFC') };
   const family = familyOf(table, req);
   if (!family) return { candidates: [], left: 0 };
-  const scan = scanOf(table, req, family, names);
+  const { space } = scanOf(table, req, family, names);
   const skip = new Set(query.skip);
-  const level = query.total === undefined ? null : cell(query.total);
-  const rest = scan.sorted.filter(
-    (c) =>
-      !skip.has(c.given) &&
-      (query.contains === undefined || c.given.includes(query.contains)) &&
-      (level === null || cell(c.total) === level),
-  );
-  const candidates = rest.slice(0, Math.max(0, query.count));
-  return { candidates, left: rest.length - candidates.length };
+  const at = query.total === undefined ? null : cell(query.total);
+  const count = Math.max(0, query.count);
+  if (query.contains !== undefined) {
+    const rest = space
+      .containing(query.contains)
+      .filter((c) => !skip.has(c.given) && (at === null || cell(c.total) === at));
+    const candidates = rest.slice(0, count);
+    return { candidates, left: rest.length - candidates.length };
+  }
+  const levels = space.levels.filter((level) => at === null || level.cell === at);
+  const skipped = perLevel(Array.from(skip, space.get));
+  const matching = levels.reduce((n, l) => n + l.count - (skipped.get(l.cell) ?? 0), 0);
+  const candidates: Candidate[] = [];
+  for (const name of namesOf(space, levels, skip)) {
+    if (candidates.length >= count) break;
+    candidates.push(name);
+  }
+  return { candidates, left: matching - candidates.length };
 }
 
 // --- replacing one character -----------------------------------------------------------------------

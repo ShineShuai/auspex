@@ -7,8 +7,20 @@ export interface Syllable {
   tone: number;
 }
 
+/** A search parses the same few readings millions of times. */
+const parsed = new Map<string, Syllable | null>();
+
 /** First reading of a pinyin string with tone marks ("zhōng", "lǜ"); null when it is not pinyin. */
 export function parsePinyin(py: string): Syllable | null {
+  let syllable = parsed.get(py);
+  if (syllable === undefined) {
+    syllable = parse(py);
+    parsed.set(py, syllable);
+  }
+  return syllable;
+}
+
+function parse(py: string): Syllable | null {
   const first = py.trim().split(/[\s,]+/)[0] ?? '';
   let tone = 5;
   let base = '';

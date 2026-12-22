@@ -56,6 +56,7 @@ export const wugeModule = defineScoreModule<WugeParams>({
   needs: ['chars'],
   defaultWeight: 10,
   params: { sancai: { type: 'boolean', default: true } },
+  traits: (c) => ({ own: String(c.record?.kangxi ?? 0) }),
   score(ctx, p) {
     const strokes = (role: 'surname' | 'given') =>
       ctx.chars.filter((c) => c.role === role).map((c) => c.record?.kangxi ?? 0);

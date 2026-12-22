@@ -95,7 +95,7 @@ export function createCharTable(doc: CharDoc, elementDocs: readonly ElementDoc[]
   const g2 = Array.from(doc.g2 ?? '');
   for (const ch of g1) level.set(ch, 1);
   for (const ch of g2) level.set(ch, 2);
-  const get = (ch: string): CharRecord | null => {
+  const read = (ch: string): CharRecord | null => {
     const i = index.get(ch);
     if (i === undefined) {
       // A character only the element data knows: no radical rule, table element or override.
@@ -122,6 +122,16 @@ export function createCharTable(doc: CharDoc, elementDocs: readonly ElementDoc[]
       elementTable: known(doc.et[i]),
       elementManual: known(doc.em?.[ch]),
     };
+  };
+  // A search asks for the same records millions of times; nobody changes one (a picked reading copies it).
+  const records = new Map<string, CharRecord | null>();
+  const get = (ch: string): CharRecord | null => {
+    let record = records.get(ch);
+    if (record === undefined) {
+      record = read(ch);
+      records.set(ch, record);
+    }
+    return record;
   };
   const elementsOf = (ch: string, school: School, reading?: string): number[] => {
     // Where the stroke count was corrected, the element table still has the old count or none.
