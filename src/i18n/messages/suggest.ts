@@ -17,7 +17,7 @@ const en = {
   suggestLuckNote:
     '吉 comes from the character lists of zidian.txcx.com, kangxizidian.cn and babyname/fate; ' +
     '凶 from babyname/fate and the built-in avoid-list. A character without data is not 吉. ' +
-    'Preferred characters are not filtered.',
+    'Preferred characters are not filtered; preferred pinyin is.',
   suggestRun: 'Suggest',
   suggestStale: 'The inputs changed since this search. Press Suggest again.',
   suggestRunning: 'Searching…',
@@ -27,6 +27,8 @@ const en = {
     '{n} names from a pool of {pool} characters ({evaluated} names ranked in {ms} ms).',
   suggestUse: 'Use',
   suggestNone: 'No name could be scored.',
+  suggestUnmet:
+    'No character meets {terms}: it is not among the chosen characters, or a filter or the avoid-list leaves it out.',
   suggestError: 'The search failed: {message}',
   suggestSeenMen: '{n}+ people, {share}% men',
   suggestSeenWomen: '{n}+ people, {share}% women',
@@ -64,7 +66,7 @@ const zh: Record<keyof typeof en, string> = {
   suggestLuckStats: '{name}：共 {total} 字，吉 {ji}，凶 {xiong}，无数据 {unrated}。',
   suggestLuckNote:
     '“吉”取自 zidian.txcx.com、kangxizidian.cn 和 babyname/fate 的字表；' +
-    '“凶”取自 babyname/fate 和内置的忌用字表。无数据的字不算吉字。偏好用字不受此筛选限制。',
+    '“凶”取自 babyname/fate 和内置的忌用字表。无数据的字不算吉字。偏好汉字不受此筛选限制，偏好拼音受限。',
   suggestRun: '推荐',
   suggestStale: '搜索之后输入已改变，请重新点击“推荐”。',
   suggestRunning: '搜索中…',
@@ -73,6 +75,7 @@ const zh: Record<keyof typeof en, string> = {
   suggestResult: '从 {pool} 个字中选出 {n} 个名字（共比较 {evaluated} 个名字，用时 {ms} 毫秒）。',
   suggestUse: '使用',
   suggestNone: '没有可评分的名字。',
+  suggestUnmet: '没有满足 {terms} 的字：不在备选字中，或被筛选条件、避讳排除。',
   suggestError: '搜索失败：{message}',
   suggestSeenMen: '{n} 人以上，男 {share}%',
   suggestSeenWomen: '{n} 人以上，女 {share}%',

@@ -13,7 +13,7 @@ import {
   type NameChart,
   type NameSelection,
   parseWholeNames,
-  preferredChars,
+  preferredTerms,
   type SuggestRequest,
   scoreName,
   suggestAlternatives,
@@ -163,16 +163,16 @@ describe('preferred characters', () => {
     );
   });
 
-  it('keeps at most six Han characters, once each', () => {
-    expect(preferredChars({ prefer: '林a 林炎1垚金水木火' })).toEqual([
+  it('keeps at most six characters or sounds, once each', () => {
+    expect(preferredTerms({ prefer: '林, lín 林炎!垚金水木' })).toEqual([
       '林',
+      'lin2',
       '炎',
       '垚',
       '金',
       '水',
-      '木',
     ]);
-    expect(preferredChars({ prefer: '' })).toEqual([]);
+    expect(preferredTerms({ prefer: '' })).toEqual([]);
   });
 });
 

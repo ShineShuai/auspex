@@ -16,7 +16,7 @@ import standard from '../../../data/chars-standard.json';
 import taboo from '../../../data/chars-taboo.json';
 import { resolveParams } from '../modules/registry';
 import { nameRegistry, scoreName, scorer, traitsFor } from './all';
-import type { CharTable, ElementScheme } from './chars';
+import type { CharRecord, CharTable, ElementScheme } from './chars';
 import type { NameChart } from './chart';
 import { fitWeights, wantedElements } from './fit';
 import { type LuckFilter, type LuckStats, luckStats, passesLuck } from './luck';
@@ -26,6 +26,7 @@ import type { NameSelection } from './registry';
 import type { School } from './schools';
 import { cell, createSpace, type Level, type NameSpace, SAME_SCORE } from './space';
 import { surnameChars } from './surname';
+import { isSound, parseTerms, termMet } from './terms';
 import { applyReadings, type NameContext, type ReadingChoices } from './types';
 import type { NameUse, WholeNames } from './whole';
 
@@ -50,9 +51,13 @@ export interface SuggestOptions {
   luck: LuckFilter;
   /** Leaves out the characters that at least 80% of their bearers of the other sex carry; `any` leaves out none. */
   gender: Gender;
-  /** Characters the user prefers (up to six): a name must contain one of them, or all of them with `preferAll`. */
+  /**
+   * What the user wishes a name to have, up to six characters or sounds (./terms.ts): one of
+   * them, or all with `preferAll`. A character is searched whatever the filters say about it; a
+   * sound only chooses among the characters that pass them, by their usual reading.
+   */
   prefer: string;
-  /** With `prefer`: a name must contain every preferred character, not only one. */
+  /** With `prefer`: a name must meet every wish, not only one. */
   preferAll: boolean;
   /**
    * Each name once: the names that fold under "+n same score" on a page (the others with a listed name's score)
@@ -117,6 +122,8 @@ export interface SuggestResult {
   left: number;
   /** Names that this page does not show although they score at least as much as its last name: they share a character with a listed one. */
   hidden: number;
+  /** Wishes that none of the searched characters meets (absent: none). */
+  unmet?: string[];
 }
 
 const BUILTIN_TABOO: Record<string, string> = taboo.chars;
@@ -259,12 +266,25 @@ function fitParamsFor(selection: NameSelection): ElementFitParams {
 }
 
 /** The candidate characters, best first within each tone, interleaved so that every tone is present. */
-/** The characters the user prefers: Han characters, once each, at most six. */
-export function preferredChars(options: Pick<SuggestOptions, 'prefer'>): string[] {
-  const han = /^\p{Script=Han}$/u;
-  return Array.from(
-    new Set(Array.from((options.prefer ?? '').normalize('NFC')).filter((c) => han.test(c))),
-  ).slice(0, 6);
+/** The characters and sounds the user prefers: once each, the first six. */
+export function preferredTerms(options: Pick<SuggestOptions, 'prefer'>): string[] {
+  return parseTerms(options.prefer ?? '').slice(0, 6);
+}
+
+let syllables: Set<string> | null = null;
+
+/** Terms that can never match: a character without data, a syllable no standard character has. */
+export function unknownTerms(table: CharTable, terms: readonly string[]): string[] {
+  syllables ??= new Set(
+    STANDARD.flatMap((ch) => {
+      const record = table.get(ch);
+      const readings = record ? (record.readings ?? [record.pinyin]) : [];
+      return readings.map((py) => parsePinyin(py)?.base ?? '');
+    }),
+  );
+  return terms.filter((t) =>
+    isSound(t) ? !syllables?.has(t.replace(/[1-5]$/, '')) : !table.get(t),
+  );
 }
 
 /**
@@ -281,12 +301,14 @@ export function buildPool(table: CharTable, req: SuggestRequest, all = false): s
   const tabooOn = selection.enabled.includes('taboo') && selection.params.taboo?.builtin !== false;
   const steer = capped ? steeringOf(req, fit) : UNSTEERED;
   const favorable = steer.favorable;
-  const excluded = new Set([...Array.from(req.surname), ...req.avoid]);
+  const surname = new Set(Array.from(req.surname));
+  const avoided = (ch: string, record: CharRecord): boolean =>
+    termMet(req.avoid, ch, record.readings ?? [record.pinyin]) !== undefined;
 
   const ranked: Ranked[] = [];
   for (const ch of STANDARD) {
     if (!inDataset(table, ch, options) || !passesLuck(ch, options.luck)) continue;
-    if (excluded.has(ch) || (tabooOn && ch in BUILTIN_TABOO)) continue;
+    if (surname.has(ch) || (tabooOn && ch in BUILTIN_TABOO)) continue;
     if (
       (options.gender === 'boy' && GIRLS.has(ch)) ||
       (options.gender === 'girl' && BOYS.has(ch))
@@ -295,7 +317,7 @@ export function buildPool(table: CharTable, req: SuggestRequest, all = false): s
     }
     const record = table.get(ch);
     const syllable = record ? parsePinyin(record.pinyin) : null;
-    if (!record || !syllable || record.kangxi <= 0) continue;
+    if (!record || !syllable || record.kangxi <= 0 || avoided(ch, record)) continue;
     let points = NEUTRAL;
     let primary: number | null = null;
     if (favorable.size > 0) {
@@ -352,8 +374,9 @@ export function buildPool(table: CharTable, req: SuggestRequest, all = false): s
   for (const r of ranked) take(r); // top up when a tone has fewer than its quota
   if (!all) {
     // A character the user prefers is searched whatever its element or rank: the score says how well it fits.
-    for (const ch of preferredChars(options)) {
-      if (!out.includes(ch) && !excluded.has(ch) && table.get(ch)) out.push(ch);
+    for (const ch of preferredTerms(options)) {
+      const record = isSound(ch) ? null : table.get(ch);
+      if (record && !out.includes(ch) && !surname.has(ch) && !avoided(ch, record)) out.push(ch);
     }
   }
   return out;
@@ -428,7 +451,7 @@ export function suggestNames(
       hidden: 0,
     };
   }
-  const { pool, space, order } = scanOf(table, req, family, names);
+  const { pool, space, order, unmet } = scanOf(table, req, family, names);
   const skip = new Set(req.skip);
   const folded = new Set(req.skipLevels?.map(cell));
   const skipped = perLevel(Array.from(skip, space.get));
@@ -460,6 +483,7 @@ export function suggestNames(
     hidden: levels
       .filter((level) => level.cell >= lowest)
       .reduce((n, level) => n + behind(level), 0),
+    ...(unmet.length > 0 && { unmet }),
   };
 }
 
@@ -468,6 +492,7 @@ interface Scan {
   pool: number;
   space: NameSpace;
   order: (x: Candidate, y: Candidate) => number;
+  unmet: string[];
 }
 
 /** The last scan: the next page of the same search only picks again, it does not score anew. */
@@ -592,11 +617,18 @@ function scanAll(
   const report = scorer(req.selection);
   const records = new Map(pool.map((ch) => [ch, { ch, record: table.get(ch) }]));
   const recordOf = (ch: string): Rec => records.get(ch) as Rec;
+  const wishes = preferredTerms(req.options);
+  const wishesOf = (ch: string): number => {
+    const reading = recordOf(ch).record?.pinyin ?? '';
+    return wishes.reduce((bits, w, i) => bits | (termMet([w], ch, [reading]) ? 1 << i : 0), 0);
+  };
+  const granted = pool.reduce((bits, ch) => bits | wishesOf(ch), 0);
   const space = createSpace({
     chars: pool,
     length: req.options.givenLength,
-    prefer: preferredChars(req.options),
-    preferAll: req.options.preferAll,
+    wishesOf,
+    wanted: (1 << wishes.length) - 1,
+    wantAll: req.options.preferAll,
     traits: (ch) => traits({ ...recordOf(ch), role: 'given' }),
     score: (given) => report(contextOf(table, req, family, Array.from(given, recordOf))).total,
     use: (given) => names?.get(given),
@@ -604,7 +636,8 @@ function scanAll(
     recorded: names ? pool.filter((ch) => NAME_RANK.has(ch)) : [],
     order,
   });
-  return { pool: pool.length, space, order };
+  const unmet = wishes.filter((_, i) => !(granted & (1 << i)));
+  return { pool: pool.length, space, order, unmet };
 }
 
 // --- more of the same search -----------------------------------------------------------------------

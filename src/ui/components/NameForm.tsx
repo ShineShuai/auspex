@@ -1,6 +1,7 @@
 import { fmt, type MessageKey, t } from '../../i18n';
 import { elementName } from '../../i18n/glossary';
 import {
+  avoidTerms,
   avoidText,
   ensureTable,
   nameChart,
@@ -11,6 +12,7 @@ import {
   tableState,
 } from '../nameState';
 import { lang } from '../state';
+import { TermsNote } from './NameTerms';
 import './name.css';
 
 const ISSUE_KEYS: Record<string, MessageKey> = {
@@ -57,6 +59,7 @@ export function NameForm() {
         </label>
       </div>
       <p class="muted small">{t(L, 'nameFieldHint')}</p>
+      <TermsNote terms={avoidTerms.value} />
       {view.kind === 'loading' && <p class="muted">{t(L, 'nameLoading')}</p>}
       {view.kind === 'error' && (
         <p class="error">

@@ -1,0 +1,45 @@
+/**
+ * What the avoid and prefer inputs hold: characters, and sounds written in pinyin. `ming` is that
+ * syllable in any tone, `ming2` or `míng` in the second tone only; ü is written ü or v (`lue` is
+ * read as `lüe`). Everything else separates.
+ */
+import { parsePinyin } from './pinyin';
+
+const HAN = /^\p{Script=Han}$/u;
+/** One character, or one syllable with its optional tone digit. */
+const TOKEN = /\p{Script=Han}|[\p{Script=Latin}\p{M}]+[1-5]?/gu;
+
+export const isSound = (term: string): boolean => !HAN.test(term);
+
+/** A sound as `ming` or `ming2`; a word that is not pinyin stays as typed and matches nothing. */
+function soundTerm(word: string): string {
+  const digit = /[1-5]$/.exec(word)?.[0];
+  const syllable = parsePinyin(digit ? word.slice(0, -1) : word);
+  if (!syllable) return word;
+  const marked = syllable.tone === 5 ? '' : String(syllable.tone);
+  // lüe and nüe are often typed without the dots
+  const base = syllable.base.replace(/^([ln])ue$/, '$1ve');
+  return `${base}${digit ?? marked}`;
+}
+
+/** The terms of a typed text, once each, in the order typed. */
+export function parseTerms(text: string): string[] {
+  // NFKC: full-width letters and digits from a Chinese input method, and compatibility ideographs.
+  const words = text.normalize('NFKC').match(TOKEN) ?? [];
+  return [...new Set(words.map((w) => (isSound(w) ? soundTerm(w) : w)))];
+}
+
+/** The term that a character with these readings meets, or undefined. */
+export function termMet(
+  terms: readonly string[],
+  ch: string,
+  readings: readonly string[],
+): string | undefined {
+  if (terms.includes(ch)) return ch;
+  for (const pinyin of readings) {
+    const s = parsePinyin(pinyin);
+    const met = s && [`${s.base}${s.tone}`, s.base].find((t) => terms.includes(t));
+    if (met) return met;
+  }
+  return undefined;
+}
