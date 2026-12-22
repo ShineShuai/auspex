@@ -9,6 +9,15 @@ const en = {
   suggestCandNames: 'the 500 that names use most',
   suggestCandCommon: 'the commonest (GB 2312 level 1 and those that names use)',
   suggestCandAll: 'all 8,105 characters of the national standard list',
+  suggestLuck: 'Meaning (吉凶)',
+  suggestLuckAny: 'Any',
+  suggestLuckJi: '吉 only',
+  suggestLuckNotXiong: 'Not 凶',
+  suggestLuckStats: '{name}: {total} characters, 吉 {ji}, 凶 {xiong}, no data {unrated}.',
+  suggestLuckNote:
+    '吉 comes from the character lists of zidian.txcx.com, kangxizidian.cn and babyname/fate; ' +
+    '凶 from babyname/fate and the built-in avoid-list. A character without data is not 吉. ' +
+    'Preferred characters are not filtered.',
   suggestRun: 'Suggest',
   suggestStale: 'The inputs changed since this search. Press Suggest again.',
   suggestRunning: 'Searching…',
@@ -47,6 +56,14 @@ const zh: Record<keyof typeof en, string> = {
   suggestCandNames: '人名最常用的 500 个字',
   suggestCandCommon: '常用字（GB 2312 一级字和人名用字）',
   suggestCandAll: '通用规范汉字表的全部 8105 个字',
+  suggestLuck: '字义吉凶',
+  suggestLuckAny: '不限',
+  suggestLuckJi: '只用吉字',
+  suggestLuckNotXiong: '排除凶字',
+  suggestLuckStats: '{name}：共 {total} 字，吉 {ji}，凶 {xiong}，无数据 {unrated}。',
+  suggestLuckNote:
+    '“吉”取自 zidian.txcx.com、kangxizidian.cn 和 babyname/fate 的字表；' +
+    '“凶”取自 babyname/fate 和内置的忌用字表。无数据的字不算吉字。偏好用字不受此筛选限制。',
   suggestRun: '推荐',
   suggestStale: '搜索之后输入已改变，请重新点击“推荐”。',
   suggestRunning: '搜索中…',

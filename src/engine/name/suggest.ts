@@ -21,6 +21,7 @@ import { nameRegistry, scoreName } from './all';
 import type { CharTable, ElementScheme } from './chars';
 import type { NameChart } from './chart';
 import { fitWeights, wantedElements } from './fit';
+import { type LuckFilter, type LuckStats, luckStats, passesLuck } from './luck';
 import { type ElementFitParams, fitParamsOf, usefulPoints } from './modules/elementFit';
 import { parsePinyin } from './pinyin';
 import type { NameSelection } from './registry';
@@ -43,6 +44,8 @@ export interface SuggestOptions {
   commonOnly: boolean;
   /** Only characters that given names use: element fit alone also offers 剖, 凄 and their like. */
   nameCharsOnly: boolean;
+  /** Filters the candidates by the 吉凶 of their meaning (./luck.ts). */
+  luck: LuckFilter;
   /** Leaves out the characters that at least 80% of their bearers of the other sex carry; `any` leaves out none. */
   gender: Gender;
   /** Characters the user prefers (up to six): a name must contain one of them, or all of them with `preferAll`. */
@@ -64,6 +67,7 @@ export const DEFAULT_SUGGEST: SuggestOptions = {
   poolSize: 200,
   commonOnly: true,
   nameCharsOnly: true,
+  luck: 'any',
   gender: 'any',
   prefer: '',
   preferAll: false,
@@ -152,6 +156,20 @@ const STANDARD: readonly string[] = Array.from(standard.c);
 const NAME_RANK = new Map(Array.from(nameChars.c).map((ch, i) => [ch, i]));
 /** 0 = the character given names use most; characters they do not use share the last place. */
 const nameRank = (ch: string): number => NAME_RANK.get(ch) ?? NAME_RANK.size;
+
+type DatasetOptions = Pick<SuggestOptions, 'commonOnly' | 'nameCharsOnly'>;
+
+/** Is a standard character in the chosen set of candidates? */
+function inDataset(table: CharTable, ch: string, options: DatasetOptions): boolean {
+  // The commonest: GB 2312 level 1 and the characters given names use (梓 睿 昊 are not in level 1)
+  if (options.commonOnly && table.commonLevel(ch) !== 1 && !NAME_RANK.has(ch)) return false;
+  return !options.nameCharsOnly || nameRank(ch) < COMMON;
+}
+
+/** The 吉凶 counts of the chosen set of candidates, before any other filter. */
+export function datasetStats(table: CharTable, options: DatasetOptions): LuckStats {
+  return luckStats(STANDARD.filter((ch) => inDataset(table, ch, options)));
+}
 
 const NEUTRAL = 50;
 
@@ -269,13 +287,8 @@ export function buildPool(table: CharTable, req: SuggestRequest, all = false): s
 
   const ranked: Ranked[] = [];
   for (const ch of STANDARD) {
-    const level = table.commonLevel(ch) || 3; // GB 2312 level 1, level 2, or neither
-    // The commonest: level 1 of GB 2312 and the characters that given names use (梓 睿 昊 are not in level 1)
-    if (options.commonOnly && level !== 1 && !NAME_RANK.has(ch)) continue;
+    if (!inDataset(table, ch, options) || !passesLuck(ch, options.luck)) continue;
     if (excluded.has(ch) || (tabooOn && ch in BUILTIN_TABOO)) continue;
-    if (options.nameCharsOnly && (NAME_RANK.get(ch) ?? Number.POSITIVE_INFINITY) >= COMMON) {
-      continue;
-    }
     if (
       (options.gender === 'boy' && GIRLS.has(ch)) ||
       (options.gender === 'girl' && BOYS.has(ch))
@@ -299,7 +312,7 @@ export function buildPool(table: CharTable, req: SuggestRequest, all = false): s
       tone: syllable.tone,
       primary,
       points,
-      level,
+      level: table.commonLevel(ch) || 3, // GB 2312 level 1, level 2, or neither
       strokes: record.kangxi,
       support: backing,
     });
