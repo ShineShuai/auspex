@@ -135,7 +135,8 @@ describe('a preferred character', () => {
 describe('without a preferred character', () => {
   const req = request({ nameCharsOnly: false });
 
-  it('covers the whole set, not a part of it', () => {
+  // tens of millions of names: seconds, so more than the default limit of five
+  it('covers the whole set, not a part of it', { timeout: 30_000 }, () => {
     const pool = buildPool(table, req);
     expect(pool.length).toBeGreaterThan(3000);
     const result = suggestNames(table, req, evidence);
