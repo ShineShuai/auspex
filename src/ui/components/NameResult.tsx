@@ -40,6 +40,7 @@ function flagText(L: Lang, f: Flag): string {
   const categoryKey = category ? keyOf('taboo', category) : null; // nameTaboo<Category>
   return fmt(t(L, key), {
     ch: String(d.ch ?? ''),
+    sound: String(d.sound ?? ''),
     category: categoryKey ? t(L, categoryKey) : category,
     grid: String(d.grid ?? ''),
     n: String(d.n ?? ''),

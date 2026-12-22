@@ -26,6 +26,7 @@ import {
   type NameSelection,
   type NameUse,
   nameChartFrom,
+  parseTerms,
   parseWholeNames,
   type ReadingChoices,
   readingKey,
@@ -46,17 +47,11 @@ import { nameInput } from './components/NameShare';
 
 // The name itself and its share hook are eager (components/NameShare.ts); this file loads with the page.
 export { nameInput };
-/** Characters to avoid, as typed (anything that is not a Han character is ignored). */
+/** Characters and pinyin to avoid, as typed (see `parseTerms`). */
 export const avoidText = signal('');
 export const nameSelection = signal<NameSelection>(DEFAULT_NAME_SELECTION);
 
-export const avoidChars = computed(() =>
-  Array.from(
-    new Set(
-      Array.from(avoidText.value.normalize('NFC')).filter((c) => /^\p{Script=Han}$/u.test(c)),
-    ),
-  ),
-);
+export const avoidTerms = computed(() => parseTerms(avoidText.value));
 
 // --- the character table (lazy chunk) ---
 export type TableState =
@@ -108,7 +103,7 @@ function addExtension(): void {
 effect(() => {
   const s = tableState.value;
   if (s.status !== 'ready') return;
-  const typed = [nameInput.value.surname, nameInput.value.given, ...avoidChars.value]
+  const typed = [nameInput.value.surname, nameInput.value.given, ...avoidTerms.value]
     .join('')
     .normalize('NFC');
   const rare = Array.from(typed).some((c) => /\p{Script=Han}/u.test(c) && !s.table.get(c));
@@ -147,7 +142,7 @@ export const nameView = computed<NameView>(() => {
     nameInput.value,
     s.table,
     nameChart.value,
-    avoidChars.value,
+    avoidTerms.value,
     readingChoices.value,
   );
   if (!built.ok) return { kind: 'invalid', issue: built.issue };
@@ -446,7 +441,7 @@ function currentRequest(): SuggestRequest {
     surname: nameInput.value.surname,
     readings: surnameReadings(),
     chart: nameChart.value,
-    avoid: avoidChars.value,
+    avoid: avoidTerms.value,
     selection: nameSelection.value,
     options: { ...suggestOptions.value, gender: resolvedGender() },
   };

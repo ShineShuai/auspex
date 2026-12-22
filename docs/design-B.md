@@ -123,8 +123,10 @@
 - **Candidates** (`engine/name/suggest.ts`): every name of the chosen set of characters (by default the 500 that given names use
   most, `data/chars-names.json`; GB 2312 level 1 plus name characters; or all 8,105), without the surname, the avoid lists, the
   built-in taboo list and the 吉凶 and sex filters. There is no size cap and the chart does not narrow the set: the score ranks it
-  (`poolSize`, with the earlier chart steering, remains for tests and benchmarks only). With preferred characters each of them is
-  combined with every character of the set, on both sides.
+  (`poolSize`, with the earlier chart steering, remains for tests and benchmarks only). The avoid and prefer
+  inputs take characters and pinyin (`engine/name/terms.ts`: `ming`, `ming2`, `míng`). An avoided sound matches any reading of a
+  character (better to leave one out), a preferred sound only the usual one. Wishes are part of a character's class in the
+  search, so they narrow it without a second code path. A preferred character bypasses the filters; a sound does not.
 - **Search** (`engine/name/space.ts`): each module says what it reads from one character (`traits`), so characters that score alike
   form a class and a pair of classes is scored once (at most about 270,000 scores for 62 million names). Names with a shared syllable
   or a whole-name record are held one by one; the rest are generated in tie-break order when a page asks. A test compares the list

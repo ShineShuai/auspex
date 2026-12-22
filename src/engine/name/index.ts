@@ -13,5 +13,6 @@ export * from './schools';
 export * from './space';
 export * from './suggest';
 export * from './surname';
+export * from './terms';
 export * from './types';
 export * from './whole';

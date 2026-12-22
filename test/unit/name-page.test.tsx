@@ -130,6 +130,13 @@ describe('NamePage', () => {
     expect(root.textContent).toContain('宸: on your avoid-list');
   });
 
+  it('avoids a sound typed in pinyin and says how it read the list', async () => {
+    await setValue(root.querySelectorAll('.fields input')[2] ?? null, 'chén zzz');
+    expect(root.textContent).toContain('Read as: chen2 · zzz');
+    expect(root.textContent).toContain('No data for: zzz');
+    expect(root.textContent).toContain('宸: can sound like chen2, on your avoid-list');
+  });
+
   it('flags characters outside the table and leaves out the modules that need them', async () => {
     await setValue(root.querySelectorAll('.fields input')[1] ?? null, '龘龘');
     expect(root.querySelectorAll('.name-char')).toHaveLength(3);

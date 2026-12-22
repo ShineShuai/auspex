@@ -36,6 +36,7 @@ const FLAG_KEYS: Record<string, MessageKey> = {
   'element-no-agreement': 'nameFlagElementNoAgreement',
   'taboo-char': 'nameFlagTabooChar',
   'avoid-char': 'nameFlagAvoidChar',
+  'avoid-sound': 'nameFlagAvoidSound',
   'unknown-char': 'nameFlagUnknownChar',
   'numerology-unverified': 'nameFlagNumerologyUnverified',
 };

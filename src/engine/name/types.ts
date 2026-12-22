@@ -35,7 +35,7 @@ export interface NameContext {
   table: CharTable;
   /** Null when no chart is available (modules that need it are skipped). */
   chart: NameChart | null;
-  /** Characters the user wants to avoid (an elder's name, a taboo in the family). */
+  /** Characters and sounds (./terms.ts) to avoid: an elder's name, a taboo in the family. */
   avoid: string[];
 }
 

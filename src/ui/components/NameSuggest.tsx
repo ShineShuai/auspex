@@ -1,4 +1,4 @@
-import { datasetStats, type LuckFilter, preferredChars } from '../../engine/name';
+import { datasetStats, type LuckFilter, preferredTerms } from '../../engine/name';
 import { fmt, type Lang, t } from '../../i18n';
 import {
   adoptGiven,
@@ -20,6 +20,7 @@ import {
 } from '../nameState';
 import { lang } from '../state';
 import { NameMore } from './NameMore';
+import { TermsNote } from './NameTerms';
 import './name.css';
 
 /** The two options behind the one choice of candidates; the fourth combination (names only, whole list) is the first. */
@@ -61,10 +62,8 @@ export function NameSuggest() {
     nameView.value.kind === 'invalid' && nameView.value.issue !== 'given-length'
   );
   const chart = nameChart.value;
-  const preferred = preferredChars(opts);
+  const preferred = preferredTerms(opts);
   const table = tableState.value;
-  const unknownPreferred =
-    table.status === 'ready' ? preferred.filter((ch) => !table.table.get(ch)) : [];
   const open = moreView.value;
   const formGiven = Array.from(nameInput.value.given);
   const surname = nameInput.value.surname;
@@ -147,8 +146,7 @@ export function NameSuggest() {
         {t(L, 'suggestPrefer')}
         <input
           type="text"
-          size={8}
-          maxLength={12}
+          size={16}
           value={opts.prefer}
           onInput={(e) => set({ prefer: e.currentTarget.value })}
         />
@@ -171,11 +169,7 @@ export function NameSuggest() {
         {t(L, 'suggestUnique')}
       </label>
       {preferred.length > 0 && <p class="muted small">{t(L, 'suggestPreferNote')}</p>}
-      {unknownPreferred.length > 0 && (
-        <p class="muted small">
-          {fmt(t(L, 'suggestPreferUnknown'), { chars: unknownPreferred.join(' ') })}
-        </p>
-      )}
+      <TermsNote terms={preferred} />
       {!chart && <p class="muted small">{t(L, 'suggestNeedChart')}</p>}
       {!surnameOk && <p class="muted small">{t(L, 'suggestNeedSurname')}</p>}
       <p>
@@ -217,6 +211,11 @@ export function NameSuggest() {
           {view.result.evidence && <p class="muted small">{t(L, 'suggestEvidenceNote')}</p>}
           {view.result.hidden > 0 && (
             <p class="muted small">{fmt(t(L, 'suggestHidden'), { n: view.result.hidden })}</p>
+          )}
+          {view.result.unmet && (
+            <p class="note warn">
+              {fmt(t(L, 'suggestUnmet'), { terms: view.result.unmet.join(' ') })}
+            </p>
           )}
           {view.result.candidates.length === 0 ? (
             <p class="muted">{t(L, 'suggestNone')}</p>

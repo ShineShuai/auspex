@@ -9,8 +9,10 @@ const en = {
   nameTitle: 'Name score',
   nameFieldSurname: 'Surname',
   nameFieldGiven: 'Given name',
-  nameFieldAvoid: "Characters to avoid (an elder's name)",
-  nameFieldHint: 'One or two Han characters each.',
+  nameFieldAvoid: "Characters or pinyin to avoid (an elder's name)",
+  nameFieldHint:
+    'Surname and given name: one or two Han characters each. Avoid-list: characters, or pinyin for a sound (ming: any tone; ming2 or míng: that tone).',
+  nameTermsRead: 'Read as: {terms}',
   nameErrSurname: 'The surname must be one or two Han characters.',
   nameErrGiven: 'The given name must be one or two Han characters.',
   nameErrHan: 'Use Han characters only.',
@@ -95,6 +97,7 @@ const en = {
     '{ch}: the extended radical list and the Zidian meaning list disagree on its element',
   nameFlagTabooChar: '{ch}: on the built-in avoid-list ({category})',
   nameFlagAvoidChar: '{ch}: on your avoid-list',
+  nameFlagAvoidSound: '{ch}: can sound like {sound}, on your avoid-list',
   nameFlagUnknownChar: '{ch}: not in the character table',
   nameFlagNumerologyUnverified: 'Grid {grid} = {n}: its source marks this grade as unverified',
   nameTabooDeath: 'death',
@@ -210,10 +213,10 @@ const en = {
   suggestPage: 'Page {page}: {left} more names not shown yet',
   suggestPagesNote:
     'A page lists names that share no character, best first. The next page continues with the names not shown yet, so a name appears once; a later page may hold a better name than the end of an earlier one.',
-  suggestPrefer: 'Preferred characters',
-  suggestPreferAll: 'a name must contain all of them (not only one)',
+  suggestPrefer: 'Preferred characters or pinyin',
+  suggestPreferAll: 'a name must meet all of them (not only one)',
   suggestPreferNote:
-    'Names must contain a preferred character, whatever its element: the score says how well it fits. Up to six characters.',
+    'Names must contain a preferred character or sound, up to six. A preferred character is searched whatever its element or the filters. Pinyin (ming: any tone; ming2 or míng: that tone) picks among the characters that pass the filters, by their usual reading.',
   suggestPreferUnknown: 'No data for: {chars}.',
   suggestHidden:
     '{n} more names score at least as much as the last name on this page; they share a character with a listed name. Click a character to see the names with it, or a badge to see the names with the same score.',
@@ -252,8 +255,10 @@ const zh: Record<keyof typeof en, string> = {
   nameTitle: '姓名评分',
   nameFieldSurname: '姓',
   nameFieldGiven: '名',
-  nameFieldAvoid: '需避讳的字（长辈名等）',
-  nameFieldHint: '姓、名各一至两个汉字。',
+  nameFieldAvoid: '需避讳的字或拼音（长辈名等）',
+  nameFieldHint:
+    '姓、名各一至两个汉字。避讳可填汉字，或用拼音表示读音（ming 不限声调；ming2 或 míng 指定声调）。',
+  nameTermsRead: '识别为：{terms}',
   nameErrSurname: '姓须为一至两个汉字。',
   nameErrGiven: '名须为一至两个汉字。',
   nameErrHan: '请只输入汉字。',
@@ -331,6 +336,7 @@ const zh: Record<keyof typeof en, string> = {
   nameFlagElementContested: '{ch}：部首·扩展表与字义·字典网给出的五行不一致',
   nameFlagTabooChar: '{ch}：在内置避讳字表中（{category}）',
   nameFlagAvoidChar: '{ch}：在你的避讳字中',
+  nameFlagAvoidSound: '{ch}：可读作 {sound}，在你的避讳中',
   nameFlagUnknownChar: '{ch}：不在字库中',
   nameFlagNumerologyUnverified: '{grid} 格 = {n}：该数理的出处标注为未经核验',
   nameTabooDeath: '死亡',
@@ -443,9 +449,10 @@ const zh: Record<keyof typeof en, string> = {
   suggestPage: '第 {page} 页：还有 {left} 个名字未显示',
   suggestPagesNote:
     '每一页的名字互不含相同的字，按得分从高到低。下一页接着列出尚未显示的名字，所以同一个名字只出现一次；后面一页里可能有比前一页末尾更高分的名字。',
-  suggestPrefer: '偏好用字',
-  suggestPreferAll: '名字须包含全部偏好用字（不只一个）',
-  suggestPreferNote: '名字须含偏好用字，不论其五行：得分会说明它合不合适。最多六个字。',
+  suggestPrefer: '偏好用字或拼音',
+  suggestPreferAll: '名字须满足全部偏好（不只一个）',
+  suggestPreferNote:
+    '名字须含偏好字或读音（最多六项）。偏好汉字不论其五行与筛选条件都会参与；拼音（ming 不限声调；ming2 或 míng 指定声调）按常用读音，在通过筛选的字中选取。',
   suggestPreferUnknown: '没有这些字的数据：{chars}。',
   suggestHidden:
     '还有 {n} 个名字的得分不低于本页最后一个名字；它们与已列出的名字共用一个字。点一个字可看含该字的名字，点标记可看同分的名字。',

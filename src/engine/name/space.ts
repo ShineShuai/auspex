@@ -2,7 +2,8 @@
  * The given names of one search, grouped by score without listing them all. Characters with the same
  * traits form a class and a pair of classes is scored once, so tens of millions of names need a few
  * hundred thousand scores. The names that their class pair does not stand for (a common `link`, a
- * whole-name record) are held one by one, as are all names of one character or with preferred ones.
+ * whole-name record) are held one by one, as are all names of one character. Wishes are part of a
+ * class, so a pair of classes grants them or not as a whole.
  */
 import type { Candidate } from './suggest';
 import type { NameUse } from './whole';
@@ -11,9 +12,11 @@ export interface SpaceRules {
   /** The characters to combine. */
   chars: readonly string[];
   length: 1 | 2;
-  /** Only names with one of these characters (`preferAll`: with each); empty: every name. */
-  prefer: readonly string[];
-  preferAll: boolean;
+  /** Bit i is set when the character grants the i-th wish. */
+  wishesOf(ch: string): number;
+  /** The wishes' bits (0: none): a name must be granted one of them, with `wantAll` each. */
+  wanted: number;
+  wantAll: boolean;
   traits(ch: string): { key: string; links: string[] };
   /** The total of a name, or null when no module can score it. */
   score(given: string): number | null;
@@ -55,12 +58,16 @@ interface Member {
   ch: string;
   index: number;
   links: string[];
+  wishes: number;
   group: Group;
 }
 
 /** Characters with the same traits, in the order of names. */
 interface Group {
   id: number;
+  /** Groups with equal traits (they differ in wishes) share their scores. */
+  traits: number;
+  wishes: number;
   members: Member[];
 }
 
@@ -122,20 +129,27 @@ class Heap<T> {
 }
 
 export function createSpace(rules: SpaceRules): NameSpace {
-  const { length, prefer, order } = rules;
+  const { length, wanted, order } = rules;
   const single = (given: string): Candidate => ({ given, total: 0 });
   const chars = [...rules.chars].sort((a, b) => order(single(a), single(b)));
 
   const groups = new Map<string, Group>();
+  const traits = new Map<string, number>();
   const members = new Map<string, Member>();
   for (const [index, ch] of chars.entries()) {
     const { key, links } = rules.traits(ch);
-    let group = groups.get(key);
+    const wishes = rules.wishesOf(ch);
+    let group = groups.get(`${wishes} ${key}`);
     if (!group) {
-      group = { id: groups.size, members: [] };
-      groups.set(key, group);
+      let same = traits.get(key);
+      if (same === undefined) {
+        same = traits.size;
+        traits.set(key, same);
+      }
+      group = { id: groups.size, traits: same, wishes, members: [] };
+      groups.set(`${wishes} ${key}`, group);
     }
-    const member = { ch, index, links, group };
+    const member = { ch, index, links, wishes, group };
     group.members.push(member);
     members.set(ch, member);
   }
@@ -144,11 +158,13 @@ export function createSpace(rules: SpaceRules): NameSpace {
   const pairId = (a: Member, b: Member): number => a.index * chars.length + b.index;
   const groupId = (a: Group, b: Group): number => a.id * groups.size + b.id;
 
-  // One score per pair of groups (and one more for their linked names).
+  // One score per pair of traits (and one more for their linked names).
   const totals = new Map<number, number | null>();
   const totalOf = (name: readonly Member[]): number | null => {
     const [a, b] = name as [Member, Member?];
-    const key = b ? 2 * groupId(a.group, b.group) + (linked(a, b) ? 1 : 0) : -1 - a.group.id;
+    const key = b
+      ? 2 * (a.group.traits * traits.size + b.group.traits) + (linked(a, b) ? 1 : 0)
+      : -1 - a.group.traits;
     let total = totals.get(key);
     if (total === undefined) {
       total = rules.score(name.map((m) => m.ch).join(''));
@@ -157,16 +173,17 @@ export function createSpace(rules: SpaceRules): NameSpace {
     return total;
   };
 
-  const holds = (given: string): boolean => {
-    if (prefer.length === 0) return true;
-    const has = (ch: string): boolean => given.includes(ch);
-    return rules.preferAll ? prefer.every(has) : prefer.some(has);
+  /** Do characters with these wishes make a name the search wants? */
+  const grants = (wishes: number): boolean => {
+    if (wanted === 0) return true;
+    return rules.wantAll ? (wishes & wanted) === wanted : (wishes & wanted) !== 0;
   };
 
   const get = (given: string): Candidate | null => {
     const name = Array.from(given, (ch) => members.get(ch));
     if (name.length !== length || !name.every((m) => m !== undefined)) return null;
-    if (new Set(name).size !== length || !holds(given)) return null;
+    if (new Set(name).size !== length) return null;
+    if (!grants(name.reduce((bits, m) => bits | m.wishes, 0))) return null;
     const use = rules.use(given);
     if (use && rules.rejects(use)) return null;
     const total = totalOf(name);
@@ -198,7 +215,7 @@ export function createSpace(rules: SpaceRules): NameSpace {
     byIndex[id % chars.length] as Member,
   ];
   const hold = (a: Member, b: Member): void => {
-    if (a !== b) special.add(pairId(a, b));
+    if (a !== b && grants(a.wishes | b.wishes)) special.add(pairId(a, b));
   };
 
   function addBlocks(): void {
@@ -213,7 +230,9 @@ export function createSpace(rules: SpaceRules): NameSpace {
     for (const same of byLink.values()) for (const a of same) for (const b of same) hold(a, b);
     const recorded = rules.recorded.map((ch) => members.get(ch)).filter((m) => m !== undefined);
     for (const a of recorded) {
-      for (const b of recorded) if (rules.use(a.ch + b.ch)) hold(a, b);
+      for (const b of recorded) {
+        if (grants(a.wishes | b.wishes) && rules.use(a.ch + b.ch)) hold(a, b);
+      }
     }
 
     const held = new Map<number, number>();
@@ -235,6 +254,7 @@ export function createSpace(rules: SpaceRules): NameSpace {
     };
     for (const first of groups.values()) {
       for (const second of groups.values()) {
+        if (!grants(first.wishes | second.wishes)) continue;
         const count =
           first.members.length * second.members.length -
           (first === second ? first.members.length : 0) -
@@ -255,18 +275,6 @@ export function createSpace(rules: SpaceRules): NameSpace {
 
   if (length === 1) {
     for (const ch of chars) list(get(ch));
-  } else if (prefer.length > 0) {
-    // Every partner from all the characters, on either side: linear in their number.
-    const seen = new Set<string>();
-    for (const p of prefer) {
-      for (const ch of chars) {
-        for (const given of [p + ch, ch + p]) {
-          if (seen.has(given)) continue;
-          seen.add(given);
-          list(get(given));
-        }
-      }
-    }
   } else {
     addBlocks();
   }
