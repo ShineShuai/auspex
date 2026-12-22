@@ -11,6 +11,8 @@ export const nameRegistry = createNameRegistry([
   wugeModule,
 ]);
 export const scoreName = nameRegistry.scoreName;
+export const scorer = nameRegistry.scorer;
+export const traitsFor = nameRegistry.traitsFor;
 
 /** 三才五格 is opt-in: not in the default selection. */
 export const DEFAULT_NAME_SELECTION: NameSelection = {

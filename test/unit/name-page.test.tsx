@@ -122,6 +122,14 @@ describe('NamePage', () => {
     expect(root.textContent).toContain('capped at 40');
   });
 
+  it('takes an avoid-list of any length', async () => {
+    const input = root.querySelectorAll('.fields input')[2] ?? null;
+    // Setting a value from a script ignores a length limit, so the attribute itself is checked.
+    expect(input?.hasAttribute('maxlength')).toBe(false);
+    await setValue(input, '甲乙丙丁戊己庚辛壬癸子丑寅卯宸'); // the fifteenth is in the default name
+    expect(root.textContent).toContain('宸: on your avoid-list');
+  });
+
   it('flags characters outside the table and leaves out the modules that need them', async () => {
     await setValue(root.querySelectorAll('.fields input')[1] ?? null, '龘龘');
     expect(root.querySelectorAll('.name-char')).toHaveLength(3);
@@ -156,7 +164,7 @@ describe('NamePage', () => {
     const items = root.querySelectorAll('.name-suggest-list li');
     expect(items).toHaveLength(5);
     expect(root.textContent).toMatch(
-      /5 names from a pool of 40 characters \(1560 scored in \d+ ms\)/,
+      /5 names from a pool of 40 characters \(1560 names ranked in \d+ ms\)/,
     );
     // The scores saturate: the list says that the best names tie and what orders them.
     const view = suggestView.value;

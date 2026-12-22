@@ -23,7 +23,8 @@ const en = {
   suggestRunning: 'Searching…',
   suggestNeedChart: 'Suggestions need a chart. Enter a birth on the Chart page.',
   suggestNeedSurname: 'Enter a valid surname first.',
-  suggestResult: '{n} names from a pool of {pool} characters ({evaluated} scored in {ms} ms).',
+  suggestResult:
+    '{n} names from a pool of {pool} characters ({evaluated} names ranked in {ms} ms).',
   suggestUse: 'Use',
   suggestNone: 'No name could be scored.',
   suggestError: 'The search failed: {message}',
@@ -69,7 +70,7 @@ const zh: Record<keyof typeof en, string> = {
   suggestRunning: '搜索中…',
   suggestNeedChart: '推荐需要命盘。请先在“命盘”页输入出生信息。',
   suggestNeedSurname: '请先输入有效的姓。',
-  suggestResult: '从 {pool} 个字中选出 {n} 个名字（共评分 {evaluated} 个，用时 {ms} 毫秒）。',
+  suggestResult: '从 {pool} 个字中选出 {n} 个名字（共比较 {evaluated} 个名字，用时 {ms} 毫秒）。',
   suggestUse: '使用',
   suggestNone: '没有可评分的名字。',
   suggestError: '搜索失败：{message}',
@@ -89,7 +90,7 @@ const zh: Record<keyof typeof en, string> = {
   suggestGenderNote:
     '选男孩或女孩时，去掉“带这个字的人里至少 80% 是另一性别”的字。留下的字不等于男女通用：仍可能更适合某一性别。',
   suggestTies:
-    '共评分 {evaluated} 个，其中 {ties} 个并列 {top} 分，所以并列内部的顺序只是排序规则，不是分数：先看名字是否真实存在于广东数据（有人数的；选男孩或女孩时，该性别占比更高的在前），再看字出现在名字里的人数（2000 至 2008 年出生），再看字的五行有几派支持（部首、字音、字义），最后按字的编码。列表中的字不重复。',
+    '共比较 {evaluated} 个名字，其中 {ties} 个并列 {top} 分，所以并列内部的顺序只是排序规则，不是分数：先看名字是否真实存在于广东数据（有人数的；选男孩或女孩时，该性别占比更高的在前），再看字出现在名字里的人数（2000 至 2008 年出生），再看字的五行有几派支持（部首、字音、字义），最后按字的编码。列表中的字不重复。',
 };
 
 export const suggest = { en, zh };

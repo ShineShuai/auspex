@@ -10,6 +10,7 @@ export * from './modules/yinlv';
 export * from './pinyin';
 export * from './registry';
 export * from './schools';
+export * from './space';
 export * from './suggest';
 export * from './surname';
 export * from './types';

@@ -181,13 +181,13 @@ function weightsAndRange(
     memo.chart === chart &&
     memo.n === n &&
     memo.fixed === key &&
-    sameParams(memo.params, p)
+    (memo.params === p || sameParams(memo.params, p))
   ) {
     return memo;
   }
   const weights = fitWeights(chart, fp);
   const range = fitRange(weights.total, n, fixed, fp.delta);
-  memo = { chart, params: { ...p }, n, fixed: key, weights, range };
+  memo = { chart, params: p, n, fixed: key, weights, range };
   return { weights, range };
 }
 
@@ -225,6 +225,10 @@ export const elementFitModule = defineScoreModule<ElementFitParams>({
     delta: { type: 'number', min: 0, max: 0.5, step: 0.1, default: FIT_DEFAULTS.delta },
     aMin: { type: 'number', min: 0, max: 0.5, step: 0.1, default: FIT_DEFAULTS.aMin },
     scale: { type: 'enum', options: ['confidence', 'full'], default: 'confidence' },
+  },
+  traits(c, ctx, p) {
+    const info = ctx.table.element(c.ch, p.scheme, c.record?.pinyin);
+    return { own: String(info.elements ?? info.element) };
   },
   score(ctx: NameContext, p) {
     const chart = ctx.chart;

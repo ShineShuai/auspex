@@ -52,7 +52,6 @@ export function NameForm() {
           {t(L, 'nameFieldAvoid')}
           <input
             value={avoidText.value}
-            maxLength={12}
             onInput={(e) => (avoidText.value = e.currentTarget.value)}
           />
         </label>

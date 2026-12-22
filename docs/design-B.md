@@ -120,15 +120,15 @@
 
 ## Suggestions
 
-- **Pool** (`engine/name/suggest.ts`): GB 2312 level 1 (3,755 characters; level 2 on request), by default only the 500 characters that
-  given names use most (`data/chars-names.json`, ranked by the people born 2000 to 2008 who carry them: 91.2% of that cohort's uses),
-  without the surname, the avoid lists, the built-in taboo list and the chart's avoided elements; ranked by element fit, how many
-  traditions back that element (radical, sound, meaning; stroke schools are left out: they agree with the others no more often than
-  chance), GB 2312 level, name use and distance from 11 strokes; interleaved over the four tones. Every ordered pair is scored with the
-  real modules, so a suggestion's score is the score `scoreName` gives (a test checks it). Allowing every character offered 凋剐 and
-  剖剿 (the extended radical list maps 刂 and 冫 to useful elements whatever the word means). With the earlier 217 invented
-  characters the pool was small and every character common; with 1,000 real ones it had to be cut to the first 500 and ordered by use,
-  or rare characters (岭 岳 巍) led the list.
+- **Candidates** (`engine/name/suggest.ts`): every name of the chosen set of characters (by default the 500 that given names use
+  most, `data/chars-names.json`; GB 2312 level 1 plus name characters; or all 8,105), without the surname, the avoid lists, the
+  built-in taboo list and the 吉凶 and sex filters. There is no size cap and the chart does not narrow the set: the score ranks it
+  (`poolSize`, with the earlier chart steering, remains for tests and benchmarks only). With preferred characters each of them is
+  combined with every character of the set, on both sides.
+- **Search** (`engine/name/space.ts`): each module says what it reads from one character (`traits`), so characters that score alike
+  form a class and a pair of classes is scored once (at most about 270,000 scores for 62 million names). Names with a shared syllable
+  or a whole-name record are held one by one; the rest are generated in tie-break order when a page asks. A test compares the list
+  with brute force. A new module without `traits` stays correct but turns the grouping off.
 - **The data** ([B-D9](next-B.md), patch 12). `data/chars-names.json` comes from ChineseNames 2025.8 (the national identity database,
   about 1.2 billion people born 1930 to 2008): the 1,000 characters most used by people born 2000 to 2008 (98.5% of that cohort's
   uses), their count in that cohort and the share of men and women over all cohorts. The newest cohort is used for "name use" because
@@ -160,8 +160,8 @@
   The pool is spread over four tones and no character repeats, which is the diversity the list has.
 - **Worker** (`worker/suggest.worker.ts`; inline where there is no `Worker`, as in tests). It ran in a real browser for the first time in
   Round 3 (Chromium, 375 to 1280 px).
-- **Benchmark** (`npx vitest run --config bench/vitest.config.ts`, Node): pool 100: 9,900 names in 100 ms; 160: 25,440 in 237 ms; 240:
-  57,360 in 389 ms; about 9 microseconds per name. Default pool: 200.
+- **Benchmark** (`npm run bench`, Node). First page on one container core, weights 50/15/35 with 三才五格: 500 characters 1.0 s,
+  common 4.2 s, all 8,105 7.0 s; without 三才五格 under 0.9 s. Next pages under 20 ms. About 90 MB is kept for the worst case.
 - **Sizes** (built, Node 22): characters 515.3 kB raw / 132.2 gzipped, element schools 147.4 / 84.7, rare characters 826.6 / 329.2, worker
   21.9 kB; main bundle 265.6 / 104.9 (165.0 / 70.9 at Round 0; the page registry imports every page eagerly: [B-P1](next-B.md)).
 
