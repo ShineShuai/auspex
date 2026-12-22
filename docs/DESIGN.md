@@ -1,63 +1,186 @@
-# auspex design (v2, condensed)
+# auspex design
 
-- Static, client-only. Birth data never leaves the browser. Hash routing, Vite `base: './'`.
-- `src/engine/` is pure TypeScript (no DOM, no Vite imports). Python only in `tools/`.
-- Conventions are explicit and versioned; every result carries a receipt (trace of rules).
-- Time: recorded clock -> UTC via Intl (gaps/overlaps go to the user); solar time =
-  UTC + lon/15 h (+ EoT); 节 instants from `data/jieqi.json` (1900-2100), absolute-instant basis.
-  Civil mode uses the standard (non-DST) offset. Out-of-range instants throw RangeError.
-- Accuracy: table within 3 s of lunar-typescript through 2026 (rms 0.9 s); after 2026 delta-T is a
-  prediction, so uncertainty grows (up to minutes by 2100) and the UI must say so.
-- Defaults: true solar time, 23:00 day rollover (late-子 hour stem = next day), 立春 year start.
-- 起运: 3 days = 1 year, 1 day = 4 months, 1 时辰 (2 h) = 10 days (1 hour = 5 days).
-- Modules: generic `Module<P,R>` registry (deps, needs, params schema); name scoring renormalizes
-  over enabled modules; 三才五格 + 81数理 is opt-in; veto flags display or cap.
-- Sensitivity: time-axis ribbon and rule-axis matrix; a chart is "unstable" if either changes a pillar.
-- Tests use independent oracles (lunar-javascript, tyme4ts, HKO as oracle only), never the generator.
-- Privacy: share modes (rules only by default); fixtures are synthetic or public figures only.
-- Share link: `#/chart?s=<base64url(deflate-raw(JSON))>`, JSON = `{v:1, rules, modules?, birth?, name?, conventions?}`; decoded input is
-  validated, never trusted. Profile ID = 8-char non-cryptographic hash of canonical JSON of
-  `{conventions version, rules}`.
-- Stability: time axis = pillar changes within +-120 min (scan, bisect to 1 s; "near" = within 15 min);
-  rule axis = 3 solar modes x 2 rollovers. Unknown hour: year/month/day uncertainty from 00:00 vs 23:59.
+State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
 
-Milestones: M0 scaffold (done) - M1 time core + data + pillars (done) - M2 chart UI + receipt + sensitivity +
-share (done) - M3 module registry + tally + strength + 扶抑 + simplified 调候 (done) - M4 luck + relations +
-strength spread + unknown-hour range (done) - M5 cities + name modules - M6 suggest worker - M7 lunar input +
-compare - M8 zh-Hant + polish. Round 0 (parallel-work baseline: extension points, ownership) is done. Rules,
-ownership and contracts: `docs/PROTOCOL.md`; each developer's plan and state: `docs/next-A.md`, `docs/next-B.md`; their designs:
-`docs/design-A.md`, `docs/design-B.md`; how to extend: `docs/EXTENDING.md`.
+## Principles
 
-- Modules (M3): `defineModule` + `createRegistry`: declared deps (auto-added, cycle/unknown/duplicate checks at
-  registration), params schema (boolean/number/enum; values clamped or defaulted, since selections come from URLs),
-  `plan()` and memoized `evaluate()` (a module returning null makes its dependents unavailable). UI controls
-  are generated from the schemas. The profile ID covers rules and module selection.
-- Tally layers: raw count, hidden stems (70:30 / 60:30:10), month-branch weight (default x1.5), 旺相休囚死 (off by
-  default, as it double-counts the month). Strength = 100 * support / total (support = same element + resource);
-  bands 25/42/58/75 and +-3 borderline are provisional until calibrated on classic cases.
-- 扶抑 is the primary 用神 method. 调候 is a simplified seasonal temperature rule (`data/tiaohou.json`, unreviewed),
-  not the per-stem 穷通宝鉴 tables; both are shown side by side and never merged.
-- Module context (M4): `ModuleContext.birth` / `EvalInput.birth` carry the physical instant (`utcMs`), the recorded
-  clock as UTC fields (`localMs`, for calendar arithmetic) and the optional gender. Modules that need them return
-  null without them. `analyze()` returns `localMs` and, with an unknown hour, one chart per 时辰 (`candidates`).
-- Luck (大运, `modules/luck.ts`): forward for yang year + man or yin year + woman (else reverse; `direction` overrides,
-  needed without gender). Start = distance to the next/previous 节, 4320 min = 1 year, 360 = 1 month, 12 = 1 day,
-  1 min = 2 hours (the minutes method; `precise` uses the exact fraction and a tropical year). Periods step the
-  month pillar +-1 in the 60-cycle and span ten calendar years from the start year; 流年 are the year pillars of those
-  years. Ages: `xu` = exact 虚岁 (+1 at each 春节, from the lunar calendar; calendar-year difference + 1 after 2101-01-28),
-  `zhou` = completed years. `minutes`/`precise` verified against lunar-typescript `Yun` (sect 2) on random births; the
-  traditional day-and-时辰 method is `start: 'days'` (Dev A, Round 1, see the Dev A section below).
-- Relations (`modules/relations.ts`): 天干五合/相冲, 地支六合/六冲/六害/六破, 三合 (+ optional 半合), 三会, 三刑, 自刑;
-  合化 is listed with its element but never applied; `adjacent` marks neighbouring pillars. Tables are checked
-  structurally and against lunar-typescript (branch clash, stem combine, stem clash).
-- Strength spread (`modules/spread.ts`): strength under 12 tally settings (hidden stems x month weight x 旺相休囚死):
-  the score range, whether the weak/strong verdict flips, and the single-parameter changes that flip it. With an
-  unknown hour, `hourRange` summarizes strength across the possible hours.
-- Profile IDs hash the normalized selection (active modules in registry order, only non-default parameters), so
-  equivalent selections share an ID. `CONVENTIONS_VERSION` = 2 marks that change; 3 marks the new luck default (`start: 'days'`).
-- Equation of time: Meeus ch. 25 apparent-Sun form (max 1.6 s vs the ERFA oracle; was 3.1 s with the ch. 28 series).
-- Share links are untrusted input: tokens over 4096 characters and inflated payloads over 32 KiB are refused.
-- Extension points (Round 0): per-feature message files (`i18n/messages/`), auto-discovered result cards
-  (`ui/cards/*.tsx` + `import.meta.glob`), one page per route (`ui/pages/`), share fields as per-field parsers
-  (`engine/share/`) plus UI share hooks (`ui/shareHooks.ts`), feature-local CSS. Contracts shared between developers are
-  pinned by a type-level test; ownership is a machine-readable map checked by `npm run check:patch`.
+- Static, client-only. Birth data never leaves the browser. Hash routing, Vite `base: './'`. `index.html` carries a
+  CSP (`default-src 'self'`, `worker-src 'self'`; `test/unit/csp.test.ts`): no inline script or style.
+- `src/engine/` is pure TypeScript (no DOM, no Vite imports). Python only in `tools/`, offline.
+- Conventions are explicit and versioned. `CONVENTIONS_VERSION` (`engine/profile.ts`, now 5) is bumped with every change
+  of a default or a calculation. Share links carry it; `ConventionsNotice` says so when a link of another version is
+  opened, until the first edit. Every result carries a receipt (the trace of rules).
+- Profile ID: 8-character non-cryptographic hash of the canonical JSON of the conventions version, the rules and the
+  normalized module selection (active modules in registry order, non-default parameters only).
+- Links are untrusted input: tokens over 4096 characters and inflated payloads over 32 KiB are refused; every field is
+  bounded; the app never produces a link it cannot open. Parents and partner of the compare page are page state, never in links.
+
+## Time and calendar
+
+- Recorded clock to UTC via Intl (gaps and overlaps go to the user). Solar time = UTC + lon/15 h + equation of time
+  (Meeus ch. 25 apparent-Sun form, max 1.6 s against ERFA). 节 instants from `data/jieqi.json` (1900-2100).
+  Civil mode uses the standard (non-DST) offset. Out-of-range instants throw `RangeError`.
+- Defaults: true solar time, 23:00 day rollover (late 子 hour takes the next day's stem), 立春 year start.
+- Accuracy: within 3 s of lunar-typescript through 2026. After 2026 delta-T is a prediction (two sources differ by up
+  to 17 s after about 2030; the uncertainty reaches minutes by 2100) and the UI says so.
+- Lunar calendar (`data/lunar.json`, `engine/lunar/`): a month starts on the Beijing civil day of the apparent new
+  moon; the month with the winter solstice is month 11; the first month without a 中气 in a 13-month year is the leap
+  month. Lunar years 1899-2100. Before 1929 the clock is local mean time (UTC+7:45:40), from 1929 UTC+8: this matches
+  lunar-typescript on all days of 1900-2100 except one lunation (1906, `KNOWN_DIFFERENCES`).
+- Cities (`data/cities.json`, lazy): GeoNames via `geonamescache`; all of CN, HK, MO, TW plus every city of 100,000+.
+  Every CN row is `Asia/Shanghai` (records use Beijing time; solar time comes from the true longitude). Lazy data must
+  be retryable: loaders cache the promise but forget a failure.
+- Known limits: `standardOffsetMs` takes the smaller of the 1 January and 1 July offsets, so zones with negative DST
+  (Ireland) and a standard offset that changes mid-year are wrong in civil mode only. Reading a recorded time as
+  standard time in the DST years (China 1986-91) is not built (`docs/TODO.md`).
+
+## Chart modules (`src/engine/modules/`)
+
+- `defineModule` + `createRegistry`: declared deps (auto-added; cycle, unknown and duplicate checks at registration),
+  parameter schema (boolean, number, enum; values from links are clamped or defaulted), `plan()`, memoized `evaluate()`
+  (a null result makes dependents unavailable). UI controls are generated from the schemas.
+- Tally: raw count, hidden stems (70:30 / 60:30:10), month-branch weight (default x1.5), 旺相休囚死 (off by default: it
+  double-counts the month).
+- Strength = 100 x (day master's element + the element that produces it) / all five. Bands 25 / 42 / 58 / 75, within 3 of an
+  edge is borderline. The user sets the four edges and the window; everything that says "balanced" reads the edges in
+  use. The defaults are symmetric around 50, chosen and not fitted: there is no common standard and the few cases that
+  exist (`test/fixtures/classic-cases.json`, four charts) cannot fix four thresholds.
+- 扶抑 (primary 用神): a weak day master is supported, a strong one drained. The lean flips at exactly 50; inside the
+  balanced band the card shows the score and the other lists. It labels all five elements, never a neutral one.
+- 调候: `tiaohou.method` is `qiongtong` (default, the 穷通宝鉴 table of 120 cells) or `seasonal` (simplified temperature
+  scale -3..+3). The first stem of a cell counts as the element; the other stems are shown, not scored. A second
+  edition (`src/data/tiaohouEdition.json`) is the cross-check: where the first stems differ the table asks for nothing.
+  9 cells were settled by reading the full text (`classic.meta.ruled`, with the deciding text); 3 stay disputed because
+  the book names both orders (丁亥 辛午 辛子). 扶抑 and 调候 are shown side by side and never merged.
+- Luck (大运): forward for yang year + man or yin year + woman, else reverse. `start: 'days'` (default) is the traditional
+  count by whole calendar days and 时辰 (1 day = 4 months, 1 时辰 = 10 days; 23:xx counts with 亥); `minutes` and `precise`
+  are the other options (checked against lunar-typescript on random births). `age: 'xu'` is exact 虚岁 (+1 at each 春节).
+  `monthlyPillars` (五虎遁, opened by the 节) and `luckNow` are functions, not fields of the luck value (80 years x 12
+  months of interactions would bloat every evaluation).
+- Relations: 天干五合/相冲, 地支六合/六冲/六害/六破, 三合 (+ optional 半合), 三会, 三刑, 自刑. 合化 is listed, never applied.
+  There is one detector, `detectRelations`; `interactionsOf` (a pillar from outside the chart) is a filter over it. A new
+  relation is made there only and reaches chart, luck, months and the partner view.
+- Strength spread: strength under 12 tally settings; whether the verdict flips and which single change flips it. With an
+  unknown hour, `hourRange` gives the range over the possible hours.
+- Pillar extras: 纳音, 空亡, 十二长生 (星运, 自坐), 胎元, 命宫. The one school choice is where 戊 and 己 are born (`earth`,
+  default `fire`). Not built on purpose: 身宫 (one source) and 神煞 (no agreed list).
+- Sensitivity: time axis (pillar changes within +-120 min, bisected to 1 s) and rule axis (3 solar modes x 2 rollovers); a
+  chart is "unstable" if either changes a pillar. Unknown hour: one chart per 时辰 (`candidates`).
+- Export: one language-free JSON object (input, rules, resolved parameters, every module value, receipt, conventions
+  version, profile ID) built in the browser; `i18n/summary.ts` writes a plain-text summary; print styles hide the
+  inputs and show the birth, rules and profile.
+
+## Characters and names
+
+- Data (provenance: `data/PROVENANCE.md`): `chars.json` (20,778 characters: Kangxi and modern strokes, radical, default
+  reading, 2,074 alternative readings), ten element schools (`chars-elements*`), surnames, reading fixes, strokes,
+  `chars-names.json` and `chars-names-whole.json` (suggestion pool), `numerology81.json`, `chars-taboo.json`. The last
+  three and the gender labels are `reviewed: false`. Generators are deterministic: a second run leaves no diff.
+- Kangxi strokes come from `shunshi-kangxi-core`, not from Unihan (`kRSKangXi` is wrong where the dictionary prints a
+  component with other strokes than the modern glyph). The generator cross-checks against Unihan; the rest was looked up
+  by the order of the dictionary and zdic.net. 78 counts are overridden in `data/chars-strokes.json`. Rule for which
+  form counts: a character with a traditional form named by Unihan or OpenCC counts as that form, any other as written.
+  芈 is kept at 6 by a ruling (`kept`).
+- Readings: the 8105 list's default only where an official dictionary (kTGHZ2013, kXHC1983) has it, then
+  `chars-readings-fixes.json` overrides, each with a reason. A flagged default changes only where the list's flag, an
+  independent source and the usage agree; where usage is split it stays (干 gān/gàn, 处 chù/chǔ). All readings are kept
+  and picked per position; a pick is not saved in links. Surnames use their own table (compounds first). Sound schools
+  are computed from the reading in use.
+- Element schools are rows of one table, not independent sources. `auto` takes the first school with a value in the order
+  部首·扩展表, 字义·字典网, 字义·百度汉语, 字音声母 (radicals alone cover 42% of name characters; 字典网 follows the radical where
+  it differs from Baidu in 204 of 207). "Contested" means the first two schools differ. A character with several
+  elements averages its points in element fit and splits its weight in balance mode. Older schemes (`radical`, `table`)
+  stay selectable.
+- Name engine (`src/engine/name/`, own registry): a score module returns 0-100 with parts, flags and a trace, or null.
+  `scoreName` renormalizes over the modules that computed (a missing chart, unknown character, zero weight or null skips
+  a module). Veto flags (the user's avoid list) report or cap the total at 40. Modules: `element-fit`, `yinlv` (100 minus
+  penalties: one tone 30, three third tones 20, same tone class 10, same syllable 20 or 30), `taboo` (built-in 25 per
+  warning, own list 60 per veto), `wuge` (opt-in; 五格 from Kangxi strokes, 81 grades, 三才 adds 20%). `combine` is `mean`
+  (default) or `penalty` (the defect modules take points off the mean of the others). Weights and penalties are
+  conventions covered by tests, not findings.
+- Element fit has three modes: `useful` (default: 100 / 50 / 0 per character by useful / neutral / avoided element),
+  `balance`, and `coverage` (fit by sources, below). `NameChart` is built by `nameChartFrom` from `fuyi`, `tiaohou` and `tally`.
+- Fit by sources (`fit.ts`; runnable specification `tools/name_fit_reference.py`; goldens `test/golden/name-fit.test.ts`).
+  Real charts: 扶抑 labels all five elements; 调候 names at most one and contradicts 扶抑 in 44-53% of charts with a
+  need; the strength is in the balanced band in 40-47% of charts; the lean itself flips under some of the 12 tally
+  settings in 43%. Four sources add into one signed weight per element: 扶抑 (`wFuyi`, scaled by a confidence `a` that
+  falls toward `aMin` near score 50, or by the agreement of the 12 settings), 调候 (`wSeason`, scaled by temperature, gated by
+  how much the chart already has), 补缺 (`wLack`: what the chart lacks), and the user's own 喜/忌 (`wManual`). A character
+  is one unit of its element (split if several); a repeated element is worth `delta` of the first, clamped per chart so
+  火土 always beats 火火 when both are wanted. The score is 50 + 100 (V - mid) / max(hi - lo, ref) over all names of the same
+  length, so a vague chart is squeezed toward 50 (`scale: confidence`) unless `full` is chosen. 喜用 is not a source (it is
+  the result of 扶抑 plus 调候: counting it again would double it); 旺相休囚死 is a chart setting, not a name option. Five
+  presets (综合, 扶抑, 调候, 补缺, 手动). A selection that tells names apart not at all makes the module return null and
+  the card names the silent sources. The pool follows the same weights as the score.
+- Suggestions (`suggest.ts`, in a worker; inline where there is no `Worker`): GB 2312 level 1 (level 2 on request), by
+  default the 500 characters most used in given names (born 2000-2008), minus the surname, avoid lists, built-in taboo
+  list and avoided elements; ranked by element fit, how many traditions back the element, GB level, name use, distance
+  from 11 strokes; interleaved over the four tones, no character repeats. Every ordered pair is scored with the real
+  modules, so a suggestion's score is the score `scoreName` gives. Ties are broken by: the name exists in the whole-name
+  data (and the chosen sex bears it more often), then character use, then traditions, then code point. The list is
+  flagged when an input it depends on has changed since the search; the form's alternatives close then.
+- Gender: "names for" follows the chart, any, boy or girl. A character is of one sex where at least 80% of the people
+  carrying it are (`GENDER_STRONG` = 60 on -100..100). Whole names (CHGAT, one province, mostly adults) say whether a
+  name exists and which sex bears it: with boy or girl a name at least 80% of the other sex is left out; the typed name
+  gets the same evidence on its card. None of it changes a score. Loaded in the background once a name is shown, unless
+  the browser says Save-Data or 2G (then a button, and the first search loads it).
+- The name page is lazy: `NamePage.tsx` is the registered component and loads `NameBody.tsx` on first visit (error with
+  Retry if the chunk fails). `components/NameShare.ts` holds the `nameInput` signal and its share hook eagerly, so a link
+  with a name works on every route. The character data is requested together with the page chunk.
+  `test/unit/name-lazy.test.tsx` fails when the main bundle's static imports reach the name engine, state or worker.
+  The name selection (weights, parameters, picked readings) does not travel in links; only `{surname, given}` does, and
+  only with the birth data.
+- Licence: `chars-names.json` is CC BY-NC-SA 4.0: the app may not be used commercially while it ships that file.
+
+## UI
+
+- Pages: one component per route in `src/ui/pages/`. Chart cards: `src/ui/cards/*.tsx`, auto-discovered, ordered by
+  `order`. State: signals in `ui/state.ts`, `chartState.ts`, `nameState.ts`. Share: engine parsers per field plus UI hooks.
+- Compare route: time rules, luck conventions, family, partner (facts only: no score, no verdict), hours, 调候 (simplified
+  method, table and edition side by side). A component with a form and a result keeps the same tree shape in every state
+  (fixed slots, `null` for an empty one), or Preact rebuilds the form and the field loses focus and text.
+- Layout rules (jsdom has no layout; `tools/browser-check/check.mjs` sweeps every route through 11 widths from 320 to 1440
+  px in both languages): a select is as wide as its longest option, and a grid track of `auto` takes its widest child's
+  minimum width, so grid columns with forms are `minmax(0, 1fr)` or their selects are `width: 100%` with `min-width: 0`
+  on the label; a track that asks for a minimum asks for `min(Npx, 100%)`; option labels stay short (30 characters in
+  English, 16 in Chinese; `test/unit/input-labels.test.ts`). A tag (`.badge`, `.chip`) is a word or two on one line; a
+  sentence that deserves emphasis is a `<p class="note">` (an inline box that wraps draws its border in pieces).
+- Accessibility: text reaches WCAG AA on both surfaces (`test/unit/contrast.test.ts`); controls and `summary` are at least
+  24 px high; structure is checked in jsdom, contrast, focus, tap targets and sideways scrolling in the browser check.
+- i18n: zh and en typed against each other; keys unique, same `{placeholders}` in both (`test/unit/messages.test.ts`).
+  Traditional Chinese is not built.
+- Bundle: the main bundle holds every message and all pages except the name page; lazy chunks are the name page, the
+  character data, the rare characters, the whole-name data, the worker and the cities.
+
+## Verification and rules
+
+- Tests use independent oracles (lunar-typescript, tyme4ts, astronomy-engine, ERFA, Intl), never the generator.
+  Observatory tables (HKO) are oracles only: do not commit them without checking their terms.
+- A new test is seen to fail: break the code on purpose once, confirm with `diff`, and see a named test fail. For CSS the
+  mutation is the unfixed build.
+- Fixtures are synthetic or public figures only: the repository and the site are public. Never real personal births.
+- Data: a generator in `tools/` (deterministic, no timestamps, dependencies pinned), the output committed under `data/`
+  with an entry in `data/PROVENANCE.md`, a TypeScript check in `test/data/` against an independent oracle
+  (`npm run verify:data`). Run `npm run format` after generating. Do not fetch sites that forbid scraping.
+- Gate: `npm ci && npm run lint && npm run typecheck && npm test && npm run build` on Node 22 and 24, plus the real-browser
+  check on Node 24 (CI). Regenerate `package-lock.json` after a dependency change. Never commit `node_modules`.
+- Oracle tests use a fixed UTC+8 zone (Shanghai had DST in 1940-45 and 1986-91). jsdom cannot judge layout. Vitest hands a
+  stylesheet import over as an empty string: read CSS through `node:fs`. Biome reformats Markdown tables and code.
+- Benchmark of the suggest search (not in `npm test`): `npm run bench`.
+
+## Extending
+
+- Message: add the key to `en` and `zh` in `src/i18n/messages/<feature>.ts` (`zh` is typed against `en`). A new feature
+  file goes into the three lists in `messages/index.ts`.
+- Result card: `src/ui/cards/<name>.tsx` exporting `card: CardDef = { id, order, render: ({ a, ev, val }) => ... }`.
+  Orders in use: 10 table, 15 extras, 20 elements, 30 strength, 40 useful, 50 relations, 60 luck, 70 sensitivity,
+  90 receipt, 95 export.
+- Analysis module: `src/engine/modules/<name>.ts` with `defineModule({ id, kind: 'analysis', deps, params, run })`;
+  return null when an input is missing. Register in `modules/all.ts` and `modules/index.ts`; add `mod<Name>` and
+  `param<Name><Param>` messages and an `explain()` template for each trace step id (`i18n/explain.ts`). Name-score
+  modules live in `src/engine/name/` with their own registry.
+- Page: a route needs `ROUTES` (`state.ts`), `NAV_KEYS` (`app.tsx`), `PAGES` (`pages/index.ts`) and a message.
+- Share field: a parser in `src/engine/share/<field>.ts` returning the value, `undefined` (absent) or `null` (invalid: the
+  whole link is rejected), bounded; add it to `SharedState` and `FIELD_PARSERS`. In the feature's state file call
+  `registerShareHook({ collect, apply })`; `collect({ includeBirth })` honours `includeBirth` for personal data.
+- CSS: next to the component (`components/<feature>.css`) with a feature prefix; `styles.css` holds the base theme.

@@ -1,4 +1,4 @@
-// Messages for: the pillar extras (纳音, 空亡, 十二长生, 胎元, 命宫). Owner: Dev A.
+// Messages for: the pillar extras (纳音, 空亡, 十二长生, 胎元, 命宫).
 // zh is typed against en: a missing or extra key fails the build.
 const en = {
   modExtras: 'Pillar extras (纳音 · 空亡 · 长生 · 胎元 · 命宫)',

@@ -1,7 +1,7 @@
 import { isRecord } from './util';
 
 /**
- * The name being scored. Owner: Dev B. Add optional fields (validated, bounded) as needed; the
+ * The name being scored. Add optional fields (validated, bounded) as needed; the
  * name-score module weights travel in the module selection, not here.
  */
 export interface SharedName {

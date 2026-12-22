@@ -1,4 +1,4 @@
-// Messages for: export (JSON, text summary, print). Owner: Dev A. zh is typed against en.
+// Messages for: export (JSON, text summary, print). zh is typed against en.
 const en = {
   exportTitle: 'Export',
   exportCopy: 'Copy as text',

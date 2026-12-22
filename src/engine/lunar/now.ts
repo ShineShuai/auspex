@@ -11,7 +11,7 @@ import { nominalAge } from './calendar';
 import { MONTHS_FIRST_YEAR, MONTHS_LAST_YEAR, type MonthlyPillar, monthlyPillars } from './months';
 
 /**
- * Where a chart stands at a given moment: the luck pillar in force, the year and the month. Owner: Dev A.
+ * Where a chart stands at a given moment: the luck pillar in force, the year and the month.
  *
  * Not exported from `engine/lunar/index.ts` (it imports `modules/luck`, which imports that index).
  */

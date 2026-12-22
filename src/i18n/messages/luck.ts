@@ -1,4 +1,4 @@
-// Messages for: luck. Owner: Dev A. zh is typed against en: a missing or extra key fails the build.
+// Messages for: luck. zh is typed against en: a missing or extra key fails the build.
 const en = {
   modLuck: 'Luck pillars (大运)',
   paramLuckDirection: 'Direction',

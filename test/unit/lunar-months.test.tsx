@@ -21,7 +21,7 @@ import { lang } from '../../src/ui/state';
 
 // 流月 under each annual pillar, in the luck card. Chart: 2026-12-01 12:00 Beijing = 丙午 己亥 己酉 庚午,
 // a man (forward); the first period is 庚子 2028-2037 and its first year 2028 is 戊申 (五虎遁: 戊 -> 甲寅 ...).
-// Oracle for the instants: lunar-typescript's 节 table. Owner: Dev A.
+// Oracle for the instants: lunar-typescript's 节 table.
 describe('luck card: months of a year', () => {
   let root: HTMLElement;
 

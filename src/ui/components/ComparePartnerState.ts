@@ -3,7 +3,7 @@ import { type BirthInput, birth } from '../chartState';
 
 /**
  * The partner's birth for the partner view (合婚). Page state only: deliberately not part of share links
- * and not stored (it is personal data of another person). Owner: Dev A.
+ * and not stored (it is personal data of another person).
  */
 export const partner = signal<BirthInput | null>(null);
 /** The reading chosen for a skipped or repeated clock time. */

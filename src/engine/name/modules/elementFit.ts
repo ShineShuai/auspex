@@ -24,7 +24,7 @@ import type { Flag, NameContext } from '../types';
 export interface ElementFitParams {
   /**
    * `useful`: how many characters carry a useful element. `balance`: how balanced the chart plus name is.
-   * `coverage`: which of the wanted elements the name carries, by the sources below (docs/design-C-name-fit.md).
+   * `coverage`: which of the wanted elements the name carries, by the sources below (`docs/DESIGN.md`).
    */
   mode: 'useful' | 'balance' | 'coverage';
   /** Where a character's element comes from: see ElementScheme. */

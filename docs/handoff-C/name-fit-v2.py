@@ -1,10 +1,10 @@
-"""Reference for the name element fit "role weights" (docs/design-C-name-fit.md).
+"""Reference for the name element fit "role weights" (`docs/DESIGN.md`, "Element fit by sources").
 
 A runnable specification, not app code. Elements: 0 wood, 1 fire, 2 earth, 3 metal, 4 water.
 It uses only shapes the app can produce: 扶抑 splits all five elements into useful and avoid.
 Four sources add up to one signed weight per element; each has a weight (0 = off).
 
-    python3 docs/handoff-C/name-fit-v2.py     # prints the examples, checks the properties
+    python3 tools/name_fit_reference.py     # prints the examples, checks the properties
 """
 
 import random

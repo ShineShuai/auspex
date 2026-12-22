@@ -3,7 +3,7 @@ import { type BirthInput, birth } from '../chartState';
 
 /**
  * Parents' births for the family view. Page state only: deliberately not part of share links and
- * not stored (it is personal data of other people). Owner: Dev A.
+ * not stored (it is personal data of other people).
  */
 export type Parent = 'father' | 'mother';
 

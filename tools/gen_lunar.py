@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate data/lunar.json: the Chinese lunar calendar for lunar years 1899-2100 (Dev A).
+"""Generate data/lunar.json: the Chinese lunar calendar for lunar years 1899-2100.
 
 Method (the modern rules of the 农历):
   * A month starts on the civil day (Beijing time, UTC+8) that contains a new moon: the instant

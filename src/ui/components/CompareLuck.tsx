@@ -5,7 +5,7 @@ import { analysis, birth, modules } from '../chartState';
 import { lang } from '../state';
 import type { Ok } from './CompareFamilyLogic';
 
-// The same birth under every way of counting the start of the luck pillars. Owner: Dev A.
+// The same birth under every way of counting the start of the luck pillars.
 const START_KEYS = {
   days: 'optLuckStartDays',
   minutes: 'optLuckStartMinutes',

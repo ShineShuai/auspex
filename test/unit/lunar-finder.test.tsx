@@ -9,7 +9,7 @@ import { analysis, birth, DEFAULT_BIRTH, rules } from '../../src/ui/chartState';
 import { InputPanel } from '../../src/ui/components/InputPanel';
 import { lang } from '../../src/ui/state';
 
-// The finder inside the birth card: pillars in, dates out, "use" puts one into the input. Owner: Dev A.
+// The finder inside the birth card: pillars in, dates out, "use" puts one into the input.
 describe('pillar finder in the input panel', () => {
   let root: HTMLElement;
 

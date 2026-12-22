@@ -20,7 +20,6 @@ import { collectShared } from '../../src/ui/shareHooks';
 import { lang } from '../../src/ui/state';
 
 // The partner view (合婚): the chart (born 2026-12-01 12:00 Beijing: 丙午 己亥 己酉 庚午) against a partner.
-// Owner: Dev A.
 describe('partner view', () => {
   let root: HTMLElement;
 

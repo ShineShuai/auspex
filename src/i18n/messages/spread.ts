@@ -1,4 +1,4 @@
-// Messages for: spread. Owner: shared. zh is typed against en: a missing or extra key fails the build.
+// Messages for: spread. zh is typed against en: a missing or extra key fails the build.
 const en = {
   spreadTitle: 'How much do the conventions matter?',
   spreadRange:

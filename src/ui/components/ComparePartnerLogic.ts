@@ -7,7 +7,7 @@ import { tenGodIndex } from '../../engine/stems';
 /**
  * Pure logic of the partner view (合婚): two charts side by side. Facts only: relations between the two
  * charts' pillars, the day masters as ten gods of each other, the element shares and what each is
- * missing. No score and no verdict. Owner: Dev A.
+ * missing. No score and no verdict.
  */
 
 /** A chart as the view needs it: four pillars and whether the hour is known. */

@@ -300,7 +300,6 @@ describe('differential vs lunar-typescript (Yun, sect 2)', () => {
 
 // ---------------------------------------------------------------------------------------------
 // The traditional day-and-时辰 start method (`start: 'days'`), oracle: lunar-typescript sect 1.
-// Owner: Dev A.
 // ---------------------------------------------------------------------------------------------
 const at = (y: number, mo: number, d: number, h: number, mi: number) =>
   Date.UTC(y, mo - 1, d, h, mi) - BJT;

@@ -4,7 +4,7 @@ import { jdn } from '../ganzhi';
 /**
  * The Chinese lunar calendar (农历) for lunar years 1899-2100, from data/lunar.json
  * (tools/gen_lunar.py). Months start on the Beijing civil day of the new moon; the leap month is
- * the first month without a principal term in a 13-month year. Owner: Dev A.
+ * the first month without a principal term in a 13-month year.
  *
  * Caveat: before 1929 the official calendar used Beijing local mean time, so a few month starts
  * may differ by a day from historical almanacs (see `EARLY_CALENDAR_END_YEAR`).

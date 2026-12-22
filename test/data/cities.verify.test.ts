@@ -4,7 +4,7 @@ import { standardOffsetMs } from '../../src/engine/time/tz';
 import snapshot from '../fixtures/cities-snapshot.json';
 
 // Verification of data/cities.json (tools/gen_cities.py). Oracles: Intl's time-zone database,
-// hand-written coordinates (test/fixtures/cities-snapshot.json) and geometry. Owner: Dev A.
+// hand-written coordinates (test/fixtures/cities-snapshot.json) and geometry.
 type Row = [number, string, string, string, number, number, number];
 const rows = cities.rows as Row[];
 const zones = cities.tz;

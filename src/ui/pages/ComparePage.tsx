@@ -1,4 +1,4 @@
-// Owner: Dev A. The same birth under two sets of time rules, side by side.
+// The same birth under two sets of time rules, side by side.
 import type { Analysis } from '../../engine/analysis';
 import { branchChar, stemChar } from '../../engine/ganzhi';
 import type { FuyiValue, LuckValue, StrengthValue } from '../../engine/modules';

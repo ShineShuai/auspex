@@ -1,4 +1,4 @@
-// Sound scores that wrong readings had distorted (Dev A's readings report, section 3).
+// Sound scores that wrong readings had distorted.
 import { describe, expect, it } from 'vitest';
 import chars from '../../data/chars.json';
 import {

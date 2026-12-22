@@ -6,7 +6,7 @@ import { findBirths, impossibleReason, type PillarQuery } from '../../src/engine
 import type { TimeRules } from '../../src/engine/pillars';
 
 // Reverse lookup of pillars -> dates. Oracles: the forward `analyze` (round trip, with the minute before and
-// after each range checked) and lunar-typescript's own eight characters. Owner: Dev A.
+// after each range checked) and lunar-typescript's own eight characters.
 const pillarOf = (s: string): Pillar => ({
   stem: STEMS.indexOf(s.charAt(0)),
   branch: BRANCHES.indexOf(s.charAt(1)),

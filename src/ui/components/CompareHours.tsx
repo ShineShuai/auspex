@@ -26,7 +26,7 @@ const same = (a: Pillar, b: Pillar): boolean => a.stem === b.stem && a.branch ==
 
 /**
  * The hours view of the compare route: the thirteen charts of the birth date, one for each possible birth
- * hour (early and late 子 apart), under the rules and the place of the Chart page. Facts only. Owner: Dev A.
+ * hour (early and late 子 apart), under the rules and the place of the Chart page. Facts only.
  */
 export function CompareHours() {
   const L = lang.value;

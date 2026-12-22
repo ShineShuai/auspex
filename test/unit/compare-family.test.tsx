@@ -15,7 +15,7 @@ import { ComparePage } from '../../src/ui/pages/ComparePage';
 import { collectShared } from '../../src/ui/shareHooks';
 import { lang } from '../../src/ui/state';
 
-// The family view: child (the chart) and parents. Owner: Dev A.
+// The family view: child (the chart) and parents.
 describe('family view', () => {
   let root: HTMLElement;
 

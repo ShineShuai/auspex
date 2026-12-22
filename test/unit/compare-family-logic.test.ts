@@ -11,7 +11,7 @@ import {
 } from '../../src/ui/components/CompareFamilyLogic';
 
 // Logic of the family view. Oracles: lunar-typescript's own zodiac (lunar year and 立春 year) and
-// hand-worked arithmetic. Owner: Dev A.
+// hand-worked arithmetic.
 const analysed = (date: string): Ok => {
   const a = analyze(
     // a fixed UTC+8 zone: Asia/Shanghai had wartime DST in 1940-45, which would move 立春 by an hour

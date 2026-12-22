@@ -23,7 +23,7 @@ import { ComparePage } from '../../src/ui/pages/ComparePage';
 import { lang } from '../../src/ui/state';
 
 // The luck-conventions tab: one birth, every way of counting the start. Oracle: lunar-typescript's Yun
-// (sect 1 = days and 时辰, sect 2 = minutes). Owner: Dev A.
+// (sect 1 = days and 时辰, sect 2 = minutes).
 describe('luck conventions tab', () => {
   let root: HTMLElement;
 

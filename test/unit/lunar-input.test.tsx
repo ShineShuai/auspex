@@ -10,7 +10,7 @@ import { InputPanel } from '../../src/ui/components/InputPanel';
 import { collectShared } from '../../src/ui/shareHooks';
 import { lang } from '../../src/ui/state';
 
-// The lunar-date input: calendar switch, leap month, day limits, validation, share link. Owner: Dev A.
+// The lunar-date input: calendar switch, leap month, day limits, validation, share link.
 describe('lunar birth input', () => {
   let root: HTMLElement;
 

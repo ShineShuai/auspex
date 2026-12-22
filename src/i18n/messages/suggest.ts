@@ -1,4 +1,4 @@
-// Messages for: suggest. Owner: Dev B. zh is typed against en: a missing or extra key fails the build.
+// Messages for: suggest. zh is typed against en: a missing or extra key fails the build.
 const en = {
   suggestTitle: 'Suggest names',
   suggestLength: 'Characters in the given name',

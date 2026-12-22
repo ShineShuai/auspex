@@ -9,7 +9,7 @@ import { ComparePage } from '../../src/ui/pages/ComparePage';
 import { lang } from '../../src/ui/state';
 
 // The seasonal regulation (调候) in three views. The default chart: 2026-12-01 12:00 Beijing, 丙午 己亥 己酉 庚午:
-// the day master is 己 (earth), the month 亥 (temperature -2 on the simplified scale). Owner: Dev A.
+// the day master is 己 (earth), the month 亥 (temperature -2 on the simplified scale).
 describe('seasonal regulation view', () => {
   let root: HTMLElement;
 

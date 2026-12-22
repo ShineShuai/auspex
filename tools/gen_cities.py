@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate data/cities.json for the place search (Dev A).
+"""Generate data/cities.json for the place search.
 
 Source: GeoNames (CC BY 4.0) as bundled by the `geonamescache` package (cities of 15,000+ people).
 Selection: every city of CN, HK, MO and TW (births are mostly there) plus every other city of

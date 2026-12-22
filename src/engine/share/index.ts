@@ -20,7 +20,7 @@ export {
 /**
  * What a share link carries. Rules only by default; birth data only when the user opts in.
  * Every field except `v` and `rules` is optional and validated by its own parser (see
- * FIELD_PARSERS). Frozen contract: add fields only, each with a parser and a limit.
+ * FIELD_PARSERS). Add fields only, each with a parser and a limit.
  */
 export interface SharedState {
   v: 1;

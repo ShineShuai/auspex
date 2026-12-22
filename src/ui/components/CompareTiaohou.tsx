@@ -1,4 +1,4 @@
-// Owner: Dev A. The seasonal regulation (调候) of the chart in three views, side by side: the simplified method of the
+// The seasonal regulation (调候) of the chart in three views, side by side: the simplified method of the
 // app, the 穷通宝鉴 table of the app, and a second edition of the book. Facts and counts; nothing here feeds a score.
 import { branchChar, stemChar, stemElement } from '../../engine/ganzhi';
 import {

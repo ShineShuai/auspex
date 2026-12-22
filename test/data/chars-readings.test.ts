@@ -59,7 +59,7 @@ describe('readings in data/chars.json', () => {
     expect(missing).toEqual([]);
   });
 
-  // Valid readings the data had first and had lost (reported or found through Dev A's review).
+  // Valid readings the data had first and had lost.
   it.each([
     ['埡', 'yà'],
     ['灠', 'làn'],
@@ -86,7 +86,7 @@ describe('readings in data/chars.json', () => {
   });
 });
 
-// The rulings by hand (data/chars-readings-fixes.json): Dev A's report A-R13 (194 defaults the 8105 list
+// The rulings by hand (data/chars-readings-fixes.json): the report on the flagged defaults (194 defaults the 8105 list
 // itself marks to be verified; 87 of them GB 2312 level 1).
 describe('readings ruled by hand', () => {
   const levelOne = Array.from(chars.g1 ?? '');

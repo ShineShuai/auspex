@@ -1,5 +1,5 @@
-// B-S19: the CSS of the name page grid. jsdom has no layout, so the rules are read as text; the heights were
-// measured in a browser at 390, 768, 899, 900, 1024, 1280 and 1440 px (in `docs/design-B.md`).
+// the CSS of the name page grid. jsdom has no layout, so the rules are read as text; the heights were
+// measured in a browser at 390, 768, 899, 900, 1024, 1280 and 1440 px (see `docs/DESIGN.md`).
 import { describe, expect, it } from 'vitest';
 
 // Vitest hands a stylesheet import over as an empty string, and @types/node is not installed: read the file

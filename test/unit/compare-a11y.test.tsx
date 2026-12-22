@@ -20,9 +20,9 @@ import { InputPanel } from '../../src/ui/components/InputPanel';
 import { ComparePage } from '../../src/ui/pages/ComparePage';
 import { lang } from '../../src/ui/state';
 
-// Accessibility smoke test of Dev A's interface (jsdom: structure only, no colour contrast or focus
+// Accessibility smoke test of the interface (jsdom: structure only, no colour contrast or focus
 // rendering; those need a real browser). Every control has an accessible name, groups have legends,
-// tables have header cells, ids are unique, nothing is an empty button. Owner: Dev A.
+// tables have header cells, ids are unique, nothing is an empty button.
 function problems(root: HTMLElement): string[] {
   const out: string[] = [];
   const text = (el: Element | null): string => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
