@@ -43,6 +43,7 @@ import {
 import type { WorkerRequest, WorkerResponse } from '../worker/protocol';
 import { analysis, birth, moduleEval, spread } from './chartState';
 import { nameInput } from './components/NameShare';
+import { activeId, persist } from './profilesState';
 
 // The name itself and its share hook are eager (components/NameShare.ts); this file loads with the page.
 export { nameInput };
@@ -714,4 +715,23 @@ export function adoptGiven(given: string): void {
 effect(() => {
   void [requestKey.value, nameInput.value.given];
   if (moreView.peek()?.row === 'form') closeMore();
+});
+
+// Saved per profile.
+const isObject = (x: unknown) => typeof x === 'object' && x !== null;
+persist('avoid', avoidText, (x) => typeof x === 'string');
+persist('nameSelection', nameSelection, (x) => isObject(x) && 'enabled' in (x as object));
+persist('suggestOptions', suggestOptions, (x) => isObject(x) && 'givenLength' in (x as object));
+persist(
+  'suggestGender',
+  suggestGender,
+  (x) => x === 'auto' || x === 'boy' || x === 'girl' || x === 'any',
+);
+persist('readings', readingChoices, isObject);
+
+// Results belong to the profile they were computed for.
+effect(() => {
+  void activeId.value;
+  suggestView.value = { status: 'idle' };
+  moreView.value = null;
 });

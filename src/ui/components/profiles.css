@@ -1,0 +1,32 @@
+.profiles {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.profile-chips,
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.profile-chips .chip {
+  border-radius: 999px;
+  max-width: 14em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.profile-chips .chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.profile-actions {
+  font-size: 0.85rem;
+}
+@media print {
+  .profiles {
+    display: none;
+  }
+}
