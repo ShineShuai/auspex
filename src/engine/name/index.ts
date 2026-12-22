@@ -2,6 +2,7 @@ export * from './all';
 export * from './chars';
 export * from './chart';
 export * from './fit';
+export * from './luck';
 export * from './modules/elementFit';
 export * from './modules/taboo';
 export * from './modules/wuge';

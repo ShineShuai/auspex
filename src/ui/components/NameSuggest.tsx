@@ -1,4 +1,4 @@
-import { preferredChars } from '../../engine/name';
+import { datasetStats, type LuckFilter, preferredChars } from '../../engine/name';
 import { fmt, type Lang, t } from '../../i18n';
 import {
   adoptGiven,
@@ -23,8 +23,16 @@ import { NameMore } from './NameMore';
 import './name.css';
 
 /** The two options behind the one choice of candidates; the fourth combination (names only, whole list) is the first. */
-const candidatesOf = (o: { nameCharsOnly: boolean; commonOnly: boolean }): string =>
-  o.nameCharsOnly ? 'names' : o.commonOnly ? 'common' : 'all';
+const CANDIDATE_LABELS = {
+  names: 'suggestCandNames',
+  common: 'suggestCandCommon',
+  all: 'suggestCandAll',
+} as const;
+
+const candidatesOf = (o: {
+  nameCharsOnly: boolean;
+  commonOnly: boolean;
+}): keyof typeof CANDIDATE_LABELS => (o.nameCharsOnly ? 'names' : o.commonOnly ? 'common' : 'all');
 
 const candidateOptions = (v: string): { nameCharsOnly: boolean; commonOnly: boolean } =>
   v === 'common'
@@ -107,12 +115,34 @@ export function NameSuggest() {
           value={candidatesOf(opts)}
           onChange={(e) => set(candidateOptions(e.currentTarget.value))}
         >
-          <option value="names">{t(L, 'suggestCandNames')}</option>
-          <option value="common">{t(L, 'suggestCandCommon')}</option>
-          <option value="all">{t(L, 'suggestCandAll')}</option>
+          {Object.entries(CANDIDATE_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {t(L, label)}
+            </option>
+          ))}
         </select>
       </label>
       {opts.nameCharsOnly && <p class="muted small">{t(L, 'suggestPoolNote')}</p>}
+      <label class="inline">
+        {t(L, 'suggestLuck')}
+        <select
+          value={opts.luck}
+          onChange={(e) => set({ luck: e.currentTarget.value as LuckFilter })}
+        >
+          <option value="any">{t(L, 'suggestLuckAny')}</option>
+          <option value="ji">{t(L, 'suggestLuckJi')}</option>
+          <option value="notXiong">{t(L, 'suggestLuckNotXiong')}</option>
+        </select>
+      </label>
+      {table.status === 'ready' && (
+        <p class="muted small">
+          {fmt(t(L, 'suggestLuckStats'), {
+            name: t(L, CANDIDATE_LABELS[candidatesOf(opts)]),
+            ...datasetStats(table.table, opts),
+          })}
+        </p>
+      )}
+      {opts.luck !== 'any' && <p class="muted small">{t(L, 'suggestLuckNote')}</p>}
       <label class="inline">
         {t(L, 'suggestPrefer')}
         <input
