@@ -19,6 +19,7 @@ const en = {
     '凶 from babyname/fate and the built-in avoid-list. A character without data is not 吉. ' +
     'Preferred characters are not filtered; preferred pinyin is.',
   suggestRun: 'Suggest',
+  suggestLive: 'Auto-update on prefer / avoid',
   suggestStale: 'The inputs changed since this search. Press Suggest again.',
   suggestRunning: 'Searching…',
   suggestNeedChart: 'Suggestions need a chart. Enter a birth on the Chart page.',
@@ -68,6 +69,7 @@ const zh: Record<keyof typeof en, string> = {
     '“吉”取自 zidian.txcx.com、kangxizidian.cn 和 babyname/fate 的字表；' +
     '“凶”取自 babyname/fate 和内置的忌用字表。无数据的字不算吉字。偏好汉字不受此筛选限制，偏好拼音受限。',
   suggestRun: '推荐',
+  suggestLive: '偏好/避讳改动后自动更新',
   suggestStale: '搜索之后输入已改变，请重新点击“推荐”。',
   suggestRunning: '搜索中…',
   suggestNeedChart: '推荐需要命盘。请先在“命盘”页输入出生信息。',

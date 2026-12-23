@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { MAX_PREFERRED, preferredTerms } from '../../engine/name';
 import { fmt, t } from '../../i18n';
-import { moreView, openMore, suggestOptions, wishChar } from '../nameState';
+import { moreView, openMore, suggestLive, suggestOptions, wishChar } from '../nameState';
 import { lang } from '../state';
 
 /** A clicked character of a listed name, and the row under which its names would open. */
@@ -67,6 +67,7 @@ export function NameCharDialog({ row, ch, onClose }: AskedChar & { onClose: () =
         <strong>{title}</strong>
       </p>
       <p class="small">{fmt(t(L, 'suggestWishHint'), { ch })}</p>
+      <p class="muted small">{t(L, suggestLive.value ? 'suggestWishNow' : 'suggestWishLater')}</p>
       {isPreferred && <p class="note warn">{fmt(t(L, 'suggestWishMoves'), { ch })}</p>}
       {full && <p class="note warn">{t(L, 'suggestWishFull')}</p>}
       <p class="name-wish-actions">

@@ -47,7 +47,7 @@ describe('pages of suggestions', () => {
         b.textContent?.startsWith('Suggest'),
       ),
     );
-    await waitUntil(() => suggestView.value.status === 'done');
+    await waitUntil(() => suggestView.value.status === 'done' && !view().busy);
   };
 
   beforeEach(async () => {

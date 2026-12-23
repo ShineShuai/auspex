@@ -146,6 +146,11 @@ div.name-char {
   min-width: 28px;
 }
 
+/* On a 320 px screen the input goes under its label instead of sticking out of the card. */
+label.inline.name-prefer {
+  flex-wrap: wrap;
+}
+
 .name-suggest-list {
   margin: 8px 0 0;
   padding-left: 2.4em; /* room for "10." to "30." inside the card */
@@ -153,6 +158,21 @@ div.name-char {
 
 .name-suggest-list li {
   margin: 4px 0;
+}
+
+/* A list being brought up to date fades only if that takes a moment: a quick update does not flicker. */
+.name-suggest-list[aria-busy="true"] {
+  opacity: 0.55;
+  transition: opacity 0.2s 0.25s;
+}
+
+/* Suggest, and whether edits of the preferred or avoided characters apply by themselves. */
+.name-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 12px 0;
 }
 
 /* Narrow screens: each module's parts go on their own line. */

@@ -1,13 +1,15 @@
 /** State of the name page: the name, the scoring selection, the character table and the suggest search. */
-import { computed, effect, signal } from '@preact/signals';
+import { batch, computed, effect, signal } from '@preact/signals';
 import { canonicalJson } from '../engine/hash';
 import {
   type AltQuery,
   type AltResult,
   addChar,
+  avoidedBy,
   buildNameContext,
   type CharDoc,
   type CharTable,
+  cell,
   createCharTable,
   DEFAULT_NAME_SELECTION,
   DEFAULT_SUGGEST,
@@ -443,11 +445,16 @@ function inWorker<J extends Job>(
   );
 }
 
-/** Runs the search in a worker (inline where there is no Worker, as in tests). */
-/** One search and the pages computed so far; a new search drops them. The request is kept, so that a next page answers the same question. */
+/** The names of one page and how long they took. */
+interface Page {
+  result: SuggestResult;
+  ms: number;
+}
+
+/** One search and the pages computed so far; a new search replaces them. The request is kept, so that a next page answers the same question. */
 interface Search {
   req: SuggestRequest;
-  pages: { result: SuggestResult; ms: number }[];
+  pages: Page[];
   index: number;
 }
 let search: Search | null = null;
@@ -472,17 +479,46 @@ function currentRequest(): SuggestRequest {
   };
 }
 
-const requestKey = computed(() => canonicalJson(currentRequest()));
-const searchedKey = signal<string | null>(null);
-/** The listed names answer inputs that have changed since. */
-export const suggestStale = computed(
-  () => searchedKey.value !== null && searchedKey.value !== requestKey.value,
-);
+/** On: an edit of the preferred or avoided entries updates what is listed by itself. */
+export const suggestLive = signal(true);
+/** An input method (pinyin) is composing: what the inputs hold is not typed yet. */
+export const composing = signal(false);
 
-async function computePage(
-  s: Loaded,
-  req: SuggestRequest,
-): Promise<{ result: SuggestResult; ms: number }> {
+/** The inputs can be searched: a usable surname and a chart. */
+export const canSuggest = computed(() => {
+  const view = nameView.value;
+  const usable = view.kind === 'ok' || (view.kind === 'invalid' && view.issue === 'given-length');
+  return usable && nameChart.value !== null;
+});
+
+const termsOf = (avoid: readonly string[], options: SuggestOptions): string =>
+  canonicalJson([avoid, preferredTerms(options)]);
+
+/** A request without its preferred and avoided entries: a search that differs only in those refines the list. */
+function baseOf({ avoid: _, options, ...rest }: SuggestRequest): string {
+  const { prefer: _prefer, ...other } = options;
+  return canonicalJson({ ...rest, options: other });
+}
+
+/** `next` differs from `prev` in the preferred or avoided entries and in nothing else. */
+const refines = (prev: SuggestRequest, next: SuggestRequest): boolean =>
+  baseOf(prev) === baseOf(next) &&
+  termsOf(prev.avoid, prev.options) !== termsOf(next.avoid, next.options);
+
+const requestKey = computed(() => canonicalJson(currentRequest()));
+const baseKey = computed(() => baseOf(currentRequest()));
+const termsKey = computed(() => termsOf(avoidTerms.value, suggestOptions.value));
+const searched = signal<SuggestRequest | null>(null);
+/** The listed names answer inputs that have changed since, and no auto update applies the change. */
+export const suggestStale = computed(() => {
+  const req = searched.value;
+  if (!req) return false;
+  return suggestLive.value
+    ? baseOf(req) !== baseKey.value
+    : canonicalJson(req) !== requestKey.value;
+});
+
+async function computePage(s: Loaded, req: SuggestRequest): Promise<Page> {
   const evidence = await ensureWholeNames();
   if (typeof Worker === 'undefined') {
     await new Promise((r) => setTimeout(r, 0)); // let the "searching" state render first
@@ -491,6 +527,25 @@ async function computePage(
     return { result, ms: performance.now() - t0 };
   }
   return inWorker(s, { type: 'suggest', id: nextId++, req }, evidence?.doc ?? null);
+}
+
+/** The request for the page after these: what they showed is left out. */
+function nextRequest(req: SuggestRequest, pages: readonly Page[]): SuggestRequest {
+  const shown = pages.flatMap((p) => p.result.candidates);
+  // Each name once: what folds under "+n same score" on the pages so far does not come back
+  const skipLevels = req.options.uniqueNames
+    ? shown.filter((c) => c.same).map((c) => c.total)
+    : undefined;
+  return { ...req, skip: shown.map((c) => c.given), ...(skipLevels && { skipLevels }) };
+}
+
+/** The first `count` pages of a search, fewer when it runs out of names. */
+async function computePages(s: Loaded, req: SuggestRequest, count: number): Promise<Page[]> {
+  const pages = [await computePage(s, req)];
+  while (pages.length < count && (pages.at(-1)?.result.left ?? 0) > 0) {
+    pages.push(await computePage(s, nextRequest(req, pages)));
+  }
+  return pages;
 }
 
 function publish(busy = false): void {
@@ -509,31 +564,83 @@ function publish(busy = false): void {
   };
 }
 
-const failure = (err: unknown): SuggestView => ({
-  status: 'error',
-  message: err instanceof Error ? err.message : String(err),
-});
+const errorText = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 
-export async function runSuggest(): Promise<void> {
+let running: Promise<void> | null = null;
+let again = false;
+/** Counts the drops of the results (profile switch): answers for dropped results are ignored. */
+let generation = 0;
+let autoTimer: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * Brings the suggestions up to date with the inputs. One search runs at a time: the calls made during
+ * it are answered by one more search, with the inputs as they are then.
+ */
+export function runSuggest(): Promise<void> {
+  clearTimeout(autoTimer);
+  again = true;
+  running ??= (async () => {
+    try {
+      while (again) {
+        again = false;
+        await searchOnce();
+        // the search already read what the calls made during it were about
+        if (search && canonicalJson(search.req) === requestKey.value) again = false;
+      }
+    } finally {
+      running = null;
+    }
+  })();
+  return running;
+}
+
+/** One search; what is on screen stays until the answer replaces it. */
+async function searchOnce(): Promise<void> {
   if (tableState.value.status !== 'ready') return;
-  suggestView.value = { status: 'running' };
-  moreView.value = null;
-  search = null;
-  searchedKey.value = null;
+  const started = generation;
+  const shown = suggestView.value;
+  suggestView.value = shown.status === 'done' ? { ...shown, busy: true } : { status: 'running' };
   // Extra characters on their way may hold one just typed. If they fail to load, search without
   // them.
   await ext?.catch(() => undefined);
   const s = tableState.value;
-  if (s.status !== 'ready') return;
+  if (s.status !== 'ready' || started !== generation) return;
   const req = currentRequest();
+  // A refinement keeps the page on show; anything else starts at the first page.
+  const count =
+    shown.status === 'done' && search && refines(search.req, req) ? search.index + 1 : 1;
   try {
-    const page = await computePage(s, req);
-    search = { req, pages: [page], index: 0 };
-    searchedKey.value = canonicalJson(req);
-    publish();
+    const pages = await computePages(s, req, count);
+    const more = await relisted(req, pages);
+    if (started !== generation) return;
+    batch(() => {
+      search = { req, pages, index: pages.length - 1 };
+      searched.value = req;
+      moreSeq++; // an answer still on its way was for the old list
+      moreView.value = more;
+      publish();
+    });
   } catch (err) {
-    suggestView.value = failure(err);
+    if (started !== generation) return;
+    search = null;
+    searched.value = null;
+    if (moreView.value?.row !== 'form') closeMore();
+    suggestView.value = { status: 'error', message: errorText(err) };
   }
+}
+
+/**
+ * After an edit of the preferred or avoided entries: the list (also one still being searched) and
+ * the open view follow.
+ */
+async function applyTerms(): Promise<void> {
+  clearTimeout(autoTimer);
+  const behind =
+    suggestView.peek().status === 'done' &&
+    search &&
+    termsOf(search.req.avoid, search.req.options) !== termsKey.peek();
+  if ((running || behind) && canSuggest.peek()) await runSuggest();
+  else await relistForm();
 }
 
 /** The next page: the names the earlier pages showed are left out. Pages already computed come back at once. */
@@ -543,7 +650,7 @@ export async function suggestNext(): Promise<void> {
   if (!cur || s.status !== 'ready') return;
   if (cur.index + 1 < cur.pages.length) {
     cur.index++;
-    moreView.value = null;
+    closeMore();
     publish();
     return;
   }
@@ -551,41 +658,38 @@ export async function suggestNext(): Promise<void> {
   if (!last || last.result.left <= 0) return;
   publish(true);
   try {
-    const skip = cur.pages.flatMap((p) => p.result.candidates.map((c) => c.given));
-    // Each name once: what folds under "+n same score" on the pages so far does not come back
-    const skipLevels = cur.req.options.uniqueNames
-      ? cur.pages.flatMap((p) => p.result.candidates.filter((c) => c.same).map((c) => c.total))
-      : undefined;
-    const page = await computePage(s, { ...cur.req, skip, ...(skipLevels && { skipLevels }) });
+    const page = await computePage(s, nextRequest(cur.req, cur.pages));
     if (search !== cur) return; // a new search started meanwhile
     cur.pages.push(page);
     cur.index = cur.pages.length - 1;
-    moreView.value = null;
+    closeMore();
     publish();
   } catch (err) {
-    if (search === cur) suggestView.value = failure(err);
+    if (search === cur) suggestView.value = { status: 'error', message: errorText(err) };
   }
 }
 
 export function suggestPrev(): void {
   if (!search || search.index === 0) return;
   search.index--;
-  moreView.value = null;
+  closeMore();
   publish();
 }
 
 export type CharWish = 'prefer' | 'avoid';
 
 /**
- * Prefers or avoids a character of a listed name: writes it into that input and, if there is a
- * list, searches again. Preferring wins, so a character to avoid also leaves the preferred input.
+ * Prefers or avoids a character of a listed name: writes it into that input and, with auto update,
+ * refines what is listed. Preferring wins, so a character to avoid also leaves the preferred input.
  */
 export async function wishChar(ch: string, wish: CharWish): Promise<void> {
-  const options = suggestOptions.value;
-  const prefer = wish === 'prefer' ? addChar(options.prefer, ch) : dropChar(options.prefer, ch);
-  suggestOptions.value = { ...options, prefer };
-  if (wish === 'avoid') avoidText.value = addChar(avoidText.value, ch);
-  if (suggestView.value.status === 'done') await runSuggest();
+  batch(() => {
+    const options = suggestOptions.value;
+    const prefer = wish === 'prefer' ? addChar(options.prefer, ch) : dropChar(options.prefer, ch);
+    suggestOptions.value = { ...options, prefer };
+    if (wish === 'avoid') avoidText.value = addChar(avoidText.value, ch);
+  });
+  if (suggestLive.value) await applyTerms();
 }
 
 // --- more names of the same search: with a character, with a score, or another character in a name -------
@@ -609,6 +713,8 @@ export interface MoreView {
   /** Where it opens: a listed given name, or `form` for the name in the form. */
   row: string;
   query: MoreKind;
+  /** The request the listed names answer. */
+  base: SuggestRequest;
   items: MoreItem[];
   /** `replace`: the score of the name as it is. */
   current: number | null;
@@ -630,74 +736,133 @@ const sameKind = (a: MoreKind, b: MoreKind): boolean =>
       ? a.total === (b as typeof a).total
       : a.given === (b as typeof a).given && a.index === (b as typeof a).index);
 
-const pageNames = (): string[] =>
-  search?.pages[search.index]?.result.candidates.map((c) => c.given) ?? [];
+/** The pages up to the one on show. */
+const listedPages = (): Page[] => search?.pages.slice(0, search.index + 1) ?? [];
 
-/** The names on the pages up to the one on show: what a page's "+n same score" leaves out when it counts. */
-const namesThroughPage = (): string[] =>
-  search?.pages
-    .slice(0, search.index + 1)
-    .flatMap((p) => p.result.candidates.map((c) => c.given)) ?? [];
+/** `count` more names for a view, beyond the ones it and the pages show. */
+async function askMore(
+  s: Loaded,
+  view: MoreView,
+  count: number,
+  pages: readonly Page[],
+): Promise<Pick<MoreView, 'items' | 'left' | 'current'>> {
+  const evidence = await ensureWholeNames();
+  const inline = typeof Worker === 'undefined';
+  if (inline) await new Promise((r) => setTimeout(r, 0));
+  const q = view.query;
+  const shown = view.items.map((i) => i.given);
+  if (q.kind === 'replace') {
+    const query: AltQuery = { given: q.given, index: q.index, skip: shown, count };
+    const { result } = inline
+      ? { result: suggestAlternatives(s.table, view.base, query, evidence?.names) }
+      : await inWorker(
+          s,
+          { type: 'alternatives', id: nextId++, req: view.base, query },
+          evidence?.doc ?? null,
+        );
+    return { items: result.candidates, left: result.left, current: result.current };
+  }
+  // the badge counts the names not on this page nor on an earlier one, so the score view lists those
+  const listed = (q.kind === 'score' ? pages : pages.slice(-1)).flatMap((p) =>
+    p.result.candidates.map((c) => c.given),
+  );
+  const query: MoreQuery = {
+    ...(q.kind === 'char' ? { contains: q.ch } : { total: q.total }),
+    skip: [...listed, ...shown],
+    count,
+  };
+  const { result } = inline
+    ? { result: suggestMoreFor(s.table, view.base, query, evidence?.names) }
+    : await inWorker(
+        s,
+        { type: 'more', id: nextId++, req: view.base, query },
+        evidence?.doc ?? null,
+      );
+  return { items: result.candidates, left: result.left, current: view.current };
+}
 
-async function loadMore(view: MoreView, seq: number, base: SuggestRequest): Promise<void> {
+async function loadMore(view: MoreView, seq: number): Promise<void> {
   const s = tableState.value;
   if (s.status !== 'ready') return;
   try {
-    const evidence = await ensureWholeNames();
-    const inline = typeof Worker === 'undefined';
-    if (inline) await new Promise((r) => setTimeout(r, 0));
-    const q = view.query;
-    const shown = view.items.map((i) => i.given);
-    let items: MoreItem[];
-    let left: number;
-    let current = view.current;
-    if (q.kind === 'replace') {
-      const query: AltQuery = { given: q.given, index: q.index, skip: shown, count: MORE_COUNT };
-      const answer = inline
-        ? { result: suggestAlternatives(s.table, base, query, evidence?.names) }
-        : await inWorker(
-            s,
-            { type: 'alternatives', id: nextId++, req: base, query },
-            evidence?.doc ?? null,
-          );
-      items = answer.result.candidates;
-      left = answer.result.left;
-      current = answer.result.current;
-    } else {
-      const query: MoreQuery = {
-        ...(q.kind === 'char' ? { contains: q.ch } : { total: q.total }),
-        // the badge counts the names not on this page nor on an earlier one, so the score view lists those
-        skip: [...(q.kind === 'score' ? namesThroughPage() : pageNames()), ...shown],
-        count: MORE_COUNT,
-      };
-      const answer = inline
-        ? { result: suggestMoreFor(s.table, base, query, evidence?.names) }
-        : await inWorker(
-            s,
-            { type: 'more', id: nextId++, req: base, query },
-            evidence?.doc ?? null,
-          );
-      items = answer.result.candidates;
-      left = answer.result.left;
-    }
+    const more = await askMore(s, view, MORE_COUNT, listedPages());
     if (seq !== moreSeq) return;
     moreView.value = {
       ...view,
-      items: [...view.items, ...items],
-      left,
-      current,
+      ...more,
+      items: [...view.items, ...more.items],
       busy: false,
       error: null,
     };
   } catch (err) {
-    if (seq === moreSeq) {
-      moreView.value = {
-        ...view,
-        busy: false,
-        error: err instanceof Error ? err.message : String(err),
-      };
-    }
+    if (seq === moreSeq) moreView.value = { ...view, busy: false, error: errorText(err) };
   }
+}
+
+function isAvoided(table: CharTable, req: SuggestRequest, ch: string): boolean {
+  const record = table.get(ch);
+  const readings = record ? (record.readings ?? [record.pinyin]) : [];
+  return (
+    avoidedBy({ avoid: req.avoid, keep: preferredTerms(req.options) }, ch, readings) !== undefined
+  );
+}
+
+/**
+ * The view listed again for `req` and its `pages`, not shown yet; null when it no longer applies or
+ * has nothing to list. It moves with its score; a name that is gone keeps its view, after the list.
+ */
+async function relist(
+  view: MoreView,
+  req: SuggestRequest,
+  pages: readonly Page[],
+): Promise<MoreView | null> {
+  const s = tableState.value;
+  if (s.status !== 'ready' || !refines(view.base, req)) return null;
+  const q = view.query;
+  const names = pages.at(-1)?.result.candidates ?? [];
+  let { row } = view;
+  if (q.kind === 'replace') {
+    // the alternatives keep the other characters: newly avoiding one of those ends the view
+    const kept = Array.from(q.given).filter((_, i) => i !== q.index);
+    const lost = (ch: string) => isAvoided(s.table, req, ch) && !isAvoided(s.table, view.base, ch);
+    if (kept.some(lost)) return null;
+  } else if (q.kind === 'score') {
+    const first = names.find((c) => cell(c.total) === cell(q.total));
+    if (!first) return null;
+    row = first.given;
+  } else if (!names.some((c) => c.given === row)) {
+    row = names.find((c) => c.given.includes(q.ch))?.given ?? row;
+  }
+  const next: MoreView = { ...view, row, base: req, items: [], busy: false, error: null };
+  // as many as were on screen, and the ones that were still on their way
+  const count = Math.max(MORE_COUNT, view.items.length + (view.busy ? MORE_COUNT : 0));
+  try {
+    const more = await askMore(s, next, count, pages);
+    return more.items.length > 0 ? { ...next, ...more } : null;
+  } catch (err) {
+    return { ...view, busy: false, error: errorText(err) };
+  }
+}
+
+/** `relist` of the view that is open now; asked anew when the user acts on the view meanwhile. */
+async function relisted(req: SuggestRequest, pages: readonly Page[]): Promise<MoreView | null> {
+  for (;;) {
+    const seq = moreSeq;
+    const view = moreView.value;
+    const next = view && (await relist(view, req, pages));
+    if (seq === moreSeq) return next;
+  }
+}
+
+/** The form's alternatives, listed again where there is no list of names to bring up to date. */
+async function relistForm(): Promise<void> {
+  const seq = moreSeq;
+  const view = moreView.peek();
+  if (view?.row !== 'form' || !refines(view.base, currentRequest())) return;
+  const next = await relist(view, currentRequest(), []);
+  if (seq !== moreSeq) return;
+  moreSeq++;
+  moreView.value = next;
 }
 
 /**
@@ -715,6 +880,7 @@ export async function openMore(row: string, query: MoreKind): Promise<void> {
   const view: MoreView = {
     row,
     query,
+    base,
     items: [],
     current: null,
     left: 0,
@@ -722,18 +888,16 @@ export async function openMore(row: string, query: MoreKind): Promise<void> {
     error: null,
   };
   moreView.value = view;
-  await loadMore(view, ++moreSeq, base);
+  await loadMore(view, ++moreSeq);
 }
 
 /** The next names of the open view. */
 export async function showMore(): Promise<void> {
   const cur = moreView.value;
   if (!cur || cur.busy || cur.left <= 0) return;
-  const base = cur.row === 'form' ? currentRequest() : search?.req;
-  if (!base) return;
   const view = { ...cur, busy: true, error: null };
   moreView.value = view;
-  await loadMore(view, ++moreSeq, base);
+  await loadMore(view, ++moreSeq);
 }
 
 export function closeMore(): void {
@@ -748,9 +912,10 @@ export function adoptGiven(given: string): void {
   setGiven(given);
 }
 
-// The form's alternatives are for the name and inputs they were opened with.
+// The form's alternatives are for the name and inputs they were opened with; an edit of the preferred
+// or avoided entries is left to the update.
 effect(() => {
-  void [requestKey.value, nameInput.value.given];
+  void [baseKey.value, nameInput.value.given];
   if (moreView.peek()?.row === 'form') closeMore();
 });
 
@@ -765,10 +930,26 @@ persist(
   (x) => x === 'auto' || x === 'boy' || x === 'girl' || x === 'any',
 );
 persist('readings', readingChoices, isObject);
+persist('suggestLive', suggestLive, (x) => typeof x === 'boolean');
 
 // Results belong to the profile they were computed for.
 effect(() => {
   void activeId.value;
+  generation++;
+  again = false;
+  search = null;
+  searched.value = null;
   suggestView.value = { status: 'idle' };
-  moreView.value = null;
+  closeMore();
+});
+
+/** The pause after the last keystroke before an auto update. */
+const TYPING_PAUSE_MS = 400;
+effect(() => {
+  // also when the inputs become searchable again: an edit may be waiting for that
+  void [termsKey.value, canSuggest.value];
+  clearTimeout(autoTimer);
+  if (suggestLive.value && !composing.value) {
+    autoTimer = setTimeout(() => void applyTerms(), TYPING_PAUSE_MS);
+  }
 });

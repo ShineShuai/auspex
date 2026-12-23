@@ -56,7 +56,7 @@ export function NameMore({ row, onAsk }: { row: string; onAsk: (asked: AskedChar
             ({fmt(t(L, 'suggestMoreNow'), { score: view.current.toFixed(1) })})
           </span>
         )}
-        {q.kind === 'char' && row !== 'form' && (
+        {q.kind === 'char' && row !== 'form' && row.includes(q.ch) && (
           <>
             {' '}
             <button
