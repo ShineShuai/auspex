@@ -20,6 +20,7 @@ import {
   type Gender,
   isOtherSexsName,
   isSound,
+  listingOf,
   loadChars,
   loadElementsExt,
   loadWholeNamesDoc,
@@ -176,6 +177,15 @@ export const nameView = computed<NameView>(() => {
   if (!built.ok) return { kind: 'invalid', issue: built.issue };
   const ctx = { ...built.ctx, keep: preferredTerms(suggestOptions.value) };
   return { kind: 'ok', ctx, report: scoreName(ctx, nameSelection.value) };
+});
+
+/** What a search as the inputs stand would make of the typed name; null until that can be told. */
+export const typedListing = computed(() => {
+  const s = tableState.value;
+  if (s.status !== 'ready' || nameView.value.kind !== 'ok') return null;
+  const whole = wholeState.value;
+  const names = whole.status === 'ready' ? whole.names : undefined;
+  return listingOf(s.table, currentRequest(), nameInput.value.given, names);
 });
 
 /** Readings the user picked for characters that have several. */

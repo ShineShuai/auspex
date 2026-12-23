@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "what": "Grade classes of published tables, to compare data/numerology81.json with. G: 大吉 吉 中吉; H: 半吉 半凶 吉多于凶 吉凶参半; B: 凶 大凶 凶多于吉",
+    "retrieved": "2026-12-23",
+    "sources": {
+      "epochtimes81": "https://www.epochtimes.com/gb/8/10/22/n2305146.htm",
+      "xingming81": "https://www.xingming.com/xmzs/2010111841.html",
+      "xingming3": "https://www.xingming.com/xmzs/2010111842.html",
+      "newton3": "https://www.newton.com.tw/wiki/%E4%B8%89%E6%89%8D%E6%95%B8%E7%90%86"
+    },
+    "primary": "熊﨑健翁『姓名の神秘』(実業之日本社, 1929; 1941 edition scanned at https://dl.ndl.go.jp/pid/1054305). Not read: nothing here rests on it."
+  },
+  "shuli": {
+    "order": "1 to 81",
+    "xingming": "GBGBGGGGBBGBGBGGGGBBGBGGGHBBGBGGGBGBGHGBGBBBGBGGBHHGBBBBGHBBGBGBGBGGBBHBHBHBHHBBG",
+    "epochtimes": "GBGBGGHHBBGBGBGGGGHHGHGGGHHBHHGGGBGHGHHHGBHBGHGGBHHGHBBBGHBBGBGBGBGGBBHBHBHBHHBBG"
+  },
+  "sancai": {
+    "order": "天人地, each running through 木火土金水",
+    "xingming": "GGGBBGHGBBBHBBBBBBBBGBBBHGGGBBGHBBBHGGBBBBBBBBBBBBHHBBBGHGHBBGGGBBBGGBBBBBBBBBBBBBBBBHHGGBBBGBBBBBGBGHGBBBBBBBBBBBBBBGHBBBBBB",
+    "newton": "GGGBHGGGBBBGGHBBBBBBGBBGGGGGBGGGGBBHGGGHBBHBBBBBBBGGBBBGGGHBGGGGBBBGGGBBBHBBBBBBBHHBBGGGGHBBGGGGBGGGGGGBGGBBBBBGGGBBBGGGGBBGG"
+  }
+}

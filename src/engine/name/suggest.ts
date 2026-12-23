@@ -16,7 +16,7 @@ import standard from '../../../data/chars-standard.json';
 import taboo from '../../../data/chars-taboo.json';
 import { resolveParams } from '../modules/registry';
 import { nameRegistry, scoreName, scorer, traitsFor } from './all';
-import type { CharRecord, CharTable, ElementScheme } from './chars';
+import type { CharTable, ElementScheme } from './chars';
 import type { NameChart } from './chart';
 import { fitWeights, wantedElements } from './fit';
 import { type LuckFilter, type LuckStats, luckStats, passesLuck } from './luck';
@@ -298,6 +298,43 @@ export function unknownTerms(table: CharTable, terms: readonly string[]): string
   );
 }
 
+/** Why no search with a request can list a name; `ch` is the character concerned. */
+export type Bar =
+  | { why: 'length' | 'repeat' | 'nameSex' | 'wish' }
+  | { why: 'data' | 'surname' | 'set' | 'luck' | 'sex' | 'taboo'; ch: string }
+  | { why: 'avoid'; ch: string; term: string };
+
+const STANDARD_SET: ReadonlySet<string> = new Set(STANDARD);
+
+/**
+ * The filters on a character of a given name, as the search applies them: null when it passes. A
+ * preferred character (not a sound) passes all of them but the surname's.
+ */
+function charFilter(table: CharTable, req: SuggestRequest): (ch: string) => Bar | null {
+  const { selection, options } = req;
+  const tabooOn = selection.enabled.includes('taboo') && selection.params.taboo?.builtin !== false;
+  const surname = new Set(Array.from(req.surname));
+  const list = { avoid: req.avoid, keep: preferredTerms(options) };
+  const otherSex = options.gender === 'boy' ? GIRLS : options.gender === 'girl' ? BOYS : null;
+  return (ch) => {
+    if (surname.has(ch)) return { why: 'surname', ch };
+    const record = table.get(ch);
+    if (list.keep.includes(ch) && record) return null;
+    if (!record || !STANDARD_SET.has(ch)) return { why: 'data', ch };
+    if (!inDataset(table, ch, options)) return { why: 'set', ch };
+    if (!passesLuck(ch, options.luck)) return { why: 'luck', ch };
+    if (otherSex?.has(ch)) return { why: 'sex', ch };
+    if (tabooOn && ch in BUILTIN_TABOO) return { why: 'taboo', ch };
+    if (!parsePinyin(record.pinyin) || record.kangxi <= 0) return { why: 'data', ch };
+    const term = avoidedBy(list, ch, record.readings ?? [record.pinyin]);
+    return term === undefined ? null : { why: 'avoid', ch, term };
+  };
+}
+
+/** Bit i is set when the character, read the usual way, grants the i-th wish. */
+const wishBits = (wishes: readonly string[], ch: string, reading: string): number =>
+  wishes.reduce((bits, w, i) => bits | (termMet([w], ch, [reading]) ? 1 << i : 0), 0);
+
 /**
  * The characters a search combines: best first within each tone, interleaved so that every
  * tone is present. `all` is for replacing one character of a name: every candidate the options
@@ -310,27 +347,17 @@ export function buildPool(table: CharTable, req: SuggestRequest, all = false): s
   const limit = all ? Number.POSITIVE_INFINITY : (options.poolSize ?? Number.POSITIVE_INFINITY);
   const capped = Number.isFinite(limit);
   const scheme = (fit.scheme ?? 'auto') as ElementScheme;
-  const tabooOn = selection.enabled.includes('taboo') && selection.params.taboo?.builtin !== false;
   const steer = capped ? steeringOf(req, fit) : UNSTEERED;
   const favorable = steer.favorable;
-  const surname = new Set(Array.from(req.surname));
-  const list = { avoid: req.avoid, keep: preferredTerms(options) };
-  const avoided = (ch: string, record: CharRecord): boolean =>
-    avoidedBy(list, ch, record.readings ?? [record.pinyin]) !== undefined;
+  const bar = charFilter(table, req);
+  const preferred = preferredTerms(options).filter((t) => !isSound(t));
 
   const ranked: Ranked[] = [];
   for (const ch of STANDARD) {
-    if (!inDataset(table, ch, options) || !passesLuck(ch, options.luck)) continue;
-    if (surname.has(ch) || (tabooOn && ch in BUILTIN_TABOO)) continue;
-    if (
-      (options.gender === 'boy' && GIRLS.has(ch)) ||
-      (options.gender === 'girl' && BOYS.has(ch))
-    ) {
-      continue;
-    }
-    const record = table.get(ch);
+    // a preferred character that the filters would drop is added at the end
+    const record = bar(ch) ? null : table.get(ch);
     const syllable = record ? parsePinyin(record.pinyin) : null;
-    if (!record || !syllable || record.kangxi <= 0 || avoided(ch, record)) continue;
+    if (!record || !syllable) continue;
     let points = NEUTRAL;
     let primary: number | null = null;
     if (favorable.size > 0) {
@@ -387,9 +414,7 @@ export function buildPool(table: CharTable, req: SuggestRequest, all = false): s
   for (const r of ranked) take(r); // top up when a tone has fewer than its quota
   if (!all) {
     // A character the user prefers is searched whatever its element or rank: the score says how well it fits.
-    for (const ch of list.keep) {
-      if (!isSound(ch) && table.get(ch) && !out.includes(ch) && !surname.has(ch)) out.push(ch);
-    }
+    for (const ch of preferred) if (!out.includes(ch) && !bar(ch)) out.push(ch);
   }
   return out;
 }
@@ -626,10 +651,7 @@ function scanAll(
   const records = new Map(pool.map((ch) => [ch, { ch, record: table.get(ch) }]));
   const recordOf = (ch: string): Rec => records.get(ch) as Rec;
   const wishes = preferredTerms(req.options);
-  const wishesOf = (ch: string): number => {
-    const reading = recordOf(ch).record?.pinyin ?? '';
-    return wishes.reduce((bits, w, i) => bits | (termMet([w], ch, [reading]) ? 1 << i : 0), 0);
-  };
+  const wishesOf = (ch: string): number => wishBits(wishes, ch, recordOf(ch).record?.pinyin ?? '');
   const granted = pool.reduce((bits, ch) => bits | wishesOf(ch), 0);
   const space = createSpace({
     chars: pool,
@@ -665,6 +687,44 @@ export interface MoreResult {
   candidates: Candidate[];
   /** Matching names not in `candidates` and not skipped. */
   left: number;
+}
+
+/**
+ * What the search of `request` makes of one given name, without running it: everything that bars the
+ * name, or the total it has there (by the usual readings, which may differ from the typed name's).
+ * Null when the surname cannot be searched.
+ */
+export function listingOf(
+  table: CharTable,
+  request: SuggestRequest,
+  given: string,
+  names?: WholeNames,
+): { bars: Bar[]; total: number | null } | null {
+  const req = prepared(request);
+  const family = familyOf(table, req);
+  if (!family) return null;
+  const chars = Array.from(given.normalize('NFC'));
+  const { givenLength, preferAll, gender } = req.options;
+  const bars: Bar[] = [];
+  if (chars.length !== givenLength) bars.push({ why: 'length' });
+  if (chars.length > 1 && new Set(chars).size < chars.length) bars.push({ why: 'repeat' });
+  const bar = charFilter(table, req);
+  for (const ch of new Set(chars)) {
+    const found = bar(ch);
+    if (found) bars.push(found);
+  }
+  const use = names?.get(chars.join(''));
+  if (use && isOtherSexsName(use, gender)) bars.push({ why: 'nameSex' });
+  const wishes = preferredTerms(req.options);
+  const granted = chars.reduce(
+    (bits, ch) => bits | wishBits(wishes, ch, table.get(ch)?.pinyin ?? ''),
+    0,
+  );
+  const wanted = (1 << wishes.length) - 1;
+  if (wanted !== 0 && (preferAll ? granted !== wanted : granted === 0)) bars.push({ why: 'wish' });
+  if (bars.length > 0) return { bars, total: null };
+  const recs = chars.map((ch) => ({ ch, record: table.get(ch) }));
+  return { bars, total: scoreGiven(table, req, family, names, recs)?.total ?? null };
 }
 
 /** A view of the search's names: it reads the scan the page of names came from, so it costs no scoring. */

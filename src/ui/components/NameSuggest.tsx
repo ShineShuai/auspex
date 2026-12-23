@@ -23,6 +23,7 @@ import {
 } from '../nameState';
 import { lang } from '../state';
 import { type AskedChar, GivenChars, NameCharDialog } from './NameCharWish';
+import { ListingNote } from './NameListing';
 import { NameMore } from './NameMore';
 import { imeProps, OverrideNote, TermsNote } from './NameTerms';
 import './name.css';
@@ -337,6 +338,7 @@ export function NameSuggest() {
               </button>
             ))}
           </p>
+          <ListingNote />
           <NameMore row="form" onAsk={setAsked} />
         </div>
       )}

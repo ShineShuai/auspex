@@ -137,6 +137,15 @@ describe('NamePage', () => {
     expect(root.textContent).toContain('宸: can sound like chen2, on your avoid-list');
   });
 
+  it('says why the typed name can never be suggested', async () => {
+    // 沐 is not among the 500 characters that the search combines by default
+    expect(root.textContent).toContain(
+      'never list this name: 沐 is not in the chosen characters.',
+    );
+    await setValue(root.querySelectorAll('.fields input')[2] ?? null, '宸');
+    expect(root.textContent).toContain('宸 is on your avoid-list');
+  });
+
   it('flags characters outside the table and leaves out the modules that need them', async () => {
     await setValue(root.querySelectorAll('.fields input')[1] ?? null, '龘龘');
     expect(root.querySelectorAll('.name-char')).toHaveLength(3);

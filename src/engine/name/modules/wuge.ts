@@ -1,7 +1,7 @@
 import numerology from '../../../../data/numerology81.json';
 import { defineScoreModule } from '../registry';
 import { step } from '../step';
-import type { Flag } from '../types';
+import type { Flag, NameChar } from '../types';
 
 export interface WugeParams {
   /** Also grade the 三才 (heaven-person-earth element triple). */
@@ -47,23 +47,45 @@ const POINTS: Record<string, number> = { 大吉: 100, 吉: 85, 半吉: 60, 凶: 
 const GRID_WEIGHT = { ren: 0.4, di: 0.25, zong: 0.25, wai: 0.1 } as const;
 const SANCAI_SHARE = 0.2;
 
+/** Naming schools count a numeral by its value, not by its strokes; 一二三 agree anyway. */
+const NUMERALS: Readonly<Record<string, number>> = {
+  四: 4,
+  五: 5,
+  六: 6,
+  七: 7,
+  八: 8,
+  九: 9,
+  十: 10,
+};
+
+/** The strokes 五格 counts for a character: Kangxi strokes, a numeral's value; 0 when unknown. */
+export const wugeStrokes = ({ ch, record }: NameChar): number =>
+  record ? (NUMERALS[ch] ?? record.kangxi) : 0;
+
 /**
- * 三才五格 (opt-in; off by default). The grades come from one source and are not independently
- * verified (data/numerology81.json, `reviewed: false`). The system is modern and Japanese in origin.
+ * 三才五格 (opt-in; off by default). The system is modern and Japanese in origin (熊﨑健翁, 1929). The
+ * grades (data/numerology81.json, `reviewed: false`) are compared with other published tables in
+ * data/numerology81-crosscheck.json: schools differ, most of all on 三才.
  */
 export const wugeModule = defineScoreModule<WugeParams>({
   id: 'wuge',
   needs: ['chars'],
   defaultWeight: 10,
   params: { sancai: { type: 'boolean', default: true } },
-  traits: (c) => ({ own: String(c.record?.kangxi ?? 0) }),
+  traits: (c) => ({ own: String(wugeStrokes(c)) }),
   score(ctx, p) {
     const strokes = (role: 'surname' | 'given') =>
-      ctx.chars.filter((c) => c.role === role).map((c) => c.record?.kangxi ?? 0);
+      ctx.chars.filter((c) => c.role === role).map(wugeStrokes);
     const g = grids(strokes('surname'), strokes('given'));
     if (!g || [...strokes('surname'), ...strokes('given')].some((n) => n <= 0)) return null;
     const grade = (n: number): string => numerology.shuli[reduceNumber(n) - 1] ?? '半吉';
     const flags: Flag[] = [];
+    for (const c of ctx.chars) {
+      const n = wugeStrokes(c);
+      if (c.record && n !== c.record.kangxi) {
+        flags.push({ id: 'numeral-value', severity: 'info', data: { ch: c.ch, n } });
+      }
+    }
     for (const key of ['ren', 'di', 'zong', 'wai'] as const) {
       if (numerology.unverified.includes(reduceNumber(g[key]))) {
         flags.push({
