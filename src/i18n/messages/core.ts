@@ -13,7 +13,7 @@ const en = {
   themeLight: 'Light',
   themeDark: 'Dark',
   soon: 'Planned for a later milestone.',
-  profileLabel: 'Profile',
+  profileLabel: 'Rules ID',
   conventionsVersion: 'conventions v{n}',
   linkConventionsOld:
     'This link was made with calculation conventions v{from}; this app uses v{to}, so the results may differ from what the sender saw.',

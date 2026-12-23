@@ -8,7 +8,7 @@ const en = {
   exportPrint: 'Print or save as PDF',
   exportNote:
     'The JSON holds the input, the rules, the module settings, every result and the full calculation receipt, so that a result can be checked or reproduced elsewhere.',
-  sumHead: 'auspex · conventions v{n} · profile {id}',
+  sumHead: 'auspex · conventions v{n} · Rules ID {id}',
   sumBirth: 'Birth: {when} · {tz} · {lon}°E{gender}',
   sumHourUnknown: 'hour unknown',
   sumRules: 'Rules: {solar}; the day changes at {rollover}',
