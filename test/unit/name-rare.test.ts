@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // A file of its own: the extra character data stays loaded once anything has asked for it.
 import { expect, it } from 'vitest';
 import { DEFAULT_SUGGEST, loadChars } from '../../src/engine/name';
