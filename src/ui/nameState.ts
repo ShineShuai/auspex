@@ -13,7 +13,6 @@ import {
   DEFAULT_SUGGEST,
   dropChar,
   type ElementDoc,
-  effectiveAvoid,
   FIT_PRESETS,
   type FitPresetId,
   type Gender,
@@ -32,7 +31,6 @@ import {
   nameChartFrom,
   parseTerms,
   parseWholeNames,
-  preferredChars,
   preferredTerms,
   type ReadingChoices,
   readingKey,
@@ -95,7 +93,8 @@ export const sparedTerms = computed(() => {
   const state = tableState.value;
   const avoid = avoidTerms.value;
   return preferredTerms(suggestOptions.value).filter((term) => {
-    if (isSound(term)) return avoid.includes(term);
+    // `ming2` is caught by itself and by `ming`; `ming` only by itself
+    if (isSound(term)) return [term, term.replace(/[1-5]$/, '')].some((t) => avoid.includes(t));
     const record = state.status === 'ready' ? state.table.get(term) : null;
     const readings = record ? (record.readings ?? [record.pinyin]) : [];
     return termMet(avoid, term, readings) !== undefined;
@@ -160,16 +159,15 @@ export const nameView = computed<NameView>(() => {
   const s = tableState.value;
   if (s.status === 'idle' || s.status === 'loading') return { kind: 'loading' };
   if (s.status === 'error') return { kind: 'error', message: s.message };
-  const options = suggestOptions.value;
   const built = buildNameContext(
     nameInput.value,
     s.table,
     nameChart.value,
-    effectiveAvoid(avoidTerms.value, options),
+    avoidTerms.value,
     readingChoices.value,
   );
   if (!built.ok) return { kind: 'invalid', issue: built.issue };
-  const ctx = { ...built.ctx, keep: preferredChars(options) };
+  const ctx = { ...built.ctx, keep: preferredTerms(suggestOptions.value) };
   return { kind: 'ok', ctx, report: scoreName(ctx, nameSelection.value) };
 });
 

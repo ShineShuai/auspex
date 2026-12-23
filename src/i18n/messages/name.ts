@@ -219,8 +219,9 @@ const en = {
   suggestPreferNote:
     'Names must contain a preferred character or sound, up to six. A preferred character is ' +
     'searched whatever its element or the filters. Pinyin (ming: any tone; ming2 or míng: that ' +
-    'tone) picks among the characters that pass the filters, by their usual reading. A preferred ' +
-    'character is never avoided, not even by its sound; others with that sound still are.',
+    'tone) picks among the characters that pass the filters, by their usual reading. Where ' +
+    'preferred and avoided clash, the more specific wins (a character over a sound, ming2 over ' +
+    'ming), else the preferred one.',
   suggestPreferUnknown: 'No data for: {chars}.',
   suggestHidden:
     '{n} more names score at least as much as the last name on this page; they share a character ' +
@@ -470,7 +471,7 @@ const zh: Record<keyof typeof en, string> = {
   suggestPreferNote:
     '名字须含偏好字或读音（最多六项）。偏好汉字不论其五行与筛选条件都会参与；' +
     '拼音（ming 不限声调；ming2 或 míng 指定声调）按常用读音，在通过筛选的字中选取。' +
-    '偏好汉字不会被避开，即使其读音在避讳中；同音的其他字仍避开。',
+    '偏好与避讳冲突时，更具体者优先（汉字优先于读音，ming2 优先于 ming），否则偏好优先。',
   suggestPreferUnknown: '没有这些字的数据：{chars}。',
   suggestHidden:
     '还有 {n} 个名字的得分不低于本页最后一个名字；它们与已列出的名字共用一个字。点一个字可偏好、避开或查看含该字的名字，点标记可看同分的名字。',
