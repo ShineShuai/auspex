@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { datasetStats, type LuckFilter, preferredTerms } from '../../engine/name';
+import { cell, datasetStats, type LuckFilter, preferredTerms } from '../../engine/name';
 import { fmt, type Lang, t } from '../../i18n';
 import {
   adoptGiven,
@@ -238,7 +238,10 @@ export function NameSuggest() {
           ) : (
             <ol class="name-suggest-list" start={view.offset + 1} aria-busy={view.busy}>
               {view.result.candidates.map((c, i, all) => {
-                const level = c.same && all[i - 1]?.total !== c.total;
+                // One badge a score, on its first name. Equal scores can differ in the last digit of
+                // the floating-point sum, so they are compared as the search compares them.
+                const above = all[i - 1];
+                const level = c.same && !(above && cell(above.total) === cell(c.total));
                 return (
                   <li key={c.given}>
                     <strong>

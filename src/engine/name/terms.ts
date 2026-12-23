@@ -39,16 +39,31 @@ export function dropChar(text: string, ch: string): string {
   return text.normalize('NFKC').replaceAll(ch, '').replace(/\s+/g, ' ').trim();
 }
 
-/** The term that a character with these readings meets, or undefined. */
+/** A search asks a long list millions of times: each is indexed once. Lists are not edited in place. */
+const indexes = new WeakMap<readonly string[], ReadonlySet<string>>();
+
+function indexOf(terms: readonly string[]): ReadonlySet<string> {
+  let index = indexes.get(terms);
+  if (!index) {
+    index = new Set(terms);
+    indexes.set(terms, index);
+  }
+  return index;
+}
+
+/** The term that a character with these readings meets, or undefined; `applies` can rule terms out. */
 export function termMet(
   terms: readonly string[],
   ch: string,
   readings: readonly string[],
+  applies: (term: string) => boolean = () => true,
 ): string | undefined {
-  if (terms.includes(ch)) return ch;
+  const index = indexOf(terms);
+  const listed = (term: string): boolean => index.has(term) && applies(term);
+  if (listed(ch)) return ch;
   for (const pinyin of readings) {
     const s = parsePinyin(pinyin);
-    const met = s && [`${s.base}${s.tone}`, s.base].find((t) => terms.includes(t));
+    const met = s && [`${s.base}${s.tone}`, s.base].find(listed);
     if (met) return met;
   }
   return undefined;
@@ -68,6 +83,5 @@ export function avoidedBy(
   if (avoid.length === 0 || keep.includes(ch)) return undefined;
   const usual = parsePinyin(readings[0] ?? '');
   const lifted = usual && keep.includes(`${usual.base}${usual.tone}`) ? usual.base : undefined;
-  const applies = avoid.filter((term) => term !== lifted && !keep.includes(term));
-  return termMet(applies, ch, readings);
+  return termMet(avoid, ch, readings, (term) => term !== lifted && !keep.includes(term));
 }
