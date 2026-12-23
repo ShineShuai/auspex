@@ -69,6 +69,26 @@ describe('pages of suggestions', () => {
   });
   afterEach(() => render(null, root));
 
+  it('shows one badge a score, although equal sums can differ in the last digit', async () => {
+    const candidates = [
+      { given: '甲乙', total: 97.17142857142856, same: 3 },
+      { given: '丙丁', total: 97.17142857142855, same: 3 },
+      { given: '戊己', total: 96, same: 1 },
+    ];
+    const counts = { pool: 6, evaluated: 10, top: 97.17142857142856, ties: 5, left: 4, hidden: 4 };
+    await act(() => {
+      suggestView.value = {
+        status: 'done',
+        result: { candidates, evidence: false, ...counts },
+        ...{ ms: 1, page: 1, pages: 1, offset: 0, hasNext: false, busy: false },
+      };
+    });
+    expect(Array.from(root.querySelectorAll('.name-badge'), (b) => b.textContent)).toEqual([
+      '+3 same score',
+      '+1 same score',
+    ]);
+  });
+
   it('has no pager before there is a second page, and a Next after a search with more names', async () => {
     expect(root.querySelector('.name-pager')).toBeNull();
     await search();
