@@ -146,6 +146,11 @@ div.name-char {
   min-width: 28px;
 }
 
+/* On a 320 px screen the input goes under its label instead of sticking out of the card. */
+label.inline.name-prefer {
+  flex-wrap: wrap;
+}
+
 .name-suggest-list {
   margin: 8px 0 0;
   padding-left: 2.4em; /* room for "10." to "30." inside the card */

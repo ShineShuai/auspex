@@ -145,7 +145,7 @@ export function NameSuggest() {
         </p>
       )}
       {opts.luck !== 'any' && <p class="muted small">{t(L, 'suggestLuckNote')}</p>}
-      <label class="inline">
+      <label class="inline name-prefer">
         {t(L, 'suggestPrefer')}
         <input
           type="text"
