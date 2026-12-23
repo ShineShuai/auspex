@@ -13,6 +13,7 @@ const en = {
   nameFieldHint:
     'Surname and given name: one or two Han characters each. Avoid-list: characters, or pinyin for a sound (ming: any tone; ming2 or míng: that tone).',
   nameTermsRead: 'Read as: {terms}',
+  nameTermsOverride: 'Preferred, so not avoided: {terms}',
   nameErrSurname: 'The surname must be one or two Han characters.',
   nameErrGiven: 'The given name must be one or two Han characters.',
   nameErrHan: 'Use Han characters only.',
@@ -216,12 +217,26 @@ const en = {
   suggestPrefer: 'Preferred characters or pinyin',
   suggestPreferAll: 'a name must meet all of them (not only one)',
   suggestPreferNote:
-    'Names must contain a preferred character or sound, up to six. A preferred character is searched whatever its element or the filters. Pinyin (ming: any tone; ming2 or míng: that tone) picks among the characters that pass the filters, by their usual reading.',
+    'Names must contain a preferred character or sound, up to six. A preferred character is ' +
+    'searched whatever its element or the filters. Pinyin (ming: any tone; ming2 or míng: that ' +
+    'tone) picks among the characters that pass the filters, by their usual reading. A preferred ' +
+    'character is never avoided, not even by its sound; others with that sound still are.',
   suggestPreferUnknown: 'No data for: {chars}.',
   suggestHidden:
-    '{n} more names score at least as much as the last name on this page; they share a character with a listed name. Click a character to see the names with it, or a badge to see the names with the same score.',
+    '{n} more names score at least as much as the last name on this page; they share a character ' +
+    'with a listed name. Click a character to prefer or avoid it or to list the names with it, ' +
+    'or a badge to see the names with the same score.',
   suggestSame: '+{n} same score',
-  suggestCharTip: 'Names with {ch}, and other characters for {ch}',
+  suggestCharTip: 'Prefer or avoid {ch}, or list names with it',
+  suggestWishTitle: 'What to do with {ch}?',
+  suggestWishHint:
+    'Prefer: only names with a preferred character or sound are listed. Avoid: no name with ' +
+    '{ch} is listed. Either way {ch} is added to that input and the names are searched again.',
+  suggestWishMoves: '{ch} is preferred now: avoiding it removes it from the preferred input.',
+  suggestWishFull: 'Six entries are preferred already.',
+  suggestWishPrefer: 'Prefer {ch}',
+  suggestWishAvoid: 'Avoid {ch}',
+  suggestWishCancel: 'Cancel',
   suggestMoreChar: 'Names with {ch}',
   suggestMoreScore: 'Names with the score {score}',
   suggestMoreReplace: 'Other characters for {ch} in {name}',
@@ -259,6 +274,7 @@ const zh: Record<keyof typeof en, string> = {
   nameFieldHint:
     '姓、名各一至两个汉字。避讳可填汉字，或用拼音表示读音（ming 不限声调；ming2 或 míng 指定声调）。',
   nameTermsRead: '识别为：{terms}',
+  nameTermsOverride: '属于偏好，因此不避开：{terms}',
   nameErrSurname: '姓须为一至两个汉字。',
   nameErrGiven: '名须为一至两个汉字。',
   nameErrHan: '请只输入汉字。',
@@ -452,12 +468,22 @@ const zh: Record<keyof typeof en, string> = {
   suggestPrefer: '偏好用字或拼音',
   suggestPreferAll: '名字须满足全部偏好（不只一个）',
   suggestPreferNote:
-    '名字须含偏好字或读音（最多六项）。偏好汉字不论其五行与筛选条件都会参与；拼音（ming 不限声调；ming2 或 míng 指定声调）按常用读音，在通过筛选的字中选取。',
+    '名字须含偏好字或读音（最多六项）。偏好汉字不论其五行与筛选条件都会参与；' +
+    '拼音（ming 不限声调；ming2 或 míng 指定声调）按常用读音，在通过筛选的字中选取。' +
+    '偏好汉字不会被避开，即使其读音在避讳中；同音的其他字仍避开。',
   suggestPreferUnknown: '没有这些字的数据：{chars}。',
   suggestHidden:
-    '还有 {n} 个名字的得分不低于本页最后一个名字；它们与已列出的名字共用一个字。点一个字可看含该字的名字，点标记可看同分的名字。',
+    '还有 {n} 个名字的得分不低于本页最后一个名字；它们与已列出的名字共用一个字。点一个字可偏好、避开或查看含该字的名字，点标记可看同分的名字。',
   suggestSame: '另有 {n} 个同分',
-  suggestCharTip: '含「{ch}」的名字，以及「{ch}」的替换字',
+  suggestCharTip: '偏好或避开「{ch}」，或查看含它的名字',
+  suggestWishTitle: '如何处理「{ch}」？',
+  suggestWishHint:
+    '偏好：只列出含偏好字或读音的名字。避开：不再列出含「{ch}」的名字。两者都会把「{ch}」写入相应输入框并重新搜索。',
+  suggestWishMoves: '「{ch}」现为偏好字：选择避开会将其从偏好中移除。',
+  suggestWishFull: '偏好已达六项。',
+  suggestWishPrefer: '偏好「{ch}」',
+  suggestWishAvoid: '避开「{ch}」',
+  suggestWishCancel: '取消',
   suggestMoreChar: '含「{ch}」的名字',
   suggestMoreScore: '得分 {score} 的名字',
   suggestMoreReplace: '{name} 中「{ch}」的替换字',

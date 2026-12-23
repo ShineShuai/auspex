@@ -4,12 +4,14 @@ import chars from '../../data/chars.json';
 import elements from '../../data/chars-elements.json';
 import names from '../../data/chars-names.json';
 import {
+  addChar,
   buildNameContext,
   buildPool,
   type CharDoc,
   createCharTable,
   DEFAULT_NAME_SELECTION,
   DEFAULT_SUGGEST,
+  dropChar,
   type ElementDoc,
   parsePinyin,
   parseTerms,
@@ -19,6 +21,7 @@ import {
   suggestNames,
   unknownTerms,
 } from '../../src/engine/name';
+import { tinyTable } from '../fixtures/chars-helpers';
 
 const table = createCharTable(chars as unknown as CharDoc, [elements as unknown as ElementDoc]);
 
@@ -111,9 +114,43 @@ describe('a preferred sound', () => {
 
   it('says which wishes no searched character meets', () => {
     expect(suggestNames(table, request({ prefer: 'zzz ming' })).unmet).toEqual(['zzz']);
-    expect(suggestNames(table, request({ prefer: '宇' }, ['yu']))).toMatchObject({
+    // the surname's own character is never part of a given name
+    expect(suggestNames(table, request({ prefer: '段' }))).toMatchObject({
       candidates: [],
-      unmet: ['宇'],
+      unmet: ['段'],
     });
+  });
+});
+
+describe('an entry both preferred and avoided', () => {
+  const tiny = tinyTable([
+    { ch: '李', k: 7, p: 'lǐ' },
+    { ch: '明', k: 8, p: 'míng' },
+    { ch: '轩', k: 10, p: 'xuān' },
+    { ch: '鸣', k: 14, p: 'míng' },
+  ]);
+  const options = { givenLength: 1, commonOnly: false, nameCharsOnly: false } as const;
+  const listed = (prefer: string, ...avoid: string[]) =>
+    suggestNames(tiny, { ...request({ ...options, prefer }, avoid), surname: '李' }).candidates;
+
+  it('is preferred: searched and scored as if it were not avoided', () => {
+    expect(listed('', '明').map((c) => c.given)).not.toContain('明');
+    expect(listed('明', '明')).toEqual(listed('明'));
+    expect(listed('ming', 'ming')).toEqual(listed('ming'));
+  });
+
+  it('spares a preferred character from its avoided sound, and no other', () => {
+    expect(listed('明', 'ming')).toEqual(listed('明')); // searched, and scored without a veto
+    const req = { ...request({ ...options, prefer: '明' }, ['ming']), surname: '李' };
+    expect(buildPool(tiny, req).sort()).toEqual(['明', '轩']);
+    // a preferred sound does not spare an avoided character
+    expect(listed('ming', '明').map((c) => c.given)).toEqual(['鸣']);
+  });
+
+  it('is added to and dropped from the typed text', () => {
+    expect(addChar('涵 ', '明')).toBe('涵 明');
+    expect(addChar('涵明', '明')).toBe('涵明');
+    expect(dropChar('明 míng 明轩', '明')).toBe('míng 轩');
+    expect(dropChar('míng，轩', '明')).toBe('míng，轩');
   });
 });

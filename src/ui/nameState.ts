@@ -4,17 +4,21 @@ import { canonicalJson } from '../engine/hash';
 import {
   type AltQuery,
   type AltResult,
+  addChar,
   buildNameContext,
   type CharDoc,
   type CharTable,
   createCharTable,
   DEFAULT_NAME_SELECTION,
   DEFAULT_SUGGEST,
+  dropChar,
   type ElementDoc,
+  effectiveAvoid,
   FIT_PRESETS,
   type FitPresetId,
   type Gender,
   isOtherSexsName,
+  isSound,
   loadChars,
   loadElementsExt,
   loadWholeNamesDoc,
@@ -28,6 +32,8 @@ import {
   nameChartFrom,
   parseTerms,
   parseWholeNames,
+  preferredChars,
+  preferredTerms,
   type ReadingChoices,
   readingKey,
   type ScoreReport,
@@ -38,6 +44,7 @@ import {
   suggestAlternatives,
   suggestMore as suggestMoreFor,
   suggestNames,
+  termMet,
   type WholeNames,
   type WholeNamesDoc,
 } from '../engine/name';
@@ -50,6 +57,8 @@ export { nameInput };
 /** Characters and pinyin to avoid, as typed (see `parseTerms`). */
 export const avoidText = signal('');
 export const nameSelection = signal<NameSelection>(DEFAULT_NAME_SELECTION);
+
+export const suggestOptions = signal<SuggestOptions>(DEFAULT_SUGGEST);
 
 export const avoidTerms = computed(() => parseTerms(avoidText.value));
 
@@ -79,6 +88,18 @@ export function ensureTable(): void {
     },
   );
 }
+
+/** Preferred entries that the avoid input would otherwise catch: preferring wins. */
+export const sparedTerms = computed(() => {
+  const state = tableState.value;
+  const avoid = avoidTerms.value;
+  return preferredTerms(suggestOptions.value).filter((term) => {
+    if (isSound(term)) return avoid.includes(term);
+    const record = state.status === 'ready' ? state.table.get(term) : null;
+    const readings = record ? (record.readings ?? [record.pinyin]) : [];
+    return termMet(avoid, term, readings) !== undefined;
+  });
+});
 
 // --- rare characters ---
 let ext: Promise<ElementDoc> | null = null;
@@ -138,15 +159,17 @@ export const nameView = computed<NameView>(() => {
   const s = tableState.value;
   if (s.status === 'idle' || s.status === 'loading') return { kind: 'loading' };
   if (s.status === 'error') return { kind: 'error', message: s.message };
+  const options = suggestOptions.value;
   const built = buildNameContext(
     nameInput.value,
     s.table,
     nameChart.value,
-    avoidTerms.value,
+    effectiveAvoid(avoidTerms.value, options),
     readingChoices.value,
   );
   if (!built.ok) return { kind: 'invalid', issue: built.issue };
-  return { kind: 'ok', ctx: built.ctx, report: scoreName(built.ctx, nameSelection.value) };
+  const ctx = { ...built.ctx, keep: preferredChars(options) };
+  return { kind: 'ok', ctx, report: scoreName(ctx, nameSelection.value) };
 });
 
 /** Readings the user picked for characters that have several. */
@@ -231,8 +254,6 @@ export type SuggestView =
       busy: boolean;
     }
   | { status: 'error'; message: string };
-
-export const suggestOptions = signal<SuggestOptions>(DEFAULT_SUGGEST);
 
 /** `auto` follows the gender of the chart (none set: any). */
 export type GenderChoice = 'auto' | Gender;
@@ -543,6 +564,20 @@ export function suggestPrev(): void {
   search.index--;
   moreView.value = null;
   publish();
+}
+
+export type CharWish = 'prefer' | 'avoid';
+
+/**
+ * Prefers or avoids a character of a listed name: writes it into that input and, if there is a
+ * list, searches again. Preferring wins, so a character to avoid also leaves the preferred input.
+ */
+export async function wishChar(ch: string, wish: CharWish): Promise<void> {
+  const options = suggestOptions.value;
+  const prefer = wish === 'prefer' ? addChar(options.prefer, ch) : dropChar(options.prefer, ch);
+  suggestOptions.value = { ...options, prefer };
+  if (wish === 'avoid') avoidText.value = addChar(avoidText.value, ch);
+  if (suggestView.value.status === 'done') await runSuggest();
 }
 
 // --- more names of the same search: with a character, with a score, or another character in a name -------

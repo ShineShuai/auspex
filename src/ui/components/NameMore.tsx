@@ -9,6 +9,7 @@ import {
   showMore,
 } from '../nameState';
 import { lang } from '../state';
+import { type AskedChar, GivenChars } from './NameCharWish';
 import { moduleKey } from './NameLabels';
 import './name.css';
 
@@ -28,7 +29,7 @@ function modulesText(item: MoreItem): string {
 }
 
 /** The names under a listed name (or under the name in the form): with a character, with a score, or another character. */
-export function NameMore({ row }: { row: string }) {
+export function NameMore({ row, onAsk }: { row: string; onAsk: (asked: AskedChar) => void }) {
   const view = moreView.value;
   if (!view || view.row !== row) return null;
   const L = lang.value;
@@ -97,9 +98,7 @@ export function NameMore({ row }: { row: string }) {
           <li key={item.given} title={replacing ? modulesText(item) : undefined}>
             <strong>
               {surname}
-              {Array.from(item.given).map((ch, i) =>
-                i === index ? <mark key={i}>{ch}</mark> : ch,
-              )}
+              <GivenChars row={row} given={item.given} marked={index} onAsk={onAsk} />
             </strong>{' '}
             {item.total.toFixed(1)}
             {item.delta !== null && item.delta !== undefined && (

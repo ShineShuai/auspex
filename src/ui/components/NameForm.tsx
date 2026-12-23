@@ -12,7 +12,7 @@ import {
   tableState,
 } from '../nameState';
 import { lang } from '../state';
-import { TermsNote } from './NameTerms';
+import { OverrideNote, TermsNote } from './NameTerms';
 import './name.css';
 
 const ISSUE_KEYS: Record<string, MessageKey> = {
@@ -60,6 +60,7 @@ export function NameForm() {
       </div>
       <p class="muted small">{t(L, 'nameFieldHint')}</p>
       <TermsNote terms={avoidTerms.value} />
+      <OverrideNote />
       {view.kind === 'loading' && <p class="muted">{t(L, 'nameLoading')}</p>}
       {view.kind === 'error' && (
         <p class="error">
