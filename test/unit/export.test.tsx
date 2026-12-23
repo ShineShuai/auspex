@@ -112,7 +112,7 @@ describe('the text summary', () => {
 
   it('lists the profile, the birth, the rules, the pillars, the nayin and the day master', () => {
     const s = summary('en');
-    expect(s).toContain(`auspex · conventions v${CONVENTIONS_VERSION} · profile abcd1234`);
+    expect(s).toContain(`auspex · conventions v${CONVENTIONS_VERSION} · Rules ID abcd1234`);
     expect(s).toContain('Birth: 2026-12-01 12:00 · Asia/Shanghai · 116.41°E · Male');
     expect(s).toContain('Rules: True solar time; the day changes at 23:00');
     expect(s).toContain('Pillars (year, month, day, hour): 丙午 己亥 己酉 庚午');
