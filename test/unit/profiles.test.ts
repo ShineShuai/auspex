@@ -1,13 +1,17 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { encodeShared } from '../../src/engine/share';
 import { birth, rules, updateBirth } from '../../src/ui/chartState';
+import { addPartner, partner } from '../../src/ui/components/ComparePartnerState';
 import {
   activeId,
   addProfile,
+  exportProfiles,
+  importProfiles,
   openSharedLink,
   profiles,
   removeProfile,
+  setPassphrase,
   switchProfile,
   undoRemove,
 } from '../../src/ui/profilesState';
@@ -46,5 +50,33 @@ describe('profiles', () => {
     expect(rules.value.solar).toBe('civil');
     switchProfile(before);
     expect(rules.value.solar).not.toBe('civil');
+  });
+});
+
+describe('backup, relatives and passphrase', () => {
+  it('import adds beside existing profiles, and relatives follow their profile', async () => {
+    const first = activeId.value;
+    addPartner();
+    const count = profiles.value.length;
+    expect(await importProfiles(await exportProfiles())).toBe(count);
+    expect(profiles.value).toHaveLength(2 * count);
+    expect(await importProfiles('not a backup')).toBe(0);
+    addProfile();
+    expect(partner.value).toBeNull();
+    switchProfile(first);
+    expect(partner.value).not.toBeNull();
+  });
+
+  it('stores nothing readable with a passphrase, and unlocks after a reload', async () => {
+    updateBirth({ date: '1988-08-08' });
+    await setPassphrase('synthetic passphrase');
+    expect(localStorage.getItem('auspex.profiles.v1')).not.toContain('1988-08-08');
+    vi.resetModules();
+    const store = await import('../../src/ui/profilesState');
+    const chart = await import('../../src/ui/chartState');
+    expect(store.locked.value).toBe(true);
+    expect(await store.unlock('wrong passphrase')).toBe(false);
+    expect(await store.unlock('synthetic passphrase')).toBe(true);
+    expect(chart.birth.value.date).toBe('1988-08-08');
   });
 });

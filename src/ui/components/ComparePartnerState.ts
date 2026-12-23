@@ -1,9 +1,11 @@
 import { signal } from '@preact/signals';
 import { type BirthInput, birth } from '../chartState';
+import { isDraftBirth, isPick } from '../draftBirth';
+import { persist } from '../profilesState';
 
 /**
- * The partner's birth for the partner view (合婚). Page state only: deliberately not part of share links
- * and not stored (it is personal data of another person). Owner: Dev A.
+ * The partner's birth for the partner view (合婚). Saved with the profile, deliberately not part of
+ * share links. Owner: Dev A.
  */
 export const partner = signal<BirthInput | null>(null);
 /** The reading chosen for a skipped or repeated clock time. */
@@ -34,3 +36,6 @@ export function removePartner(): void {
   partner.value = null;
   partnerPick.value = undefined;
 }
+
+persist('partner', partner, isDraftBirth);
+persist('partnerPick', partnerPick, isPick);

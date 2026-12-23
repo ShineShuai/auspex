@@ -49,7 +49,12 @@ const expect = (name, ok, detail = '') => {
 };
 const problems = [];
 const openPage = async (url = `${BASE}#/chart`) => {
-  const page = await browser.newPage();
+  // each page is a new visitor: saved profiles must not leak between checks
+  const context = await browser.createBrowserContext();
+  const page = await context.newPage();
+  await page.evaluateOnNewDocument(() => {
+    if (location.protocol === 'http:') localStorage.clear();
+  });
   await page.setViewport({ width: 1000, height: 900 });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   page.on('console', (m) => m.type() === 'error' && problems.push(`console: ${m.text()}`));

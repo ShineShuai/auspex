@@ -51,7 +51,7 @@ schema, with the other luck parameters of the chart), **family** (`CompareFamily
 `ComparePartner.tsx`, `ComparePartnerLogic.ts`). The partner view is facts only: pillars, day masters as ten gods of each other, useful and missing elements, shares, every pillar of the partner against all of
 yours with `interactionsOf`, and the spouse palace (the two day branches). **Hours** (`CompareHours.tsx`): the date and place of the chart with the hour taken as unknown, so that `analyze` lists the thirteen candidate charts (early 子, 丑 to 亥, late 子), shown with the clock each was computed at;
 the entered hour is marked and cells that differ from the entered chart (or from the first row when the hour is unknown) are shaded. The tab bar wraps: five tabs do not fit one line on a phone.
-The partner's and the parents' data are page state, outside `SharedState`: not in links, not stored, and a test asserts it.
+The partner's and the parents' data are saved with the profile in this browser, outside `SharedState`: never in links.
 **Stable slots:** a component that shows a form and a result returns the same tree shape in every state (`{needsBirth}{sections}{results}`), otherwise Preact rebuilds the form and the user loses focus.
 **Option labels are short** (30 characters in English, 16 in Chinese; `test/unit/input-labels.test.ts`): a `select` is as wide as its longest option.
 

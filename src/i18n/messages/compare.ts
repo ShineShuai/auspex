@@ -34,7 +34,7 @@ const en = {
   familyIntro:
     'Add the parents’ birth data to see three charts side by side: pillars, the share of each element, the zodiac, and the relations between the zodiac branches. Everything shown is a fact of the charts, not a verdict.',
   familyPrivacy:
-    'The parents’ data stays on this page: it is not put into share links and not stored.',
+    'The parents’ data is saved with your profile in this browser, never put into share links.',
   familyNeedsBirth: 'Enter a valid birth for the child on the Chart page first.',
   familyAddFather: 'Add the father',
   familyAddMother: 'Add the mother',
@@ -114,7 +114,7 @@ const en = {
   partnerIntro:
     'Add a partner’s birth data to see the two charts side by side: pillars, day masters, the five elements, and every relation between the pillars of the two charts. Everything shown is a fact of the charts, not a verdict or a score.',
   partnerPrivacy:
-    'The partner’s data stays on this page: it is not put into share links and not stored.',
+    'The partner’s data is saved with your profile in this browser, never put into share links.',
   partnerNeedsBirth: 'Enter a valid birth on the Chart page first.',
   partnerAdd: 'Add a partner',
   partnerLegend: 'Birth of the partner',
@@ -170,7 +170,7 @@ const zh: Record<keyof typeof en, string> = {
   luckConvDirection: '{dir}。',
   familyIntro:
     '输入父母的生辰，把三张命盘并排比较：四柱、五行占比、生肖，以及生肖地支之间的关系。这里只列命盘的事实，不下结论。',
-  familyPrivacy: '父母的资料只留在本页：不会写入分享链接，也不会保存。',
+  familyPrivacy: '父母的资料随档案保存在本浏览器，不会写入分享链接。',
   familyNeedsBirth: '请先在“命盘”页为孩子输入有效的生辰。',
   familyAddFather: '添加父亲',
   familyAddMother: '添加母亲',
@@ -248,7 +248,7 @@ const zh: Record<keyof typeof en, string> = {
   hoursDiffFirst: '带底色的格子与第一行（早子）不同。',
   partnerIntro:
     '加入对方的生辰，并排查看两张命盘：四柱、日主、五行，以及两张命盘各柱之间的所有关系。所示皆为命盘事实，不作评判，也不打分。',
-  partnerPrivacy: '对方的资料只留在本页：不会写入分享链接，也不会保存。',
+  partnerPrivacy: '对方的资料随档案保存在本浏览器，不会写入分享链接。',
   partnerNeedsBirth: '请先在“命盘”页输入有效的生辰。',
   partnerAdd: '添加对方',
   partnerLegend: '对方的生辰',

@@ -1,8 +1,8 @@
 import { type MessageKey, t } from '../i18n';
 import { ConventionsNotice } from './components/ConventionsNotice';
-import { ProfileBar } from './components/ProfileBar';
+import { SettingsButton, Unlock } from './components/Settings';
 import { PAGES } from './pages';
-import { activeId } from './profilesState';
+import { activeId, locked } from './profilesState';
 import { lang, ROUTES, type Route, route, type Theme, theme } from './state';
 
 const NAV_KEYS = {
@@ -38,9 +38,9 @@ export function App() {
           <button type="button" onClick={() => (theme.value = NEXT_THEME[theme.value])}>
             {t(L, 'switchTheme')}: {t(L, THEME_KEYS[theme.value])}
           </button>
+          <SettingsButton />
         </div>
       </header>
-      <ProfileBar />
       <nav>
         {ROUTES.map((r) => (
           <a key={r} href={`#/${r}`} aria-current={route.value === r ? 'page' : undefined}>
@@ -49,9 +49,15 @@ export function App() {
         ))}
       </nav>
       <main>
-        <ConventionsNotice />
-        {/* remount: no component keeps the previous profile's local state */}
-        <Page key={activeId.value} />
+        {locked.value ? (
+          <Unlock />
+        ) : (
+          <>
+            <ConventionsNotice />
+            {/* remount: no component keeps the previous profile's local state */}
+            <Page key={activeId.value} />
+          </>
+        )}
       </main>
     </div>
   );

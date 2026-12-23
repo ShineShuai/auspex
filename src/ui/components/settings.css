@@ -1,0 +1,75 @@
+.settings {
+  width: min(36rem, calc(100vw - 1rem));
+  max-height: 90vh;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: inherit;
+}
+.settings::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+.settings header,
+.settings li,
+.settings form,
+.unlock form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.settings header {
+  justify-content: space-between;
+}
+.settings section {
+  border-top: 1px solid var(--border);
+  padding-block: 0.25rem 0.75rem;
+}
+.settings section > button,
+.settings .file {
+  margin-right: 0.4rem;
+}
+.settings ul {
+  padding: 0;
+  list-style: none;
+}
+.settings li {
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+}
+.settings li button:not(.pick) {
+  padding-block: 0.15rem;
+  font-size: 0.8rem;
+}
+.settings .pick,
+.settings li form {
+  flex: 1 1 100%;
+}
+.settings .pick {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-align: left;
+}
+.settings .pick[aria-current="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+.settings .file {
+  cursor: pointer;
+  text-decoration: underline;
+}
+.settings .file input {
+  position: absolute;
+  width: 1px;
+  opacity: 0;
+}
+.settings .file:focus-within {
+  outline: 2px solid var(--accent);
+}
+.unlock {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
