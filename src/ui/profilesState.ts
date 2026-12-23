@@ -2,12 +2,22 @@
  * Saved profiles: named snapshots of everything the user typed, autosaved in this browser.
  * A feature opts in with `persist(key, signal, valid)`; lazy chunks may register late.
  * With a passphrase the list is stored encrypted and stays locked until it is typed.
+ * The list lives in exactly one place: this browser's storage, or a file the user picked.
  */
 import { batch, effect, type Signal, signal } from '@preact/signals';
 import { decodeShared, parseBirth, parseModules } from '../engine/share';
 import { isRecord } from '../engine/share/util';
 import { birth, modules, pick, rules } from './chartState';
 import { nameInput } from './components/NameShare';
+import {
+  type FileHandle,
+  forgetFile,
+  pickFile,
+  pickNewFile,
+  recallFile,
+  rememberFile,
+  writeFile,
+} from './fileStore';
 import { applyShared } from './shareHooks';
 import { createKey, decrypt, isSealed, seal, unseal, type VaultKey } from './vault';
 
@@ -20,6 +30,8 @@ export interface SavedProfile {
 
 const LIST_KEY = 'auspex.profiles.v1';
 const ACTIVE_KEY = 'auspex.profile';
+const MODE_KEY = 'auspex.store'; // 'file' when the list lives in a file
+const REV_KEY = 'auspex.rev'; // tells other tabs that the file changed
 
 const read = (key: string): string | null => {
   try {
@@ -56,8 +68,14 @@ const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slic
 
 const raw = read(LIST_KEY);
 export const encrypted = signal(isSealed(raw));
-/** Encrypted and the passphrase not typed yet: nothing is shown or written. */
-export const locked = signal(isSealed(raw));
+/** Switching stores reloads the page, so this is fixed for the page's life. */
+export const inFile = read(MODE_KEY) === 'file';
+/** The list is not readable yet (passphrase or file access): nothing is shown or written. */
+export const locked = signal(inFile || isSealed(raw));
+export const needsAccess = signal(inFile);
+export const fileName = signal('');
+let file: FileHandle | null = null;
+let seen = 0; // the file's modification time when last read or written
 let vaultKey: VaultKey | null = null;
 
 const blank = (): SavedProfile => ({ id: newId(), label: '', data: {} });
@@ -191,14 +209,39 @@ let queue = Promise.resolve();
 function save(text: string): Promise<void> {
   lastPlain = text;
   const key = vaultKey;
-  if (!key) {
+  if (!key && !inFile) {
     saveFailed.value = !write(LIST_KEY, text);
     return queue;
   }
   queue = queue.then(async () => {
-    saveFailed.value = !write(LIST_KEY, await seal(key, text));
+    if (text !== lastPlain) return; // a newer save is queued
+    const out = key ? await seal(key, text) : text;
+    saveFailed.value = !(inFile ? await saveToFile(out) : write(LIST_KEY, out));
   });
   return queue;
+}
+
+async function fileText(): Promise<string> {
+  const current = await (file as FileHandle).getFile();
+  seen = current.lastModified;
+  return current.text();
+}
+
+async function saveToFile(out: string): Promise<boolean> {
+  try {
+    const handle = file as FileHandle;
+    // Changed by someone else (another device, say): take theirs rather than overwrite it.
+    if ((await handle.getFile()).lastModified !== seen) {
+      await follow(await fileText());
+      return true;
+    }
+    await writeFile(handle, out);
+    seen = (await handle.getFile()).lastModified;
+    write(REV_KEY, `${seen}-${newId()}`);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 effect(() => {
@@ -218,7 +261,7 @@ function load(list: SavedProfile[], id: string | null): void {
 }
 
 export async function unlock(passphrase: string): Promise<boolean> {
-  const opened = await unseal(read(LIST_KEY) ?? '', passphrase);
+  const opened = await unseal(inFile ? await fileText() : (read(LIST_KEY) ?? ''), passphrase);
   const list = opened && parseList(opened.text);
   if (!opened || !list) return false;
   vaultKey = opened.key;
@@ -241,6 +284,70 @@ export function eraseAll(): void {
   location.reload();
 }
 
+/** Read the remembered file. `ask` shows the permission prompt and needs a click. */
+export async function openFile(ask = false): Promise<void> {
+  try {
+    const handle = await recallFile();
+    if (!handle) return;
+    fileName.value = handle.name;
+    const access = { mode: 'readwrite' } as const;
+    const state = await (ask ? handle.requestPermission(access) : handle.queryPermission(access));
+    if (state !== 'granted') return;
+    file = handle;
+    const text = await fileText();
+    const list = parseList(text);
+    if (!list && !isSealed(text)) return; // damaged: stay locked and leave the file alone
+    batch(() => {
+      encrypted.value = isSealed(text);
+      needsAccess.value = false;
+      if (list) {
+        lastPlain = text;
+        load(list, read(ACTIVE_KEY));
+      }
+    });
+  } catch {
+    // Moved or deleted file: the access screen offers to stop using it.
+  }
+}
+
+async function useFile(handle: FileHandle): Promise<void> {
+  await rememberFile(handle);
+  if (!write(MODE_KEY, 'file')) return;
+  localStorage.removeItem(LIST_KEY);
+  location.reload();
+}
+
+/** Move the profiles into a new file. */
+export async function moveToFile(): Promise<void> {
+  const handle = await pickNewFile(); // first: the picker needs the click
+  await queue;
+  await writeFile(handle, await exportProfiles());
+  await useFile(handle);
+}
+
+/** Switch to an existing profile file; false if it is not one. */
+export async function openExisting(): Promise<boolean> {
+  const handle = await pickFile();
+  const text = await (await handle.getFile()).text();
+  if (!isSealed(text) && !parseList(text)) return false;
+  await useFile(handle);
+  return true;
+}
+
+/** Back to browser storage. The file is left as it is. */
+export async function stopUsingFile(): Promise<void> {
+  if (!locked.peek()) {
+    await queue;
+    if (!write(LIST_KEY, await exportProfiles())) {
+      saveFailed.value = true;
+      return;
+    }
+  }
+  await forgetFile();
+  localStorage.removeItem(MODE_KEY);
+  location.reload();
+}
+
 /** The backup file's text: encrypted exactly when the stored profiles are. */
 export async function exportProfiles(): Promise<string> {
   const text = JSON.stringify(profiles.peek());
@@ -255,13 +362,12 @@ export async function importProfiles(file: string, passphrase = ''): Promise<num
   return list.length;
 }
 
-// Another tab saved: follow it, so tabs do not overwrite each other.
-window.addEventListener('storage', async (e) => {
-  if (e.key !== LIST_KEY) return;
+/** Adopt what another tab or device stored. */
+async function follow(stored: string | null): Promise<void> {
   // Erased, or encryption turned on or off elsewhere: start over from storage.
-  if (e.newValue === null || isSealed(e.newValue) !== encrypted.peek()) return location.reload();
+  if (stored === null || isSealed(stored) !== encrypted.peek()) return location.reload();
   if (locked.peek()) return;
-  const text = vaultKey ? await decrypt(vaultKey, e.newValue) : e.newValue;
+  const text = vaultKey ? await decrypt(vaultKey, stored) : stored;
   if (text === null) return location.reload(); // the passphrase was changed
   const list = parseList(text);
   if (!list) return;
@@ -270,4 +376,13 @@ window.addEventListener('storage', async (e) => {
   const mine = list.find((p) => p.id === activeId.peek());
   if (mine && JSON.stringify(mine.data) === JSON.stringify(active().data)) profiles.value = list;
   else load(list, activeId.peek());
+}
+
+// Another tab saved: follow it, so tabs do not overwrite each other.
+window.addEventListener('storage', async (e) => {
+  if (e.key === MODE_KEY) location.reload();
+  else if (!inFile && e.key === LIST_KEY) await follow(e.newValue);
+  else if (e.key === REV_KEY && file) await follow(await fileText());
 });
+
+if (inFile) void openFile();

@@ -1,6 +1,7 @@
 /** The settings dialog (profiles, backup, passphrase) and the unlock screen. */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { type MessageKey, t } from '../../i18n';
+import { canUseFile } from '../fileStore';
 import * as store from '../profilesState';
 import { lang } from '../state';
 import { isSealed } from '../vault';
@@ -52,6 +53,7 @@ function Dialog({ onClose }: { onClose: () => void }) {
         </button>
       </header>
       <Profiles onPick={close} />
+      <Storage />
       <Backup />
       <Passphrase />
       {store.saveFailed.value && <p role="alert">{tr('profileSaveFailed')}</p>}
@@ -141,6 +143,53 @@ function Profiles({ onPick }: { onPick: () => void }) {
           {tr('profileUndo')}
         </button>
       )}
+    </section>
+  );
+}
+
+function Storage() {
+  const [confirming, setConfirming] = useState(false);
+  const [status, setStatus] = useState<MessageKey | null>(null);
+  // Closing a file picker rejects with AbortError: not a failure.
+  const attempt = (action: () => Promise<unknown>) => async () => {
+    setStatus(null);
+    try {
+      if ((await action()) === false) setStatus('backupFailed');
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') setStatus('profileSaveFailed');
+    }
+  };
+  return (
+    <section>
+      <h3>{tr('storeTitle')}</h3>
+      {store.inFile ? (
+        <>
+          <p class="muted">
+            {tr('storeInFile')} <code>{store.fileName.value}</code>
+          </p>
+          <button type="button" onClick={attempt(store.stopUsingFile)}>
+            {tr('storeStop')}
+          </button>
+        </>
+      ) : (
+        <>
+          <p class="muted">{tr(canUseFile() ? 'storeInBrowser' : 'storeNoFiles')}</p>
+          {canUseFile() && (
+            <>
+              <button type="button" onClick={attempt(store.moveToFile)}>
+                {tr('storeNew')}
+              </button>
+              <button
+                type="button"
+                onClick={confirming ? attempt(store.openExisting) : () => setConfirming(true)}
+              >
+                {tr(confirming ? 'storeOpenConfirm' : 'storeOpen')}
+              </button>
+            </>
+          )}
+        </>
+      )}
+      {status && <p role="alert">{tr(status)}</p>}
     </section>
   );
 }
@@ -263,14 +312,34 @@ function Passphrase() {
 export function Unlock() {
   const [wrong, setWrong] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  if (store.needsAccess.value) {
+    return (
+      <section class="unlock">
+        <h2>{tr('storeLockedTitle')}</h2>
+        <code>{store.fileName.value}</code>
+        <button type="button" onClick={() => store.openFile(true)}>
+          {tr('storeAllow')}
+        </button>
+        <button type="button" onClick={store.stopUsingFile}>
+          {tr('storeStop')}
+        </button>
+      </section>
+    );
+  }
   return (
     <section class="unlock">
       <h2>{tr('passLockedTitle')}</h2>
       <PassForm action="passUnlock" onSubmit={async (p) => setWrong(!(await store.unlock(p)))} />
       {wrong && <p role="alert">{tr('passWrong')}</p>}
-      <button type="button" onClick={confirming ? store.eraseAll : () => setConfirming(true)}>
-        {tr(confirming ? 'passEraseConfirm' : 'passForgot')}
-      </button>
+      {store.inFile ? (
+        <button type="button" onClick={store.stopUsingFile}>
+          {tr('storeStop')}
+        </button>
+      ) : (
+        <button type="button" onClick={confirming ? store.eraseAll : () => setConfirming(true)}>
+          {tr(confirming ? 'passEraseConfirm' : 'passForgot')}
+        </button>
+      )}
     </section>
   );
 }

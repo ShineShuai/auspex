@@ -13,7 +13,7 @@ const en = {
   themeLight: 'Light',
   themeDark: 'Dark',
   soon: 'Planned for a later milestone.',
-  profileLabel: 'Profile',
+  profileLabel: 'Rules ID',
   conventionsVersion: 'conventions v{n}',
   linkConventionsOld:
     'This link was made with calculation conventions v{from}; this app uses v{to}, so the results may differ from what the sender saw.',
@@ -33,7 +33,7 @@ const zh: Record<keyof typeof en, string> = {
   themeLight: '浅色',
   themeDark: '深色',
   soon: '计划在后续里程碑实现。',
-  profileLabel: '规则档',
+  profileLabel: '规则编号',
   conventionsVersion: '约定 v{n}',
   linkConventionsOld: '此链接按计算约定 v{from} 生成，本应用为 v{to}，结果可能与发送者所见不同。',
 };
