@@ -5,6 +5,7 @@ import elements from '../../data/chars-elements.json';
 import names from '../../data/chars-names.json';
 import {
   addChar,
+  avoidedBy,
   buildNameContext,
   buildPool,
   type CharDoc,
@@ -128,6 +129,7 @@ describe('an entry both preferred and avoided', () => {
     { ch: '明', k: 8, p: 'míng' },
     { ch: '轩', k: 10, p: 'xuān' },
     { ch: '鸣', k: 14, p: 'míng' },
+    { ch: '命', k: 8, p: 'mìng' },
   ]);
   const options = { givenLength: 1, commonOnly: false, nameCharsOnly: false } as const;
   const listed = (prefer: string, ...avoid: string[]) =>
@@ -139,12 +141,24 @@ describe('an entry both preferred and avoided', () => {
     expect(listed('ming', 'ming')).toEqual(listed('ming'));
   });
 
-  it('spares a preferred character from its avoided sound, and no other', () => {
-    expect(listed('明', 'ming')).toEqual(listed('明')); // searched, and scored without a veto
-    const req = { ...request({ ...options, prefer: '明' }, ['ming']), surname: '李' };
-    expect(buildPool(tiny, req).sort()).toEqual(['明', '轩']);
-    // a preferred sound does not spare an avoided character
-    expect(listed('ming', '明').map((c) => c.given)).toEqual(['鸣']);
+  it('lets the more specific entry win: a character over a sound, `ming2` over `ming`', () => {
+    const pool = (prefer: string, ...avoid: string[]) =>
+      buildPool(tiny, { ...request({ ...options, prefer }, avoid), surname: '李' }).sort();
+    expect(pool('明', 'ming')).toEqual(['明', '轩']);
+    expect(pool('ming2', 'ming')).toEqual(['明', '轩', '鸣']); // 命 is ming4
+    expect(pool('ming', 'ming2')).toEqual(['命', '轩']);
+    expect(pool('ming2', '明')).toEqual(['命', '轩', '鸣']);
+    // scored without a veto, too
+    expect(listed('明', 'ming')).toEqual(listed('明'));
+    expect(listed('ming2', 'ming')).toEqual(listed('ming2'));
+  });
+
+  it('goes by the usual reading for the sound, and keeps an avoided tone in force', () => {
+    const rain = (keep: string, avoid: string) =>
+      avoidedBy({ avoid: [avoid], keep: [keep] }, '雨', ['yǔ', 'yù']);
+    expect(rain('yu3', 'yu')).toBeUndefined();
+    expect(rain('yu3', 'yu4')).toBe('yu4');
+    expect(rain('yu4', 'yu')).toBe('yu'); // not its usual reading
   });
 
   it('is added to and dropped from the typed text', () => {

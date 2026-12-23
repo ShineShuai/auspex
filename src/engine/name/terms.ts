@@ -54,9 +54,20 @@ export function termMet(
   return undefined;
 }
 
-/** The avoid-list entry a character meets. A character in `keep` (preferred) meets none. */
-export const avoidedBy = (
-  list: { avoid: readonly string[]; keep?: readonly string[] },
+/**
+ * The avoid-list entry a character meets, or undefined. Where the preferred entries (`keep`) clash
+ * with the list, the more specific one wins, and between equals the preferred one: a preferred
+ * character is never avoided, and a character usually read `ming2` is not caught by `ming` when
+ * `ming2` is preferred. `readings` has the usual reading first.
+ */
+export function avoidedBy(
+  { avoid, keep = [] }: { avoid: readonly string[]; keep?: readonly string[] },
   ch: string,
   readings: readonly string[],
-): string | undefined => (list.keep?.includes(ch) ? undefined : termMet(list.avoid, ch, readings));
+): string | undefined {
+  if (avoid.length === 0 || keep.includes(ch)) return undefined;
+  const usual = parsePinyin(readings[0] ?? '');
+  const lifted = usual && keep.includes(`${usual.base}${usual.tone}`) ? usual.base : undefined;
+  const applies = avoid.filter((term) => term !== lifted && !keep.includes(term));
+  return termMet(applies, ch, readings);
+}

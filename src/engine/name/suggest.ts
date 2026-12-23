@@ -54,8 +54,8 @@ export interface SuggestOptions {
   /**
    * What the user wishes a name to have, up to six characters or sounds (./terms.ts): one of
    * them, or all with `preferAll`. A character is searched whatever the filters say about it; a
-   * sound only chooses among the characters that pass them, by their usual reading. Preferring
-   * beats avoiding: the same entry, and for a character its sounds too.
+   * sound only chooses among the characters that pass them, by their usual reading. Where it
+   * clashes with the avoid-list, the more specific entry wins (`avoidedBy`).
    */
   prefer: string;
   /** With `prefer`: a name must meet every wish, not only one. */
@@ -273,27 +273,13 @@ export function preferredTerms(options: Pick<SuggestOptions, 'prefer'>): string[
   return parseTerms(options.prefer ?? '').slice(0, MAX_PREFERRED);
 }
 
-/** The preferred characters (not the sounds): no avoid entry leaves them out, not even a sound. */
-export const preferredChars = (options: Pick<SuggestOptions, 'prefer'>): string[] =>
-  preferredTerms(options).filter((term) => !isSound(term));
-
-/** The avoid-list without the entries that are also preferred: preferring wins. */
-export function effectiveAvoid(
-  avoid: readonly string[],
-  options: Pick<SuggestOptions, 'prefer'>,
-): string[] {
-  const preferred = preferredTerms(options);
-  return avoid.filter((term) => !preferred.includes(term));
-}
-
-/** A request as the search reads it: the avoid-list that applies and the characters it spares. */
+/** A request as the search reads it: the surname in NFC, the preferred entries split out. */
 type Prepared = SuggestRequest & { keep: readonly string[] };
 
 const prepared = (request: SuggestRequest): Prepared => ({
   ...request,
   surname: request.surname.normalize('NFC'),
-  avoid: effectiveAvoid(request.avoid, request.options),
-  keep: preferredChars(request.options),
+  keep: preferredTerms(request.options),
 });
 
 let syllables: Set<string> | null = null;
@@ -328,7 +314,7 @@ export function buildPool(table: CharTable, req: SuggestRequest, all = false): s
   const steer = capped ? steeringOf(req, fit) : UNSTEERED;
   const favorable = steer.favorable;
   const surname = new Set(Array.from(req.surname));
-  const list = { avoid: req.avoid, keep: preferredChars(options) };
+  const list = { avoid: req.avoid, keep: preferredTerms(options) };
   const avoided = (ch: string, record: CharRecord): boolean =>
     avoidedBy(list, ch, record.readings ?? [record.pinyin]) !== undefined;
 
@@ -402,7 +388,7 @@ export function buildPool(table: CharTable, req: SuggestRequest, all = false): s
   if (!all) {
     // A character the user prefers is searched whatever its element or rank: the score says how well it fits.
     for (const ch of list.keep) {
-      if (table.get(ch) && !out.includes(ch) && !surname.has(ch)) out.push(ch);
+      if (!isSound(ch) && table.get(ch) && !out.includes(ch) && !surname.has(ch)) out.push(ch);
     }
   }
   return out;

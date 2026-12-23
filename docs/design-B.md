@@ -127,8 +127,9 @@
   inputs take characters and pinyin (`engine/name/terms.ts`: `ming`, `ming2`, `míng`). An avoided sound matches any reading of a
   character (better to leave one out), a preferred sound only the usual one. Wishes are part of a character's class in the
   search, so they narrow it without a second code path. A preferred character bypasses the filters; a sound does not.
-  Preferring wins, in the search and on the score card: an entry in both inputs is not avoided (`effectiveAvoid`), and a
-  preferred character is spared avoided sounds too (`keep`), while other characters with that sound stay out. A click on a
+  Where the inputs clash, in the search and on the score card (`avoidedBy`), the more specific entry wins, else the
+  preferred one: a preferred character beats any sound; a preferred `ming2` lifts an avoided `ming` for the characters
+  usually read so (明 also has a neutral `ming`, which must not drop it); an avoided `ming2` or character stays. A click on a
   character of a listed name (also in the expanded lists) opens a dialog: list its names, prefer it or avoid it.
 - **Search** (`engine/name/space.ts`): each module says what it reads from one character (`traits`), so characters that score alike
   form a class and a pair of classes is scored once (at most about 270,000 scores for 62 million names). Names with a shared syllable

@@ -138,17 +138,21 @@ describe('more names under a suggestion', () => {
       const view = nameView.value;
       return view.kind === 'ok' && view.report.flags.some((f) => f.id.startsWith('avoid-'));
     };
-    for (const avoid of ['炎', 'yan']) {
+    for (const [avoid = '', prefer = ''] of [
+      ['炎', '炎'],
+      ['yan', '炎'],
+      ['yan', 'yan2'],
+    ]) {
       await act(() => {
         avoidText.value = avoid;
         suggestOptions.value = { ...suggestOptions.value, prefer: '' };
       });
       expect(flagged()).toBe(true);
       await act(() => {
-        suggestOptions.value = { ...suggestOptions.value, prefer: '炎' };
+        suggestOptions.value = { ...suggestOptions.value, prefer };
       });
       expect(flagged()).toBe(false);
-      expect(root.textContent).toContain('Preferred, so not avoided: 炎');
+      expect(root.textContent).toContain(`Preferred, so not avoided: ${prefer}`);
     }
   });
 

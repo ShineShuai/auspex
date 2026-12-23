@@ -37,7 +37,7 @@ export interface NameContext {
   chart: NameChart | null;
   /** Characters and sounds (./terms.ts) to avoid: an elder's name, a taboo in the family. */
   avoid: string[];
-  /** Preferred characters: never avoided, not even by their sound (absent: none). */
+  /** Preferred characters and sounds: they win over less specific avoided ones (`avoidedBy`). */
   keep?: readonly string[];
 }
 
