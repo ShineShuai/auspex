@@ -1,11 +1,23 @@
+import { effect } from '@preact/signals';
 import { render } from 'preact';
+import { t } from './i18n';
 import { App } from './ui/app';
-import { loadFromHash } from './ui/chartState';
+import { locked, openSharedLink } from './ui/profilesState';
+import { lang } from './ui/state';
 import './ui/styles.css';
 
-// A share link (#/chart?s=...) restores rules, and birth data only if the link carries it.
-void loadFromHash(location.hash);
-window.addEventListener('hashchange', () => void loadFromHash(location.hash));
+// A share link (#/chart?s=...) opens as a new profile; the token is dropped so a reload is clean.
+async function openLink(): Promise<void> {
+  const { hash } = location;
+  if (await openSharedLink(hash, t(lang.peek(), 'profileShared'))) {
+    history.replaceState(null, '', hash.split('?')[0]);
+  }
+}
+// A locked app opens the link after the passphrase is typed.
+effect(() => {
+  if (!locked.value) void openLink();
+});
+window.addEventListener('hashchange', () => void openLink());
 
 const root = document.getElementById('app');
 if (root) render(<App />, root);

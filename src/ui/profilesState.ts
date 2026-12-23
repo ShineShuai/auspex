@@ -1,0 +1,273 @@
+/**
+ * Saved profiles: named snapshots of everything the user typed, autosaved in this browser.
+ * A feature opts in with `persist(key, signal, valid)`; lazy chunks may register late.
+ * With a passphrase the list is stored encrypted and stays locked until it is typed.
+ */
+import { batch, effect, type Signal, signal } from '@preact/signals';
+import { decodeShared, parseBirth, parseModules } from '../engine/share';
+import { isRecord } from '../engine/share/util';
+import { birth, modules, pick, rules } from './chartState';
+import { nameInput } from './components/NameShare';
+import { applyShared } from './shareHooks';
+import { createKey, decrypt, isSealed, seal, unseal, type VaultKey } from './vault';
+
+export interface SavedProfile {
+  id: string;
+  /** Empty: the UI derives a label from the name. */
+  label: string;
+  data: Record<string, unknown>;
+}
+
+const LIST_KEY = 'auspex.profiles.v1';
+const ACTIVE_KEY = 'auspex.profile';
+
+const read = (key: string): string | null => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+function write(key: string, value: string): boolean {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function parseList(text: string | null): SavedProfile[] | null {
+  try {
+    const list: unknown = JSON.parse(text ?? 'null');
+    if (!Array.isArray(list)) return null;
+    const ok = list.filter(
+      (p): p is SavedProfile =>
+        isRecord(p) && typeof p.id === 'string' && typeof p.label === 'string' && isRecord(p.data),
+    );
+    return ok.length ? ok : null;
+  } catch {
+    return null;
+  }
+}
+
+const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
+const raw = read(LIST_KEY);
+export const encrypted = signal(isSealed(raw));
+/** Encrypted and the passphrase not typed yet: nothing is shown or written. */
+export const locked = signal(isSealed(raw));
+let vaultKey: VaultKey | null = null;
+
+const blank = (): SavedProfile => ({ id: newId(), label: '', data: {} });
+export const profiles = signal<SavedProfile[]>(
+  (locked.peek() ? null : parseList(raw)) ?? [blank()],
+);
+const pickId = (list: SavedProfile[], id: string | null) =>
+  list.find((p) => p.id === id)?.id ?? (list[0] as SavedProfile).id;
+export const activeId = signal(pickId(profiles.value, read(ACTIVE_KEY)));
+export const saveFailed = signal(false);
+export const removed = signal<{ profile: SavedProfile; index: number } | null>(null);
+
+interface Slice {
+  signal: Signal<unknown>;
+  initial: unknown;
+  valid: (x: unknown) => boolean;
+}
+const slices = new Map<string, Slice>();
+const sliceCount = signal(0);
+
+const active = () => profiles.peek().find((p) => p.id === activeId.peek()) as SavedProfile;
+
+function restore(key: string, slice: Slice): void {
+  const value = active().data[key];
+  slice.signal.value = value !== undefined && slice.valid(value) ? value : slice.initial;
+}
+
+export function persist<T>(key: string, s: Signal<T>, valid: (x: unknown) => boolean): void {
+  const slice = { signal: s as Signal<unknown>, initial: s.peek(), valid };
+  batch(() => {
+    restore(key, slice);
+    slices.set(key, slice);
+    sliceCount.value = slices.size;
+  });
+}
+
+export function switchProfile(id: string): void {
+  batch(() => {
+    activeId.value = id;
+    for (const [key, slice] of slices) restore(key, slice);
+  });
+}
+
+/** Add a profile and switch to it. Without `data` it starts blank but keeps the calculation rules. */
+export function addProfile(data?: SavedProfile['data'], label = ''): void {
+  const { rules: r, modules: m } = active().data;
+  const profile = { id: newId(), label, data: structuredClone(data ?? { rules: r, modules: m }) };
+  batch(() => {
+    profiles.value = [...profiles.value, profile];
+    switchProfile(profile.id);
+  });
+}
+
+export function duplicateProfile(label: string, id = activeId.peek()): void {
+  addProfile(profiles.peek().find((p) => p.id === id)?.data, label);
+}
+
+export function renameProfile(label: string, id = activeId.peek()): void {
+  profiles.value = profiles.value.map((p) => (p.id === id ? { ...p, label: label.trim() } : p));
+}
+
+export function removeProfile(id = activeId.peek()): void {
+  const list = profiles.value;
+  if (list.length < 2) return;
+  const index = list.findIndex((p) => p.id === id);
+  const rest = list.filter((p) => p.id !== id);
+  batch(() => {
+    removed.value = { profile: list[index] as SavedProfile, index };
+    profiles.value = rest;
+    if (id === activeId.peek()) switchProfile((rest[Math.max(0, index - 1)] as SavedProfile).id);
+  });
+}
+
+export function undoRemove(): void {
+  const last = removed.value;
+  if (!last) return;
+  batch(() => {
+    const list = [...profiles.value];
+    list.splice(last.index, 0, last.profile);
+    profiles.value = list;
+    removed.value = null;
+    switchProfile(last.profile.id);
+  });
+}
+
+/** A share link opens in its own profile, so it never overwrites saved input. */
+export async function openSharedLink(hash: string, label: string): Promise<boolean> {
+  const token = new URLSearchParams(hash.split('?')[1] ?? '').get('s');
+  const state = token && !locked.peek() ? await decodeShared(token) : null;
+  if (!state) return false;
+  batch(() => {
+    addProfile(active().data, label);
+    applyShared(state);
+  });
+  return true;
+}
+
+persist(
+  'birth',
+  birth,
+  (x) => isRecord(x) && !!parseBirth({ ...x, gender: x.gender || undefined }),
+);
+persist('rules', rules, (x) => isRecord(x) && typeof x.solar === 'string');
+persist('modules', modules, (x) => !!parseModules(x));
+persist('pick', pick, (x) => x === undefined || typeof x === 'number');
+persist(
+  'name',
+  nameInput,
+  (x) => isRecord(x) && typeof x.surname === 'string' && typeof x.given === 'string',
+);
+
+// Autosave. An invalid value (half-typed input) keeps the last valid one.
+effect(() => {
+  if (locked.value) return;
+  void sliceCount.value;
+  const values = [...slices].map(([key, s]) => [key, s.signal.value, s.valid] as const);
+  const { id, data } = active();
+  const next = { ...data };
+  for (const [key, value, valid] of values) {
+    if (value === undefined) delete next[key];
+    else if (valid(value)) next[key] = value;
+  }
+  if (JSON.stringify(next) === JSON.stringify(data)) return;
+  profiles.value = profiles.peek().map((p) => (p.id === id ? { ...p, data: next } : p));
+});
+
+/** What storage holds, decrypted: skipping equal writes stops two tabs from echoing each other. */
+let lastPlain = '';
+let queue = Promise.resolve();
+
+function save(text: string): Promise<void> {
+  lastPlain = text;
+  const key = vaultKey;
+  if (!key) {
+    saveFailed.value = !write(LIST_KEY, text);
+    return queue;
+  }
+  queue = queue.then(async () => {
+    saveFailed.value = !write(LIST_KEY, await seal(key, text));
+  });
+  return queue;
+}
+
+effect(() => {
+  const text = JSON.stringify(profiles.value);
+  if (!locked.value && text !== lastPlain) void save(text);
+});
+effect(() => {
+  if (!locked.value) write(ACTIVE_KEY, activeId.value);
+});
+
+function load(list: SavedProfile[], id: string | null): void {
+  batch(() => {
+    profiles.value = list;
+    locked.value = false;
+    switchProfile(pickId(list, id));
+  });
+}
+
+export async function unlock(passphrase: string): Promise<boolean> {
+  const opened = await unseal(read(LIST_KEY) ?? '', passphrase);
+  const list = opened && parseList(opened.text);
+  if (!opened || !list) return false;
+  vaultKey = opened.key;
+  lastPlain = opened.text;
+  load(list, read(ACTIVE_KEY));
+  return true;
+}
+
+/** Turn encryption on (or change the passphrase); null turns it off. */
+export async function setPassphrase(passphrase: string | null): Promise<void> {
+  const next = passphrase ? await createKey(passphrase) : null;
+  await queue;
+  vaultKey = next;
+  encrypted.value = next !== null;
+  await save(JSON.stringify(profiles.peek()));
+}
+
+export function eraseAll(): void {
+  localStorage.removeItem(LIST_KEY);
+  location.reload();
+}
+
+/** The backup file's text: encrypted exactly when the stored profiles are. */
+export async function exportProfiles(): Promise<string> {
+  const text = JSON.stringify(profiles.peek());
+  return vaultKey ? seal(vaultKey, text) : text;
+}
+
+/** Adds the file's profiles beside the existing ones; returns how many, 0 if it cannot be read. */
+export async function importProfiles(file: string, passphrase = ''): Promise<number> {
+  const text = isSealed(file) ? (await unseal(file, passphrase))?.text : file;
+  const list = parseList(text ?? null) ?? [];
+  profiles.value = [...profiles.value, ...list.map((p) => ({ ...p, id: newId() }))];
+  return list.length;
+}
+
+// Another tab saved: follow it, so tabs do not overwrite each other.
+window.addEventListener('storage', async (e) => {
+  if (e.key !== LIST_KEY) return;
+  // Erased, or encryption turned on or off elsewhere: start over from storage.
+  if (e.newValue === null || isSealed(e.newValue) !== encrypted.peek()) return location.reload();
+  if (locked.peek()) return;
+  const text = vaultKey ? await decrypt(vaultKey, e.newValue) : e.newValue;
+  if (text === null) return location.reload(); // the passphrase was changed
+  const list = parseList(text);
+  if (!list) return;
+  lastPlain = text;
+  // Reload the inputs only if the open profile changed: half-typed input must survive.
+  const mine = list.find((p) => p.id === activeId.peek());
+  if (mine && JSON.stringify(mine.data) === JSON.stringify(active().data)) profiles.value = list;
+  else load(list, activeId.peek());
+});

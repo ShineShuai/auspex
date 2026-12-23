@@ -72,7 +72,10 @@ const ROUTES = ['chart', 'name', 'compare', 'rules', 'learn'];
 const DEFAULT_NOW = Date.UTC(2026, 11, 14, 12);
 
 async function newPage(vp, scheme = 'light', language = 'en', now = DEFAULT_NOW) {
-  const page = await browser.newPage();
+  // a context per page: each is its own visitor, with its own storage
+  const context = await browser.createBrowserContext();
+  const page = await context.newPage();
+  page.once('close', () => context.close().catch(() => {}));
   await page.evaluateOnNewDocument((fixed) => {
     const RealDate = Date;
     class FixedDate extends RealDate {
@@ -87,7 +90,9 @@ async function newPage(vp, scheme = 'light', language = 'en', now = DEFAULT_NOW)
     globalThis.Date = FixedDate;
   }, now);
   await page.evaluateOnNewDocument((l) => {
-    if (location.protocol === 'http:') localStorage.setItem('auspex.lang', l); // not on about:blank
+    if (location.protocol !== 'http:') return; // not on about:blank
+    localStorage.clear(); // every load is a first visit: saved profiles must not leak between flows
+    localStorage.setItem('auspex.lang', l);
   }, language);
   const problems = [];
   page.on('console', (m) => {

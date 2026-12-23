@@ -4,6 +4,7 @@
  * `en`; here the merged key set becomes `MessageKey`. Duplicate keys across files are rejected by
  * `test/unit/messages.test.ts`.
  */
+
 import { chart } from './chart';
 import { cities } from './cities';
 import { compare } from './compare';
@@ -15,6 +16,7 @@ import { luck } from './luck';
 import { lunar } from './lunar';
 import { modules } from './modules';
 import { name } from './name';
+import { profiles } from './profiles';
 import { relations } from './relations';
 import { rules } from './rules';
 import { sensitivity } from './sensitivity';
@@ -40,6 +42,7 @@ export const FEATURES = {
   cities,
   lunar,
   compare,
+  profiles,
 };
 
 export const en = {
@@ -60,6 +63,7 @@ export const en = {
   ...cities.en,
   ...lunar.en,
   ...compare.en,
+  ...profiles.en,
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -82,4 +86,5 @@ export const zh: Record<MessageKey, string> = {
   ...cities.zh,
   ...lunar.zh,
   ...compare.zh,
+  ...profiles.zh,
 };

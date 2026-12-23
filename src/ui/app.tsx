@@ -1,6 +1,8 @@
 import { type MessageKey, t } from '../i18n';
 import { ConventionsNotice } from './components/ConventionsNotice';
+import { SettingsButton, Unlock } from './components/Settings';
 import { PAGES } from './pages';
+import { activeId, locked } from './profilesState';
 import { lang, ROUTES, type Route, route, type Theme, theme } from './state';
 
 const NAV_KEYS = {
@@ -36,6 +38,7 @@ export function App() {
           <button type="button" onClick={() => (theme.value = NEXT_THEME[theme.value])}>
             {t(L, 'switchTheme')}: {t(L, THEME_KEYS[theme.value])}
           </button>
+          <SettingsButton />
         </div>
       </header>
       <nav>
@@ -46,8 +49,15 @@ export function App() {
         ))}
       </nav>
       <main>
-        <ConventionsNotice />
-        <Page />
+        {locked.value ? (
+          <Unlock />
+        ) : (
+          <>
+            <ConventionsNotice />
+            {/* remount: no component keeps the previous profile's local state */}
+            <Page key={activeId.value} />
+          </>
+        )}
       </main>
     </div>
   );

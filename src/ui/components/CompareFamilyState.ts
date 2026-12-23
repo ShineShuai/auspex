@@ -1,9 +1,11 @@
 import { signal } from '@preact/signals';
 import { type BirthInput, birth } from '../chartState';
+import { isDraftBirth, isPick } from '../draftBirth';
+import { persist } from '../profilesState';
 
 /**
- * Parents' births for the family view. Page state only: deliberately not part of share links and
- * not stored (it is personal data of other people). Owner: Dev A.
+ * Parents' births for the family view. Saved with the profile, deliberately not part of share links.
+ * Owner: Dev A.
  */
 export type Parent = 'father' | 'mother';
 
@@ -47,3 +49,11 @@ export function removeParent(who: Parent): void {
   parents.value = { ...parents.value, [who]: null };
   parentPicks.value = { ...parentPicks.value, [who]: undefined };
 }
+
+const isPair = (ok: (x: unknown) => boolean) => (x: unknown) => {
+  const p = x as Partial<Record<Parent, unknown>> | null;
+  return typeof p === 'object' && p !== null && ok(p.father) && ok(p.mother);
+};
+persist('parents', parents, isPair(isDraftBirth));
+persist('parentPicks', parentPicks, isPair(isPick));
+persist('zodiacBasis', zodiacBasis, (x) => x === 'lichun' || x === 'spring');

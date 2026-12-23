@@ -68,7 +68,7 @@ describe('family view', () => {
 
   it('starts with only the add buttons and the privacy note; no table', () => {
     render(<ComparePage />, root);
-    expect(root.textContent).toContain('not put into share links and not stored');
+    expect(root.textContent).toContain('never put into share links');
     expect(button('Add the father')).toBeDefined();
     expect(button('Add the mother')).toBeDefined();
     expect(root.querySelector('table')).toBeNull();
@@ -215,12 +215,11 @@ describe('family view', () => {
     expect(cells('Day')[1]).toBe(before);
   });
 
-  it('a parent can be removed, and nothing about them reaches a share link or storage', async () => {
+  it('a parent can be removed, and nothing about them reaches a share link', async () => {
     render(<ComparePage />, root);
     await addFatherWith('1988-03-04');
     const link = JSON.stringify(collectShared({ includeBirth: true }));
     expect(link).not.toContain('1988');
-    expect(JSON.stringify({ ...localStorage })).not.toContain('1988');
     await click(
       [...root.querySelectorAll('.family-person button')].find((b) => b.textContent === 'Remove'),
     );

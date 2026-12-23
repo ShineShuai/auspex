@@ -70,7 +70,7 @@ describe('partner view', () => {
   it('starts with an explanation and one button; no table until a valid date is entered', async () => {
     render(<ComparePage />, root);
     expect(root.textContent).toContain('not a verdict or a score');
-    expect(root.textContent).toContain('not put into share links and not stored');
+    expect(root.textContent).toContain('never put into share links');
     expect(button('Add a partner')).toBeDefined();
     expect(root.querySelector('table')).toBeNull();
     await click(button('Add a partner'));
@@ -214,11 +214,10 @@ describe('partner view', () => {
     expect(root.querySelector('table')).not.toBeNull();
   });
 
-  it('removing the partner removes the tables; nothing about the partner reaches a link or storage', async () => {
+  it('removing the partner removes the tables; nothing about the partner reaches a link', async () => {
     render(<ComparePage />, root);
     await partnerWith('1988-03-04');
     expect(JSON.stringify(collectShared({ includeBirth: true }))).not.toContain('1988');
-    expect(JSON.stringify({ ...localStorage })).not.toContain('1988');
     await click(
       [...root.querySelectorAll('.partner-person button')].find((b) => b.textContent === 'Remove'),
     );
