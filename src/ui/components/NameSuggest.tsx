@@ -1,3 +1,4 @@
+import { useState } from 'preact/hooks';
 import { datasetStats, type LuckFilter, preferredTerms } from '../../engine/name';
 import { fmt, type Lang, t } from '../../i18n';
 import {
@@ -19,8 +20,9 @@ import {
   tableState,
 } from '../nameState';
 import { lang } from '../state';
+import { type AskedChar, GivenChars, NameCharDialog } from './NameCharWish';
 import { NameMore } from './NameMore';
-import { TermsNote } from './NameTerms';
+import { OverrideNote, TermsNote } from './NameTerms';
 import './name.css';
 
 /** The two options behind the one choice of candidates; the fourth combination (names only, whole list) is the first. */
@@ -52,6 +54,7 @@ function genderName(L: Lang): string {
 
 export function NameSuggest() {
   const L = lang.value;
+  const [asked, setAsked] = useState<AskedChar | null>(null);
   const view = suggestView.value;
   const opts = suggestOptions.value;
   const set = (patch: Partial<typeof opts>): void => {
@@ -170,6 +173,7 @@ export function NameSuggest() {
       </label>
       {preferred.length > 0 && <p class="muted small">{t(L, 'suggestPreferNote')}</p>}
       <TermsNote terms={preferred} />
+      <OverrideNote />
       {!chart && <p class="muted small">{t(L, 'suggestNeedChart')}</p>}
       {!surnameOk && <p class="muted small">{t(L, 'suggestNeedSurname')}</p>}
       <p>
@@ -227,22 +231,7 @@ export function NameSuggest() {
                   <li key={c.given}>
                     <strong>
                       {surname}
-                      {Array.from(c.given).map((ch, k) => (
-                        <button
-                          key={k}
-                          type="button"
-                          class="name-char"
-                          title={fmt(t(L, 'suggestCharTip'), { ch })}
-                          aria-expanded={
-                            open?.row === c.given &&
-                            open.query.kind === 'char' &&
-                            open.query.ch === ch
-                          }
-                          onClick={() => void openMore(c.given, { kind: 'char', ch })}
-                        >
-                          {ch}
-                        </button>
-                      ))}
+                      <GivenChars row={c.given} given={c.given} onAsk={setAsked} />
                     </strong>{' '}
                     {c.total.toFixed(1)}{' '}
                     {level && (
@@ -267,7 +256,7 @@ export function NameSuggest() {
                         })}
                       </span>
                     )}
-                    <NameMore row={c.given} />
+                    <NameMore row={c.given} onAsk={setAsked} />
                   </li>
                 );
               })}
@@ -327,9 +316,10 @@ export function NameSuggest() {
               </button>
             ))}
           </p>
-          <NameMore row="form" />
+          <NameMore row="form" onAsk={setAsked} />
         </div>
       )}
+      {asked && <NameCharDialog {...asked} onClose={() => setAsked(null)} />}
     </section>
   );
 }

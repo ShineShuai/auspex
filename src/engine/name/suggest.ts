@@ -26,7 +26,7 @@ import type { NameSelection } from './registry';
 import type { School } from './schools';
 import { cell, createSpace, type Level, type NameSpace, SAME_SCORE } from './space';
 import { surnameChars } from './surname';
-import { isSound, parseTerms, termMet } from './terms';
+import { avoidedBy, isSound, parseTerms, termMet } from './terms';
 import { applyReadings, type NameContext, type ReadingChoices } from './types';
 import type { NameUse, WholeNames } from './whole';
 
@@ -54,7 +54,8 @@ export interface SuggestOptions {
   /**
    * What the user wishes a name to have, up to six characters or sounds (./terms.ts): one of
    * them, or all with `preferAll`. A character is searched whatever the filters say about it; a
-   * sound only chooses among the characters that pass them, by their usual reading.
+   * sound only chooses among the characters that pass them, by their usual reading. Preferring
+   * beats avoiding: the same entry, and for a character its sounds too.
    */
   prefer: string;
   /** With `prefer`: a name must meet every wish, not only one. */
@@ -265,11 +266,35 @@ function fitParamsFor(selection: NameSelection): ElementFitParams {
     : {}) as unknown as ElementFitParams;
 }
 
-/** The candidate characters, best first within each tone, interleaved so that every tone is present. */
+export const MAX_PREFERRED = 6;
+
 /** The characters and sounds the user prefers: once each, the first six. */
 export function preferredTerms(options: Pick<SuggestOptions, 'prefer'>): string[] {
-  return parseTerms(options.prefer ?? '').slice(0, 6);
+  return parseTerms(options.prefer ?? '').slice(0, MAX_PREFERRED);
 }
+
+/** The preferred characters (not the sounds): no avoid entry leaves them out, not even a sound. */
+export const preferredChars = (options: Pick<SuggestOptions, 'prefer'>): string[] =>
+  preferredTerms(options).filter((term) => !isSound(term));
+
+/** The avoid-list without the entries that are also preferred: preferring wins. */
+export function effectiveAvoid(
+  avoid: readonly string[],
+  options: Pick<SuggestOptions, 'prefer'>,
+): string[] {
+  const preferred = preferredTerms(options);
+  return avoid.filter((term) => !preferred.includes(term));
+}
+
+/** A request as the search reads it: the avoid-list that applies and the characters it spares. */
+type Prepared = SuggestRequest & { keep: readonly string[] };
+
+const prepared = (request: SuggestRequest): Prepared => ({
+  ...request,
+  surname: request.surname.normalize('NFC'),
+  avoid: effectiveAvoid(request.avoid, request.options),
+  keep: preferredChars(request.options),
+});
 
 let syllables: Set<string> | null = null;
 
@@ -288,7 +313,8 @@ export function unknownTerms(table: CharTable, terms: readonly string[]): string
 }
 
 /**
- * The characters a search combines. `all` is for replacing one character of a name: every candidate the options
+ * The characters a search combines: best first within each tone, interleaved so that every
+ * tone is present. `all` is for replacing one character of a name: every candidate the options
  * allow, in no order and without the chart steering the choice (the score ranks them), no size limit.
  */
 export function buildPool(table: CharTable, req: SuggestRequest, all = false): string[] {
@@ -302,8 +328,9 @@ export function buildPool(table: CharTable, req: SuggestRequest, all = false): s
   const steer = capped ? steeringOf(req, fit) : UNSTEERED;
   const favorable = steer.favorable;
   const surname = new Set(Array.from(req.surname));
+  const list = { avoid: req.avoid, keep: preferredChars(options) };
   const avoided = (ch: string, record: CharRecord): boolean =>
-    termMet(req.avoid, ch, record.readings ?? [record.pinyin]) !== undefined;
+    avoidedBy(list, ch, record.readings ?? [record.pinyin]) !== undefined;
 
   const ranked: Ranked[] = [];
   for (const ch of STANDARD) {
@@ -374,9 +401,8 @@ export function buildPool(table: CharTable, req: SuggestRequest, all = false): s
   for (const r of ranked) take(r); // top up when a tone has fewer than its quota
   if (!all) {
     // A character the user prefers is searched whatever its element or rank: the score says how well it fits.
-    for (const ch of preferredTerms(options)) {
-      const record = isSound(ch) ? null : table.get(ch);
-      if (record && !out.includes(ch) && !surname.has(ch) && !avoided(ch, record)) out.push(ch);
+    for (const ch of list.keep) {
+      if (table.get(ch) && !out.includes(ch) && !surname.has(ch)) out.push(ch);
     }
   }
   return out;
@@ -437,7 +463,7 @@ export function suggestNames(
   request: SuggestRequest,
   names?: WholeNames,
 ): SuggestResult {
-  const req = { ...request, surname: request.surname.normalize('NFC') };
+  const req = prepared(request);
   const family = familyOf(table, req);
   if (!family) {
     return {
@@ -508,7 +534,7 @@ function scanKey(req: SuggestRequest): string {
 
 function scanOf(
   table: CharTable,
-  req: SuggestRequest,
+  req: Prepared,
   family: Family,
   names: WholeNames | undefined,
 ): Scan {
@@ -531,12 +557,7 @@ interface Scored {
 }
 
 /** One given name as the modules see it. */
-function contextOf(
-  table: CharTable,
-  req: SuggestRequest,
-  family: Family,
-  given: Rec[],
-): NameContext {
+function contextOf(table: CharTable, req: Prepared, family: Family, given: Rec[]): NameContext {
   return {
     name: { surname: req.surname, given: given.map((g) => g.ch).join('') },
     chars: [
@@ -546,13 +567,14 @@ function contextOf(
     table,
     chart: req.chart,
     avoid: req.avoid,
+    keep: req.keep,
   };
 }
 
 /** One given name scored; null when the whole-name table says it is the other sex's. */
 function scoreGiven(
   table: CharTable,
-  req: SuggestRequest,
+  req: Prepared,
   family: Family,
   names: WholeNames | undefined,
   given: Rec[],
@@ -603,14 +625,14 @@ function makeOrder(
 
 function scanAll(
   table: CharTable,
-  req: SuggestRequest,
+  req: Prepared,
   family: Family,
   names: WholeNames | undefined,
 ): Scan {
   const pool = buildPool(table, req);
   const order = makeOrder(table, req, pool);
   const traits = traitsFor(
-    { table, avoid: req.avoid, chars: family },
+    { table, avoid: req.avoid, keep: req.keep, chars: family },
     req.chart !== null,
     req.selection,
   );
@@ -666,7 +688,7 @@ export function suggestMore(
   query: MoreQuery,
   names?: WholeNames,
 ): MoreResult {
-  const req = { ...request, surname: request.surname.normalize('NFC') };
+  const req = prepared(request);
   const family = familyOf(table, req);
   if (!family) return { candidates: [], left: 0 };
   const { space } = scanOf(table, req, family, names);
@@ -731,7 +753,7 @@ export function suggestAlternatives(
   query: AltQuery,
   names?: WholeNames,
 ): AltResult {
-  const req = { ...request, surname: request.surname.normalize('NFC') };
+  const req = prepared(request);
   const family = familyOf(table, req);
   const given = Array.from(query.given.normalize('NFC'));
   if (!family || query.index < 0 || query.index >= given.length) {

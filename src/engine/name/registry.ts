@@ -25,7 +25,7 @@ export interface Traits {
 }
 
 /** What every name of one search shares; `chars` are the surname's. */
-export type SearchContext = Pick<NameContext, 'table' | 'avoid' | 'chars'>;
+export type SearchContext = Pick<NameContext, 'table' | 'avoid' | 'keep' | 'chars'>;
 
 export interface ScoreModuleDef<P> {
   id: string;

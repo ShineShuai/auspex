@@ -29,6 +29,16 @@ export function parseTerms(text: string): string[] {
   return [...new Set(words.map((w) => (isSound(w) ? soundTerm(w) : w)))];
 }
 
+/** The typed text with the character at its end, unless it already holds it. */
+export const addChar = (text: string, ch: string): string =>
+  parseTerms(text).includes(ch) ? text : `${text.trim()} ${ch}`.trim();
+
+/** The typed text without the character, however often it was typed. */
+export function dropChar(text: string, ch: string): string {
+  if (!parseTerms(text).includes(ch)) return text; // leave what the user typed as it is
+  return text.normalize('NFKC').replaceAll(ch, '').replace(/\s+/g, ' ').trim();
+}
+
 /** The term that a character with these readings meets, or undefined. */
 export function termMet(
   terms: readonly string[],
@@ -43,3 +53,10 @@ export function termMet(
   }
   return undefined;
 }
+
+/** The avoid-list entry a character meets. A character in `keep` (preferred) meets none. */
+export const avoidedBy = (
+  list: { avoid: readonly string[]; keep?: readonly string[] },
+  ch: string,
+  readings: readonly string[],
+): string | undefined => (list.keep?.includes(ch) ? undefined : termMet(list.avoid, ch, readings));

@@ -13,6 +13,7 @@ import {
   moreView,
   nameInput,
   nameSelection,
+  nameView,
   openMore,
   setGiven,
   setNameCombine,
@@ -40,6 +41,14 @@ const done = () => {
   return v;
 };
 
+// jsdom has no modal dialogs.
+HTMLDialogElement.prototype.showModal = function () {
+  this.setAttribute('open', '');
+};
+HTMLDialogElement.prototype.close = function () {
+  this.removeAttribute('open');
+};
+
 describe('more names under a suggestion', () => {
   let root: HTMLElement;
   const rows = () => Array.from(root.querySelectorAll('.name-suggest-list > li'));
@@ -51,6 +60,14 @@ describe('more names under a suggestion', () => {
     await click(button(root, /^Suggest/));
     await waitUntil(() => suggestView.value.status === 'done');
   };
+  const dialog = () => root.querySelector('dialog');
+  /** Clicks a character of a listed name and then a button of its dialog. */
+  const pick = async (char: Element | null | undefined, text: string) => {
+    await click(char);
+    await click(button(dialog() as Element, text));
+  };
+  const namesWith = (char: Element | null | undefined) =>
+    pick(char, `Names with ${char?.textContent}`);
   const settled = () => waitUntil(() => moreView.value !== null && !moreView.value.busy);
   const names = (scope: ParentNode) =>
     Array.from(scope.querySelectorAll('.name-more-list li strong')).map(
@@ -77,6 +94,64 @@ describe('more names under a suggestion', () => {
   });
   afterEach(() => render(null, root));
 
+  it('a listed character asks first: cancel, prefer or avoid, then searches again', async () => {
+    await search();
+    const given = () => done().result.candidates.map((c) => c.given);
+    const ch = Array.from(given()[0] ?? '')[0] ?? '';
+    const choose = async (text: string) => {
+      await pick(button(rows()[0] as Element, ch), text);
+      await waitUntil(() => suggestView.value.status === 'done');
+    };
+
+    await choose('Cancel');
+    expect(dialog()).toBeNull();
+    expect([avoidText.value, suggestOptions.value.prefer]).toEqual(['', '']);
+
+    await choose(`Prefer ${ch}`);
+    expect(suggestOptions.value.prefer).toBe(ch);
+    expect(given().every((g) => g.includes(ch))).toBe(true);
+
+    await click(button(rows()[0] as Element, ch));
+    expect(button(dialog() as Element, `Prefer ${ch}`)?.disabled).toBe(true);
+    await click(button(dialog() as Element, 'Cancel'));
+    await choose(`Avoid ${ch}`);
+    expect([avoidText.value, suggestOptions.value.prefer]).toEqual([ch, '']);
+    expect(given().length).toBeGreaterThan(0);
+    expect(given().some((g) => g.includes(ch))).toBe(false);
+  });
+
+  it('a character of a name behind a badge asks too', async () => {
+    await search();
+    const li = rows().find((r) => r.querySelector('.name-badge')) as HTMLElement;
+    await click(li.querySelector('.name-badge'));
+    await settled();
+    const char = li.querySelector('.name-more-list .name-char');
+    const ch = char?.textContent ?? '';
+    await pick(char, `Avoid ${ch}`);
+    await waitUntil(() => suggestView.value.status === 'done');
+    expect(avoidText.value).toBe(ch);
+    expect(done().result.candidates.some((c) => c.given.includes(ch))).toBe(false);
+  });
+
+  it('does not flag a typed character that is preferred, avoided itself or by sound', async () => {
+    const flagged = () => {
+      const view = nameView.value;
+      return view.kind === 'ok' && view.report.flags.some((f) => f.id.startsWith('avoid-'));
+    };
+    for (const avoid of ['炎', 'yan']) {
+      await act(() => {
+        avoidText.value = avoid;
+        suggestOptions.value = { ...suggestOptions.value, prefer: '' };
+      });
+      expect(flagged()).toBe(true);
+      await act(() => {
+        suggestOptions.value = { ...suggestOptions.value, prefer: '炎' };
+      });
+      expect(flagged()).toBe(false);
+      expect(root.textContent).toContain('Preferred, so not avoided: 炎');
+    }
+  });
+
   it('says how many names are not shown although they score as much as the last one', async () => {
     await search();
     const { hidden } = done().result;
@@ -84,11 +159,11 @@ describe('more names under a suggestion', () => {
     expect(root.textContent).toContain(`${hidden} more names score at least as much`);
   });
 
-  it('a character opens the names with it, best first; the same character closes it', async () => {
+  it('"Names with" in the dialog lists them, best first; Close closes the list', async () => {
     await search();
     const li = rows()[0] as HTMLElement;
     const ch = li.querySelector('.name-char')?.textContent ?? '';
-    await click(li.querySelector('.name-char'));
+    await namesWith(li.querySelector('.name-char'));
     await settled();
     const region = li.querySelector('.name-more') as HTMLElement;
     expect(region.getAttribute('aria-label')).toBe(`Names with ${ch}`);
@@ -99,13 +174,16 @@ describe('more names under a suggestion', () => {
     const onPage = rows().map((r) => r.querySelector('strong')?.textContent?.slice(1));
     expect(got.filter((g) => onPage.includes(g))).toEqual([]);
     await click(li.querySelector('.name-char'));
+    expect(button(dialog() as Element, `Names with ${ch}`)?.disabled).toBe(true);
+    await click(button(dialog() as Element, 'Cancel'));
+    await click(button(li, 'Close'));
     expect(li.querySelector('.name-more')).toBeNull();
   });
 
   it('Show more adds names without repeating one, and Close closes', async () => {
     await search();
     const li = rows()[0] as HTMLElement;
-    await click(li.querySelector('.name-char'));
+    await namesWith(li.querySelector('.name-char'));
     await settled();
     const first = names(li);
     await click(button(li, /^Show \d+ more/));
@@ -138,7 +216,7 @@ describe('more names under a suggestion', () => {
     const li = rows()[0] as HTMLElement;
     const chars = Array.from(li.querySelectorAll('.name-char'));
     const ch = chars[1]?.textContent ?? '';
-    await click(chars[1]);
+    await namesWith(chars[1]);
     await settled();
     await click(button(li, `Replace ${ch} instead`));
     await settled();
@@ -210,7 +288,7 @@ describe('more names under a suggestion', () => {
   it('a new page closes the open view', async () => {
     await search();
     const li = rows()[0] as HTMLElement;
-    await click(li.querySelector('.name-char'));
+    await namesWith(li.querySelector('.name-char'));
     await settled();
     await click(button(root, 'Next'));
     await waitUntil(() => done().page === 2);

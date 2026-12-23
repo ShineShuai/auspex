@@ -1,8 +1,8 @@
 import taboo from '../../../../data/chars-taboo.json';
 import { defineScoreModule } from '../registry';
 import { step } from '../step';
-import { termMet } from '../terms';
-import type { Flag, NameChar } from '../types';
+import { avoidedBy } from '../terms';
+import type { Flag, NameChar, NameContext } from '../types';
 
 export interface TabooParams {
   /** Check the built-in avoid-list (data/chars-taboo.json). */
@@ -14,8 +14,10 @@ const WARN_PENALTY = 25;
 const VETO_PENALTY = 60;
 
 /** The avoid-list entry a character meets: itself, or the sound of any reading (better safe). */
-const avoided = (avoid: readonly string[], { ch, record }: NameChar): string | undefined =>
-  termMet(avoid, ch, record ? (record.readings ?? [record.pinyin]) : []);
+const avoided = (
+  list: Pick<NameContext, 'avoid' | 'keep'>,
+  { ch, record }: NameChar,
+): string | undefined => avoidedBy(list, ch, record ? (record.readings ?? [record.pinyin]) : []);
 
 /**
  * 避讳字: characters to keep out of the given name. Built-in meaning-based list (a warning each)
@@ -28,7 +30,7 @@ export const tabooModule = defineScoreModule<TabooParams>({
   defaultWeight: 10,
   params: { builtin: { type: 'boolean', default: true } },
   traits(c, ctx, p) {
-    if (avoided(ctx.avoid, c)) return { own: 'avoid' };
+    if (avoided(ctx, c)) return { own: 'avoid' };
     return { own: p.builtin && BUILTIN[c.ch] ? 'listed' : '' };
   },
   score(ctx, p) {
@@ -37,7 +39,7 @@ export const tabooModule = defineScoreModule<TabooParams>({
     let veto = 0;
     ctx.chars.forEach((c, index) => {
       if (c.role !== 'given') return;
-      const term = avoided(ctx.avoid, c);
+      const term = avoided(ctx, c);
       if (term) {
         flags.push({
           ...(term === c.ch
@@ -76,6 +78,7 @@ export const tabooModule = defineScoreModule<TabooParams>({
             builtin: p.builtin,
             given: ctx.chars.filter((c) => c.role === 'given').map((c) => c.ch),
             avoid: ctx.avoid,
+            ...(ctx.keep?.length && { keep: [...ctx.keep] }),
           },
           { warnings: warn / WARN_PENALTY, vetoes: veto / VETO_PENALTY, score },
         ),
