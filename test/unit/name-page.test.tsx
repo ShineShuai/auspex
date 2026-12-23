@@ -140,7 +140,7 @@ describe('NamePage', () => {
   it('flags characters outside the table and leaves out the modules that need them', async () => {
     await setValue(root.querySelectorAll('.fields input')[1] ?? null, '龘龘');
     expect(root.querySelectorAll('.name-char')).toHaveLength(3);
-    nameInput.value = { surname: '李', given: '𠀀' }; // a rare extension character, not in the table
+    nameInput.value = { surname: '李', given: '々' }; // no data, not even in the extra characters
     await sleep(0);
     expect(root.textContent).toContain('not in the character table');
     expect(root.textContent).toContain('Left out');

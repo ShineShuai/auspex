@@ -306,11 +306,11 @@ describe('more names under a suggestion', () => {
     );
     const input = label?.querySelector('input') as HTMLInputElement;
     await act(() => {
-      input.value = '林𠀀';
+      input.value = '林々'; // 々 has no data, not even in the extra characters
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
     expect(root.textContent).toContain('Names must contain a preferred character');
-    expect(root.textContent).toContain('No data for: 𠀀');
+    expect(root.textContent).toContain('No data for: 々');
     await search();
     const given = rows().map((r) => r.querySelector('strong')?.textContent?.slice(1) ?? '');
     expect(given.length).toBeGreaterThan(0);

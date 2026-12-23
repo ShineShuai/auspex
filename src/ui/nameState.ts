@@ -115,7 +115,7 @@ function addExtension(): void {
       tableState.value = { ...s, elements, table: createCharTable(s.doc, elements) };
     },
     () => {
-      ext = null; // the next edit of the name tries again
+      ext = null; // the next edit of an input tries again
     },
   );
 }
@@ -124,7 +124,12 @@ function addExtension(): void {
 effect(() => {
   const s = tableState.value;
   if (s.status !== 'ready') return;
-  const typed = [nameInput.value.surname, nameInput.value.given, ...avoidTerms.value]
+  const typed = [
+    nameInput.value.surname,
+    nameInput.value.given,
+    ...avoidTerms.value,
+    ...preferredTerms(suggestOptions.value),
+  ]
     .join('')
     .normalize('NFC');
   const rare = Array.from(typed).some((c) => /\p{Script=Han}/u.test(c) && !s.table.get(c));
@@ -510,13 +515,17 @@ const failure = (err: unknown): SuggestView => ({
 });
 
 export async function runSuggest(): Promise<void> {
-  const s = tableState.value;
-  if (s.status !== 'ready') return;
+  if (tableState.value.status !== 'ready') return;
   suggestView.value = { status: 'running' };
-  const req = currentRequest();
   moreView.value = null;
   search = null;
   searchedKey.value = null;
+  // Extra characters on their way may hold one just typed. If they fail to load, search without
+  // them.
+  await ext?.catch(() => undefined);
+  const s = tableState.value;
+  if (s.status !== 'ready') return;
+  const req = currentRequest();
   try {
     const page = await computePage(s, req);
     search = { req, pages: [page], index: 0 };
