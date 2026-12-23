@@ -3,6 +3,7 @@ import { datasetStats, type LuckFilter, preferredTerms } from '../../engine/name
 import { fmt, type Lang, t } from '../../i18n';
 import {
   adoptGiven,
+  canSuggest,
   type GenderChoice,
   moreView,
   nameChart,
@@ -12,6 +13,7 @@ import {
   resolvedGender,
   runSuggest,
   suggestGender,
+  suggestLive,
   suggestNext,
   suggestOptions,
   suggestPrev,
@@ -22,7 +24,7 @@ import {
 import { lang } from '../state';
 import { type AskedChar, GivenChars, NameCharDialog } from './NameCharWish';
 import { NameMore } from './NameMore';
-import { OverrideNote, TermsNote } from './NameTerms';
+import { imeProps, OverrideNote, TermsNote } from './NameTerms';
 import './name.css';
 
 /** The two options behind the one choice of candidates; the fourth combination (names only, whole list) is the first. */
@@ -60,7 +62,6 @@ export function NameSuggest() {
   const set = (patch: Partial<typeof opts>): void => {
     suggestOptions.value = { ...opts, ...patch };
   };
-  const ready = nameView.value.kind === 'ok' || nameView.value.kind === 'invalid';
   const surnameOk = !(
     nameView.value.kind === 'invalid' && nameView.value.issue !== 'given-length'
   );
@@ -152,6 +153,7 @@ export function NameSuggest() {
           size={16}
           value={opts.prefer}
           onInput={(e) => set({ prefer: e.currentTarget.value })}
+          {...imeProps}
         />
       </label>
       <label class="inline">
@@ -176,15 +178,25 @@ export function NameSuggest() {
       <OverrideNote />
       {!chart && <p class="muted small">{t(L, 'suggestNeedChart')}</p>}
       {!surnameOk && <p class="muted small">{t(L, 'suggestNeedSurname')}</p>}
-      <p>
+      <div class="name-run">
         <button
           type="button"
           onClick={() => void runSuggest()}
-          disabled={!ready || !surnameOk || !chart || view.status === 'running'}
+          disabled={!canSuggest.value || view.status === 'running'}
         >
           {view.status === 'running' ? t(L, 'suggestRunning') : t(L, 'suggestRun')}
         </button>
-      </p>
+        <label class="inline">
+          <input
+            type="checkbox"
+            checked={suggestLive.value}
+            onChange={(e) => {
+              suggestLive.value = e.currentTarget.checked;
+            }}
+          />
+          {t(L, 'suggestLive')}
+        </label>
+      </div>
       {view.status === 'error' && (
         <p class="error">{fmt(t(L, 'suggestError'), { message: view.message })}</p>
       )}
@@ -224,7 +236,7 @@ export function NameSuggest() {
           {view.result.candidates.length === 0 ? (
             <p class="muted">{t(L, 'suggestNone')}</p>
           ) : (
-            <ol class="name-suggest-list" start={view.offset + 1}>
+            <ol class="name-suggest-list" start={view.offset + 1} aria-busy={view.busy}>
               {view.result.candidates.map((c, i, all) => {
                 const level = c.same && all[i - 1]?.total !== c.total;
                 return (
@@ -262,6 +274,12 @@ export function NameSuggest() {
               })}
             </ol>
           )}
+          {/* the view of a name that an update took off the list */}
+          {open &&
+            open.row !== 'form' &&
+            !view.result.candidates.some((c) => c.given === open.row) && (
+              <NameMore row={open.row} onAsk={setAsked} />
+            )}
           {view.result.candidates.length > 0 && (view.page > 1 || view.hasNext) && (
             <nav class="name-pager" aria-label={t(L, 'suggestPager')}>
               <button

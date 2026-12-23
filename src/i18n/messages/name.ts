@@ -232,7 +232,9 @@ const en = {
   suggestWishTitle: 'What to do with {ch}?',
   suggestWishHint:
     'Prefer: only names with a preferred character or sound are listed. Avoid: no name with ' +
-    '{ch} is listed. Either way {ch} is added to that input and the names are searched again.',
+    '{ch} is listed. Either way {ch} is added to that input.',
+  suggestWishNow: 'The list updates at once.',
+  suggestWishLater: 'Press Suggest to update the list.',
   suggestWishMoves: '{ch} is preferred now: avoiding it removes it from the preferred input.',
   suggestWishFull: 'Six entries are preferred already.',
   suggestWishPrefer: 'Prefer {ch}',
@@ -479,7 +481,9 @@ const zh: Record<keyof typeof en, string> = {
   suggestCharTip: '偏好或避开「{ch}」，或查看含它的名字',
   suggestWishTitle: '如何处理「{ch}」？',
   suggestWishHint:
-    '偏好：只列出含偏好字或读音的名字。避开：不再列出含「{ch}」的名字。两者都会把「{ch}」写入相应输入框并重新搜索。',
+    '偏好：只列出含偏好字或读音的名字。避开：不再列出含「{ch}」的名字。两者都会把「{ch}」写入相应输入框。',
+  suggestWishNow: '名单随即更新。',
+  suggestWishLater: '点击“推荐”后更新名单。',
   suggestWishMoves: '「{ch}」现为偏好字：选择避开会将其从偏好中移除。',
   suggestWishFull: '偏好已达六项。',
   suggestWishPrefer: '偏好「{ch}」',

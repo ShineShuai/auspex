@@ -1,7 +1,17 @@
 import { isSound, unknownTerms } from '../../engine/name';
 import { fmt, t } from '../../i18n';
-import { sparedTerms, tableState } from '../nameState';
+import { composing, sparedTerms, tableState } from '../nameState';
 import { lang } from '../state';
+
+/** For a terms input: no auto update while an input method is still composing. */
+export const imeProps = {
+  onCompositionStart: () => {
+    composing.value = true;
+  },
+  onCompositionEnd: () => {
+    composing.value = false;
+  },
+};
 
 /** How the page read a list of characters and pinyin, and what in it can never match. */
 export function TermsNote({ terms }: { terms: readonly string[] }) {

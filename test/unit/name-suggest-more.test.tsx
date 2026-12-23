@@ -19,9 +19,11 @@ import {
   setNameCombine,
   setSurname,
   suggestGender,
+  suggestLive,
   suggestOptions,
   suggestView,
   tableState,
+  wishChar,
 } from '../../src/ui/nameState';
 import { NamePage } from '../../src/ui/pages/NamePage';
 import { lang } from '../../src/ui/state';
@@ -40,6 +42,9 @@ const done = () => {
   if (v.status !== 'done') throw new Error(`view is ${v.status}`);
   return v;
 };
+/** A list is on screen and no update of it is on the way. */
+const updated = () =>
+  waitUntil(() => suggestView.value.status === 'done' && !suggestView.value.busy);
 
 // jsdom has no modal dialogs.
 HTMLDialogElement.prototype.showModal = function () {
@@ -58,7 +63,7 @@ describe('more names under a suggestion', () => {
     );
   const search = async () => {
     await click(button(root, /^Suggest/));
-    await waitUntil(() => suggestView.value.status === 'done');
+    await updated();
   };
   const dialog = () => root.querySelector('dialog');
   /** Clicks a character of a listed name and then a button of its dialog. */
@@ -68,6 +73,7 @@ describe('more names under a suggestion', () => {
   };
   const namesWith = (char: Element | null | undefined) =>
     pick(char, `Names with ${char?.textContent}`);
+  const stale = () => root.textContent?.includes('The inputs changed since this search');
   const settled = () => waitUntil(() => moreView.value !== null && !moreView.value.busy);
   const names = (scope: ParentNode) =>
     Array.from(scope.querySelectorAll('.name-more-list li strong')).map(
@@ -88,6 +94,7 @@ describe('more names under a suggestion', () => {
     suggestOptions.value = { ...DEFAULT_SUGGEST, poolSize: 12, count: 5 };
     suggestGender.value = 'auto';
     suggestView.value = { status: 'idle' };
+    suggestLive.value = true;
     moreView.value = null;
     render(<NamePage />, root);
     await waitUntil(() => tableState.value.status === 'ready');
@@ -100,7 +107,7 @@ describe('more names under a suggestion', () => {
     const ch = Array.from(given()[0] ?? '')[0] ?? '';
     const choose = async (text: string) => {
       await pick(button(rows()[0] as Element, ch), text);
-      await waitUntil(() => suggestView.value.status === 'done');
+      await updated();
     };
 
     await choose('Cancel');
@@ -128,9 +135,86 @@ describe('more names under a suggestion', () => {
     const char = li.querySelector('.name-more-list .name-char');
     const ch = char?.textContent ?? '';
     await pick(char, `Avoid ${ch}`);
-    await waitUntil(() => suggestView.value.status === 'done');
+    await updated();
     expect(avoidText.value).toBe(ch);
     expect(done().result.candidates.some((c) => c.given.includes(ch))).toBe(false);
+  });
+
+  it('an update keeps the list and its open names, without the avoided ones', async () => {
+    await search();
+    const li = rows().find((r) => r.querySelector('.name-badge')) as HTMLElement;
+    await click(li.querySelector('.name-badge'));
+    await settled();
+    const label = () => root.querySelector('.name-more')?.getAttribute('aria-label');
+    const [before, opened] = [label(), names(li)];
+    // a character of the first opened name that the row's own name does not have
+    const own = li.querySelector('strong')?.textContent ?? '';
+    const ch = Array.from(opened[0] ?? '').find((c) => !own.includes(c)) ?? '';
+    const char = Array.from(li.querySelectorAll('.name-more-list .name-char')).find(
+      (e) => e.textContent === ch,
+    );
+    await pick(char, `Avoid ${ch}`);
+    // still listed, with the names open, while it updates
+    expect(done().busy).toBe(true);
+    expect(root.querySelector('.name-more-list li')).not.toBeNull();
+    await updated();
+    expect(label()).toBe(before);
+    expect(stale()).toBe(false);
+    const left = names(root);
+    expect(left.length).toBeGreaterThan(0);
+    expect(left.some((g) => g.includes(ch))).toBe(false);
+  });
+
+  it('without auto update the list waits for Suggest, then keeps its open names', async () => {
+    const label = Array.from(root.querySelectorAll('label')).find((l) =>
+      l.textContent?.startsWith('Auto-update'),
+    );
+    await click(label?.querySelector('input'));
+    expect(suggestLive.value).toBe(false);
+    await search();
+    const first = rows()[0] as HTMLElement;
+    const chars = Array.from(first.querySelectorAll('.name-char'));
+    const [kept = '', dropped = ''] = chars.map((c) => c.textContent ?? '');
+    await namesWith(chars[0]);
+    await settled();
+    await pick(first.querySelectorAll('.name-char')[1], `Avoid ${dropped}`);
+    const listed = done();
+    expect(avoidText.value).toBe(dropped);
+    expect(stale()).toBe(true);
+    expect(listed.busy).toBe(false);
+    await search();
+    await updated();
+    expect(root.querySelector('.name-more')?.getAttribute('aria-label')).toBe(
+      `Names with ${kept}`,
+    );
+    expect(names(root).some((g) => g.includes(dropped))).toBe(false);
+  });
+
+  it('edits made while an update runs are all applied', async () => {
+    await search();
+    const [a = '', b = ''] = Array.from(done().result.candidates[0]?.given ?? '');
+    void wishChar(a, 'avoid');
+    // by the next timer the update has read its inputs and has not answered yet
+    await new Promise((r) => setTimeout(r, 0));
+    expect(done().busy).toBe(true);
+    void wishChar(b, 'avoid');
+    await updated();
+    expect(done().result.candidates.some((c) => c.given.includes(a) || c.given.includes(b))).toBe(
+      false,
+    );
+  });
+
+  it('a typed entry updates the list after a pause, on the page on show', async () => {
+    await search();
+    await click(button(root, 'Next'));
+    await waitUntil(() => done().page === 2);
+    const [ch = ''] = Array.from(done().result.candidates[0]?.given ?? '');
+    await act(() => {
+      avoidText.value = ch;
+    });
+    await waitUntil(() => !done().result.candidates.some((c) => c.given.includes(ch)));
+    await updated();
+    expect(done().page).toBe(2);
   });
 
   it('does not flag a typed character that is preferred, avoided itself or by sound', async () => {
@@ -254,7 +338,6 @@ describe('more names under a suggestion', () => {
   });
 
   it('says that the list is old once an input it depends on changes', async () => {
-    const stale = () => root.textContent?.includes('The inputs changed since this search');
     await search();
     expect(stale()).toBe(false);
     // neither the given name nor its picked reading takes part in a search
@@ -280,6 +363,16 @@ describe('more names under a suggestion', () => {
       suggestOptions.value = { ...suggestOptions.value, nameCharsOnly: false };
     });
     expect(stale()).toBe(true);
+  });
+
+  it("an update lists the form's alternatives again, without the avoided character", async () => {
+    await act(() => openMore('form', { kind: 'replace', given: '炎垚', index: 1 }));
+    await settled();
+    const [, ch = ''] = Array.from(moreView.value?.items[0]?.given ?? '');
+    await act(() => wishChar(ch, 'avoid'));
+    const left = moreView.value?.items.map((i) => i.given) ?? [];
+    expect(left.length).toBeGreaterThan(0);
+    expect(left.some((g) => g.includes(ch))).toBe(false);
   });
 
   it("closes the form's alternatives when the name they are for changes", async () => {

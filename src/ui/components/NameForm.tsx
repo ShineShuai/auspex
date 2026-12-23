@@ -12,7 +12,7 @@ import {
   tableState,
 } from '../nameState';
 import { lang } from '../state';
-import { OverrideNote, TermsNote } from './NameTerms';
+import { imeProps, OverrideNote, TermsNote } from './NameTerms';
 import './name.css';
 
 const ISSUE_KEYS: Record<string, MessageKey> = {
@@ -55,6 +55,7 @@ export function NameForm() {
           <input
             value={avoidText.value}
             onInput={(e) => (avoidText.value = e.currentTarget.value)}
+            {...imeProps}
           />
         </label>
       </div>
