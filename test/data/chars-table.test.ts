@@ -6,6 +6,7 @@ import strokeFixes from '../../data/chars-strokes.json';
 import review from '../../data/chars-strokes-review.json';
 import taboo from '../../data/chars-taboo.json';
 import numerology from '../../data/numerology81.json';
+import crosscheck from '../../data/numerology81-crosscheck.json';
 import { type CharDoc, createCharTable } from '../../src/engine/name';
 
 const doc = chars as unknown as CharDoc & { meta: Record<string, unknown> };
@@ -335,5 +336,35 @@ describe('numerology81.json and chars-taboo.json', () => {
       expect(table.get(ch), ch).not.toBeNull();
       expect(category).toMatch(/^[a-z]+$/);
     }
+  });
+});
+
+const classOf = (grade: string): string =>
+  grade === '大吉' || grade === '吉' ? 'G' : grade === '半吉' ? 'H' : 'B';
+const mine = numerology.shuli.map(classOf);
+const elements = Array.from('木火土金水');
+const combos = elements.flatMap((a) => elements.flatMap((b) => elements.map((c) => a + b + c)));
+const myCombos = combos.map((k) =>
+  classOf((numerology.sancai as Record<string, string>)[k] ?? ''),
+);
+
+/** Positions where one table says good and the other bad. */
+const flips = (a: readonly string[], b: string): number[] =>
+  a.flatMap((x, i) => (`${x}${b[i]}` === 'GB' || `${x}${b[i]}` === 'BG' ? [i] : []));
+
+describe('numerology grades against published tables', () => {
+  it('81 numbers: no flip, and six differ from both tables by one step', () => {
+    const { xingming, epochtimes } = crosscheck.shuli;
+    expect([xingming.length, epochtimes.length]).toEqual([81, 81]);
+    expect([...flips(mine, xingming), ...flips(mine, epochtimes)]).toEqual([]);
+    const alone = mine.flatMap((g, i) =>
+      g !== xingming[i] && g !== epochtimes[i] ? [i + 1] : [],
+    );
+    expect(alone).toEqual([26, 38, 42, 49, 58, 73]);
+  });
+
+  it('三才: the same classes as one table, while the other turns 21 around', () => {
+    expect(myCombos.join('')).toBe(crosscheck.sancai.newton);
+    expect(flips(myCombos, crosscheck.sancai.xingming)).toHaveLength(21);
   });
 });

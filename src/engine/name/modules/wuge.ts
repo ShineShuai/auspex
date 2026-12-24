@@ -1,11 +1,15 @@
 import numerology from '../../../../data/numerology81.json';
 import { defineScoreModule } from '../registry';
 import { step } from '../step';
-import type { Flag } from '../types';
+import type { Flag, NameChar } from '../types';
+
+/** How 四 to 十 count: by their value (the school's rule) or by the strokes they are written with. */
+export type NumeralCount = 'value' | 'written';
 
 export interface WugeParams {
   /** Also grade the 三才 (heaven-person-earth element triple). */
   sancai: boolean;
+  numerals: NumeralCount;
 }
 
 export interface Grids {
@@ -47,23 +51,56 @@ const POINTS: Record<string, number> = { 大吉: 100, 吉: 85, 半吉: 60, 凶: 
 const GRID_WEIGHT = { ren: 0.4, di: 0.25, zong: 0.25, wai: 0.1 } as const;
 const SANCAI_SHARE = 0.2;
 
+/** Naming schools count a numeral by its value, not by its strokes; 一二三 agree anyway. */
+const NUMERALS: Readonly<Record<string, number>> = {
+  四: 4,
+  五: 5,
+  六: 6,
+  七: 7,
+  八: 8,
+  九: 9,
+  十: 10,
+};
+
+/** Do the two ways of counting differ for this name? */
+export const hasNumeral = (name: string): boolean => Array.from(name).some((ch) => ch in NUMERALS);
+
+/** The strokes 五格 counts for a character: Kangxi strokes, or a numeral's value; 0 when unknown. */
+export const wugeStrokes = (
+  { ch, record }: NameChar,
+  numerals: NumeralCount = 'value',
+): number => {
+  if (!record) return 0;
+  return (numerals === 'value' ? NUMERALS[ch] : undefined) ?? record.kangxi;
+};
+
 /**
- * 三才五格 (opt-in; off by default). The grades come from one source and are not independently
- * verified (data/numerology81.json, `reviewed: false`). The system is modern and Japanese in origin.
+ * 三才五格 (opt-in; off by default). The system is modern and Japanese in origin (熊﨑健翁, 1929). The
+ * grades (data/numerology81.json, `reviewed: false`) are compared with other published tables in
+ * data/numerology81-crosscheck.json: schools differ, most of all on 三才.
  */
 export const wugeModule = defineScoreModule<WugeParams>({
   id: 'wuge',
   needs: ['chars'],
   defaultWeight: 10,
-  params: { sancai: { type: 'boolean', default: true } },
-  traits: (c) => ({ own: String(c.record?.kangxi ?? 0) }),
+  params: {
+    sancai: { type: 'boolean', default: true },
+    numerals: { type: 'enum', options: ['value', 'written'], default: 'value' },
+  },
+  traits: (c, _ctx, p) => ({ own: String(wugeStrokes(c, p.numerals)) }),
   score(ctx, p) {
     const strokes = (role: 'surname' | 'given') =>
-      ctx.chars.filter((c) => c.role === role).map((c) => c.record?.kangxi ?? 0);
+      ctx.chars.filter((c) => c.role === role).map((c) => wugeStrokes(c, p.numerals));
     const g = grids(strokes('surname'), strokes('given'));
     if (!g || [...strokes('surname'), ...strokes('given')].some((n) => n <= 0)) return null;
     const grade = (n: number): string => numerology.shuli[reduceNumber(n) - 1] ?? '半吉';
     const flags: Flag[] = [];
+    for (const c of ctx.chars) {
+      const n = wugeStrokes(c, p.numerals);
+      if (c.record && n !== c.record.kangxi) {
+        flags.push({ id: 'numeral-value', severity: 'info', data: { ch: c.ch, n } });
+      }
+    }
     for (const key of ['ren', 'di', 'zong', 'wai'] as const) {
       if (numerology.unverified.includes(reduceNumber(g[key]))) {
         flags.push({

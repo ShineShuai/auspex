@@ -23,7 +23,9 @@ import {
 } from '../nameState';
 import { lang } from '../state';
 import { type AskedChar, GivenChars, NameCharDialog } from './NameCharWish';
+import { ListingNote } from './NameListing';
 import { NameMore } from './NameMore';
+import { OtherCount } from './NameNumerals';
 import { imeProps, OverrideNote, TermsNote } from './NameTerms';
 import './name.css';
 
@@ -248,7 +250,7 @@ export function NameSuggest() {
                       {surname}
                       <GivenChars row={c.given} given={c.given} onAsk={setAsked} />
                     </strong>{' '}
-                    {c.total.toFixed(1)}{' '}
+                    {c.total.toFixed(1)} <OtherCount given={c.given} />
                     {level && (
                       <button
                         type="button"
@@ -337,6 +339,7 @@ export function NameSuggest() {
               </button>
             ))}
           </p>
+          <ListingNote />
           <NameMore row="form" onAsk={setAsked} />
         </div>
       )}

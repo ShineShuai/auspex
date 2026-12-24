@@ -11,6 +11,7 @@ import {
 import { lang } from '../state';
 import { type AskedChar, GivenChars } from './NameCharWish';
 import { moduleKey } from './NameLabels';
+import { OtherCount } from './NameNumerals';
 import './name.css';
 
 const sign = (x: number): string =>
@@ -100,7 +101,7 @@ export function NameMore({ row, onAsk }: { row: string; onAsk: (asked: AskedChar
               {surname}
               <GivenChars row={row} given={item.given} marked={index} onAsk={onAsk} />
             </strong>{' '}
-            {item.total.toFixed(1)}
+            {item.total.toFixed(1)} <OtherCount given={item.given} />
             {item.delta !== null && item.delta !== undefined && (
               <span class={item.delta >= 0 ? 'delta-up' : 'delta-down'}> {sign(item.delta)}</span>
             )}{' '}

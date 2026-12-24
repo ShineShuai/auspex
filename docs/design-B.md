@@ -96,7 +96,9 @@
   avoided, with the 调候 elements when asked; mode `balance`: 100 × (1 − imbalance) of the chart's tally plus the name), `yinlv`
   (100 minus penalties: all one tone 30, three third tones in a row 20, neighbours of the same tone class 10 each, the same syllable
   next to each other 20, or 30 with the same tone), `taboo` (built-in list 25 per warning, the user's list 60 per veto), `wuge` (opt-in;
-  五格 from Kangxi strokes, grades from `numerology81.json`, 三才 adds 20%). The weights and penalties are conventions, covered by
+  五格 from Kangxi strokes, but 四 to 十 count their value (setting `numerals`; the page shows both counts where they differ); grades from `numerology81.json`, compared with published tables in
+  `numerology81-crosscheck.json`; 三才 adds 20%). `listingOf` (same character filters as the search) says why a typed name is
+  never suggested. The weights and penalties are conventions, covered by
   tests, not findings ([B-S7](next-B.md)). `nameChartFrom(val)` builds the chart input from `fuyi`, `tiaohou` and `tally`.
 - **Page.** `ui/pages/NamePage.tsx` (a small eager wrapper), `ui/components/NameBody.tsx` and the `ui/components/Name*.tsx` cards, `ui/nameState.ts`: the name and an avoid list, the modules (on/off,
   weight, parameters generated from the module specs, veto mode), the result (total, per-module scores with parts, flags, skipped
