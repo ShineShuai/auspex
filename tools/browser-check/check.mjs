@@ -1,4 +1,4 @@
-// Real-browser check of the built site (Dev A). Not part of the build: needs two npm packages that are NOT
+// Real-browser check of the built site. Not part of the build: needs two npm packages that are NOT
 // dependencies of the repository, installed next to a copy of this file (see README.md in this directory).
 //   node check.mjs --dist /path/to/dist --out /path/to/output
 // Checks, per route x {phone, desktop, tablet} x {light, dark}: console errors, failed requests, horizontal overflow,
@@ -283,7 +283,7 @@ const LAYOUT = () => {
   }
   // Boxed text that wraps. An inline box with a border or a background that wraps is drawn in pieces, one per line;
   // a box whose radius is at least half its height and that holds several lines is a capsule with half circles.
-  // Both are what a sentence in a `.badge` looked like before Round 21.
+  // Both are what a sentence in a `.badge` looked like in the first versions.
   const lines = new Set();
   for (const e of document.body.querySelectorAll('*')) {
     if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'SVG', 'svg'].includes(e.tagName)) continue;

@@ -1,4 +1,4 @@
-// Messages for: chart. Owner: shared. zh is typed against en: a missing or extra key fails the build.
+// Messages for: chart. zh is typed against en: a missing or extra key fails the build.
 const en = {
   chartTitle: 'Four Pillars',
   dayMaster: 'Day master',

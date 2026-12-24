@@ -1,6 +1,6 @@
 /**
- * Element fit by sources (docs/design-C-name-fit.md; the runnable reference is
- * docs/handoff-C/name-fit-v2.py). Four sources (扶抑, 调候, 补缺, the user's own elements) add up to one
+ * Element fit by sources (`docs/DESIGN.md`; the runnable reference is
+ * `tools/name_fit_reference.py`). Four sources (扶抑, 调候, 补缺, the user's own elements) add up to one
  * signed weight per element; a name is valued by the units of each element it carries, a repeat
  * counting for a fraction; the value is scaled against the best and the worst name of that length.
  * Pure functions: no table, no chart module.

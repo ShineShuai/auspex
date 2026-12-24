@@ -3,7 +3,7 @@ import { type LunarDate, lunarToSolar, solarToLunar } from './calendar';
 /**
  * Text forms used by the birth input: dates are 'YYYY-MM-DD' strings in both calendars. In the lunar
  * calendar the three numbers are year, month (1-12) and day (1-30), and the leap flag is separate.
- * Pure helpers, no DOM. Owner: Dev A.
+ * Pure helpers, no DOM.
  */
 
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;

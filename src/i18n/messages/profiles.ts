@@ -1,4 +1,4 @@
-// Messages for: profiles and settings. Owner: shared. zh is typed against en.
+// Messages for: profiles and settings. zh is typed against en.
 const en = {
   profilesTitle: 'Profiles',
   profileDefault: 'Profile',

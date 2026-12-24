@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // A share link records the conventions version of the app that made it, and an opened link from
-// another version says so (A-D2).
+// another version says so.
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';

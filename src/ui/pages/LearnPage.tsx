@@ -1,4 +1,4 @@
-// Owner: Dev A. Data sources and credits (the GeoNames licence requires attribution).
+// Data sources and credits (the GeoNames licence requires attribution).
 import { t } from '../../i18n';
 import { lang } from '../state';
 

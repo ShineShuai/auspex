@@ -3,7 +3,7 @@ import lunar from '../../data/lunar.json';
 import { LUNAR_FIRST_YEAR, LUNAR_LAST_YEAR, lunarYear } from '../../src/engine/lunar';
 
 // Structure checks of data/lunar.json (tools/gen_lunar.py). The calendar itself is verified
-// against lunar-typescript in test/golden/lunar.test.ts. Owner: Dev A.
+// against lunar-typescript in test/golden/lunar.test.ts.
 describe('data/lunar.json', () => {
   it('has the documented shape: lunar years 1899-2100', () => {
     expect(lunar.meta.generator).toBe('tools/gen_lunar.py');

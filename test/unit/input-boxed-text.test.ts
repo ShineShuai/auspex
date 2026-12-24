@@ -1,6 +1,6 @@
 // Text in a box: a tag (`.badge`, `.chip`, a nav link) is a word or two on one line, a sentence is a `.note`.
 // jsdom has no layout, so this reads the stylesheets; the layout itself is checked in a real browser by
-// docs/handoff-A/browser-check/check.mjs (boxed text that wraps in pieces, a capsule that holds several lines).
+// tools/browser-check/check.mjs (boxed text that wraps in pieces, a capsule that holds several lines).
 import { describe, expect, it } from 'vitest';
 
 // Vitest hands a stylesheet import over as an empty string: read the files through `node:fs`.

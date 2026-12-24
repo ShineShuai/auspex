@@ -9,7 +9,6 @@ import { termSeconds } from '../../src/engine/time/terms';
 //   https://www.hko.gov.hk/en/gts/astron2014/Solar_Term_2014.htm  (and the same page for 2015)
 //   https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2026e.pdf
 //   https://www.hko.gov.hk/en/gts/time/calendar/text/files/T1905e.txt (and T1924e, T1925e, T1927e)
-// Owner: Dev A.
 const MONTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
 /** `D H:MM` per solar term, 小寒 first; the month is the one the term falls in (two terms per month). */

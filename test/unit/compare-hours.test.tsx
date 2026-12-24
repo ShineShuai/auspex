@@ -11,7 +11,7 @@ import { ComparePage } from '../../src/ui/pages/ComparePage';
 import { lang } from '../../src/ui/state';
 
 // The hours view: thirteen charts of the birth date, one per possible hour (early and late 子 apart).
-// The chart: 2026-12-01 12:00 Beijing, 丙午 己亥 己酉 庚午. Owner: Dev A.
+// The chart: 2026-12-01 12:00 Beijing, 丙午 己亥 己酉 庚午.
 describe('hours view', () => {
   let root: HTMLElement;
 

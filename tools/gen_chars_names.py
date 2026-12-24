@@ -7,7 +7,7 @@ in a given name, men and women apart: the national citizen identity database of 
 born 1930 to 2008. Use is the count in the latest birth cohort (2000 to 2008): names changed a lot, and a child
 born now is named by today's fashion; the share of the sexes uses all cohorts (the file has no sex split per cohort).
 The data is licensed CC BY-NC-SA (with a citation, non-commercial use only), the package GPL-3:
-`THIRD_PARTY_NOTICES-B.md`. The 2025.8 counts are identical to the 2023.8 ones (the release changed help pages only).
+`THIRD_PARTY_NOTICES.md`. The 2025.8 counts are identical to the 2023.8 ones (the release changed help pages only).
 
 Output is deterministic and needs only the standard library (and network on the first run).
     python3 tools/gen_chars_names.py                 # download

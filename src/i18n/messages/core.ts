@@ -1,4 +1,4 @@
-// Messages for: core. Owner: shared (frozen). zh is typed against en: a missing or extra key fails the build.
+// Messages for: core. zh is typed against en: a missing or extra key fails the build.
 const en = {
   appTitle: 'auspex',
   appTagline: 'BaZi · Five elements · Name scoring',

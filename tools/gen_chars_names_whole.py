@@ -6,7 +6,7 @@ Pan, Peng, Ling and Zhang (AAAI 2023): 58,393,173 records of 421,758 different g
 560,706 name-and-sex rows). The names are those of companies registered with China's State Administration for
 Industry and Commerce; the numbers of men and women under each come from a Guangdong government service.
 So: mostly adults, and Guangdong only. The repository has no licence; the authors answered that the data is for
-research, may be used and copied as one likes, and must be cited (see THIRD_PARTY_NOTICES-B.md).
+research, may be used and copied as one likes, and must be cited (see THIRD_PARTY_NOTICES.md).
 
 Only names whose characters are all among the first COMMON characters of data/chars-names.json (the characters
 that given names use), and that were carried by at least MIN_PEOPLE people, are kept: a dense table of

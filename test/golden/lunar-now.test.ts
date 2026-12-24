@@ -11,7 +11,7 @@ import { luckNow } from '../../src/engine/lunar/now';
 import { termSeconds } from '../../src/engine/time/terms';
 
 // "Now" for a chart: the luck pillar in force, the BaZi year and month, the 虚岁. Oracle: lunar-typescript
-// (the luck start by `getYun` and the pillars of an instant by its Exact methods) plus hand-worked dates. Owner: Dev A.
+// (the luck start by `getYun` and the pillars of an instant by its Exact methods) plus hand-worked dates.
 const H = 3_600_000;
 const BJT = 8 * H;
 const at = (y: number, m: number, d: number, h = 12, mi = 0): number =>

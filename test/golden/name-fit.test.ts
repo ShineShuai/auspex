@@ -33,7 +33,7 @@ import { elementFitModule } from '../../src/engine/name/modules/elementFit';
 import { tinyTable } from '../fixtures/chars-helpers';
 import cases from '../fixtures/name-fit-cases.json';
 
-// Elements: 0 wood, 1 fire, 2 earth, 3 metal, 4 water. The cases come from docs/handoff-C/name-fit-v2.py.
+// Elements: 0 wood, 1 fire, 2 earth, 3 metal, 4 water. The cases come from tools/name_fit_reference.py.
 
 interface Case {
   name: string;

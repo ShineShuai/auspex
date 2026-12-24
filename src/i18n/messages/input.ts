@@ -1,4 +1,4 @@
-// Messages for: input. Owner: Dev A. zh is typed against en: a missing or extra key fails the build.
+// Messages for: input. zh is typed against en: a missing or extra key fails the build.
 const en = {
   inputTitle: 'Birth',
   fieldDate: 'Date',

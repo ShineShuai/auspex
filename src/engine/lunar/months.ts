@@ -3,7 +3,7 @@ import { type Interaction, interactionsOf } from '../modules/luck';
 import { FIRST_YEAR, LAST_YEAR, TERM_NAMES, termSeconds } from '../time/terms';
 
 /**
- * 流月: the twelve month pillars of a BaZi year, with the 节 that opens each one. Owner: Dev A.
+ * 流月: the twelve month pillars of a BaZi year, with the 节 that opens each one.
  *
  * Not exported from `engine/lunar/index.ts`: it imports `modules/luck`, which imports that index
  * (the same import cycle as `finder.ts`). Import it by its path.

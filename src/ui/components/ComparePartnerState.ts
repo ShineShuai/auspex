@@ -5,7 +5,7 @@ import { persist } from '../profilesState';
 
 /**
  * The partner's birth for the partner view (合婚). Saved with the profile, deliberately not part of
- * share links. Owner: Dev A.
+ * share links.
  */
 export const partner = signal<BirthInput | null>(null);
 /** The reading chosen for a skipped or repeated clock time. */

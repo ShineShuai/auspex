@@ -1,4 +1,4 @@
-// Messages for: name. Owner: Dev B. zh is typed against en: a missing or extra key fails the build.
+// Messages for: name. zh is typed against en: a missing or extra key fails the build.
 const en = {
   // The 扶抑 part of the chart card (src/ui/components/Useful.tsx). They sit here because `chart.ts` is shared.
   usefulBalancedSide:
@@ -140,7 +140,7 @@ const en = {
   nameRoleGiven: 'given',
   nameCharStrokes: 'Kangxi {k} strokes · modern {m}',
   nameCharReading: 'Reading',
-  // The chart's 调候 card (here because this message file is Dev B's).
+  // The chart's 调候 card.
   usefulClassic: '穷通宝鉴 table: {stems}',
   usefulClassicUsed: 'The first stem counts as needed:',
   usefulChecked:
@@ -170,7 +170,7 @@ const en = {
   nameExplainTaboo: 'Given name {given}: {warnings} warnings, {vetoes} vetoes; score {score}.',
   nameExplainWuge:
     'Strokes {surname} + {given}: grids {grids}; grades {grades}; 三才 {sancai}; score {score}.',
-  // Element fit, `coverage` mode: the sources and what they weigh (docs/design-C-name-fit.md).
+  // Element fit, `coverage` mode: the sources and what they weigh (`docs/DESIGN.md`).
   nameOptElementFitModeCoverage: 'Coverage (sources)',
   nameParamElementFitWFuyi: 'Weight of 扶抑 (strength: useful and avoid; 0 = off)',
   nameParamElementFitWSeason: 'Weight of 调候 (season; 0 = off)',
@@ -426,7 +426,7 @@ const zh: Record<keyof typeof en, string> = {
   nameRoleGiven: '名',
   nameCharStrokes: '康熙 {k} 画 · 现代 {m} 画',
   nameCharReading: '读音',
-  // The chart's 调候 card (here because this message file is Dev B's).
+  // The chart's 调候 card.
   usefulClassic: '《穷通宝鉴》调候用神（表）：{stems}',
   usefulClassicUsed: '首选天干计入调候：',
   usefulChecked:

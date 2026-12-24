@@ -1,6 +1,6 @@
 /* Three cells of one grid, in reading order (one column on a phone): the form with the modules, the result,
    the suggestions. From 900 px the first two sit side by side and the suggestions take a row of their own
-   below both: two independent columns left the left one up to 1,300 px shorter than the right one (B-S19).
+   below both: two independent columns left the left one up to 1,300 px shorter than the right one.
    `.layout.name-layout` outranks the base `.layout` whichever stylesheet loads last. A grid track is as wide
    as the widest content in it unless it may shrink: between 768 and 960 px the English name page was up to
    160 px wider than the screen, hence `minmax(0, 1fr)` and `min-width: 0`. */

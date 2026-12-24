@@ -51,7 +51,7 @@ describe('surname readings', () => {
     ['尉迟', ['yù', 'chí']],
     ['欧阳', ['ōu', 'yáng']],
     ['王', ['wáng']],
-    // Reported by Dev A (A-R12): the surname reading changes the initial or the tone.
+    // The surname reading changes the initial or the tone.
     ['覃', ['qín']],
     ['洗', ['xiǎn']],
     ['乜', ['niè']],

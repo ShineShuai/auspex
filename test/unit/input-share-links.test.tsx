@@ -23,7 +23,7 @@ import {
 import { collectShared } from '../../src/ui/shareHooks';
 
 // Links must reproduce the chart they were made from: every module parameter is written out, so a
-// later change of a default cannot change what an old link shows. Owner: Dev A.
+// later change of a default cannot change what an old link shows.
 describe('share links spell out every module parameter', () => {
   beforeEach(() => {
     birth.value = DEFAULT_BIRTH;

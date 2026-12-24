@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// B-S19: the name page is a grid of three cells (the form with the modules, the result, the suggestions),
+// the name page is a grid of three cells (the form with the modules, the result, the suggestions),
 // not two independent columns. jsdom has no layout: this checks the order of the cells; the CSS rules are
 // in name-layout-css.test.ts.
 import { render } from 'preact';

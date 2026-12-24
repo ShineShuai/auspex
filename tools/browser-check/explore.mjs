@@ -1,9 +1,9 @@
-// Exploratory checks of the birth form in a real browser, for Dev A's area: edge dates, the lunar year field,
+// Exploratory checks of the birth form in a real browser: edge dates, the lunar year field,
 // custom places, daylight-saving gaps and overlaps, luck, an unknown hour, a share link round trip, 60
-// random births against lunar-typescript, and the partner view's pillars for 40 random dates. Exit code 1 when an expectation fails. Owner: Dev A.
+// random births against lunar-typescript, and the partner view's pillars for 40 random dates. Exit code 1 when an expectation fails.
 //
 //   mkdir /tmp/bc && cd /tmp/bc && npm i puppeteer-core @sparticuz/chromium
-//   cp <repo>/docs/handoff-A/browser-check/{explore,launch}.mjs . && node explore.mjs --dist <repo>/dist --repo <repo>
+//   cp <repo>/tools/browser-check/{explore,launch}.mjs . && node explore.mjs --dist <repo>/dist --repo <repo>
 import fs from 'node:fs';
 import http from 'node:http';
 import { createRequire } from 'node:module';
