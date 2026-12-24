@@ -1,9 +1,9 @@
-import { Fragment } from 'preact';
 import type { Analysis } from '../../engine/analysis';
 import { fmt, type MessageKey, t } from '../../i18n';
 import { fmtOffset, fmtUtc } from '../../i18n/explain';
-import { CARDS, contextOf } from '../cards';
+import { CARDS, type CardContext, type CardDef, contextOf } from '../cards';
 import { analysis, pick } from '../chartState';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import { ExportCard } from '../components/ExportCard';
 import { InputPanel } from '../components/InputPanel';
 import { ModulesPanel } from '../components/ModulesPanel';
@@ -40,6 +40,11 @@ function ResolvePrompt({ a }: { a: Extract<Analysis, { status: 'gap' | 'ambiguou
   );
 }
 
+/** Runs the card's render function inside its boundary, so a card that fails takes only itself down. */
+function CardView({ card, ctx }: { card: CardDef; ctx: CardContext }) {
+  return card.render(ctx);
+}
+
 /** The result cards are listed in `ui/cards.tsx`; nothing here lists them. */
 function ChartResults() {
   const L = lang.value;
@@ -51,7 +56,9 @@ function ChartResults() {
         <>
           <PrintHead a={a} />
           {CARDS.map((card) => (
-            <Fragment key={card.id}>{card.render(ctx)}</Fragment>
+            <ErrorBoundary key={card.id}>
+              <CardView card={card} ctx={ctx} />
+            </ErrorBoundary>
           ))}
         </>
       );
@@ -69,7 +76,11 @@ function ChartResults() {
 /** Takes the chart out of the app, so it needs one: nothing while the input is wrong or the time is not settled. */
 function ChartExport() {
   const a = analysis.value;
-  return a.status === 'ok' ? <ExportCard {...contextOf(a)} /> : null;
+  return a.status === 'ok' ? (
+    <ErrorBoundary>
+      <ExportCard {...contextOf(a)} />
+    </ErrorBoundary>
+  ) : null;
 }
 
 /**

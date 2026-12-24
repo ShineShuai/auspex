@@ -96,9 +96,11 @@ export function parseModules(x: unknown): ModuleSelection | undefined | null {
   }
   const params: ModuleSelection['params'] = {};
   for (const [id, value] of Object.entries(x.params).slice(0, MAX_MODULES)) {
-    if (!isRecord(value)) return null;
+    // `__proto__` is an ordinary key in parsed JSON, but assigning to it replaces the prototype of `params`
+    if (id === '__proto__' || !isRecord(value)) return null;
     const clean: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(value).slice(0, MAX_MODULES)) {
+      if (k === '__proto__') continue;
       if (typeof v === 'boolean' || typeof v === 'number' || typeof v === 'string') clean[k] = v;
     }
     params[id] = clean;

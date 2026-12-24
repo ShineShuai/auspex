@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_RULES } from '../../src/engine';
-import { decodeShared, encodeShared, parseName, parseShared } from '../../src/engine/share';
+import {
+  decodeShared,
+  encodeShared,
+  parseModules,
+  parseName,
+  parseShared,
+} from '../../src/engine/share';
 import { applyShared, collectShared, loadFromHash, nameInput } from '../../src/ui/share';
 
 describe('share fields: parsers per field', () => {
@@ -53,5 +59,25 @@ describe('share state: the chart and the name in one link', () => {
     expect(await loadFromHash('#/chart')).toBe(false);
     applyShared({ v: 1, rules: DEFAULT_RULES });
     expect(nameInput.value).toEqual({ surname: '李', given: '宸' }); // no name in the link: unchanged
+  });
+});
+
+describe('parseModules: keys that would replace a prototype', () => {
+  // JSON.parse makes `__proto__` an ordinary own key; assigning to it would swap the prototype of `params`
+  const parse = (json: string) => parseModules(JSON.parse(json));
+
+  it('rejects a module id of __proto__', () => {
+    expect(parse('{"enabled":["tally"],"params":{"__proto__":{"polluted":true}}}')).toBeNull();
+  });
+
+  it('drops a parameter named __proto__ and keeps the rest', () => {
+    const r = parse('{"enabled":["tally"],"params":{"tally":{"__proto__":1,"wMonth":1.5}}}');
+    expect(r?.params).toEqual({ tally: { wMonth: 1.5 } });
+    expect(Object.getPrototypeOf(r?.params)).toBe(Object.prototype);
+  });
+
+  it('still accepts an ordinary selection', () => {
+    const r = parse('{"enabled":["tally","strength"],"params":{"tally":{"wMonth":1.5}}}');
+    expect(r).toEqual({ enabled: ['tally', 'strength'], params: { tally: { wMonth: 1.5 } } });
   });
 });

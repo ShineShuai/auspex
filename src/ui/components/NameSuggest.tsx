@@ -33,6 +33,7 @@ import { ListingNote } from './NameListing';
 import { NameMore } from './NameMore';
 import { OtherCount } from './NameNumerals';
 import { imeProps, OverrideNote, TermsNote } from './NameTerms';
+import { NumberField } from './NumberField';
 import './name.css';
 
 /** The two options behind the one choice of candidates; the fourth combination (names only, whole list) is the first. */
@@ -97,14 +98,11 @@ export function NameSuggest() {
         </label>
         <label>
           {t(L, 'suggestCount')}
-          <input
-            type="number"
+          <NumberField
             min={1}
             max={30}
             value={opts.count}
-            onInput={(e) =>
-              set({ count: Math.min(30, Math.max(1, Number(e.currentTarget.value) || 1)) })
-            }
+            onValue={(n) => set({ count: Math.min(30, Math.max(1, Math.round(n))) })}
           />
         </label>
       </div>
