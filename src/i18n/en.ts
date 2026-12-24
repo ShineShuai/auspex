@@ -198,7 +198,7 @@ export const en = {
   luckForward: 'forward',
   luckReverse: 'reverse',
   luckApprox: 'Birth hour unknown: noon is assumed, so the start is approximate.',
-  luckNeedGender: 'Luck pillars need a gender, or choose a direction in the module settings.',
+  luckNeedGender: 'Luck pillars need a gender or a direction. Choose one:',
   luckAnnual: 'Annual pillars (流年)',
   luckAge: 'age {a}–{b}',
   luckNowTitle: 'Now · {date}',

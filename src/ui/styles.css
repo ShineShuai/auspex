@@ -459,6 +459,23 @@ h2 {
   gap: 8px;
 }
 
+/* A choice made by buttons: the legend is the caption, and the buttons wrap on a narrow card. */
+fieldset.choice {
+  min-width: 0;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset.choice legend {
+  margin-bottom: 4px;
+  padding: 0;
+}
+
+fieldset.choice .actions {
+  flex-wrap: wrap;
+}
+
 nav {
   display: flex;
   gap: 4px;

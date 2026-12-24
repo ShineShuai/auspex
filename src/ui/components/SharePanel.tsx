@@ -59,8 +59,9 @@ export function SharePanel() {
         <button type="button" onClick={copy} disabled={!link}>
           {t(L, 'shareCopy')}
         </button>
-        {status === 'copied' && <span class="muted small">{t(L, 'shareCopied')}</span>}
-        {status === 'fail' && <span class="muted small">{t(L, 'shareFail')}</span>}
+        <span class="muted small" role="status">
+          {status === 'copied' ? t(L, 'shareCopied') : status === 'fail' ? t(L, 'shareFail') : ''}
+        </span>
       </div>
       <p class="muted small">
         {t(L, 'profileLabel')}: <code>{profileId(profile.value)}</code> ·{' '}

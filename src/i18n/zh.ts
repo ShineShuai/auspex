@@ -191,7 +191,7 @@ export const zh: Record<MessageKey, string> = {
   luckForward: '顺',
   luckReverse: '逆',
   luckApprox: '时辰未知，按正午估算，起运时间仅供参考。',
-  luckNeedGender: '大运需要性别；也可在模块设置中直接选择顺逆。',
+  luckNeedGender: '大运需要性别或顺逆方向。请选择其一：',
   luckAnnual: '流年',
   luckAge: '{a}–{b} 岁',
   luckNowTitle: '此刻 · {date}',
