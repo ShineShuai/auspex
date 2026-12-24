@@ -10,10 +10,9 @@ import type {
   TallyValue,
   TiaohouValue,
 } from '../engine/modules';
-import { hourSpread, spread } from './chartState';
+import { hourSpread, moduleEval, spread } from './chartState';
 import { ChartTable } from './components/ChartTable';
 import { Elements } from './components/Elements';
-import { ExportCard } from './components/ExportCard';
 import { Extras } from './components/Extras';
 import { Luck, LuckHint } from './components/Luck';
 import { Receipt } from './components/Receipt';
@@ -33,7 +32,14 @@ export interface CardContext {
   val: <R>(id: string) => R | null;
 }
 
-/** A card on the chart page: a unique id and a render function (null shows nothing). */
+/** What the cards of a chart get: the analysis, the module evaluation and a reader for one module's value. */
+export function contextOf(a: AnalysisOk): CardContext {
+  const ev = moduleEval.value;
+  const val = <R,>(id: string): R | null => (ev?.results[id]?.value as R | undefined) ?? null;
+  return { a, ev, val };
+}
+
+/** A card of the results column: a unique id and a render function (null shows nothing). */
 export interface CardDef {
   id: string;
   render: (c: CardContext) => ComponentChild;
@@ -57,7 +63,7 @@ export const luckCard: CardDef = {
   },
 };
 
-/** The result cards of the chart page, in page order. */
+/** The result cards of the chart page, in page order. The export card is not one: it sits under Share. */
 export const CARDS: readonly CardDef[] = [
   {
     id: 'chart-table',
@@ -110,5 +116,4 @@ export const CARDS: readonly CardDef[] = [
       return <Receipt trace={[...a.trace, ...steps]} />;
     },
   },
-  { id: 'export', render: (c) => <ExportCard {...c} /> },
 ];

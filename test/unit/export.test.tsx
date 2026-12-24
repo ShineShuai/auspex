@@ -193,11 +193,35 @@ describe('the export card', () => {
     vi.restoreAllMocks();
   });
 
-  it('is the last card, and it stays off paper', () => {
-    const cards = [...root.querySelectorAll('.layout > .stack:last-child > section.card')];
-    expect(cards.at(-1)?.classList.contains('no-print')).toBe(true);
-    expect(cards.at(-1)?.querySelector('h2')?.textContent).toBe('Export');
-    expect(root.querySelector('.layout > .stack.no-print')).not.toBeNull(); // the input panels
+  it('sits under Share in the tools column, off paper, and not among the results', () => {
+    const tools = root.querySelector('.layout > .stack.chart-area-tools');
+    const titles = [...(tools?.querySelectorAll(':scope > section.card > h2') ?? [])].map(
+      (h) => h.textContent,
+    );
+    expect(titles.slice(-2)).toEqual(['Share', 'Export']);
+    expect(tools?.classList.contains('no-print')).toBe(true);
+    expect(root.querySelector('.layout > .stack.chart-area-input.no-print')).not.toBeNull();
+    const results = [
+      ...root.querySelectorAll('.layout > .stack.chart-area-results > section.card'),
+    ];
+    expect(results.length).toBeGreaterThan(5);
+    expect(results.some((c) => c.querySelector('h2')?.textContent === 'Export')).toBe(false);
+    // the document order is what it always was: input, tools, results
+    const order = [...(root.querySelector('.layout')?.children ?? [])].map((e) =>
+      [...e.classList].find((c) => /^chart-area-/.test(c)),
+    );
+    expect(order).toEqual(['chart-area-input', 'chart-area-tools', 'chart-area-results']);
+  });
+
+  it('is not shown when there is no chart, and Modules and Share stay', () => {
+    act(() => {
+      birth.value = { ...male, date: '2026-13-45' };
+    });
+    const titles = [
+      ...root.querySelectorAll('.layout > .stack.chart-area-tools > section.card > h2'),
+    ];
+    expect(titles.map((h) => h.textContent)).not.toContain('Export');
+    expect(titles.map((h) => h.textContent)).toContain('Share');
   });
 
   it('copies the summary in the language of the page', async () => {

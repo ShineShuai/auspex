@@ -949,6 +949,82 @@ const expect = (area, ok, msg) => note(ok ? 'ok' : 'FAIL', area, ok ? msg : `exp
   await page.close();
 }
 
+// where the export card sits: from 676 px the input and the tools (modules, share, export) are the left column, one
+// gap apart, and the results are the right column; below, the chart comes right after the input and the tools come
+// last, so the settings do not bury it
+for (const [name, vp, wide] of [
+  ['desktop', 'desktop', true],
+  ['tablet', 'tablet', true],
+  ['676 px', { width: 676, height: 900, deviceScaleFactor: 1 }, true],
+  ['675 px', { width: 675, height: 900, deviceScaleFactor: 1 }, false],
+  ['phone', 'phone', false],
+]) {
+  const page = await newPage(vp, 'light', 'en');
+  await page.goto(`${BASE}#/chart`, { waitUntil: 'networkidle0' });
+  const m = await page.evaluate(() => {
+    const box = (el) => {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top + scrollY, bottom: r.bottom + scrollY };
+    };
+    const tools = [
+      ...document.querySelectorAll('.layout > .stack.chart-area-tools > section.card'),
+    ];
+    const results = [
+      ...document.querySelectorAll('.layout > .stack.chart-area-results > section.card'),
+    ];
+    return {
+      input: box(document.querySelector('.layout > .stack.chart-area-input')),
+      modules: box(tools[0]),
+      share: box(tools.at(-2)),
+      exportCard: box(tools.at(-1)),
+      exportTitle: tools.at(-1)?.querySelector('h2')?.textContent ?? '',
+      first: box(results[0]),
+      last: box(results.at(-1)),
+      over: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+  const tag = `flow export place ${name}`;
+  expect(
+    tag,
+    m.exportTitle === 'Export' && !!m.first && !!m.last,
+    'the export card is the last tools card',
+  );
+  if (wide) {
+    expect(
+      tag,
+      m.exportCard.right <= m.first.left,
+      `the export card is left of the results (${Math.round(m.exportCard.right)} <= ${Math.round(m.first.left)})`,
+    );
+    expect(
+      tag,
+      Math.abs(m.exportCard.left - m.input.left) < 1,
+      'it is in the column of the input panel',
+    );
+    expect(tag, m.exportCard.top >= m.share.bottom, 'it is under the share card');
+    expect(
+      tag,
+      Math.abs(m.first.top - m.input.top) < 1 && Math.abs(m.modules.top - m.input.bottom - 12) < 1,
+      'the results start next to the input panel, and the tools follow it by one gap (the slack is not between them)',
+    );
+  } else {
+    expect(tag, m.input.top < m.first.top, 'the chart comes after the input panel');
+    expect(
+      tag,
+      m.first.top < m.share.top,
+      `the chart is above the share card (${Math.round(m.first.top)} < ${Math.round(m.share.top)})`,
+    );
+    expect(
+      tag,
+      m.exportCard.top >= m.last.bottom,
+      'the export card is below the last result card',
+    );
+  }
+  expect(tag, m.over <= 0, `the page does not scroll sideways (by ${m.over}px)`);
+  for (const p of page.problems) note('FAIL', tag, p);
+  await page.close();
+}
+
 // paper: the dark theme prints light, the input panels, the header and the export card stay off the sheet, and the
 // sheet says whose chart it is
 {
@@ -957,12 +1033,18 @@ const expect = (area, ok, msg) => note(ok ? 'ok' : 'FAIL', area, ok ? msg : `exp
   await page.emulateMediaType('print');
   const m = await page.evaluate(() => {
     const shown = (el) => !!el && getComputedStyle(el).display !== 'none';
-    const cards = [...document.querySelectorAll('.layout > .stack:last-child > section.card')];
+    const cards = [
+      ...document.querySelectorAll('.layout > .stack.chart-area-results > section.card'),
+    ];
+    const exportCard = [
+      ...document.querySelectorAll('.layout > .stack.chart-area-tools > section.card'),
+    ].at(-1);
     return {
       header: shown(document.querySelector('header')),
       nav: shown(document.querySelector('nav')),
-      input: shown(document.querySelector('.layout > .stack.no-print')),
-      exportCard: shown(cards.at(-1)),
+      input: shown(document.querySelector('.layout > .stack.chart-area-input')),
+      tools: shown(document.querySelector('.layout > .stack.chart-area-tools')),
+      exportCard: shown(exportCard),
       cards: cards.filter(shown).length,
       head: document.querySelector('.print-head')?.textContent ?? '',
       headShown: shown(document.querySelector('.print-head')),
@@ -973,8 +1055,8 @@ const expect = (area, ok, msg) => note(ok ? 'ok' : 'FAIL', area, ok ? msg : `exp
   });
   expect(
     'flow print',
-    !m.header && !m.nav && !m.input && !m.exportCard && m.cards >= 6,
-    `header, navigation, input panels and the export card are hidden on paper; ${m.cards} cards remain`,
+    !m.header && !m.nav && !m.input && !m.tools && !m.exportCard && m.cards >= 6,
+    `header, navigation, input panels, tools and the export card are hidden on paper; ${m.cards} cards remain`,
   );
   expect(
     'flow print',
