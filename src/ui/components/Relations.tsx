@@ -4,7 +4,6 @@ import type { Pillars } from '../../engine/pillars';
 import { t } from '../../i18n';
 import { elementName, memberName, relationKindName } from '../../i18n/glossary';
 import { lang } from '../state';
-import './relations.css';
 
 const NAMES = ['wood', 'fire', 'earth', 'metal', 'water'] as const;
 

@@ -106,7 +106,7 @@ describe('the strength bands in the modules panel', () => {
   it('the borderline window is the one the user set', () => {
     render(<App />, root);
     move('Borderline window', 7);
-    expect(root.querySelector('.card .badge.warn')?.textContent ?? '').not.toContain('3 points');
+    expect(root.querySelector('.card .note.warn')?.textContent ?? '').not.toContain('3 points');
     expect(modules.value.params.strength?.borderline).toBe(7);
   });
 

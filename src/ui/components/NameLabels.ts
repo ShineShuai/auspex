@@ -1,7 +1,7 @@
 /** Message keys for the name modules, by the convention nameMod<Module>, namePart..., etc. */
 import type { Flag, SkipReason } from '../../engine/name';
 import type { MessageKey } from '../../i18n';
-import { en } from '../../i18n/messages';
+import { en } from '../../i18n/en';
 
 export const pascal = (id: string): string =>
   id

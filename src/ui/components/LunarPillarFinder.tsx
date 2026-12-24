@@ -5,7 +5,7 @@ import {
   pillarIndex,
   pillarName as pillarText,
 } from '../../engine/ganzhi';
-import { findBirths } from '../../engine/lunar/finder';
+import { findBirths } from '../../engine/pillarFinder';
 import { fmt, t } from '../../i18n';
 import { pillarName } from '../../i18n/glossary';
 import { analysis, birth, rules, updateBirth } from '../chartState';

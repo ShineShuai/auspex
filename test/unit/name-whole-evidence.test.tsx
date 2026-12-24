@@ -66,7 +66,7 @@ describe('the evidence of the typed name', () => {
   });
 
   const text = () => root.querySelector('.card .name-total')?.parentElement?.textContent ?? '';
-  const warning = () => root.querySelector('.card p.badge.warn')?.textContent ?? null;
+  const warning = () => root.querySelector('.card p.name-against')?.textContent ?? null;
 
   it('a name the data does not hold says so, without a verdict', () => {
     expect(nameEvidence.value).toEqual({ kind: 'none', given: '沐宸' });

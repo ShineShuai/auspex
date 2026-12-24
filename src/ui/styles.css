@@ -1,3 +1,357 @@
+/* Feature styles first (their order is the order the build always gave them), then the theme and the layout. */
+
+/* --- extras --- */
+/* The extras table: one row per item, one column per pillar. It scrolls inside its own box on a narrow screen. */
+.extras-wrap {
+  overflow-x: auto;
+}
+
+.extras-table {
+  width: 100%;
+}
+
+/* A Chinese name stays on one line; a narrow column wraps the English gloss instead. */
+.extras-table [lang="zh"] {
+  white-space: nowrap;
+}
+
+.extras-table th,
+.extras-table td {
+  white-space: normal;
+  overflow-wrap: break-word;
+  vertical-align: top;
+  text-align: center;
+}
+
+.extras-table th[scope="row"] {
+  text-align: left;
+  word-break: keep-all; /* (纳音) is not split between its two characters */
+}
+
+.extras-table .gloss {
+  display: block;
+}
+
+.extras-palaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+}
+
+/* --- luck --- */
+/* Luck card. Feature CSS lives next to its component and uses feature-prefixed or unique class names. */
+.cp {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.luck {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.luck li {
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+
+.luck .cp {
+  font-size: 22px;
+}
+
+.annual {
+  margin: 4px 0 0;
+  line-height: 1.8;
+}
+
+.luck .annual {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.luck .annual li {
+  border: 0;
+  padding: 1px 0;
+}
+
+.inter {
+  color: var(--muted);
+}
+
+/* 流月 under an annual pillar: nested one level, so the lines stay narrow on a phone. */
+.luck .annual .months {
+  margin-left: 12px;
+}
+
+/* Where the chart stands today, above the list of luck pillars. */
+.luck-now {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.luck-now h3 {
+  margin: 0 0 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.luck-now ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  line-height: 1.8;
+}
+
+.luck-now .cp {
+  font-size: 20px;
+}
+
+.now-badge {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  font-size: 11px;
+  color: var(--accent);
+}
+
+/* --- relations --- */
+.relations {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.relations li {
+  margin: 4px 0;
+}
+
+/* --- spread --- */
+.spread {
+  margin-top: 8px;
+}
+
+/* --- input-lunar --- */
+.lunar-field {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+  align-items: end;
+}
+
+.lunar-field .lunar-note {
+  grid-column: 1 / -1;
+}
+
+.finder {
+  margin-top: 12px;
+}
+
+.finder summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 24px;
+  padding: 2px 0;
+}
+
+.finder-pillars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+/* A select is as wide as its longest option ("Hour unknown"): without this it sticks out of a narrow track. */
+.finder-pillars label {
+  min-width: 0;
+}
+
+.finder-pillars select {
+  width: 100%;
+}
+
+.finder-results {
+  padding-left: 18px;
+  margin: 6px 0;
+}
+
+.finder-results li {
+  margin-bottom: 4px;
+}
+
+/* --- input-city --- */
+.city-search {
+  display: grid;
+  gap: 4px;
+}
+
+.city-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.city-results button {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  padding: 6px 8px;
+}
+
+.city-results button:hover,
+.city-results button:focus-visible {
+  background: var(--card);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.city-results li:last-child button {
+  border-bottom: 0;
+}
+
+/* --- compare --- */
+.compare-rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+
+/* A select is as wide as its longest option ("23:00 (late 子 belongs to the next day)", 310 px): without this the
+   label cannot get narrower than the select and the page scrolls sideways on a phone and on a small tablet. */
+.compare-rules label {
+  min-width: 0;
+}
+
+.compare-rules select {
+  width: 100%;
+}
+
+/* The shared stylesheet keeps table cells on one line; these tables hold sentences and must wrap, or a
+   phone shows only the first column. */
+.compare-table th,
+.compare-table td {
+  white-space: normal;
+  overflow-wrap: break-word; /* never inside a word unless the word alone is wider than the cell */
+  vertical-align: top;
+}
+
+.compare-table .cell-big {
+  white-space: nowrap; /* a pillar stays on one line */
+}
+
+@media (max-width: 520px) {
+  .compare-table {
+    font-size: 12px;
+  }
+
+  .compare-table .cell-big {
+    font-size: 17px;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding: 4px;
+  }
+}
+
+.compare-table td.diff {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.compare-table .cell-big {
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap; /* five tabs do not fit one line on a phone */
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.tabs button.on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.family-person {
+  margin: 8px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.compare-table tr.current th {
+  color: var(--accent);
+}
+
+/* Text for screen readers only (an otherwise empty header cell). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* A relative's form: as many columns as fit, instead of one long column that pushes the results away. */
+.family-person .fields {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px 12px;
+}
+
+.family-person .fields > p,
+.family-person .fields > .lunar-field,
+.family-person .fields > .city-search {
+  grid-column: 1 / -1;
+}
+
+/* the month of the chart in the temperature scale of the simplified 调候 */
+.compare-table td.cell-on {
+  font-weight: 700;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* twelve columns that fit a phone: narrow cells, and a row header that may wrap */
+.compare-table.tiaohou-scale tr th,
+.compare-table.tiaohou-scale tr td {
+  padding-left: 2px;
+  padding-right: 2px;
+  font-size: 12px;
+}
+
+.compare-table.tiaohou-scale tr td {
+  text-align: center;
+}
+
+.compare-table.tiaohou-scale tr th {
+  max-width: 64px;
+  white-space: normal;
+}
+
+.tiaohou .diff-note {
+  color: var(--accent);
+}
+
+/* --- theme and layout --- */
 :root {
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
@@ -284,12 +638,8 @@ input.link {
 }
 
 /* A note: a sentence that deserves emphasis. A block as wide as its text, at most the line, with the corner
-   radius of the boxes inside a card. The three places that still use `.badge` for a sentence get the same box
-   (the spread card, the borderline mark under the gauge, a paragraph that is a badge); they should say `note`. */
-.note,
-.spread .badge,
-.gauge + .badge,
-p.badge {
+   radius of the boxes inside a card. */
+.note {
   display: block;
   width: fit-content;
   max-width: 100%;

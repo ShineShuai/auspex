@@ -39,7 +39,7 @@ function ResolvePrompt({ a }: { a: Extract<Analysis, { status: 'gap' | 'ambiguou
   );
 }
 
-/** The result cards are discovered from `ui/cards/*.tsx`; nothing here lists them. */
+/** The result cards are listed in `ui/cards.tsx`; nothing here lists them. */
 function ChartResults() {
   const L = lang.value;
   const a = analysis.value;

@@ -7,13 +7,12 @@ import { PILLAR_KEYS, type PillarKey } from '../../engine/sensitivity';
 import { fmt, t } from '../../i18n';
 import { bandName, elementName, pillarName } from '../../i18n/glossary';
 import { analysis, analyzeWith, evaluateFor, rules } from '../chartState';
-import { altRules, CompareRules } from '../components/CompareRules';
-import '../components/compare.css';
+import { compareMode } from '../compareState';
 import { CompareFamily } from '../components/CompareFamily';
-import { compareMode } from '../components/CompareFamilyState';
 import { CompareHours } from '../components/CompareHours';
 import { CompareLuck } from '../components/CompareLuck';
 import { ComparePartner } from '../components/ComparePartner';
+import { altRules, CompareRules } from '../components/CompareRules';
 import { CompareTiaohou } from '../components/CompareTiaohou';
 import { lang } from '../state';
 

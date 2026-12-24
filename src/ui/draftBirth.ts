@@ -1,5 +1,4 @@
-import { parseBirth } from '../engine/share';
-import { isRecord } from '../engine/share/util';
+import { isRecord, parseBirth } from '../engine/share';
 
 /** A relative's birth as saved: absent, or valid apart from a date not typed yet. */
 export const isDraftBirth = (x: unknown): boolean =>

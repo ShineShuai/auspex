@@ -5,9 +5,9 @@ import { act } from 'preact/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_RULES } from '../../src/engine/profile';
 import { encodeShared } from '../../src/engine/share';
-import { analysis, birth, DEFAULT_BIRTH, loadFromHash, rules } from '../../src/ui/chartState';
+import { analysis, birth, DEFAULT_BIRTH, rules } from '../../src/ui/chartState';
 import { InputPanel } from '../../src/ui/components/InputPanel';
-import { collectShared } from '../../src/ui/shareHooks';
+import { collectShared, loadFromHash } from '../../src/ui/share';
 import { lang } from '../../src/ui/state';
 
 // The lunar-date input: calendar switch, leap month, day limits, validation, share link.

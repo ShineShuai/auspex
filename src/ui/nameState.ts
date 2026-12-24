@@ -55,10 +55,10 @@ import {
 } from '../engine/name';
 import type { WorkerRequest, WorkerResponse } from '../worker/protocol';
 import { analysis, birth, moduleEval, spread } from './chartState';
-import { nameInput } from './components/NameShare';
 import { activeId, persist } from './profilesState';
+import { nameInput } from './share';
 
-// The name itself and its share hook are eager (components/NameShare.ts); this file loads with the page.
+// The name itself and its share state are eager (share.ts); this file loads with the page.
 export { nameInput };
 /** Characters and pinyin to avoid, as typed (see `parseTerms`). */
 export const avoidText = signal('');

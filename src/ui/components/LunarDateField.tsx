@@ -10,7 +10,6 @@ import {
 import { fmt, t } from '../../i18n';
 import { type BirthInput, birth, updateBirth } from '../chartState';
 import { lang } from '../state';
-import './input-lunar.css';
 
 const DEFAULT_LUNAR = { y: 2026, m: 1, d: 1 };
 const names = (L: 'zh' | 'en', key: 'lunarMonthNames' | 'lunarDayNames'): string[] =>

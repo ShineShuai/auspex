@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_RULES } from '../../src/engine/profile';
 import { termSeconds } from '../../src/engine/time/terms';
 import { birth, DEFAULT_BIRTH, rules } from '../../src/ui/chartState';
-import { compareMode } from '../../src/ui/components/CompareFamilyState';
+import { compareMode } from '../../src/ui/compareState';
 import { ComparePage } from '../../src/ui/pages/ComparePage';
 import { lang } from '../../src/ui/state';
 

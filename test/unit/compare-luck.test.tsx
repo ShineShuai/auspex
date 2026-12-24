@@ -17,7 +17,7 @@ import {
   rules,
   setModuleParam,
 } from '../../src/ui/chartState';
-import { compareMode } from '../../src/ui/components/CompareFamilyState';
+import { compareMode } from '../../src/ui/compareState';
 import { Luck } from '../../src/ui/components/Luck';
 import { ComparePage } from '../../src/ui/pages/ComparePage';
 import { lang } from '../../src/ui/state';

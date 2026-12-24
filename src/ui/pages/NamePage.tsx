@@ -2,13 +2,11 @@ import { signal } from '@preact/signals';
 import type { ComponentType } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { t } from '../../i18n';
-// Eager on purpose: it registers the share hook, so a link that carries a name works on any route.
-import '../components/NameShare';
 import { lang } from '../state';
 
 /**
  * The name page loads on its first visit: its components, scoring engine and messages stay out of
- * the main bundle. Only this wrapper and `components/NameShare.ts` are eager. The character data is
+ * the main bundle. Only this wrapper and `share.ts` (the name's signal, so that a link with a name works on any route) are eager. The character data is
  * requested together with the page chunk, not after it.
  */
 type BodyState =

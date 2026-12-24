@@ -13,14 +13,13 @@ import { decodeShared, encodeShared } from '../../src/engine/share';
 import {
   birth,
   DEFAULT_BIRTH,
-  loadFromHash,
   modules,
   resolvedSelection,
   rules,
   setModuleEnabled,
   setModuleParam,
 } from '../../src/ui/chartState';
-import { collectShared } from '../../src/ui/shareHooks';
+import { collectShared, loadFromHash } from '../../src/ui/share';
 
 // Links must reproduce the chart they were made from: every module parameter is written out, so a
 // later change of a default cannot change what an old link shows.

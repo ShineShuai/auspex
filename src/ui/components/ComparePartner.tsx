@@ -1,3 +1,11 @@
+import { type Ok, pooledShares, sharesOf, zodiacOf } from '../../engine/compareFamily';
+import {
+  crossRelations,
+  dayMasterGods,
+  missingElements,
+  type PartnerChart,
+  spousePalace,
+} from '../../engine/comparePartner';
 import { branchChar, stemChar, stemElement } from '../../engine/ganzhi';
 import type { FuyiValue } from '../../engine/modules';
 import { PILLAR_KEYS } from '../../engine/sensitivity';
@@ -12,24 +20,10 @@ import {
   tenGodEnglish,
 } from '../../i18n/glossary';
 import { analysis, analyzeBirth, evaluateFor, rules } from '../chartState';
+import { addPartner, partner, partnerPick, removePartner, updatePartner } from '../compareState';
 import { lang } from '../state';
 import { CompareBirthForm } from './CompareBirthForm';
 import { tallyOf } from './CompareFamily';
-import { type Ok, pooledShares, sharesOf, zodiacOf } from './CompareFamilyLogic';
-import {
-  crossRelations,
-  dayMasterGods,
-  missingElements,
-  type PartnerChart,
-  spousePalace,
-} from './ComparePartnerLogic';
-import {
-  addPartner,
-  partner,
-  partnerPick,
-  removePartner,
-  updatePartner,
-} from './ComparePartnerState';
 
 const ERRORS = {
   date: 'errDate',

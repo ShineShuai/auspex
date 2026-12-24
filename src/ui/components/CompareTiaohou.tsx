@@ -1,18 +1,17 @@
 // The seasonal regulation (调候) of the chart in three views, side by side: the simplified method of the
 // app, the 穷通宝鉴 table of the app, and a second edition of the book. Facts and counts; nothing here feeds a score.
 import { branchChar, stemChar, stemElement } from '../../engine/ganzhi';
+import type { PillarKey } from '../../engine/sensitivity';
 import {
   agreement,
   compareTiaohou,
   type Presence,
   simplifiedScale,
-} from '../../engine/lunar/tiaohouCompare';
-import type { PillarKey } from '../../engine/sensitivity';
+} from '../../engine/tiaohouCompare';
 import { fmt, t } from '../../i18n';
 import { elementName, pillarName } from '../../i18n/glossary';
 import { analysis } from '../chartState';
 import { lang } from '../state';
-import './compare.css';
 
 /** The five elements as one character each: the scale has twelve narrow columns. */
 const ELEMENT_CHAR = ['木', '火', '土', '金', '水'] as const;

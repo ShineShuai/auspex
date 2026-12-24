@@ -4,7 +4,7 @@ import { CONVENTIONS_VERSION, profileId } from '../../engine/profile';
 import { encodeShared } from '../../engine/share';
 import { fmt, t } from '../../i18n';
 import { profile, type ShareMode, shareMode } from '../chartState';
-import { collectShared } from '../shareHooks';
+import { collectShared } from '../share';
 import { lang } from '../state';
 
 export function SharePanel() {
@@ -13,15 +13,12 @@ export function SharePanel() {
   const [link, setLink] = useState('');
   const [status, setStatus] = useState<'idle' | 'copied' | 'fail'>('idle');
 
-  // Re-encodes whenever a signal read by any share hook changes.
+  // Re-encodes whenever a signal read by `collectShared` changes.
   useSignalEffect(() => {
     let live = true;
-    const state = collectShared({ includeBirth: shareMode.value === 'birth' });
-    if (state) {
-      encodeShared(state).then((token) => {
-        if (live) setLink(`${location.href.split('#')[0]}#/chart?s=${token}`);
-      });
-    }
+    encodeShared(collectShared({ includeBirth: shareMode.value === 'birth' })).then((token) => {
+      if (live) setLink(`${location.href.split('#')[0]}#/chart?s=${token}`);
+    });
     return () => {
       live = false;
     };

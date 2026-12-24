@@ -49,7 +49,7 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   balanced band the card shows the score and the other lists. It labels all five elements, never a neutral one.
 - 调候: `tiaohou.method` is `qiongtong` (default, the 穷通宝鉴 table of 120 cells) or `seasonal` (simplified temperature
   scale -3..+3). The first stem of a cell counts as the element; the other stems are shown, not scored. A second
-  edition (`src/data/tiaohouEdition.json`) is the cross-check: where the first stems differ the table asks for nothing.
+  edition (`classic.edition` in `data/tiaohou.json`) is the cross-check: where the first stems differ the table asks for nothing.
   9 cells were settled by reading the full text (`classic.meta.ruled`, with the deciding text); 3 stay disputed because
   the book names both orders (丁亥 辛午 辛子). 扶抑 and 调候 are shown side by side and never merged.
 - Luck (大运): forward for yang year + man or yin year + woman, else reverse. `start: 'days'` (default) is the traditional
@@ -138,7 +138,7 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   gets the same evidence on its card. None of it changes a score. Loaded in the background once a name is shown, unless
   the browser says Save-Data or 2G (then a button, and the first search loads it).
 - The name page is lazy: `NamePage.tsx` is the registered component and loads `NameBody.tsx` on first visit (error with
-  Retry if the chunk fails). `components/NameShare.ts` holds the `nameInput` signal and its share hook eagerly, so a link
+  Retry if the chunk fails). `ui/share.ts` holds the `nameInput` signal eagerly, so a link
   with a name works on every route. The character data is requested together with the page chunk.
   `test/unit/name-lazy.test.tsx` fails when the main bundle's static imports reach the name engine, state or worker.
   The name selection (weights, parameters, picked readings) does not travel in links; only `{surname, given}` does, and
@@ -147,8 +147,9 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
 
 ## UI
 
-- Pages: one component per route in `src/ui/pages/`. Chart cards: `src/ui/cards/*.tsx`, auto-discovered, ordered by
-  `order`. State: signals in `ui/state.ts`, `chartState.ts`, `nameState.ts`. Share: engine parsers per field plus UI hooks.
+- Pages: one component per route in `src/ui/pages/`, mapped to routes in `app.tsx`. Chart cards: one explicit list in
+  `src/ui/cards.tsx`, in page order. State: signals in `ui/state.ts`, `chartState.ts`, `compareState.ts`, `nameState.ts`.
+  Share: `engine/share.ts` (state, one parser per field, token codec) and `ui/share.ts` (collect and apply).
 - Saved profiles (`ui/profilesState.ts`): named snapshots of everything typed (birth, rules, modules, name, the relatives of
   the compare page), autosaved in this browser. A feature opts in with `persist(key, signal, valid)`; lazy chunks may register
   late. With a passphrase the list is stored encrypted (PBKDF2-SHA-256, 600,000 iterations, AES-256-GCM; passphrase and key
@@ -191,17 +192,16 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
 
 ## Extending
 
-- Message: add the key to `en` and `zh` in `src/i18n/messages/<feature>.ts` (`zh` is typed against `en`). A new feature
-  file goes into the three lists in `messages/index.ts`.
-- Result card: `src/ui/cards/<name>.tsx` exporting `card: CardDef = { id, order, render: ({ a, ev, val }) => ... }`.
-  Orders in use: 10 table, 15 extras, 20 elements, 30 strength, 40 useful, 50 relations, 60 luck, 70 sensitivity,
-  90 receipt, 95 export.
+- Message: add the key to `en` in `src/i18n/en.ts` and to `zh` in `src/i18n/zh.ts` (`zh` is typed against `en`; a
+  duplicate key is a compile error; `test/unit/messages.test.ts` checks placeholders).
+- Result card: an entry `{ id, render: ({ a, ev, val }) => ... }` in `CARDS` in `src/ui/cards.tsx`, at its place in the page.
 - Analysis module: `src/engine/modules/<name>.ts` with `defineModule({ id, kind: 'analysis', deps, params, run })`;
   return null when an input is missing. Register in `modules/all.ts` and `modules/index.ts`; add `mod<Name>` and
   `param<Name><Param>` messages and an `explain()` template for each trace step id (`i18n/explain.ts`). Name-score
   modules live in `src/engine/name/` with their own registry.
-- Page: a route needs `ROUTES` (`state.ts`), `NAV_KEYS` (`app.tsx`), `PAGES` (`pages/index.ts`) and a message.
-- Share field: a parser in `src/engine/share/<field>.ts` returning the value, `undefined` (absent) or `null` (invalid: the
-  whole link is rejected), bounded; add it to `SharedState` and `FIELD_PARSERS`. In the feature's state file call
-  `registerShareHook({ collect, apply })`; `collect({ includeBirth })` honours `includeBirth` for personal data.
-- CSS: next to the component (`components/<feature>.css`) with a feature prefix; `styles.css` holds the base theme.
+- Page: a route needs `ROUTES` (`state.ts`), `NAV_KEYS` and `PAGES` (`app.tsx`) and a message.
+- Share field: a bounded parser in `src/engine/share.ts` returning the value, `undefined` (absent) or `null` (invalid: the
+  whole link is rejected); add it to `SharedState` and `FIELD_PARSERS`. Put the UI side into `collectShared` and
+  `applyShared` in `src/ui/share.ts`; `collectShared` honours `includeBirth` for personal data.
+- CSS: a section of `src/ui/styles.css` with a feature prefix; the lazy name page keeps `components/name.css`, which loads
+  with it.

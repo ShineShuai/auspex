@@ -6,13 +6,12 @@ import {
   stemChar,
   stemElement,
 } from '../../engine/ganzhi';
-import { MONTHS_LAST_YEAR, monthlyPillars } from '../../engine/lunar/months';
-import { type Day, type LuckNow, type LuckRelation, luckNow } from '../../engine/lunar/now';
+import { MONTHS_LAST_YEAR, monthlyPillars } from '../../engine/luckMonths';
+import { type Day, type LuckNow, type LuckRelation, luckNow } from '../../engine/luckNow';
 import type { Interaction, LuckValue } from '../../engine/modules';
 import { fmt, type MessageKey, t } from '../../i18n';
 import { elementName, memberName, relationKindName } from '../../i18n/glossary';
 import { lang } from '../state';
-import './luck.css';
 
 const NAMES = ['wood', 'fire', 'earth', 'metal', 'water'] as const;
 

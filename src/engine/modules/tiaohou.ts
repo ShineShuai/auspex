@@ -1,7 +1,8 @@
 import data from '../../../data/tiaohou.json';
-import edition from '../../data/tiaohouEdition.json';
 import { stemChar, stemElement } from '../ganzhi';
 import { defineModule } from './registry';
+
+const edition = data.classic.edition;
 
 export interface TiaohouValue {
   /** -3 coldest .. +3 hottest. */

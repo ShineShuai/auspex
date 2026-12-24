@@ -1,6 +1,6 @@
 import { profileId } from '../../engine/profile';
 import { summaryHead } from '../../i18n/summary';
-import type { AnalysisOk } from '../cards/types';
+import type { AnalysisOk } from '../cards';
 import { birth, modules, resolvedSelection, rules } from '../chartState';
 import { lang } from '../state';
 

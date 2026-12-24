@@ -5,12 +5,9 @@ Open items only. What exists and why: `docs/DESIGN.md`. Delivered work is in git
 ## Code base cleanup (staged, each step green)
 
 1. Process and docs: ownership and contract machinery removed, documents merged, developer tags out of comments. Done.
-2. Mechanical merges and moves: `i18n/messages/*` into `en.ts` and `zh.ts`; `ui/cards/*` into one list; `engine/share/*`
-   into `share.ts`; `shareHooks.ts` and `NameShare.ts` into one share module; `pages/index.ts` into `app.tsx`; small
-   feature CSS files into `styles.css` (keep `name.css`, it is lazy); `engine/lunar/{finder,months,now,tiaohouCompare}` out
-   of `lunar/`; `Compare*Logic.ts` out of `components/`; `tiaohouEdition.json` into `data/tiaohou.json`; developer tags
-   inside JSON data (`chars-surnames.json` notes, `transcriber`); the three sentences in a `.badge` (`spreadFlips`,
-   `strengthBorderline`, `nameCapped`) become `<p class="note warn">` and their three CSS selectors go.
+2. Mechanical merges and moves: messages in `i18n/en.ts` and `zh.ts`, one card list, one share engine file and one UI share
+   module, `PAGES` in `app.tsx`, feature CSS in `styles.css`, the non-calendar files out of `engine/lunar/`, the compare
+   logic in `engine/`, the edition in `data/tiaohou.json`, sentences in `.note` instead of `.badge`. Done.
 3. Simplifications: one `ParamControl` for `ModulesPanel` and `NameModules`; one job runner for the worker and the
    inline fallback; `ModuleDef.kind` and `loadCharTable` (unused) go; `useTiaohou` and `wSeason`, `includeSurname`
    and `scope` unified (name settings are not in links); `nameCharsOnly` and `commonOnly` become one `candidates`

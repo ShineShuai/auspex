@@ -595,10 +595,10 @@ async function audit(vp, scheme, route, state = '', language = 'en') {
 const SWEEP_WIDTHS = [320, 360, 390, 420, 480, 560, 640, 768, 900, 1100, 1440];
 // what each state must put on the page; a state that shows nothing would pass the sweep for the wrong reason
 const SWEEP_EXPECT = {
-  flip: '.spread .badge',
-  borderline: '.gauge + .badge',
+  flip: '.spread .note',
+  borderline: '.gauge + .note',
   unknownhour: '.note',
-  capped: 'p.badge, .note',
+  capped: 'p.note.warn',
   bands: '.param-reset',
   tiaohou: '.tiaohou-scale',
 };

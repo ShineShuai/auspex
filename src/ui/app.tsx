@@ -1,9 +1,23 @@
+import type { ComponentType } from 'preact';
 import { type MessageKey, t } from '../i18n';
 import { ConventionsNotice } from './components/ConventionsNotice';
 import { SettingsButton, Unlock } from './components/Settings';
-import { PAGES } from './pages';
+import { ChartPage } from './pages/ChartPage';
+import { ComparePage } from './pages/ComparePage';
+import { LearnPage } from './pages/LearnPage';
+import { NamePage } from './pages/NamePage';
+import { RulesPage } from './pages/RulesPage';
 import { activeId, locked } from './profilesState';
 import { lang, ROUTES, type Route, route, type Theme, theme } from './state';
+
+/** One page component per route. */
+const PAGES: Record<Route, ComponentType> = {
+  chart: ChartPage,
+  name: NamePage,
+  compare: ComparePage,
+  rules: RulesPage,
+  learn: LearnPage,
+};
 
 const NAV_KEYS = {
   chart: 'navChart',
@@ -20,7 +34,7 @@ const THEME_KEYS = {
   dark: 'themeDark',
 } as const satisfies Record<Theme, MessageKey>;
 
-/** Shell only: header, navigation and the current page. Features live in pages/ and cards/. */
+/** Shell only: header, navigation and the current page. Features live in pages/ and cards.tsx. */
 export function App() {
   const L = lang.value;
   const Page = PAGES[route.value];

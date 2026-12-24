@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { encodeShared } from '../../src/engine/share';
 import { birth, rules, updateBirth } from '../../src/ui/chartState';
-import { addPartner, partner } from '../../src/ui/components/ComparePartnerState';
+import { addPartner, partner } from '../../src/ui/compareState';
 import {
   activeId,
   addProfile,

@@ -8,7 +8,7 @@ import {
   pooledShares,
   sharesOf,
   zodiacOf,
-} from '../../src/ui/components/CompareFamilyLogic';
+} from '../../src/engine/compareFamily';
 
 // Logic of the family view. Oracles: lunar-typescript's own zodiac (lunar year and 立春 year) and
 // hand-worked arithmetic.

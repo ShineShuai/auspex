@@ -291,7 +291,7 @@ function WholeName({ evidence }: { evidence: NameEvidence }) {
   return (
     <>
       {against && (
-        <p class="badge warn">
+        <p class="note warn name-against">
           {fmt(t(L, against === 'boy' ? 'nameWholeAgainstBoy' : 'nameWholeAgainstGirl'), {
             given,
           })}
@@ -328,7 +328,7 @@ export function NameResult() {
           </>
         )}
       </div>
-      {report.capped && <p class="badge warn">{fmt(t(L, 'nameCapped'), { cap: VETO_CAP })}</p>}
+      {report.capped && <p class="note warn">{fmt(t(L, 'nameCapped'), { cap: VETO_CAP })}</p>}
       {evidence && <WholeName evidence={evidence} />}
       <Chars ctx={ctx} />
       <Modules report={report} />
