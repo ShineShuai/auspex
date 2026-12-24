@@ -20,7 +20,7 @@
     "preact": "^11.3.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
+    "@biomejs/biome": "^2.6.11",
     "@preact/preset-vite": "^2.10.6",
     "astronomy-engine": "^2.1.19",
     "fast-check": "^4.11.0",
