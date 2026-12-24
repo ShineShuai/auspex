@@ -7,7 +7,6 @@ import type {
 import { fmt, t } from '../../i18n';
 import { bandName, elementName } from '../../i18n/glossary';
 import { lang } from '../state';
-import './spread.css';
 
 const leanKey = (lean: 'weak' | 'strong' | 'mixed') =>
   lean === 'weak' ? 'leanWeak' : lean === 'strong' ? 'leanStrong' : 'leanMixed';
@@ -59,9 +58,7 @@ export function Strength({
         ))}
         <span class="mark" style={{ left: `${s.score}%` }} />
       </div>
-      {s.borderline && (
-        <span class="badge warn">{fmt(t(L, 'strengthBorderline'), { n: s.window })}</span>
-      )}
+      {s.borderline && <p class="note warn">{fmt(t(L, 'strengthBorderline'), { n: s.window })}</p>}
       <p class="muted small strength-legend">{legend}</p>
       <p class="muted small">
         {fmt(t(L, 'strengthShares'), { s: s.score.toFixed(0), d: (100 - s.score).toFixed(0) })}
@@ -87,7 +84,7 @@ export function Strength({
               hi: bandName(L, spread.bandMax),
             })}{' '}
             {spread.leanFlips ? (
-              <span class="badge warn">{t(L, 'spreadFlips')}</span>
+              <span class="note warn">{t(L, 'spreadFlips')}</span>
             ) : (
               t(L, 'spreadSame')
             )}

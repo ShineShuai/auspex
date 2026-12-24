@@ -13,10 +13,9 @@ import {
   evaluateFor,
   rules,
 } from '../../src/ui/chartState';
-import { compareMode } from '../../src/ui/components/CompareFamilyState';
-import { partner, partnerPick, removePartner } from '../../src/ui/components/ComparePartnerState';
+import { compareMode, partner, partnerPick, removePartner } from '../../src/ui/compareState';
 import { ComparePage } from '../../src/ui/pages/ComparePage';
-import { collectShared } from '../../src/ui/shareHooks';
+import { collectShared } from '../../src/ui/share';
 import { lang } from '../../src/ui/state';
 
 // The partner view (合婚): the chart (born 2026-12-01 12:00 Beijing: 丙午 己亥 己酉 庚午) against a partner.

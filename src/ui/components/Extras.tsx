@@ -4,7 +4,6 @@ import type { PillarKey } from '../../engine/sensitivity';
 import { fmt, t } from '../../i18n';
 import { nayinEnglish, pillarName, stageEnglish } from '../../i18n/glossary';
 import { lang } from '../state';
-import './extras.css';
 import { ColoredPillar } from './Luck';
 
 const KEYS: readonly PillarKey[] = ['year', 'month', 'day', 'hour'];

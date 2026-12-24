@@ -1,7 +1,13 @@
 {
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": { "includes": ["**", "!package-lock.json"] },
-  "overrides": [{ "includes": ["data/**"], "files": { "maxSize": 1073741824 } }],
+  "overrides": [
+    { "includes": ["data/**"], "files": { "maxSize": 1073741824 } },
+    {
+      "includes": ["src/ui/styles.css"],
+      "linter": { "rules": { "style": { "noDescendingSpecificity": "off" } } }
+    }
+  ],
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 99 },
   "javascript": { "formatter": { "quoteStyle": "single", "semicolons": "always" } },
   "linter": { "enabled": true, "rules": { "preset": "recommended" } },

@@ -1,4 +1,12 @@
 import type { Analysis } from '../../engine/analysis';
+import {
+  branchRelations,
+  type Ok,
+  pooledShares,
+  sharesOf,
+  type Who,
+  zodiacOf,
+} from '../../engine/compareFamily';
 import { branchChar, stemChar, stemElement } from '../../engine/ganzhi';
 import { evaluate } from '../../engine/modules';
 import type { TallyValue } from '../../engine/modules/tally';
@@ -7,16 +15,6 @@ import { fmt, type MessageKey, t } from '../../i18n';
 import { fmtOffset, fmtUtc } from '../../i18n/explain';
 import { elementName, pillarName, relationKindName } from '../../i18n/glossary';
 import { analysis, analyzeBirth, modules, rules } from '../chartState';
-import { lang } from '../state';
-import { CompareBirthForm } from './CompareBirthForm';
-import {
-  branchRelations,
-  type Ok,
-  pooledShares,
-  sharesOf,
-  type Who,
-  zodiacOf,
-} from './CompareFamilyLogic';
 import {
   addParent,
   type Parent,
@@ -25,7 +23,9 @@ import {
   removeParent,
   updateParent,
   zodiacBasis,
-} from './CompareFamilyState';
+} from '../compareState';
+import { lang } from '../state';
+import { CompareBirthForm } from './CompareBirthForm';
 
 const WHO_KEYS = {
   child: { long: 'familyChild', short: 'familyShortChild' },

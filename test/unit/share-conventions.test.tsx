@@ -13,14 +13,8 @@ import {
   type SharedState,
 } from '../../src/engine/share';
 import { App } from '../../src/ui/app';
-import {
-  birth,
-  DEFAULT_BIRTH,
-  linkConventions,
-  loadFromHash,
-  rules,
-} from '../../src/ui/chartState';
-import { collectShared } from '../../src/ui/shareHooks';
+import { birth, DEFAULT_BIRTH, linkConventions, rules } from '../../src/ui/chartState';
+import { collectShared, loadFromHash } from '../../src/ui/share';
 import { lang } from '../../src/ui/state';
 
 const state = (extra: Partial<SharedState> = {}): SharedState => ({

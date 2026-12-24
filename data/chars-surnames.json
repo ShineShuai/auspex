@@ -1,7 +1,7 @@
 {
   "meta": {
     "reviewed": false,
-    "note": "Surname readings that differ from the usual reading, written by hand and compared with pinyin-pro 3.29.4 (MIT), not copied from it; 覃 洗 乜 重 are the gaps Dev A reported (A-R12); 隗 was one too, until its default became wěi (patch 14). 长孙 is listed because 长 is cháng by default. Not here: 盖 (gài/gě), 乐 (yuè/lè) and 宓 (mì/fú), where the family decides."
+    "note": "Surname readings that differ from the usual reading, written by hand and compared with pinyin-pro 3.29.4 (MIT), not copied from it; 覃 洗 乜 重 are gaps found in a review; 隗 was one too, until its default became wěi. 长孙 is listed because 长 is cháng by default. Not here: 盖 (gài/gě), 乐 (yuè/lè) and 宓 (mì/fú), where the family decides."
   },
   "readings": {
     "单": "shàn",

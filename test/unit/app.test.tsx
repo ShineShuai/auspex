@@ -13,7 +13,6 @@ import { App } from '../../src/ui/app';
 import {
   birth,
   DEFAULT_BIRTH,
-  loadFromHash,
   modules,
   pick,
   rules,
@@ -21,6 +20,7 @@ import {
   updateBirth,
   updateRules,
 } from '../../src/ui/chartState';
+import { loadFromHash } from '../../src/ui/share';
 import { lang } from '../../src/ui/state';
 
 const sleep = (ms: number) => act(() => new Promise<void>((r) => setTimeout(r, ms)));

@@ -3,7 +3,7 @@ import { exportChart } from '../../engine/export';
 import { profileId } from '../../engine/profile';
 import { t } from '../../i18n';
 import { chartSummary } from '../../i18n/summary';
-import type { CardContext } from '../cards/types';
+import type { CardContext } from '../cards';
 import { birth, modules, resolvedSelection, rules } from '../chartState';
 import { lang } from '../state';
 

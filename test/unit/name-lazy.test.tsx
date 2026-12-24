@@ -5,8 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_RULES } from '../../src/engine/profile';
 import { encodeShared } from '../../src/engine/share';
 import '../../src/ui/chartState'; // registers the chart hook, which supplies the rules of a link
-import { nameInput } from '../../src/ui/components/NameShare';
-import { collectShared, loadFromHash } from '../../src/ui/shareHooks';
+import { collectShared, loadFromHash, nameInput } from '../../src/ui/share';
 import { lang } from '../../src/ui/state';
 
 // The sources by path from the project root ("/src/main.tsx").
@@ -50,13 +49,13 @@ describe('the name page is a lazy chunk', () => {
         f.startsWith('src/engine/name/') ||
         f === 'src/ui/nameState.ts' ||
         f.startsWith('src/worker/') ||
-        (/^src\/ui\/components\/(Name|Suggest)/.test(f) && f !== 'src/ui/components/NameShare.ts'),
+        /^src\/ui\/components\/(Name|Suggest)/.test(f),
     );
     expect(leaked).toEqual([]);
   });
 
-  it('the share hook of the name is eager (a link with a name works on every route)', () => {
-    expect(eager.has('src/ui/components/NameShare.ts')).toBe(true);
+  it('the name in share links is eager (a link with a name works on every route)', () => {
+    expect(eager.has('src/ui/share.ts')).toBe(true);
     expect(eager.has('src/ui/pages/NamePage.tsx')).toBe(true);
   });
 

@@ -15,8 +15,7 @@ import {
 } from '../engine/modules';
 import type { TimeRules } from '../engine/pillars';
 import { CONVENTIONS_VERSION, DEFAULT_RULES, type Profile } from '../engine/profile';
-import { parseBirth } from '../engine/share/birth';
-import { registerShareHook } from './shareHooks';
+import { parseBirth, type SharedState } from '../engine/share';
 
 export interface BirthInput {
   /** 'YYYY-MM-DD'. A Gregorian date, or a lunar date when `calendar` is 'lunar'. */
@@ -166,41 +165,39 @@ function noteLinkConventions(version: number | undefined): void {
   });
 }
 
-/** The chart's share hook: rules, module selection (all parameters explicit), and (opt-in) the birth data. */
-registerShareHook({
-  collect: ({ includeBirth }) => {
-    const b = birth.value;
-    const shared = {
-      date: b.date,
-      time: b.time,
-      hourKnown: b.hourKnown,
-      lon: b.lon,
-      tz: b.tz,
-      placeId: b.placeId,
-      ...(b.gender ? { gender: b.gender } : {}),
-      ...(b.calendar === 'lunar' ? { calendar: 'lunar' as const, leap: b.leap === true } : {}),
-    };
-    // A birth the link parser would refuse (a cleared longitude, a mistyped zone) is left out
-    // instead of producing a link that cannot be opened.
-    return {
-      rules: rules.value,
-      modules: resolvedSelection(modules.value),
-      conventions: CONVENTIONS_VERSION,
-      ...(includeBirth && parseBirth(shared) ? { birth: shared } : {}),
-    };
-  },
-  apply: (state) => {
-    rules.value = state.rules;
-    if (state.modules) modules.value = state.modules;
-    if (state.birth) {
-      const { placeId, gender, ...rest } = state.birth;
-      const known =
-        placeId !== undefined && (placeById(placeId) !== undefined || cityIdOf(placeId) !== null);
-      birth.value = { ...rest, gender: gender ?? '', placeId: known ? placeId : 'custom' };
-      pick.value = undefined;
-    }
-    noteLinkConventions(state.conventions);
-  },
-});
+/** The chart's part of a share link: rules, module selection (all parameters explicit), and (opt-in) the birth data. */
+export function collectChartShare(includeBirth: boolean): Omit<SharedState, 'v'> {
+  const b = birth.value;
+  const shared = {
+    date: b.date,
+    time: b.time,
+    hourKnown: b.hourKnown,
+    lon: b.lon,
+    tz: b.tz,
+    placeId: b.placeId,
+    ...(b.gender ? { gender: b.gender } : {}),
+    ...(b.calendar === 'lunar' ? { calendar: 'lunar' as const, leap: b.leap === true } : {}),
+  };
+  // A birth the link parser would refuse (a cleared longitude, a mistyped zone) is left out
+  // instead of producing a link that cannot be opened.
+  return {
+    rules: rules.value,
+    modules: resolvedSelection(modules.value),
+    conventions: CONVENTIONS_VERSION,
+    ...(includeBirth && parseBirth(shared) ? { birth: shared } : {}),
+  };
+}
 
-export { loadFromHash } from './shareHooks';
+/** Apply the chart's part of a decoded link. */
+export function applyChartShare(state: SharedState): void {
+  rules.value = state.rules;
+  if (state.modules) modules.value = state.modules;
+  if (state.birth) {
+    const { placeId, gender, ...rest } = state.birth;
+    const known =
+      placeId !== undefined && (placeById(placeId) !== undefined || cityIdOf(placeId) !== null);
+    birth.value = { ...rest, gender: gender ?? '', placeId: known ? placeId : 'custom' };
+    pick.value = undefined;
+  }
+  noteLinkConventions(state.conventions);
+}

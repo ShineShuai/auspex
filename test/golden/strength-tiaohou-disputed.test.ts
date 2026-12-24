@@ -2,7 +2,6 @@
 // settled by reading the full text and now agree with the edition.
 import { describe, expect, it } from 'vitest';
 import data from '../../data/tiaohou.json';
-import edition from '../../src/data/tiaohouEdition.json';
 import { stemChar } from '../../src/engine/ganzhi';
 import {
   CLASSIC_CELLS,
@@ -15,6 +14,8 @@ import {
   type TiaohouValue,
   tiaohouModule,
 } from '../../src/engine/modules/tiaohou';
+
+const edition = data.classic.edition;
 
 const STEMS = '甲乙丙丁戊己庚辛壬癸';
 const BRANCHES = '子丑寅卯辰巳午未申酉戌亥';

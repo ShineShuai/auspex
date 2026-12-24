@@ -5,14 +5,9 @@ import { act } from 'preact/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_RULES } from '../../src/engine/profile';
 import { birth, DEFAULT_BIRTH, rules } from '../../src/ui/chartState';
-import {
-  compareMode,
-  parentPicks,
-  parents,
-  zodiacBasis,
-} from '../../src/ui/components/CompareFamilyState';
+import { compareMode, parentPicks, parents, zodiacBasis } from '../../src/ui/compareState';
 import { ComparePage } from '../../src/ui/pages/ComparePage';
-import { collectShared } from '../../src/ui/shareHooks';
+import { collectShared } from '../../src/ui/share';
 import { lang } from '../../src/ui/state';
 
 // The family view: child (the chart) and parents.

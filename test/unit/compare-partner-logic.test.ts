@@ -1,8 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { type Pillar, pillarFromIndex } from '../../src/engine/ganzhi';
-import type { Interaction } from '../../src/engine/modules';
-import type { PillarKey } from '../../src/engine/sensitivity';
-import { TEN_GODS } from '../../src/engine/stems';
 import {
   crossRelations,
   dayMasterGods,
@@ -10,7 +6,11 @@ import {
   natalOf,
   type PartnerChart,
   spousePalace,
-} from '../../src/ui/components/ComparePartnerLogic';
+} from '../../src/engine/comparePartner';
+import { type Pillar, pillarFromIndex } from '../../src/engine/ganzhi';
+import type { Interaction } from '../../src/engine/modules';
+import type { PillarKey } from '../../src/engine/sensitivity';
+import { TEN_GODS } from '../../src/engine/stems';
 
 // The partner view's logic: two charts against each other. Hand-worked cases, the symmetry of pair
 // relations over 600 random pairs of charts, and the ten gods table.

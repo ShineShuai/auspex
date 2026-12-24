@@ -7,7 +7,7 @@ import {
   parseDateText,
   solarTextToLunarText,
 } from '../../src/engine/lunar';
-import { parseBirth } from '../../src/engine/share/birth';
+import { parseBirth } from '../../src/engine/share';
 
 // Text conversions behind the lunar birth input. Oracles: lunar-typescript and hand-written dates.
 describe('date text helpers', () => {

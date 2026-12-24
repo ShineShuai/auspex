@@ -51,16 +51,16 @@ describe('boxed text', () => {
     expect(px(badge)).toBeLessThanOrEqual(16);
   });
 
-  it('a note is a block that wraps and balances its lines; the places that still use a badge for a sentence get it', () => {
-    const note = rules.find((r) => r.selector.split(', ').includes('.note'));
+  it('a note is a block that wraps and balances its lines, and no sentence is styled as a badge', () => {
+    const note = rules.find((r) => r.selector === '.note');
     expect(note, 'a rule for .note').toBeDefined();
     expect(note?.body).toMatch(/display:\s*block/);
     expect(note?.body).toMatch(/white-space:\s*normal/);
     expect(note?.body).toMatch(/text-wrap:\s*balance/);
-    // the spread card, the borderline mark under the gauge and a paragraph that is a badge
-    for (const legacy of ['.spread .badge', '.gauge + .badge', 'p.badge']) {
-      expect(note?.selector.split(', '), `${legacy} is a note`).toContain(legacy);
-    }
+    const legacy = ['.spread .badge', '.gauge + .badge', 'p.badge']; // sentences are notes now
+    expect(rules.filter((r) => r.selector.split(', ').some((x) => legacy.includes(x)))).toEqual(
+      [],
+    );
   });
 
   it('every rule with a radius of 100px or more (a capsule) keeps its text on one line', () => {

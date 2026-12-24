@@ -1,9 +1,9 @@
+import type { Ok } from '../../engine/compareFamily';
 import { branchChar, stemChar } from '../../engine/ganzhi';
 import { type EnumSpec, evaluate, type LuckValue, registry } from '../../engine/modules';
 import { fmt, type MessageKey, t } from '../../i18n';
 import { analysis, birth, modules } from '../chartState';
 import { lang } from '../state';
-import type { Ok } from './CompareFamilyLogic';
 
 // The same birth under every way of counting the start of the luck pillars.
 const START_KEYS = {

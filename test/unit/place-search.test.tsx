@@ -11,10 +11,11 @@ import {
 } from '../../src/data/cities';
 import { DEFAULT_RULES } from '../../src/engine/profile';
 import { encodeShared } from '../../src/engine/share';
-import { birth, DEFAULT_BIRTH, loadFromHash, rules } from '../../src/ui/chartState';
+import { birth, DEFAULT_BIRTH, rules } from '../../src/ui/chartState';
 import { InputPanel } from '../../src/ui/components/InputPanel';
 import { cityIndex, cityLoad } from '../../src/ui/components/PlaceSearch';
 import { LearnPage } from '../../src/ui/pages/LearnPage';
+import { loadFromHash } from '../../src/ui/share';
 import { lang } from '../../src/ui/state';
 
 const sleep = (ms: number) => act(() => new Promise<void>((r) => setTimeout(r, ms)));

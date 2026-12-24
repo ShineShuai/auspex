@@ -5,10 +5,8 @@
  * The list lives in exactly one place: this browser's storage, or a file the user picked.
  */
 import { batch, effect, type Signal, signal } from '@preact/signals';
-import { decodeShared, parseBirth, parseModules } from '../engine/share';
-import { isRecord } from '../engine/share/util';
+import { decodeShared, isRecord, parseBirth, parseModules } from '../engine/share';
 import { birth, modules, pick, rules } from './chartState';
-import { nameInput } from './components/NameShare';
 import {
   type FileHandle,
   forgetFile,
@@ -18,7 +16,7 @@ import {
   rememberFile,
   writeFile,
 } from './fileStore';
-import { applyShared } from './shareHooks';
+import { applyShared, nameInput } from './share';
 import { createKey, decrypt, isSealed, seal, unseal, type VaultKey } from './vault';
 
 export interface SavedProfile {

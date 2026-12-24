@@ -4,7 +4,6 @@ import { type City, type CityIndex, cityIdOf, loadCities, searchCities } from '.
 import { fmt, t } from '../../i18n';
 import { birth, updateBirth } from '../chartState';
 import { lang } from '../state';
-import './input-city.css';
 
 /** The loaded index (null until the first search or until a link names a city). */
 export const cityIndex = signal<CityIndex | null>(null);

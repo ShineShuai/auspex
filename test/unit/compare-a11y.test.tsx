@@ -7,15 +7,13 @@ import { DEFAULT_RULES } from '../../src/engine/profile';
 import { birth, DEFAULT_BIRTH, modules, rules } from '../../src/ui/chartState';
 import {
   addParent,
+  addPartner,
   compareMode,
   parents,
-  updateParent,
-} from '../../src/ui/components/CompareFamilyState';
-import {
-  addPartner,
   removePartner,
+  updateParent,
   updatePartner,
-} from '../../src/ui/components/ComparePartnerState';
+} from '../../src/ui/compareState';
 import { InputPanel } from '../../src/ui/components/InputPanel';
 import { ComparePage } from '../../src/ui/pages/ComparePage';
 import { lang } from '../../src/ui/state';

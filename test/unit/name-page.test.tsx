@@ -12,7 +12,8 @@ import {
 } from '../../src/engine/name';
 import { DEFAULT_RULES } from '../../src/engine/profile';
 import { encodeShared } from '../../src/engine/share';
-import { en, zh } from '../../src/i18n/messages';
+import { en } from '../../src/i18n/en';
+import { zh } from '../../src/i18n/zh';
 import { birth, DEFAULT_BIRTH, modules, rules, updateBirth } from '../../src/ui/chartState';
 import { optionKey, paramKey } from '../../src/ui/components/NameLabels';
 import {
@@ -31,7 +32,7 @@ import {
   typedNumerals,
 } from '../../src/ui/nameState';
 import { NamePage } from '../../src/ui/pages/NamePage';
-import { collectShared, loadFromHash } from '../../src/ui/shareHooks';
+import { collectShared, loadFromHash } from '../../src/ui/share';
 import { lang } from '../../src/ui/state';
 
 const sleep = (ms: number) => act(() => new Promise<void>((r) => setTimeout(r, ms)));
