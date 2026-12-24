@@ -538,6 +538,41 @@ h3 {
   min-width: 0;
 }
 
+/* The chart page. Narrow: input, results, then the tools (modules, share, export), so the chart is not buried under
+   the settings (on a phone it began 2,100 px down). From 676 px: input and tools on the left, results on the right;
+   676 px is where two columns of 320 px fit inside the 12 px padding of the shell, as with the base `.layout`. The
+   second row takes the slack (`1fr`), so the tools sit one gap under the input however tall the results are.
+   `.layout.chart-layout` outranks the base `.layout` whichever stylesheet loads last. */
+.layout.chart-layout {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "input"
+    "results"
+    "tools";
+}
+
+.chart-area-input {
+  grid-area: input;
+}
+
+.chart-area-tools {
+  grid-area: tools;
+}
+
+.chart-area-results {
+  grid-area: results;
+}
+
+@media (min-width: 676px) {
+  .layout.chart-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "input results"
+      "tools results";
+  }
+}
+
 .fields {
   display: grid;
   gap: 8px;

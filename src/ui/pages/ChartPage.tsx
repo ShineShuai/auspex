@@ -2,8 +2,9 @@ import { Fragment } from 'preact';
 import type { Analysis } from '../../engine/analysis';
 import { fmt, type MessageKey, t } from '../../i18n';
 import { fmtOffset, fmtUtc } from '../../i18n/explain';
-import { CARDS } from '../cards';
-import { analysis, moduleEval, pick } from '../chartState';
+import { CARDS, contextOf } from '../cards';
+import { analysis, pick } from '../chartState';
+import { ExportCard } from '../components/ExportCard';
 import { InputPanel } from '../components/InputPanel';
 import { ModulesPanel } from '../components/ModulesPanel';
 import { PrintHead } from '../components/PrintHead';
@@ -45,9 +46,7 @@ function ChartResults() {
   const a = analysis.value;
   switch (a.status) {
     case 'ok': {
-      const ev = moduleEval.value;
-      const val = <R,>(id: string): R | null => (ev?.results[id]?.value as R | undefined) ?? null;
-      const ctx = { a, ev, val };
+      const ctx = contextOf(a);
       return (
         <>
           <PrintHead a={a} />
@@ -67,15 +66,29 @@ function ChartResults() {
   }
 }
 
+/** Takes the chart out of the app, so it needs one: nothing while the input is wrong or the time is not settled. */
+function ChartExport() {
+  const a = analysis.value;
+  return a.status === 'ok' ? <ExportCard {...contextOf(a)} /> : null;
+}
+
+/**
+ * Three stacks in the document order input, tools, results (the order a keyboard and a screen reader have always
+ * had); `styles.css` places them: wide, input and tools on the left and the results on the right; narrow, input,
+ * results, tools.
+ */
 export function ChartPage() {
   return (
-    <div class="layout">
-      <div class="stack no-print">
+    <div class="layout chart-layout">
+      <div class="stack no-print chart-area chart-area-input">
         <InputPanel />
+      </div>
+      <div class="stack no-print chart-area chart-area-tools">
         <ModulesPanel />
         <SharePanel />
+        <ChartExport />
       </div>
-      <div class="stack">
+      <div class="stack chart-area chart-area-results">
         <ChartResults />
       </div>
     </div>

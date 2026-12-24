@@ -166,6 +166,9 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   on the label; a track that asks for a minimum asks for `min(Npx, 100%)`; option labels stay short (30 characters in
   English, 16 in Chinese; `test/unit/input-labels.test.ts`). A tag (`.badge`, `.chip`) is a word or two on one line; a
   sentence that deserves emphasis is a `<p class="note">` (an inline box that wraps draws its border in pieces).
+- Chart page: three stacks (`chart-area-input`, `-tools`, `-results`; the tools are Modules, Share and Export) in the
+  document order input, tools, results. Narrow: input, results, tools; from 676 px: input and tools on the left, results
+  on the right (`styles.css`; `test/unit/chart-layout-css.test.ts` and the `export place` flow in the browser check).
 - Accessibility: text reaches WCAG AA on both surfaces (`test/unit/contrast.test.ts`); controls and `summary` are at least
   24 px high; structure is checked in jsdom, contrast, focus, tap targets and sideways scrolling in the browser check.
 - i18n: zh and en typed against each other; keys unique, same `{placeholders}` in both (`test/unit/messages.test.ts`).

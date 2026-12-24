@@ -14,6 +14,5 @@ it('cards are unique and in page order', () => {
     'luck',
     'sensitivity',
     'receipt',
-    'export',
   ]);
 });
