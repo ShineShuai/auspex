@@ -91,13 +91,21 @@ describe('NamePage', () => {
     expect(root.querySelector('.name-total-num')).toBeNull();
   });
 
-  it('unticking a module removes it and renormalizes; a weight step changes the shares', async () => {
-    const shares = () =>
-      Array.from(root.querySelectorAll('.name-table td.muted')).map((e) => e.textContent);
-    expect(shares()).toEqual(['62% of the score', '23% of the score', '15% of the score']);
+  it('unticking a module removes it; the merit modules share the mean, the defect modules show their penalty', async () => {
+    const notes = () =>
+      Array.from(root.querySelectorAll('.name-table td.muted')).map((e) => e.textContent ?? '');
+    expect(notes()[0]).toBe('100% of the score'); // the one merit module is the whole mean
+    expect(notes()[1]).toMatch(/^−\d+\.\d points \(at most 15\)$/); // sound
+    expect(notes()[2]).toMatch(/^−\d+\.\d points \(at most 10\)$/); // taboo
     await click(moduleToggle(root, 1)); // sound off
     expect(root.querySelectorAll('.name-table tr')).toHaveLength(2);
-    expect(shares()).toEqual(['80% of the score', '20% of the score']);
+    expect(notes()[1]).toMatch(/at most 10/);
+    await click(moduleToggle(root, 3)); // three talents / five grids on: a second merit module
+    expect(notes()).toEqual([
+      '80% of the score', // element fit 40 of 50
+      expect.stringMatching(/at most 10/),
+      '20% of the score', // five grids 10 of 50
+    ]);
     await click(root.querySelector('button[aria-label="Lower the weight"]')); // element fit 40 -> 35
     expect(nameSelection.value.weights['element-fit']).toBe(35);
   });

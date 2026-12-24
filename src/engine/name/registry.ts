@@ -1,9 +1,9 @@
 /**
  * Name-score modules: their own registry (separate from the chart's analysis modules). A module
- * scores 0-100 or declines (null); the aggregator takes a weighted mean over the modules that
- * computed, so unticking a module or a missing input renormalizes the weights. With the `penalty`
- * combination the mean is over the modules that rate merit, and the modules that look for a defect
- * (100 = none found) take points off instead: a clean name is not rewarded for it.
+ * scores 0-100 or declines (null). The total is the weighted mean of the modules that rate merit
+ * (the ones that computed, so unticking a module or a missing input renormalizes the weights), minus
+ * what the modules that look for a defect (100 = none found) take off: a clean name is not rewarded
+ * for having no defect.
  */
 import { type AnySpec, type ParamSpecs, resolveParams } from '../modules/registry';
 import type { Step } from '../receipt';
@@ -78,11 +78,6 @@ export interface NameSelection {
   params: Record<string, Record<string, unknown>>;
   /** `cap`: a veto flag limits the total to VETO_CAP. `flag`: vetoes are only reported. */
   veto: 'flag' | 'cap';
-  /**
-   * `mean` (the default): every module is a term of one weighted mean. `penalty`: the mean of the `merit` modules,
-   * minus, for each `defect` module, its weight in points times how far its score is from 100.
-   */
-  combine?: 'mean' | 'penalty';
 }
 
 export const VETO_CAP = 40;
@@ -98,10 +93,10 @@ export interface ModuleScore {
   id: string;
   score: number;
   weight: number;
-  /** weight / sum of the weights of the modules that computed (`penalty`: of the merit modules; 0 for a defect module). */
+  /** weight / sum of the weights of the merit modules that computed (0 for a defect module). */
   share: number;
   role: ModuleRole;
-  /** What the module adds to the total (`share * score`) or takes off it (a defect module under `penalty`: negative). */
+  /** What the module adds to the total (`share * score`) or takes off it (a defect module: negative). */
   points: number;
   parts: ScoreResult['parts'];
   flags: Flag[];
@@ -114,7 +109,6 @@ export interface ScoreReport {
   skipped: { id: string; reason: SkipReason }[];
   /** Module flags plus `unknown-char` warnings. */
   flags: Flag[];
-  combine: 'mean' | 'penalty';
   capped: boolean;
   trace: Step[];
 }
@@ -165,17 +159,14 @@ export function createNameRegistry(modules: readonly RegisteredScoreModule[]) {
         else skipped.push({ id, reason: 'not-computable' });
       }
     }
-    const penalty = selection.combine === 'penalty';
-    // Under `penalty` only the merit modules share the mean; a defect module takes points off.
-    const meritSum = computed.reduce(
-      (a, c) => a + (penalty && c.m.role === 'defect' ? 0 : c.weight),
-      0,
-    );
+    // Only the merit modules share the weighted mean; a defect module takes points off it.
+    const meritSum = computed.reduce((a, c) => a + (c.m.role === 'defect' ? 0 : c.weight), 0);
     let deducted = 0;
     for (const { m, r, weight } of computed) {
-      const defect = penalty && m.role === 'defect';
+      const defect = m.role === 'defect';
       const share = defect || meritSum <= 0 ? 0 : weight / meritSum;
-      const points = defect ? (-weight * (100 - r.score)) / 100 : share * r.score;
+      // `0 - x`, not `-x`: a defect that finds nothing is 0 points, not -0 (a report goes through JSON)
+      const points = defect ? 0 - (weight * (100 - r.score)) / 100 : share * r.score;
       if (defect) deducted -= points;
       modulesOut.push({
         id: m.id,
@@ -190,18 +181,14 @@ export function createNameRegistry(modules: readonly RegisteredScoreModule[]) {
       flags.push(...r.flags);
       trace.push(...r.trace);
     }
-    // `penalty` with no merit module computed starts from 100: the name is as good as the defects let it be
-    const mean = penalty
-      ? computed.length === 0
+    // With no merit module computed the start is 100: the name is as good as the defects let it be
+    const mean =
+      computed.length === 0
         ? null
         : meritSum > 0
           ? modulesOut.reduce((a, m) => a + (m.role === 'defect' ? 0 : m.points), 0)
-          : 100
-      : meritSum > 0
-        ? modulesOut.reduce((a, m) => a + m.points, 0)
-        : null;
-    let total: number | null =
-      mean === null ? null : penalty ? Math.min(100, Math.max(0, mean - deducted)) : mean;
+          : 100;
+    let total: number | null = mean === null ? null : Math.min(100, Math.max(0, mean - deducted));
     const vetoed = flags.some((f) => f.severity === 'veto');
     const capped = total !== null && selection.veto === 'cap' && vetoed && total > VETO_CAP;
     if (capped && total !== null) total = VETO_CAP;
@@ -210,7 +197,6 @@ export function createNameRegistry(modules: readonly RegisteredScoreModule[]) {
       modules: modulesOut,
       skipped,
       flags,
-      combine: penalty ? 'penalty' : 'mean',
       capped,
       trace,
     };

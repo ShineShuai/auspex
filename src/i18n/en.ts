@@ -541,11 +541,8 @@ export const en = {
   suggestBarWish: 'it does not meet your preferred characters or pinyin',
   suggestUnique:
     'Show each name once: the names behind “+n same score” do not come back on later pages (open the badge to see them)',
-  nameCombine: 'Total',
-  nameOptCombineMean: 'weighted mean of all modules',
-  nameOptCombinePenalty: 'mean of the other modules, minus penalties for sound and taboo',
   nameCombineNote:
-    'Here the weight of 音律 and of the taboo check is the most points each can take off: a clean name gains nothing from them.',
+    'The total is the weighted mean of the other modules, minus penalties: the weight of 音律 and of the taboo check is the most points each can take off, so a clean name gains nothing from them.',
   nameDeduct: '−{points} points (at most {max})',
   // --- suggest ---
   suggestTitle: 'Suggest names',

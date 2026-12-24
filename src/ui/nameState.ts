@@ -264,10 +264,6 @@ export function setNameVeto(veto: NameSelection['veto']): void {
   nameSelection.value = { ...nameSelection.value, veto };
 }
 
-export function setNameCombine(combine: 'mean' | 'penalty'): void {
-  nameSelection.value = { ...nameSelection.value, combine };
-}
-
 /** Preset choices of the element-fit module: the two older modes, and the combined reading and its sources alone. */
 export type FitChoice = FitPresetId | 'useful' | 'balance' | 'custom';
 
@@ -960,7 +956,18 @@ effect(() => {
 // Saved per profile.
 const isObject = (x: unknown) => typeof x === 'object' && x !== null;
 persist('avoid', avoidText, (x) => typeof x === 'string');
-persist('nameSelection', nameSelection, (x) => isObject(x) && 'enabled' in (x as object));
+/** A selection saved while a total could still be a plain mean: that choice is gone, the key goes with it. */
+function dropCombine(x: unknown): unknown {
+  if (!isObject(x) || !('combine' in x)) return x;
+  const { combine: _gone, ...rest } = x as Record<string, unknown>;
+  return rest;
+}
+persist(
+  'nameSelection',
+  nameSelection,
+  (x) => isObject(x) && 'enabled' in (x as object),
+  dropCombine,
+);
 /** Options saved before `candidates` had two flags (`nameCharsOnly` wins over `commonOnly`); keys added later get their default. */
 function migrateSuggestOptions(x: unknown): unknown {
   if (!isObject(x)) return x;

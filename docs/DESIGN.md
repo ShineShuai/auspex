@@ -95,8 +95,8 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   `scoreName` renormalizes over the modules that computed (a missing chart, unknown character, zero weight or null skips
   a module). Veto flags (the user's avoid list) report or cap the total at 40. Modules: `element-fit`, `yinlv` (100 minus
   penalties: one tone 30, three third tones 20, same tone class 10, same syllable 20 or 30), `taboo` (built-in 25 per
-  warning, own list 60 per veto), `wuge` (opt-in; 五格 from Kangxi strokes, but 四 to 十 count their value (setting `numerals`; the page shows both counts where they differ); 81 grades from `numerology81.json`, compared with published tables in `numerology81-crosscheck.json`; 三才 adds 20%). `combine` is `mean`
-  (default) or `penalty` (the defect modules take points off the mean of the others). Weights and penalties are
+  warning, own list 60 per veto), `wuge` (opt-in; 五格 from Kangxi strokes, but 四 to 十 count their value (setting `numerals`; the page shows both counts where they differ); 81 grades from `numerology81.json`, compared with published tables in `numerology81-crosscheck.json`; 三才 adds 20%). The total is the weighted mean of the merit modules (`element-fit`, `wuge`) minus what the defect modules
+  (`yinlv`, `taboo`) take off: weight x (100 - score) / 100 each. A clean name gains nothing from having no defect. Weights and penalties are
   conventions covered by tests, not findings.
 - Element fit has three modes: `useful` (default: 100 / 50 / 0 per character by useful / neutral / avoided element),
   `balance`, and `coverage` (fit by sources, below). `NameChart` is built by `nameChartFrom` from `fuyi`, `tiaohou` and `tally`.
