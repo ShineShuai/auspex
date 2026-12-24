@@ -961,7 +961,26 @@ effect(() => {
 const isObject = (x: unknown) => typeof x === 'object' && x !== null;
 persist('avoid', avoidText, (x) => typeof x === 'string');
 persist('nameSelection', nameSelection, (x) => isObject(x) && 'enabled' in (x as object));
-persist('suggestOptions', suggestOptions, (x) => isObject(x) && 'givenLength' in (x as object));
+/** Options saved before `candidates` had two flags (`nameCharsOnly` wins over `commonOnly`); keys added later get their default. */
+function migrateSuggestOptions(x: unknown): unknown {
+  if (!isObject(x)) return x;
+  const { nameCharsOnly, commonOnly, ...rest } = x as Record<string, unknown>;
+  const candidates =
+    'candidates' in rest
+      ? rest.candidates
+      : nameCharsOnly === false
+        ? commonOnly === false
+          ? 'all'
+          : 'common'
+        : 'names';
+  return { ...DEFAULT_SUGGEST, ...rest, candidates };
+}
+persist(
+  'suggestOptions',
+  suggestOptions,
+  (x) => isObject(x) && 'givenLength' in (x as object),
+  migrateSuggestOptions,
+);
 persist(
   'suggestGender',
   suggestGender,

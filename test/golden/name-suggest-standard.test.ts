@@ -45,7 +45,7 @@ describe('the candidates come from the 8,105 standard characters', () => {
   });
 
   it('with any character, the commonest are GB 2312 level 1 and the characters names use', () => {
-    const got = pool({ nameCharsOnly: false });
+    const got = pool({ candidates: 'common' });
     expect(got.every((c) => std.has(c) && (g1.has(c) || list.includes(c)))).toBe(true);
     expect(got.length).toBeGreaterThan(3500);
     const levelTwoOnly = Array.from(std).find((c) => g2.has(c) && !list.includes(c));
@@ -53,7 +53,7 @@ describe('the candidates come from the 8,105 standard characters', () => {
   });
 
   it('with any character and the wider list: every standard character that the table can score', () => {
-    const got = pool({ nameCharsOnly: false, commonOnly: false });
+    const got = pool({ candidates: 'all' });
     expect(got.every((c) => std.has(c))).toBe(true);
     expect(got.length).toBeGreaterThan(7000);
     expect(got.length).toBeLessThanOrEqual(8105);
@@ -75,7 +75,7 @@ describe('the candidates come from the 8,105 standard characters', () => {
       chart: null,
       avoid: [],
       selection: DEFAULT_NAME_SELECTION,
-      options: { ...DEFAULT_SUGGEST, nameCharsOnly: false, commonOnly: false },
+      options: { ...DEFAULT_SUGGEST, candidates: 'all' as const },
     };
     const r = suggestAlternatives(table, req, {
       given: '沐宸',

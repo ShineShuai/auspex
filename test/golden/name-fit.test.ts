@@ -434,7 +434,7 @@ describe('suggestions in coverage mode', () => {
   const elementOf = (ch: string) => real.element(ch, 'auto').element;
 
   it('gives every wanted element its share of the pool, and drops the avoided ones', () => {
-    const pool = buildPool(real, request(coverage, { nameCharsOnly: false }));
+    const pool = buildPool(real, request(coverage, { candidates: 'common' }));
     const by = [0, 1, 2, 3, 4].map((e) => pool.filter((ch) => elementOf(ch) === e).length);
     expect(by[1] ?? 0).toBeGreaterThanOrEqual(20); // fire
     expect(by[2] ?? 0).toBeGreaterThanOrEqual(20); // earth (fire has about twice as many characters)
@@ -459,7 +459,7 @@ describe('suggestions in coverage mode', () => {
       ...DEFAULT_NAME_SELECTION,
       params: { 'element-fit': { mode: 'balance' } },
     };
-    const pool = buildPool(real, request(balance, { nameCharsOnly: false, poolSize: 200 }));
+    const pool = buildPool(real, request(balance, { candidates: 'common', poolSize: 200 }));
     expect(pool.some((ch) => [0, 3, 4].includes(elementOf(ch) ?? -1))).toBe(true);
   });
 

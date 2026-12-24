@@ -81,7 +81,7 @@ describe('五格 and numerals', () => {
 
   it.each(['value', 'written'])('the search scores each name as it counts %s', (numerals) => {
     const req: SuggestRequest = {
-      ...request({ nameCharsOnly: false, commonOnly: false }, others),
+      ...request({ candidates: 'all' }, others),
       selection: {
         ...DEFAULT_NAME_SELECTION,
         enabled: ['yinlv', 'wuge'],

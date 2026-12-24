@@ -90,6 +90,8 @@ interface Slice {
   signal: Signal<unknown>;
   initial: unknown;
   valid: (x: unknown) => boolean;
+  /** Brings a value saved by an older version to the current shape. */
+  migrate?: (x: unknown) => unknown;
 }
 const slices = new Map<string, Slice>();
 const sliceCount = signal(0);
@@ -97,12 +99,18 @@ const sliceCount = signal(0);
 const active = () => profiles.peek().find((p) => p.id === activeId.peek()) as SavedProfile;
 
 function restore(key: string, slice: Slice): void {
-  const value = active().data[key];
+  const stored = active().data[key];
+  const value = stored !== undefined && slice.migrate ? slice.migrate(stored) : stored;
   slice.signal.value = value !== undefined && slice.valid(value) ? value : slice.initial;
 }
 
-export function persist<T>(key: string, s: Signal<T>, valid: (x: unknown) => boolean): void {
-  const slice = { signal: s as Signal<unknown>, initial: s.peek(), valid };
+export function persist<T>(
+  key: string,
+  s: Signal<T>,
+  valid: (x: unknown) => boolean,
+  migrate?: (x: unknown) => unknown,
+): void {
+  const slice = { signal: s as Signal<unknown>, initial: s.peek(), valid, migrate };
   batch(() => {
     restore(key, slice);
     slices.set(key, slice);

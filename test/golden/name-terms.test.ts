@@ -61,7 +61,7 @@ describe('parseTerms', () => {
 });
 
 describe('an avoided sound', () => {
-  const pool = (...avoid: string[]) => buildPool(table, request({ nameCharsOnly: false }, avoid));
+  const pool = (...avoid: string[]) => buildPool(table, request({ candidates: 'common' }, avoid));
 
   it('leaves out every character that can be read that way, in that tone if one is given', () => {
     expect(pool()).toEqual(expect.arrayContaining(['月', '乐', '约']));
@@ -131,7 +131,7 @@ describe('an entry both preferred and avoided', () => {
     { ch: '鸣', k: 14, p: 'míng' },
     { ch: '命', k: 8, p: 'mìng' },
   ]);
-  const options = { givenLength: 1, commonOnly: false, nameCharsOnly: false } as const;
+  const options = { givenLength: 1, candidates: 'all' } as const;
   const listed = (prefer: string, ...avoid: string[]) =>
     suggestNames(tiny, { ...request({ ...options, prefer }, avoid), surname: '李' }).candidates;
 

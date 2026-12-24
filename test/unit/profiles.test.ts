@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { encodeShared } from '../../src/engine/share';
 import { birth, rules, updateBirth } from '../../src/ui/chartState';
 import { addPartner, partner } from '../../src/ui/compareState';
+import { suggestOptions } from '../../src/ui/nameState';
 import {
   activeId,
   addProfile,
@@ -78,5 +79,35 @@ describe('backup, relatives and passphrase', () => {
     expect(await store.unlock('wrong passphrase')).toBe(false);
     expect(await store.unlock('synthetic passphrase')).toBe(true);
     expect(chart.birth.value.date).toBe('1988-08-08');
+  });
+});
+
+describe('suggest options saved by an older version', () => {
+  const load = (options: object) => {
+    addProfile({ suggestOptions: options });
+    return suggestOptions.value;
+  };
+
+  it('turns the two candidate flags into one choice', () => {
+    expect(load({ givenLength: 2, nameCharsOnly: true, commonOnly: true }).candidates).toBe(
+      'names',
+    );
+    expect(load({ givenLength: 2, nameCharsOnly: false, commonOnly: true }).candidates).toBe(
+      'common',
+    );
+    expect(load({ givenLength: 2, nameCharsOnly: false, commonOnly: false }).candidates).toBe(
+      'all',
+    );
+    // nameCharsOnly wins over commonOnly, as it did in the search
+    expect(load({ givenLength: 2, nameCharsOnly: true, commonOnly: false }).candidates).toBe(
+      'names',
+    );
+  });
+
+  it('keeps a saved choice, drops the old flags and fills in keys added later', () => {
+    const got = load({ givenLength: 1, candidates: 'all', nameCharsOnly: false });
+    expect(got).toMatchObject({ givenLength: 1, candidates: 'all', luck: 'any' });
+    expect(got).not.toHaveProperty('nameCharsOnly');
+    expect(got).not.toHaveProperty('commonOnly');
   });
 });

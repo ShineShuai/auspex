@@ -16,7 +16,7 @@ import {
 } from '../../src/engine/name';
 
 const table = createCharTable(chars as unknown as CharDoc, [elements as unknown as ElementDoc]);
-const wide = { nameCharsOnly: false, commonOnly: false, poolSize: 100_000 };
+const wide = { candidates: 'all', poolSize: 100_000 } as const;
 
 // The taboo module is off, so that only the filter can leave 凶 characters out.
 const request = (options: Partial<SuggestOptions>) => ({
