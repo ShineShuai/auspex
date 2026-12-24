@@ -350,3 +350,14 @@ button.link {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
+
+/* A text input beside its caption: it wraps under the caption and may shrink to the card (a size=16 input is
+   218px wide and stuck out of a 320px card). */
+label.inline:has(> input[type="text"]) {
+  flex-wrap: wrap;
+}
+
+label.inline > input[type="text"] {
+  min-width: 0;
+  max-width: 100%;
+}
