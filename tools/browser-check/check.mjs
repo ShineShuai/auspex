@@ -1025,6 +1025,58 @@ for (const [name, vp, wide] of [
   await page.close();
 }
 
+// the longitude field: what the user types stays on screen (a cleared field used to turn into 0 and the minus sign of
+// a west longitude vanished), the chart follows, and a field left empty shows the last longitude again
+{
+  const page = await newPage('desktop', 'light', 'en');
+  await page.goto(`${BASE}#/chart`, { waitUntil: 'networkidle0' });
+  const labelled = (text, selector) =>
+    page.evaluateHandle(
+      (text, selector) =>
+        [...document.querySelectorAll('label')]
+          .find((l) => l.textContent.startsWith(text))
+          ?.querySelector(selector),
+      text,
+      selector,
+    );
+  const lon = await labelled('Longitude', 'input');
+  const text = () => lon.evaluate((e) => e.value);
+  await lon.focus();
+  await lon.evaluate((e) => e.select());
+  await page.keyboard.press('Backspace');
+  expect(
+    'flow longitude',
+    (await text()) === '',
+    'a cleared field stays empty (it used to jump to 0)',
+  );
+  await page.keyboard.type('-122.4');
+  expect(
+    'flow longitude',
+    (await text()) === '-122.4',
+    `a west longitude can be typed (it shows "${await text()}")`,
+  );
+  const place = await labelled('Place', 'select');
+  const state = await page.evaluate(
+    (el) => ({ error: !!document.querySelector('.layout .card.error'), place: el.value }),
+    place,
+  );
+  expect(
+    'flow longitude',
+    !state.error && state.place === 'custom',
+    'the chart follows: no error card, the place is custom',
+  );
+  await lon.evaluate((e) => e.select());
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Tab');
+  expect(
+    'flow longitude',
+    (await text()) === '-122.4',
+    'a field left empty shows the last longitude again',
+  );
+  for (const p of page.problems) note('FAIL', 'flow longitude', p);
+  await page.close();
+}
+
 // paper: the dark theme prints light, the input panels, the header and the export card stay off the sheet, and the
 // sheet says whose chart it is
 {

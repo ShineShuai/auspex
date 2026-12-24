@@ -5,6 +5,7 @@ import { birth, updateBirth } from '../chartState';
 import { lang } from '../state';
 import { DateField } from './LunarDateField';
 import { LunarPillarFinder } from './LunarPillarFinder';
+import { NumberField } from './NumberField';
 import { cityLabel, PlaceSearch } from './PlaceSearch';
 import { RulesEditor } from './RulesEditor';
 
@@ -55,11 +56,10 @@ export function InputPanel() {
         <PlaceSearch />
         <label>
           {t(L, 'fieldLon')}
-          <input
-            type="number"
+          <NumberField
             step="0.01"
-            value={Number.isFinite(b.lon) ? b.lon : ''}
-            onInput={(e) => updateBirth({ placeId: 'custom', lon: Number(e.currentTarget.value) })}
+            value={b.lon}
+            onValue={(lon) => updateBirth({ placeId: 'custom', lon })}
           />
         </label>
         <label>

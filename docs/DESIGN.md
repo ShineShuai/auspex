@@ -169,6 +169,12 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
 - Chart page: three stacks (`chart-area-input`, `-tools`, `-results`; the tools are Modules, Share and Export) in the
   document order input, tools, results. Narrow: input, results, tools; from 676 px: input and tools on the left, results
   on the right (`styles.css`; `test/unit/chart-layout-css.test.ts` and the `export place` flow in the browser check).
+- Number fields (`NumberField`: longitude, name count): the field keeps what the user typed until it loses focus and passes on
+  only a finite number, because half a number ("-", "12.", nothing) is not a number and showing the state back overwrote
+  it (a cleared field became 0, the minus of a west longitude vanished). The lunar year field has its own draft.
+- Failures: `ErrorBoundary` wraps each page (keyed by route and profile, so another route starts clean), each chart
+  card (its render function runs inside the boundary) and the export card. A part that throws while it renders shows an
+  error card with the message and a retry; the rest works. Event handlers and promises are not caught.
 - Accessibility: text reaches WCAG AA on both surfaces (`test/unit/contrast.test.ts`); controls and `summary` are at least
   24 px high; structure is checked in jsdom, contrast, focus, tap targets and sideways scrolling in the browser check.
 - i18n: zh and en typed against each other; keys unique, same `{placeholders}` in both (`test/unit/messages.test.ts`).

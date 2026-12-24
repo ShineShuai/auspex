@@ -4,6 +4,7 @@ import { t } from '../../i18n';
 import type { BirthInput } from '../chartState';
 import { lang } from '../state';
 import { DateFieldFor } from './LunarDateField';
+import { NumberField } from './NumberField';
 import { cityLabel, PlaceSearch } from './PlaceSearch';
 
 interface Props {
@@ -59,11 +60,10 @@ export function CompareBirthForm({ value: b, onChange }: Props) {
       />
       <label>
         {t(L, 'fieldLon')}
-        <input
-          type="number"
+        <NumberField
           step="0.01"
-          value={Number.isFinite(b.lon) ? b.lon : ''}
-          onInput={(e) => onChange({ placeId: 'custom', lon: Number(e.currentTarget.value) })}
+          value={b.lon}
+          onValue={(lon) => onChange({ placeId: 'custom', lon })}
         />
       </label>
       <label>
