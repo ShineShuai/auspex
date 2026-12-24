@@ -42,5 +42,12 @@ export default defineConfig({
   base: './',
   plugins: [preact(), contentSecurityPolicy()],
   build: { target: 'es2022' },
-  test: { include: ['test/**/*.test.{ts,tsx}'], environment: 'node' },
+  test: {
+    include: ['test/**/*.test.{ts,tsx}'],
+    environment: 'node',
+    // The oracle tests take 2 to 8 s on a free core. A CI runner shares its cores between workers and
+    // needs several times that; the default of 5 s then fails them at random.
+    testTimeout: 60_000,
+    hookTimeout: 60_000,
+  },
 });
