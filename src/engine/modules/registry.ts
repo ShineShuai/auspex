@@ -58,7 +58,6 @@ export interface ModuleContext {
 
 export interface ModuleDef<P, R> {
   id: string;
-  kind: 'analysis' | 'score';
   deps: readonly string[];
   params: ParamSpecs<P>;
   run(ctx: ModuleContext, params: P): ModuleOutput<R> | null;
@@ -66,7 +65,6 @@ export interface ModuleDef<P, R> {
 
 export interface RegisteredModule {
   id: string;
-  kind: 'analysis' | 'score';
   deps: readonly string[];
   params: Record<string, AnySpec>;
   run(ctx: ModuleContext, raw: Record<string, unknown> | undefined): ModuleOutput | null;
@@ -96,7 +94,6 @@ export function defineModule<P, R>(def: ModuleDef<P, R>): RegisteredModule {
   const specs = def.params as Record<string, AnySpec>;
   return {
     id: def.id,
-    kind: def.kind,
     deps: def.deps,
     params: specs,
     // The one unchecked cast: resolveParams returns exactly the keys declared by `specs`.

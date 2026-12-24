@@ -140,7 +140,6 @@ export function interactionsOf(x: Pillar, natal: readonly Pillar[], half = true)
  */
 export const luckModule = defineModule<LuckParams, LuckValue>({
   id: 'luck',
-  kind: 'analysis',
   deps: [],
   params: {
     direction: { type: 'enum', options: ['auto', 'forward', 'reverse'], default: 'auto' },
