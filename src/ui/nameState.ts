@@ -3,7 +3,6 @@ import { batch, computed, effect, signal } from '@preact/signals';
 import { canonicalJson } from '../engine/hash';
 import {
   type AltQuery,
-  type AltResult,
   addChar,
   avoidedBy,
   buildNameContext,
@@ -26,7 +25,6 @@ import {
   loadElementsExt,
   loadWholeNamesDoc,
   type MoreQuery,
-  type MoreResult,
   type NameChart,
   type NameContext,
   type NameInputIssue,
@@ -45,15 +43,13 @@ import {
   type SuggestRequest,
   type SuggestResult,
   scoreName,
-  suggestAlternatives,
-  suggestMore as suggestMoreFor,
-  suggestNames,
   termMet,
   totalOf,
   type WholeNames,
   type WholeNamesDoc,
 } from '../engine/name';
-import type { WorkerRequest, WorkerResponse } from '../worker/protocol';
+import type { Answer, Job, WorkerRequest, WorkerResponse } from '../worker/protocol';
+import { runJob } from '../worker/run';
 import { analysis, birth, moduleEval, spread } from './chartState';
 import { activeId, persist } from './profilesState';
 import { nameInput } from './share';
@@ -454,12 +450,17 @@ function getWorker({ doc, elements, table }: Loaded): { worker: Worker; ready: P
   return { worker, ready: workerReady };
 }
 
-type Job = Extract<WorkerRequest, { id: number }>;
-type Answer<J extends Job> = J extends { type: 'suggest' }
-  ? SuggestResult
-  : J extends { type: 'more' }
-    ? MoreResult
-    : AltResult;
+/** The names of one job: from the worker, or computed here where there is no `Worker` (tests, old browsers). */
+async function run<J extends Job>(
+  loaded: Loaded,
+  job: J,
+  evidence: { doc: WholeNamesDoc; names: WholeNames } | null,
+): Promise<{ result: Answer<J>; ms: number }> {
+  if (typeof Worker !== 'undefined') return inWorker(loaded, job, evidence?.doc ?? null);
+  await new Promise((r) => setTimeout(r, 0)); // let the "searching" state render first
+  const t0 = performance.now();
+  return { result: runJob(loaded.table, evidence?.names, job), ms: performance.now() - t0 };
+}
 
 function inWorker<J extends Job>(
   loaded: Loaded,
@@ -573,13 +574,7 @@ export const suggestStale = computed(() => {
 
 async function computePage(s: Loaded, req: SuggestRequest): Promise<Page> {
   const evidence = await ensureWholeNames();
-  if (typeof Worker === 'undefined') {
-    await new Promise((r) => setTimeout(r, 0)); // let the "searching" state render first
-    const t0 = performance.now();
-    const result = suggestNames(s.table, req, evidence?.names);
-    return { result, ms: performance.now() - t0 };
-  }
-  return inWorker(s, { type: 'suggest', id: nextId++, req }, evidence?.doc ?? null);
+  return run(s, { type: 'suggest', id: nextId++, req }, evidence);
 }
 
 /** The request for the page after these: what they showed is left out. */
@@ -800,19 +795,15 @@ async function askMore(
   pages: readonly Page[],
 ): Promise<Pick<MoreView, 'items' | 'left' | 'current'>> {
   const evidence = await ensureWholeNames();
-  const inline = typeof Worker === 'undefined';
-  if (inline) await new Promise((r) => setTimeout(r, 0));
   const q = view.query;
   const shown = view.items.map((i) => i.given);
   if (q.kind === 'replace') {
     const query: AltQuery = { given: q.given, index: q.index, skip: shown, count };
-    const { result } = inline
-      ? { result: suggestAlternatives(s.table, view.base, query, evidence?.names) }
-      : await inWorker(
-          s,
-          { type: 'alternatives', id: nextId++, req: view.base, query },
-          evidence?.doc ?? null,
-        );
+    const { result } = await run(
+      s,
+      { type: 'alternatives', id: nextId++, req: view.base, query },
+      evidence,
+    );
     return { items: result.candidates, left: result.left, current: result.current };
   }
   // the badge counts the names not on this page nor on an earlier one, so the score view lists those
@@ -824,13 +815,7 @@ async function askMore(
     skip: [...listed, ...shown],
     count,
   };
-  const { result } = inline
-    ? { result: suggestMoreFor(s.table, view.base, query, evidence?.names) }
-    : await inWorker(
-        s,
-        { type: 'more', id: nextId++, req: view.base, query },
-        evidence?.doc ?? null,
-      );
+  const { result } = await run(s, { type: 'more', id: nextId++, req: view.base, query }, evidence);
   return { items: result.candidates, left: result.left, current: view.current };
 }
 

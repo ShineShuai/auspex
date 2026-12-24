@@ -112,7 +112,8 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   the result of 扶抑 plus 调候: counting it again would double it); 旺相休囚死 is a chart setting, not a name option. Five
   presets (综合, 扶抑, 调候, 补缺, 手动). A selection that tells names apart not at all makes the module return null and
   the card names the silent sources. The pool follows the same weights as the score.
-- Suggestions (`suggest.ts`, `space.ts`, `terms.ts`, in a worker; inline where there is no `Worker`). Candidates: every name
+- Suggestions (`suggest.ts`, `space.ts`, `terms.ts`, in a worker; inline where there is no `Worker`; `worker/run.ts` is the one
+  place that maps a request to an engine call). Candidates: every name
   of the chosen set of characters (default: the 500 that given names use most; `commonOnly` is GB 2312 level 1 plus the name
   characters; off, all 8,105), minus the surname, the avoid lists, the built-in taboo list, the 吉凶 filter and the sex
   filter. There is no size cap and the chart does not narrow the set: the score ranks it (`poolSize` is for tests and
