@@ -114,8 +114,8 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   the card names the silent sources. The pool follows the same weights as the score.
 - Suggestions (`suggest.ts`, `space.ts`, `terms.ts`, in a worker; inline where there is no `Worker`; `worker/run.ts` is the one
   place that maps a request to an engine call). Candidates: every name
-  of the chosen set of characters (default: the 500 that given names use most; `commonOnly` is GB 2312 level 1 plus the name
-  characters; off, all 8,105), minus the surname, the avoid lists, the built-in taboo list, the 吉凶 filter and the sex
+  of the chosen set of characters (`candidates`: `names`, the default, is the 500 that given names use most; `common` is GB 2312 level 1 plus the name
+  characters; `all` is the 8,105 standard characters. Saved profiles with the old two flags are migrated on load), minus the surname, the avoid lists, the built-in taboo list, the 吉凶 filter and the sex
   filter. There is no size cap and the chart does not narrow the set: the score ranks it (`poolSize` is for tests and
   benchmarks). 吉凶 (`luck.ts`, `data/chars-luck.json`): `any`, `ji` (吉 only) or `notXiong`; 凶 is the data's 凶 plus the taboo
   list and wins over 吉. Avoid and prefer take characters and pinyin (`ming`, `ming2`, `míng`), up to six wishes, one of them

@@ -124,7 +124,7 @@ describe('suggestions', () => {
     expect(given.filter((ch) => !used.has(ch))).toEqual([]);
     const any = buildPool(table, {
       ...request,
-      options: { ...DEFAULT_SUGGEST, nameCharsOnly: false },
+      options: { ...DEFAULT_SUGGEST, candidates: 'common' },
     });
     expect(any.some((ch) => !used.has(ch))).toBe(true);
   });

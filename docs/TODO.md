@@ -9,10 +9,12 @@ Open items only. What exists and why: `docs/DESIGN.md`. Delivered work is in git
    module, `PAGES` in `app.tsx`, feature CSS in `styles.css`, the non-calendar files out of `engine/lunar/`, the compare
    logic in `engine/`, the edition in `data/tiaohou.json`, sentences in `.note` instead of `.badge`. Done.
 3. Simplifications. Done: one `ParamControl` for the chart and name parameter panels; one `runJob` for the worker and the
-   page's fallback; the unused `ModuleDef.kind` and `loadCharTable` are gone. Open: `useTiaohou` and `wSeason`,
-   `includeSurname` and `scope` unified (name settings are not in links); `nameCharsOnly` and `commonOnly` become one
-   `candidates` field; the `radical` and `table` element schemes go; `combine` keeps only `penalty` (approved: totals about
-   2.5 points lower, the top 30 names 99% the same).
+   page's fallback; one `candidates` field (saved profiles are migrated on load); the unused `ModuleDef.kind` and
+   `loadCharTable` are gone. Open: the `radical` and `table` element schemes go (a saved selection that names one needs a
+   migration too); `combine` keeps only `penalty` (approved: totals about 2.5 points lower, the top 30 names 99% the
+   same). To decide: `useTiaohou` / `wSeason` and `includeSurname` / `scope` only look like duplicates. The useful mode
+   counts the given name only and switches 调候 on or off; the coverage mode counts the full name and weighs 调候 from 0 to
+   2. One field each would change one mode's default or need an `auto` value. Recommendation: keep them separate.
 
 ## Owner decisions
 

@@ -41,12 +41,11 @@ export interface SuggestOptions {
    */
   poolSize?: number;
   /**
-   * Only the commonest characters: GB 2312 level 1 (3,755) and the characters that given names use (the 1,000 of
-   * data/chars-names.json); false offers every character of the 通用规范汉字表, the 8,105 standard characters.
+   * Which characters to combine. `names`: those that given names use most (element fit alone also offers 剖, 凄 and
+   * their like). `common`: GB 2312 level 1 (3,755) and the characters that given names use (the 1,000 of
+   * data/chars-names.json). `all`: every character of the 通用规范汉字表, the 8,105 standard characters.
    */
-  commonOnly: boolean;
-  /** Only characters that given names use: element fit alone also offers 剖, 凄 and their like. */
-  nameCharsOnly: boolean;
+  candidates: Candidates;
   /** Filters the candidates by the 吉凶 of their meaning (./luck.ts). */
   luck: LuckFilter;
   /** Leaves out the characters that at least 80% of their bearers of the other sex carry; `any` leaves out none. */
@@ -69,11 +68,12 @@ export interface SuggestOptions {
 
 export type Gender = 'any' | 'boy' | 'girl';
 
+export type Candidates = 'names' | 'common' | 'all';
+
 export const DEFAULT_SUGGEST: SuggestOptions = {
   givenLength: 2,
   count: 10,
-  commonOnly: true,
-  nameCharsOnly: true,
+  candidates: 'names',
   luck: 'any',
   gender: 'any',
   prefer: '',
@@ -161,13 +161,14 @@ const NAME_RANK = new Map(Array.from(nameChars.c).map((ch, i) => [ch, i]));
 /** 0 = the character given names use most; characters they do not use share the last place. */
 const nameRank = (ch: string): number => NAME_RANK.get(ch) ?? NAME_RANK.size;
 
-type DatasetOptions = Pick<SuggestOptions, 'commonOnly' | 'nameCharsOnly'>;
+type DatasetOptions = Pick<SuggestOptions, 'candidates'>;
 
 /** Is a standard character in the chosen set of candidates? */
-function inDataset(table: CharTable, ch: string, options: DatasetOptions): boolean {
+function inDataset(table: CharTable, ch: string, { candidates }: DatasetOptions): boolean {
+  if (candidates === 'all') return true;
   // The commonest: GB 2312 level 1 and the characters given names use (梓 睿 昊 are not in level 1)
-  if (options.commonOnly && table.commonLevel(ch) !== 1 && !NAME_RANK.has(ch)) return false;
-  return !options.nameCharsOnly || nameRank(ch) < COMMON;
+  if (candidates === 'common') return table.commonLevel(ch) === 1 || NAME_RANK.has(ch);
+  return nameRank(ch) < COMMON;
 }
 
 /** The 吉凶 counts of the chosen set of candidates, before any other filter. */

@@ -1,5 +1,11 @@
 import { useState } from 'preact/hooks';
-import { cell, datasetStats, type LuckFilter, preferredTerms } from '../../engine/name';
+import {
+  type Candidates,
+  cell,
+  datasetStats,
+  type LuckFilter,
+  preferredTerms,
+} from '../../engine/name';
 import { fmt, type Lang, t } from '../../i18n';
 import {
   adoptGiven,
@@ -35,18 +41,6 @@ const CANDIDATE_LABELS = {
   common: 'suggestCandCommon',
   all: 'suggestCandAll',
 } as const;
-
-const candidatesOf = (o: {
-  nameCharsOnly: boolean;
-  commonOnly: boolean;
-}): keyof typeof CANDIDATE_LABELS => (o.nameCharsOnly ? 'names' : o.commonOnly ? 'common' : 'all');
-
-const candidateOptions = (v: string): { nameCharsOnly: boolean; commonOnly: boolean } =>
-  v === 'common'
-    ? { nameCharsOnly: false, commonOnly: true }
-    : v === 'all'
-      ? { nameCharsOnly: false, commonOnly: false }
-      : { nameCharsOnly: true, commonOnly: true };
 
 function genderName(L: Lang): string {
   const g = resolvedGender('auto');
@@ -117,8 +111,8 @@ export function NameSuggest() {
       <label class="inline">
         {t(L, 'suggestCandidates')}
         <select
-          value={candidatesOf(opts)}
-          onChange={(e) => set(candidateOptions(e.currentTarget.value))}
+          value={opts.candidates}
+          onChange={(e) => set({ candidates: e.currentTarget.value as Candidates })}
         >
           {Object.entries(CANDIDATE_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
@@ -127,7 +121,7 @@ export function NameSuggest() {
           ))}
         </select>
       </label>
-      {opts.nameCharsOnly && <p class="muted small">{t(L, 'suggestPoolNote')}</p>}
+      {opts.candidates === 'names' && <p class="muted small">{t(L, 'suggestPoolNote')}</p>}
       <label class="inline">
         {t(L, 'suggestLuck')}
         <select
@@ -142,7 +136,7 @@ export function NameSuggest() {
       {table.status === 'ready' && (
         <p class="muted small">
           {fmt(t(L, 'suggestLuckStats'), {
-            name: t(L, CANDIDATE_LABELS[candidatesOf(opts)]),
+            name: t(L, CANDIDATE_LABELS[opts.candidates]),
             ...datasetStats(table.table, opts),
           })}
         </p>

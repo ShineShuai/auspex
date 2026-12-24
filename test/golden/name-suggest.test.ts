@@ -22,7 +22,7 @@ const table = createCharTable(chars as unknown as CharDoc);
 // fire and earth are useful, fire is what the season asks for, water is to be avoided
 const chart: NameChart = { useful: [1, 2], avoid: [4], needs: [1], weighted: [3, 1, 2, 2, 2] };
 // These tests are about element and tone steering, so they search all the commonest characters, not only those that names use.
-const WIDE = { ...DEFAULT_SUGGEST, nameCharsOnly: false };
+const WIDE = { ...DEFAULT_SUGGEST, candidates: 'common' } as const;
 const req = (over: Partial<SuggestRequest> = {}): SuggestRequest => ({
   surname: '李',
   chart,
@@ -94,7 +94,7 @@ describe('buildPool', () => {
   it('the commonest characters are GB 2312 level 1 and those that names use; the whole standard list joins when asked', () => {
     const common = buildPool(table, req({ options: { ...WIDE, poolSize: 8000 } }));
     expect(common.every((c) => table.commonLevel(c) === 1 || names.c.includes(c))).toBe(true);
-    const all = buildPool(table, req({ options: { ...WIDE, poolSize: 8000, commonOnly: false } }));
+    const all = buildPool(table, req({ options: { ...WIDE, poolSize: 8000, candidates: 'all' } }));
     expect(all.some((c) => table.commonLevel(c) === 2)).toBe(true);
     expect(all.length).toBeGreaterThan(common.length);
     expect(common.every((c) => all.includes(c))).toBe(true);
@@ -291,7 +291,7 @@ describe('names use', () => {
     const common = buildPool(table, req({ options: POOL }));
     expect(common.length).toBeGreaterThan(100);
     expect(common.filter((ch) => rank(ch) < 0 || rank(ch) >= names.meta.common)).toEqual([]);
-    const wide = buildPool(table, req({ options: { ...POOL, nameCharsOnly: false } }));
+    const wide = buildPool(table, req({ options: { ...POOL, candidates: 'common' } }));
     expect(wide.length).toBeGreaterThan(common.length);
     expect(wide.some((ch) => rank(ch) < 0 || rank(ch) >= names.meta.common)).toBe(true);
   });

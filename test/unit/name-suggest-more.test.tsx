@@ -360,7 +360,7 @@ describe('more names under a suggestion', () => {
     expect(stale()).toBe(true);
     await act(() => setNameCombine('mean'));
     await act(() => {
-      suggestOptions.value = { ...suggestOptions.value, nameCharsOnly: false };
+      suggestOptions.value = { ...suggestOptions.value, candidates: 'common' };
     });
     expect(stale()).toBe(true);
   });
@@ -479,16 +479,16 @@ describe('more names under a suggestion', () => {
         select.dispatchEvent(new Event('change', { bubbles: true }));
       });
     expect(select.value).toBe('names');
-    expect(suggestOptions.value).toMatchObject({ nameCharsOnly: true, commonOnly: true });
+    expect(suggestOptions.value).toMatchObject({ candidates: 'names' });
     expect(root.textContent).toContain('ChineseNames'); // the name database note, for the names choice
     await choose('common');
-    expect(suggestOptions.value).toMatchObject({ nameCharsOnly: false, commonOnly: true });
+    expect(suggestOptions.value).toMatchObject({ candidates: 'common' });
     expect(root.textContent).not.toContain('ChineseNames');
     await choose('all');
-    expect(suggestOptions.value).toMatchObject({ nameCharsOnly: false, commonOnly: false });
+    expect(suggestOptions.value).toMatchObject({ candidates: 'all' });
     expect(select.value).toBe('all');
     await choose('names');
-    expect(suggestOptions.value).toMatchObject({ nameCharsOnly: true, commonOnly: true });
+    expect(suggestOptions.value).toMatchObject({ candidates: 'names' });
   });
 
   it('speaks Chinese', async () => {

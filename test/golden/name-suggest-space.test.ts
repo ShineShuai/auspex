@@ -116,7 +116,7 @@ describe('the search against brute force', () => {
 
 describe('a preferred character', () => {
   // 骋 is too rare to have made the old cap of 200 characters, so 宇骋 was never scored.
-  const req = request({ prefer: '宇', nameCharsOnly: false });
+  const req = request({ prefer: '宇', candidates: 'common' });
 
   it('is combined with every character of the set, on both sides', () => {
     const pool = buildPool(table, req);
@@ -133,7 +133,7 @@ describe('a preferred character', () => {
 });
 
 describe('without a preferred character', () => {
-  const req = request({ nameCharsOnly: false });
+  const req = request({ candidates: 'common' });
 
   // tens of millions of names: seconds, so more than the default limit of five
   it('covers the whole set, not a part of it', { timeout: 30_000 }, () => {
