@@ -689,6 +689,15 @@ export interface MoreResult {
   left: number;
 }
 
+/** The total a name has under `request`, by the usual readings and whatever the filters say. */
+export function totalOf(table: CharTable, request: SuggestRequest, given: string): number | null {
+  const req = prepared(request);
+  const family = familyOf(table, req);
+  if (!family) return null;
+  const chars = Array.from(given, (ch) => ({ ch, record: table.get(ch) }));
+  return scoreGiven(table, req, family, undefined, chars)?.total ?? null;
+}
+
 /**
  * What the search of `request` makes of one given name, without running it: everything that bars the
  * name, or the total it has there (by the usual readings, which may differ from the typed name's).

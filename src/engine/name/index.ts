@@ -6,6 +6,7 @@ export * from './luck';
 export * from './modules/elementFit';
 export * from './modules/taboo';
 export * from './modules/wuge';
+export { hasNumeral, type NumeralCount } from './modules/wuge';
 export * from './modules/yinlv';
 export * from './pinyin';
 export * from './registry';

@@ -18,6 +18,7 @@ import {
   FIT_PRESETS,
   type FitPresetId,
   type Gender,
+  hasNumeral,
   isOtherSexsName,
   isSound,
   listingOf,
@@ -31,7 +32,9 @@ import {
   type NameInputIssue,
   type NameSelection,
   type NameUse,
+  type NumeralCount,
   nameChartFrom,
+  nameRegistry,
   parseTerms,
   parseWholeNames,
   preferredTerms,
@@ -46,6 +49,7 @@ import {
   suggestMore as suggestMoreFor,
   suggestNames,
   termMet,
+  totalOf,
   type WholeNames,
   type WholeNamesDoc,
 } from '../engine/name';
@@ -187,6 +191,45 @@ export const typedListing = computed(() => {
   const names = whole.status === 'ready' ? whole.names : undefined;
   return listingOf(s.table, currentRequest(), nameInput.value.given, names);
 });
+
+/** `selection` with the 五格 numerals counted one way. */
+const countedBy = (selection: NameSelection, numerals: NumeralCount): NameSelection => ({
+  ...selection,
+  params: { ...selection.params, wuge: { ...selection.params.wuge, numerals } },
+});
+
+/** The way of counting that scores and ranks. */
+const usedCount = (selection: NameSelection): NumeralCount =>
+  selection.params.wuge?.numerals === 'written' ? 'written' : 'value';
+
+/** The typed name under both ways of counting its numerals; null when they cannot differ. */
+export const typedNumerals = computed(() => {
+  const view = nameView.value;
+  const selection = nameSelection.value;
+  if (view.kind !== 'ok' || !selection.enabled.includes('wuge')) return null;
+  const { ctx } = view;
+  const wuge = nameRegistry.modules.find((m) => m.id === 'wuge');
+  if (!wuge || !hasNumeral(ctx.name.surname + ctx.name.given)) return null;
+  const counts = (['value', 'written'] as const).map((numerals) => {
+    const counted = countedBy(selection, numerals);
+    const grids = wuge.run(ctx, counted.params.wuge)?.trace[0]?.out;
+    return { numerals, grids, total: scoreName(ctx, counted).total };
+  });
+  return { used: usedCount(selection), counts };
+});
+
+/** A listed name's total with its numerals counted the other way; null when nothing differs. */
+export function otherCount(given: string): { numerals: NumeralCount; total: number } | null {
+  const s = tableState.value;
+  const selection = nameSelection.value;
+  if (s.status !== 'ready' || !selection.enabled.includes('wuge')) return null;
+  const request = currentRequest();
+  if (!hasNumeral(request.surname + given)) return null;
+  const numerals = usedCount(selection) === 'value' ? 'written' : 'value';
+  const other = { ...request, selection: countedBy(request.selection, numerals) };
+  const total = totalOf(s.table, other, given);
+  return total === null ? null : { numerals, total };
+}
 
 /** Readings the user picked for characters that have several. */
 export const readingChoices = signal<ReadingChoices>({});

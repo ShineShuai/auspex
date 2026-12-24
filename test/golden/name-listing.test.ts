@@ -4,6 +4,7 @@ import chars from '../../data/chars.json';
 import elements from '../../data/chars-elements.json';
 import names from '../../data/chars-names.json';
 import whole from '../../data/chars-names-whole.json';
+import standard from '../../data/chars-standard.json';
 import {
   buildNameContext,
   type CharDoc,
@@ -17,6 +18,7 @@ import {
   type SuggestRequest,
   scoreName,
   suggestMore,
+  totalOf,
 } from '../../src/engine/name';
 
 const table = createCharTable(chars as unknown as CharDoc, [elements as unknown as ElementDoc]);
@@ -72,6 +74,27 @@ describe('what the search makes of a typed name', () => {
 });
 
 describe('五格 and numerals', () => {
+  // A search of a few characters only. 十 (2 strokes written, 10 by value) sounds like 时 (10 strokes),
+  // so a search that counts it the wrong way takes the two for alike.
+  const few = ['九', '八', '十', '时', '思', '明', '文', '宇'];
+  const others = Array.from(standard.c).filter((ch) => !few.includes(ch));
+
+  it.each(['value', 'written'])('the search scores each name as it counts %s', (numerals) => {
+    const req: SuggestRequest = {
+      ...request({ nameCharsOnly: false, commonOnly: false }, others),
+      selection: {
+        ...DEFAULT_NAME_SELECTION,
+        enabled: ['yinlv', 'wuge'],
+        params: { wuge: { numerals } },
+      },
+    };
+    const found = suggestMore(table, req, { skip: [], count: 1e6 }).candidates;
+    expect(found.length).toBeGreaterThan(30);
+    for (const { given, total } of found) {
+      expect(total, given).toBe(totalOf(table, req, given));
+    }
+  });
+
   it('counts 九 as nine strokes, not as the two it is written with', () => {
     expect(table.get('九')?.kangxi).toBe(2);
     const built = buildNameContext({ surname: '段', given: '九思' }, table, null);

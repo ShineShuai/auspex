@@ -10,6 +10,7 @@ import {
   avoidText,
   nameInput,
   nameSelection,
+  setNameEnabled,
   suggestGender,
   suggestOptions,
   suggestView,
@@ -68,6 +69,28 @@ describe('pages of suggestions', () => {
     await waitUntil(() => tableState.value.status === 'ready');
   });
   afterEach(() => render(null, root));
+
+  it('gives a listed name with a numeral its other score as well', async () => {
+    const counts = { pool: 2, evaluated: 2, top: 90, ties: 1, left: 0, hidden: 0 };
+    const candidates = [
+      { given: '九思', total: 90 },
+      { given: '思文', total: 80 },
+    ];
+    await act(() => {
+      setNameEnabled('wuge', true);
+      suggestView.value = {
+        status: 'done',
+        result: { candidates, evidence: false, ...counts },
+        ...{ ms: 1, page: 1, pages: 1, offset: 0, hasNext: false, busy: false },
+      };
+    });
+    const rows = Array.from(
+      root.querySelectorAll('.name-suggest-list li'),
+      (li) => li.textContent,
+    );
+    expect(rows[0]).toMatch(/90\.0 \(as written: \d+\.\d\)/);
+    expect(rows[1]).not.toContain('as written');
+  });
 
   it('shows one badge a score, although equal sums can differ in the last digit', async () => {
     const candidates = [

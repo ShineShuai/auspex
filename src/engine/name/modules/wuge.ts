@@ -3,9 +3,13 @@ import { defineScoreModule } from '../registry';
 import { step } from '../step';
 import type { Flag, NameChar } from '../types';
 
+/** How 四 to 十 count: by their value (the school's rule) or by the strokes they are written with. */
+export type NumeralCount = 'value' | 'written';
+
 export interface WugeParams {
   /** Also grade the 三才 (heaven-person-earth element triple). */
   sancai: boolean;
+  numerals: NumeralCount;
 }
 
 export interface Grids {
@@ -58,9 +62,17 @@ const NUMERALS: Readonly<Record<string, number>> = {
   十: 10,
 };
 
-/** The strokes 五格 counts for a character: Kangxi strokes, a numeral's value; 0 when unknown. */
-export const wugeStrokes = ({ ch, record }: NameChar): number =>
-  record ? (NUMERALS[ch] ?? record.kangxi) : 0;
+/** Do the two ways of counting differ for this name? */
+export const hasNumeral = (name: string): boolean => Array.from(name).some((ch) => ch in NUMERALS);
+
+/** The strokes 五格 counts for a character: Kangxi strokes, or a numeral's value; 0 when unknown. */
+export const wugeStrokes = (
+  { ch, record }: NameChar,
+  numerals: NumeralCount = 'value',
+): number => {
+  if (!record) return 0;
+  return (numerals === 'value' ? NUMERALS[ch] : undefined) ?? record.kangxi;
+};
 
 /**
  * 三才五格 (opt-in; off by default). The system is modern and Japanese in origin (熊﨑健翁, 1929). The
@@ -71,17 +83,20 @@ export const wugeModule = defineScoreModule<WugeParams>({
   id: 'wuge',
   needs: ['chars'],
   defaultWeight: 10,
-  params: { sancai: { type: 'boolean', default: true } },
-  traits: (c) => ({ own: String(wugeStrokes(c)) }),
+  params: {
+    sancai: { type: 'boolean', default: true },
+    numerals: { type: 'enum', options: ['value', 'written'], default: 'value' },
+  },
+  traits: (c, _ctx, p) => ({ own: String(wugeStrokes(c, p.numerals)) }),
   score(ctx, p) {
     const strokes = (role: 'surname' | 'given') =>
-      ctx.chars.filter((c) => c.role === role).map(wugeStrokes);
+      ctx.chars.filter((c) => c.role === role).map((c) => wugeStrokes(c, p.numerals));
     const g = grids(strokes('surname'), strokes('given'));
     if (!g || [...strokes('surname'), ...strokes('given')].some((n) => n <= 0)) return null;
     const grade = (n: number): string => numerology.shuli[reduceNumber(n) - 1] ?? '半吉';
     const flags: Flag[] = [];
     for (const c of ctx.chars) {
-      const n = wugeStrokes(c);
+      const n = wugeStrokes(c, p.numerals);
       if (c.record && n !== c.record.kangxi) {
         flags.push({ id: 'numeral-value', severity: 'info', data: { ch: c.ch, n } });
       }

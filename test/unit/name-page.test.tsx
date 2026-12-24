@@ -21,10 +21,14 @@ import {
   ensureTable,
   nameInput,
   nameSelection,
+  otherCount,
+  setNameEnabled,
+  setNameParam,
   suggestGender,
   suggestOptions,
   suggestView,
   tableState,
+  typedNumerals,
 } from '../../src/ui/nameState';
 import { NamePage } from '../../src/ui/pages/NamePage';
 import { collectShared, loadFromHash } from '../../src/ui/shareHooks';
@@ -144,6 +148,22 @@ describe('NamePage', () => {
     );
     await setValue(root.querySelectorAll('.fields input')[2] ?? null, '宸');
     expect(root.textContent).toContain('宸 is on your avoid-list');
+  });
+
+  it('shows both ways of counting a numeral, and lets the setting choose the one that scores', async () => {
+    const given = root.querySelectorAll('.fields input')[1] ?? null;
+    await act(() => setNameEnabled('wuge', true));
+    await setValue(given, '九思');
+    expect(root.textContent).toContain('Numerals: both ways of counting');
+    expect(root.textContent).toContain('by value (scores)');
+    // the score beside a listed name is the one of the other column, not the ranking one again
+    const [value, written] = typedNumerals.value?.counts ?? [];
+    expect(written?.total).not.toBe(value?.total);
+    expect(otherCount('九思')).toEqual({ numerals: 'written', total: written?.total });
+    await act(() => setNameParam('wuge', 'numerals', 'written'));
+    expect(root.textContent).toContain('as written (scores)');
+    await setValue(given, '思文');
+    expect(root.textContent).not.toContain('Numerals: both ways of counting');
   });
 
   it('flags characters outside the table and leaves out the modules that need them', async () => {

@@ -27,6 +27,7 @@ import {
 import { lang } from '../state';
 import { explainNameStep } from './NameExplain';
 import { flagKey, keyOf, moduleKey, partKey, skipKey } from './NameLabels';
+import { NumeralCounts } from './NameNumerals';
 import { NameSchools, schoolName } from './NameSchools';
 import './name.css';
 
@@ -331,6 +332,7 @@ export function NameResult() {
       {evidence && <WholeName evidence={evidence} />}
       <Chars ctx={ctx} />
       <Modules report={report} />
+      <NumeralCounts />
       <NameWeights report={report} />
       {report.flags.length > 0 && (
         <ul class="name-flags">
