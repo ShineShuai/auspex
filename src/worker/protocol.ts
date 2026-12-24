@@ -18,6 +18,15 @@ export type WorkerRequest =
   | { type: 'more'; id: number; req: SuggestRequest; query: MoreQuery }
   | { type: 'alternatives'; id: number; req: SuggestRequest; query: AltQuery };
 
+/** A request that asks for names (all but `init` and `names`). */
+export type Job = Extract<WorkerRequest, { id: number }>;
+/** What a job answers with. */
+export type Answer<J extends Job> = J extends { type: 'suggest' }
+  ? SuggestResult
+  : J extends { type: 'more' }
+    ? MoreResult
+    : AltResult;
+
 export type WorkerResponse =
   | { type: 'ready' }
   | { type: 'result'; id: number; result: SuggestResult; ms: number }
