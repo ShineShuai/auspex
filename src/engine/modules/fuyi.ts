@@ -27,7 +27,6 @@ export interface FuyiValue {
  */
 export const fuyiModule = defineModule<NoParams, FuyiValue>({
   id: 'fuyi',
-  kind: 'analysis',
   deps: ['strength'],
   params: {},
   run(ctx) {

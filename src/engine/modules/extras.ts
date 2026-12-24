@@ -123,7 +123,6 @@ function minggong(year: Pillar, month: Pillar, hour: Pillar): Pillar {
 
 export const extrasModule = defineModule<{ earth: 'fire' | 'water' }, ExtrasValue>({
   id: 'extras',
-  kind: 'analysis',
   deps: [],
   params: { earth: { type: 'enum', options: ['fire', 'water'], default: 'fire' } },
   run(ctx, { earth }) {

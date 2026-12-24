@@ -90,7 +90,6 @@ export const tiaohouModule = defineModule<
   TiaohouValue
 >({
   id: 'tiaohou',
-  kind: 'analysis',
   deps: [],
   params: {
     method: { type: 'enum', options: ['seasonal', 'qiongtong'], default: 'qiongtong' },

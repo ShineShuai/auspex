@@ -30,7 +30,6 @@ const MONTH_POSITION = 1;
 
 export const tallyModule = defineModule<TallyParams, TallyValue>({
   id: 'tally',
-  kind: 'analysis',
   deps: [],
   params: {
     hidden: { type: 'boolean', default: true },

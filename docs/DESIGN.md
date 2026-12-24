@@ -195,7 +195,7 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
 - Message: add the key to `en` in `src/i18n/en.ts` and to `zh` in `src/i18n/zh.ts` (`zh` is typed against `en`; a
   duplicate key is a compile error; `test/unit/messages.test.ts` checks placeholders).
 - Result card: an entry `{ id, render: ({ a, ev, val }) => ... }` in `CARDS` in `src/ui/cards.tsx`, at its place in the page.
-- Analysis module: `src/engine/modules/<name>.ts` with `defineModule({ id, kind: 'analysis', deps, params, run })`;
+- Analysis module: `src/engine/modules/<name>.ts` with `defineModule({ id, deps, params, run })`;
   return null when an input is missing. Register in `modules/all.ts` and `modules/index.ts`; add `mod<Name>` and
   `param<Name><Param>` messages and an `explain()` template for each trace step id (`i18n/explain.ts`). Name-score
   modules live in `src/engine/name/` with their own registry.

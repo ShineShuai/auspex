@@ -200,7 +200,6 @@ describe('registry', () => {
   const mod = (id: string, deps: string[], out: 'value' | 'null' = 'value') =>
     defineModule<Record<never, never>, number>({
       id,
-      kind: 'analysis',
       deps,
       params: {},
       run: () => (out === 'null' ? null : { value: 1, trace: [] }),
@@ -220,11 +219,7 @@ describe('registry', () => {
     expect(out.results.free).not.toBeNull();
   });
 
-  it('fuyi module id and kind', () => {
-    expect([fuyiModule.id, fuyiModule.kind, fuyiModule.deps]).toEqual([
-      'fuyi',
-      'analysis',
-      ['strength'],
-    ]);
+  it('fuyi module id and dependencies', () => {
+    expect([fuyiModule.id, fuyiModule.deps]).toEqual(['fuyi', ['strength']]);
   });
 });

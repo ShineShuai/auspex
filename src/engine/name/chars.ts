@@ -252,4 +252,3 @@ export const loadElementsExt = async (): Promise<ElementDoc> => {
 };
 
 export const loadChars = (): Promise<LoadedChars> => charLoader.load();
-export const loadCharTable = async (): Promise<CharTable> => (await loadChars()).table;

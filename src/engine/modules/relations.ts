@@ -254,7 +254,6 @@ export function detectRelations<K extends string>(
 /** 合冲刑害破 among the pillars. 合化 (transformation) is shown as an element but never applied. */
 export const relationsModule = defineModule<RelationsParams, Relation[]>({
   id: 'relations',
-  kind: 'analysis',
   deps: [],
   params: {
     half: { type: 'boolean', default: true },

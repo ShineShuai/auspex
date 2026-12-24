@@ -1,8 +1,8 @@
-import { Fragment } from 'preact';
 import { registry, resolveParams } from '../../engine/modules';
 import { fmt, type MessageKey, t } from '../../i18n';
 import { modules, setModuleEnabled, setModuleParam } from '../chartState';
 import { lang } from '../state';
+import { ParamControl } from './ParamControl';
 
 const MODULE_KEYS: Record<string, MessageKey> = {
   tally: 'modTally',
@@ -105,59 +105,24 @@ export function ModulesPanel() {
               )}
             {active &&
               Object.entries(m.params).map(([key, spec]) => {
-                const label = t(L, PARAM_KEYS[`${m.id}.${key}`] ?? 'modulesTitle');
+                const id = `${m.id}.${key}`;
                 const value = values[key];
-                const only = ONLY_WHEN[`${m.id}.${key}`];
-                const off = only !== undefined && values[only[0]] !== only[1];
-                if (spec.type === 'boolean') {
-                  return (
-                    <label class="inline param" key={key}>
-                      <input
-                        type="checkbox"
-                        checked={value === true}
-                        disabled={off}
-                        onChange={(e) => setModuleParam(m.id, key, e.currentTarget.checked)}
-                      />
-                      {label}
-                    </label>
-                  );
-                }
-                if (spec.type === 'number') {
-                  return (
-                    <label class="inline param" key={key}>
-                      {label}
-                      <input
-                        type="range"
-                        min={spec.min}
-                        max={spec.max}
-                        step={spec.step}
-                        value={typeof value === 'number' ? value : spec.default}
-                        onInput={(e) => setModuleParam(m.id, key, Number(e.currentTarget.value))}
-                      />
-                      <span>{String(value)}</span>
-                    </label>
-                  );
-                }
-                const hintKey = OPTION_HINTS[`${m.id}.${key}.${String(value)}`];
+                const only = ONLY_WHEN[id];
+                const hint = OPTION_HINTS[`${id}.${String(value)}`];
                 return (
-                  <Fragment key={key}>
-                    <label class="inline param">
-                      {label}
-                      <select
-                        value={String(value)}
-                        onChange={(e) => setModuleParam(m.id, key, e.currentTarget.value)}
-                      >
-                        {spec.options.map((o) => (
-                          <option key={o} value={o}>
-                            {OPTION_KEYS[`${m.id}.${key}.${o}`]
-                              ? t(L, OPTION_KEYS[`${m.id}.${key}.${o}`] as MessageKey)
-                              : o}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    {hintKey ? <p class="muted small param-hint">{t(L, hintKey)}</p> : null}
-                  </Fragment>
+                  <ParamControl
+                    key={key}
+                    spec={spec}
+                    value={value}
+                    label={t(L, PARAM_KEYS[id] ?? 'modulesTitle')}
+                    optionLabel={(o) => {
+                      const k = OPTION_KEYS[`${id}.${o}`];
+                      return k ? t(L, k) : o;
+                    }}
+                    hint={hint ? t(L, hint) : undefined}
+                    disabled={only !== undefined && values[only[0]] !== only[1]}
+                    onChange={(v) => setModuleParam(m.id, key, v)}
+                  />
                 );
               })}
           </div>

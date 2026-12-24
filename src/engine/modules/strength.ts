@@ -44,7 +44,6 @@ export interface StrengthValue {
 
 export const strengthModule = defineModule<StrengthParams, StrengthValue>({
   id: 'strength',
-  kind: 'analysis',
   deps: ['tally'],
   params: {
     veryWeakBelow: { type: 'number', min: 5, max: 35, step: 1, default: STRENGTH_BANDS[0] },

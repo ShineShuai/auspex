@@ -20,6 +20,7 @@ import {
 } from '../nameState';
 import { lang } from '../state';
 import { moduleKey, optionKey, paramKey } from './NameLabels';
+import { ParamControl, type ParamValue } from './ParamControl';
 import './name.css';
 
 const WEIGHT_STEP = 5;
@@ -44,53 +45,17 @@ export function NameModules() {
     moduleId: string,
     key: string,
     spec: AnySpec,
-    value: boolean | number | string | undefined,
-  ) => {
-    const text = label(paramKey(moduleId, key), key);
-    if (spec.type === 'boolean') {
-      return (
-        <label class="inline param" key={key}>
-          <input
-            type="checkbox"
-            checked={value === true}
-            onChange={(e) => setNameParam(moduleId, key, e.currentTarget.checked)}
-          />
-          {text}
-        </label>
-      );
-    }
-    if (spec.type === 'number') {
-      return (
-        <label class="inline param" key={key}>
-          {text}
-          <input
-            type="range"
-            min={spec.min}
-            max={spec.max}
-            step={spec.step}
-            value={typeof value === 'number' ? value : spec.default}
-            onInput={(e) => setNameParam(moduleId, key, Number(e.currentTarget.value))}
-          />
-          <span>{String(value)}</span>
-        </label>
-      );
-    }
-    return (
-      <label class="inline param" key={key}>
-        {text}
-        <select
-          value={String(value)}
-          onChange={(e) => setNameParam(moduleId, key, e.currentTarget.value)}
-        >
-          {spec.options.map((o) => (
-            <option key={o} value={o}>
-              {label(optionKey(moduleId, key, o), o)}
-            </option>
-          ))}
-        </select>
-      </label>
-    );
-  };
+    value: ParamValue | undefined,
+  ) => (
+    <ParamControl
+      key={key}
+      spec={spec}
+      value={value}
+      label={label(paramKey(moduleId, key), key)}
+      optionLabel={(o) => label(optionKey(moduleId, key, o), o)}
+      onChange={(v) => setNameParam(moduleId, key, v)}
+    />
+  );
 
   return (
     <section class="card">

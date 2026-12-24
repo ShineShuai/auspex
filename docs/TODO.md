@@ -8,11 +8,11 @@ Open items only. What exists and why: `docs/DESIGN.md`. Delivered work is in git
 2. Mechanical merges and moves: messages in `i18n/en.ts` and `zh.ts`, one card list, one share engine file and one UI share
    module, `PAGES` in `app.tsx`, feature CSS in `styles.css`, the non-calendar files out of `engine/lunar/`, the compare
    logic in `engine/`, the edition in `data/tiaohou.json`, sentences in `.note` instead of `.badge`. Done.
-3. Simplifications: one `ParamControl` for `ModulesPanel` and `NameModules`; one job runner for the worker and the
-   inline fallback; `ModuleDef.kind` and `loadCharTable` (unused) go; `useTiaohou` and `wSeason`, `includeSurname`
-   and `scope` unified (name settings are not in links); `nameCharsOnly` and `commonOnly` become one `candidates`
-   field; the `radical` and `table` element schemes go; `combine` keeps only `penalty` (approved: totals about 2.5
-   points lower, the top 30 names 99% the same).
+3. Simplifications. Done: one `ParamControl` for the chart and name parameter panels; the unused `ModuleDef.kind` and
+   `loadCharTable` are gone. Open: one job runner for the worker and the inline fallback; `useTiaohou` and `wSeason`,
+   `includeSurname` and `scope` unified (name settings are not in links); `nameCharsOnly` and `commonOnly` become one
+   `candidates` field; the `radical` and `table` element schemes go; `combine` keeps only `penalty` (approved: totals about
+   2.5 points lower, the top 30 names 99% the same).
 
 ## Owner decisions
 
