@@ -18,7 +18,7 @@ import { Luck } from '../../src/ui/components/Luck';
 import { lang } from '../../src/ui/state';
 
 // "Now" in the luck card. Chart: 2026-12-01 12:00 Beijing = 丙午 己亥 己酉 庚午, a man; the first luck pillar
-// 庚子 starts on 2028-11-21 and the second, 辛丑, on 2038-11-21. The clock is pinned in each test. Owner: Dev A.
+// 庚子 starts on 2028-11-21 and the second, 辛丑, on 2038-11-21. The clock is pinned in each test.
 describe('luck card: where the chart stands now', () => {
   let root: HTMLElement;
   const pin = (iso: string) => vi.setSystemTime(new Date(iso));

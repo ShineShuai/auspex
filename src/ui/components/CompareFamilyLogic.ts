@@ -12,7 +12,7 @@ import type { TallyValue } from '../../engine/modules/tally';
 
 /**
  * Pure logic of the family view (child + parents): zodiac, element shares, relations between the
- * zodiac branches. Facts only: no verdicts. Owner: Dev A.
+ * zodiac branches. Facts only: no verdicts.
  */
 
 export type Who = 'child' | 'father' | 'mother';

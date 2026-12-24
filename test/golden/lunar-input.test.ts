@@ -10,7 +10,6 @@ import {
 import { parseBirth } from '../../src/engine/share/birth';
 
 // Text conversions behind the lunar birth input. Oracles: lunar-typescript and hand-written dates.
-// Owner: Dev A.
 describe('date text helpers', () => {
   it('parse and format are inverse, and reject other shapes', () => {
     expect(parseDateText('2024-02-10')).toEqual({ y: 2024, m: 2, d: 10 });

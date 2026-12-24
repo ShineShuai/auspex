@@ -1,4 +1,4 @@
-// Owner: Dev A. Three views of the season's need ("调候") for one chart, for comparison: the simplified method of the
+// Three views of the season's need ("调候") for one chart, for comparison: the simplified method of the
 // app, the 穷通宝鉴 table of the app, and a second edition of the book (src/data/tiaohouEdition.json). Facts and
 // counts only: nothing here feeds a score. Not exported from `index.ts` (it imports the modules).
 import tiaohouData from '../../../data/tiaohou.json';

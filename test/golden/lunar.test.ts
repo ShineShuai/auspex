@@ -11,7 +11,7 @@ import {
 } from '../../src/engine/lunar';
 
 // Verification of the lunar calendar (src/engine/lunar, data/lunar.json). Oracles: lunar-typescript
-// for every date of 1900-2100, and hand-written facts (春节 dates, leap months). Owner: Dev A.
+// for every date of 1900-2100, and hand-written facts (春节 dates, leap months).
 const DAY = 86_400_000;
 const eachDay = (from: number, to: number, f: (y: number, m: number, d: number) => void) => {
   for (let t = from; t <= to; t += DAY) {

@@ -8,7 +8,7 @@ import { altRules } from '../../src/ui/components/CompareRules';
 import { ComparePage } from '../../src/ui/pages/ComparePage';
 import { lang } from '../../src/ui/state';
 
-// The compare view: one birth, two sets of time rules. Owner: Dev A.
+// The compare view: one birth, two sets of time rules.
 describe('compare view', () => {
   let root: HTMLElement;
 

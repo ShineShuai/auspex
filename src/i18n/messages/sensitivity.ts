@@ -1,4 +1,4 @@
-// Messages for: sensitivity. Owner: shared. zh is typed against en: a missing or extra key fails the build.
+// Messages for: sensitivity. zh is typed against en: a missing or extra key fails the build.
 const en = {
   sensTitle: 'How stable is this chart?',
   badgeStable: 'Stable',

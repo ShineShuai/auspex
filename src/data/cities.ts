@@ -1,6 +1,6 @@
 /**
  * City search over data/cities.json (tools/gen_cities.py). The dataset is a lazy chunk: it is
- * fetched on first use only, so the main bundle does not grow. Owner: Dev A.
+ * fetched on first use only, so the main bundle does not grow.
  */
 
 export interface City {

@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [22, 24] # docs/PROTOCOL.md asks for both; 24 is .nvmrc and the one that deploys
+        node: [22, 24] # 24 is .nvmrc and the one that deploys
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -27,15 +27,15 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build # runs tsc --noEmit first
-      # Real browser: layout, contrast, focus, tap targets, flows, the birth form (docs/handoff-A/browser-check).
+      # Real browser: layout, contrast, focus, tap targets, flows, the birth form (tools/browser-check).
       - name: browser check
         if: matrix.node == 24
         run: |
           mkdir "$RUNNER_TEMP/bc" && cd "$RUNNER_TEMP/bc"
           # the packages and everything under them are locked, and none of them runs an install script
-          cp "$GITHUB_WORKSPACE"/docs/handoff-A/browser-check/package*.json .
+          cp "$GITHUB_WORKSPACE"/tools/browser-check/package*.json .
           npm ci --ignore-scripts --no-audit --no-fund
-          cp "$GITHUB_WORKSPACE"/docs/handoff-A/browser-check/*.mjs .
+          cp "$GITHUB_WORKSPACE"/tools/browser-check/*.mjs .
           node check.mjs --dist "$GITHUB_WORKSPACE/dist" --out "$RUNNER_TEMP/bc-out"
           node explore.mjs --dist "$GITHUB_WORKSPACE/dist" --repo "$GITHUB_WORKSPACE"
       - if: matrix.node == 24 && github.ref == 'refs/heads/main'

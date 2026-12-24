@@ -1,4 +1,4 @@
-// Messages for: compare view. Owner: Dev A. Add keys here only; zh is typed against en
+// Messages for: compare view. zh is typed against en
 // (a missing or extra key fails the build) and keys must be unique across all message files.
 const en = {
   compareTitle: 'Compare two sets of time rules',

@@ -6,7 +6,7 @@ import { monthlyPillars } from '../../src/engine/lunar/months';
 import { jieAt, TERM_NAMES, termSeconds } from '../../src/engine/time/terms';
 
 // 流月: the months of a BaZi year by 节. Oracle: lunar-typescript (month pillar at an instant, 节
-// table), plus the forward engine (`computePillars`, `jieAt`) and hand-worked fixtures. Owner: Dev A.
+// table), plus the forward engine (`computePillars`, `jieAt`) and hand-worked fixtures.
 const BJT = 8 * 3_600_000;
 const names = (ps: readonly Pillar[]): string => ps.map(pillarName).join(' ');
 const pillar = (s: string): Pillar => ({

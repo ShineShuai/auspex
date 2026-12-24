@@ -13,8 +13,7 @@
     "lint": "biome ci .",
     "format": "biome check --write .",
     "verify:data": "vitest run test/data",
-    "bench": "vitest run --config bench/vitest.config.ts",
-    "check:patch": "node --disable-warning=ExperimentalWarning tools/check-ownership.mjs"
+    "bench": "vitest run --config bench/vitest.config.ts"
   },
   "dependencies": {
     "@preact/signals": "^2.11.4",

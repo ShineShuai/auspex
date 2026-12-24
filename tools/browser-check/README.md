@@ -6,7 +6,7 @@ the repository (a headless Chromium is bundled inside `@sparticuz/chromium`, so 
 
 ```
 mkdir /tmp/browser-check && cd /tmp/browser-check
-cp /path/to/repo/docs/handoff-A/browser-check/* .            # the .mjs files belong together; package.json and the lockfile pin the two packages
+cp /path/to/repo/tools/browser-check/* .            # the .mjs files belong together; package.json and the lockfile pin the two packages
 npm ci --ignore-scripts                                      # locked, and none of the 26 packages runs an install script
 node check.mjs --dist /path/to/repo/dist --out ./out        # exit code 1 when a FAIL is recorded
 ```
@@ -17,7 +17,7 @@ Without it the Chromium inside `@sparticuz/chromium` is used; that is a **Linux 
 with a message that says so. Tested here: both ways with the same Linux binary; not tested: Chrome on macOS in its own headless mode.
 
 What it checks, for every route on a phone (390 px) and a desktop (1280 px) viewport, in the light and the dark scheme (the Chinese interface
-too, for the pages that carry Dev A's UI), and for every route at 900 px (tablet, light scheme only):
+too, for the pages that have a Chinese UI), and for every route at 900 px (tablet, light scheme only):
 
 | Check                 | Level | Meaning                                                                                                      |
 | --------------------- | ----- | ------------------------------------------------------------------------------------------------------------ |
@@ -36,11 +36,11 @@ a share link made with the birth data and opened in a fresh browser; the compare
 table appears (the field must keep focus); the months of the first year of the first luck period on a phone (twelve rows, no sideways scrolling); language and theme.
 
 Limits: one engine (Chromium), no Safari or Firefox, no screen reader, no real touch device. Screenshots are written to the output
-directory; look at them. The first run found the problems of Round 5 (the name page scrolled sideways, element colours below AA); the layout audit of Round 16 found the date finder and the name page at 900 to 1280 px (A-R14).
+directory; look at them. Its first runs found sideways scrolling on the name page, element colours below AA, and layout breaks of the date finder and the name page at 900 to 1280 px.
 
 **The width sweep** runs after the flows (`--no-sweep` leaves it out, `--sweep-only` runs nothing else; about 65 seconds): one page for each of 16 routes, tabs and states (a chart whose verdict flips, one with a borderline strength, one with an unknown hour, one with moved strength bands, a capped name), in English and Chinese, is resized through 320, 360, 390, 420, 480, 560, 640, 768, 900, 1100 and 1440 px, and at each width the page must not scroll sideways, no card's contents may stick out of the card, no two cards may overlap, no boxed text may wrap in pieces (an inline element with a border or a background on several lines) and no capsule (a radius of half the height or more) may hold several lines. A state that does not show its element is a FAIL: a sweep of a page that shows nothing would pass for the wrong reason (content in a horizontal scroller, such as the navigation or a table in `.scroll`, may be wider). The three fixed viewports above are not enough: layouts break between them.
 
-A CI step is delivered as a hot patch (`docs/next-A.md`, A-P4); until the integrator applies it, run the scripts by hand.
+CI runs both scripts on Node 24 (`.github/workflows/ci.yml`).
 
 ## explore.mjs: the birth form, by hand-made scenarios
 

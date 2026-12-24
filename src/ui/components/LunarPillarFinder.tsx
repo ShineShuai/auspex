@@ -11,7 +11,7 @@ import { pillarName } from '../../i18n/glossary';
 import { analysis, birth, rules, updateBirth } from '../chartState';
 import { lang } from '../state';
 
-// Reverse lookup of the birth date from the four pillars (八字反推). Owner: Dev A.
+// Reverse lookup of the birth date from the four pillars (八字反推).
 const JIAZI = Array.from({ length: 60 }, (_, i) => pillarFromIndex(i));
 const KEYS = ['year', 'month', 'day', 'hour'] as const;
 type Key = (typeof KEYS)[number];

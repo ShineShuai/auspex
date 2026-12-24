@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// B-S21: what the whole-name data says about the name that is typed (not only about suggestions).
+// what the whole-name data says about the name that is typed (not only about suggestions).
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

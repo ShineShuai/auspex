@@ -1,4 +1,4 @@
-// Owner: Dev B. The name page itself; `pages/NamePage.tsx` loads this file on the first visit.
+// The name page itself; `pages/NamePage.tsx` loads this file on the first visit.
 import { useEffect } from 'preact/hooks';
 import { ensureTable } from '../nameState';
 import { NameForm } from './NameForm';

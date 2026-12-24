@@ -1,4 +1,3 @@
-// Owner: Dev B.
 import { signal } from '@preact/signals';
 import type { ComponentType } from 'preact';
 import { useEffect } from 'preact/hooks';
@@ -10,7 +9,7 @@ import { lang } from '../state';
 /**
  * The name page loads on its first visit: its components, scoring engine and messages stay out of
  * the main bundle. Only this wrapper and `components/NameShare.ts` are eager. The character data is
- * requested together with the page chunk (B-S23), not after it.
+ * requested together with the page chunk, not after it.
  */
 type BodyState =
   | { status: 'idle' }

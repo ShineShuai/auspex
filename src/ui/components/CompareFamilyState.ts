@@ -5,7 +5,7 @@ import { persist } from '../profilesState';
 
 /**
  * Parents' births for the family view. Saved with the profile, deliberately not part of share links.
- * Owner: Dev A.
+
  */
 export type Parent = 'father' | 'mother';
 

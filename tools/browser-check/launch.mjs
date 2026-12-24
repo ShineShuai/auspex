@@ -1,4 +1,4 @@
-// Starts the browser for check.mjs and explore.mjs (Owner: Dev A). Copy it next to them.
+// Starts the browser for check.mjs and explore.mjs. Copy it next to them.
 //   CHROME_PATH     a Chrome or Chromium binary of your own, e.g. on macOS
 //                   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 //   CHROME_HEADLESS 'shell' when CHROME_PATH is a chrome-headless-shell binary; otherwise the browser's own headless mode

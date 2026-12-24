@@ -13,7 +13,7 @@ import {
 } from '../../src/ui/components/ComparePartnerLogic';
 
 // The partner view's logic: two charts against each other. Hand-worked cases, the symmetry of pair
-// relations over 600 random pairs of charts, and the ten gods table. Owner: Dev A.
+// relations over 600 random pairs of charts, and the ten gods table.
 const P = (s: string): Pillar => ({
   stem: '甲乙丙丁戊己庚辛壬癸'.indexOf(s.charAt(0)),
   branch: '子丑寅卯辰巳午未申酉戌亥'.indexOf(s.charAt(1)),

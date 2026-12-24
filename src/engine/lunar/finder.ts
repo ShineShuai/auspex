@@ -14,7 +14,7 @@ import { offsetMsAt, standardOffsetMs } from '../time/tz';
 
 /**
  * Reverse lookup: the dates (and clock times) whose chart has given pillars, under given time rules at
- * a given place. The inverse of `analyze`, built on the same pure `computePillars`. Owner: Dev A.
+ * a given place. The inverse of `analyze`, built on the same pure `computePillars`.
  *
  * Only the BaZi years that carry the year pillar are searched (about 3 in 1900-2100), and in each only the
  * month window of the month pillar (taken from the solar-term table); inside it the pillars are sampled

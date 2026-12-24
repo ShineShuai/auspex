@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// B-S22: the whole-name data (about 80 kB) loads by itself, except when the browser says the user saves data.
+// the whole-name data (about 80 kB) loads by itself, except when the browser says the user saves data.
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

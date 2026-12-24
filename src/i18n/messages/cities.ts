@@ -1,4 +1,4 @@
-// Messages for: place search. Owner: Dev A. Add keys here only; zh is typed against en
+// Messages for: place search. zh is typed against en
 // (a missing or extra key fails the build) and keys must be unique across all message files.
 const en = {
   citySearch: 'Search a city',

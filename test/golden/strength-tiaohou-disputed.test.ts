@@ -1,4 +1,4 @@
-// 穷通宝鉴: the 3 cells where the book itself names both orders (decision B-D10: disputed); 9 more were
+// 穷通宝鉴: the 3 cells where the book itself names both orders (disputed); 9 more were
 // settled by reading the full text and now agree with the edition.
 import { describe, expect, it } from 'vitest';
 import data from '../../data/tiaohou.json';

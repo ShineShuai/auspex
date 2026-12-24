@@ -105,7 +105,7 @@ describe('NamePage loads its body on the first visit', () => {
     expect(root.querySelector('[role="status"]')).toBeNull();
   });
 
-  it('asks for the character data together with the page chunk, not after the page has run (B-S23)', async () => {
+  it('asks for the character data together with the page chunk, not after the page has run', async () => {
     const asked: string[] = [];
     vi.doMock('../../data/chars.json', () => {
       asked.push('chars');
