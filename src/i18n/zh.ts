@@ -511,10 +511,8 @@ export const zh: Record<MessageKey, string> = {
   suggestBarNameSex: '此全名多为另一性别使用',
   suggestBarWish: '不含你偏好的字或读音',
   suggestUnique: '每个名字只出现一次：“另有 n 个同分”里的名字不会再出现在后面的页中（点标记查看）',
-  nameCombine: '总分算法',
-  nameOptCombineMean: '所有模块按权重加权平均',
-  nameOptCombinePenalty: '其他模块的加权平均，再扣除音律与忌讳的分数',
-  nameCombineNote: '此时音律与忌讳检查的权重是各自最多可扣的分数：干净的名字不会因此加分。',
+  nameCombineNote:
+    '总分是其他模块的加权平均，再扣除惩罚：音律与忌讳检查的权重是各自最多可扣的分数，干净的名字不会因此加分。',
   nameDeduct: '扣 {points} 分（最多 {max}）',
   // --- suggest ---
   suggestTitle: '推荐名字',

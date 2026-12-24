@@ -16,7 +16,7 @@ import {
   nameView,
   openMore,
   setGiven,
-  setNameCombine,
+  setNameVeto,
   setSurname,
   suggestGender,
   suggestLive,
@@ -356,9 +356,9 @@ describe('more names under a suggestion', () => {
     expect(stale()).toBe(true);
     await search();
     await waitUntil(() => stale() === false);
-    await act(() => setNameCombine('penalty'));
+    await act(() => setNameVeto('cap'));
     expect(stale()).toBe(true);
-    await act(() => setNameCombine('mean'));
+    await act(() => setNameVeto('flag'));
     await act(() => {
       suggestOptions.value = { ...suggestOptions.value, candidates: 'common' };
     });

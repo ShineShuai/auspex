@@ -133,7 +133,7 @@ function Modules({ report }: { report: ScoreReport }) {
               <th scope="row">{key ? t(L, key) : m.id}</th>
               <td>{m.score.toFixed(1)}</td>
               <td class="muted small">
-                {report.combine === 'penalty' && m.role === 'defect'
+                {m.role === 'defect'
                   ? fmt(t(L, 'nameDeduct'), {
                       points: Math.abs(m.points).toFixed(1),
                       max: m.weight,

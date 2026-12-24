@@ -25,11 +25,10 @@ const chart: NameChart = {
   weighted: [1, 1, 1, 1, 1],
 };
 
-const mean: NameSelection = {
+const selection: NameSelection = {
   ...DEFAULT_NAME_SELECTION,
   weights: { 'element-fit': 40, yinlv: 15, taboo: 10 },
 };
-const penalty: NameSelection = { ...mean, combine: 'penalty' };
 
 function report(given: string, selection: NameSelection) {
   const built = buildNameContext({ surname: '王', given }, table, chart, []);
@@ -39,7 +38,7 @@ function report(given: string, selection: NameSelection) {
 const score = (r: ReturnType<typeof report>, id: string): number =>
   r.modules.find((m) => m.id === id)?.score ?? Number.NaN;
 
-/** Some given names, with the scores of the three modules under the mean. */
+/** Some given names, with the scores of the three modules. */
 const sample = [
   '炎垚',
   '炎宸',
@@ -55,21 +54,19 @@ const sample = [
   '宸',
 ];
 
-describe('combining the module scores', () => {
-  it('the mean is the default, and the report says which combination it used', () => {
+describe('the total: the mean of the merit modules minus what the defect modules take off', () => {
+  it('the default selection scores that way, with the weights 40, 15 and 10', () => {
     for (const given of sample) {
       const r = report(given, DEFAULT_NAME_SELECTION);
-      expect(r.combine).toBe('mean');
-      const m = report(given, { ...mean, weights: {} });
+      const m = report(given, selection);
       expect(m.total).toBeCloseTo(r.total ?? Number.NaN, 12);
     }
   });
 
-  it('penalty: the mean of the merit modules minus each defect module’s weight times its distance from 100', () => {
+  it('each defect module takes off its weight times its distance from 100', () => {
     let deductions = 0;
     for (const given of sample) {
-      const r = report(given, penalty);
-      expect(r.combine).toBe('penalty');
+      const r = report(given, selection);
       const merit = score(r, 'element-fit');
       const off = (15 * (100 - score(r, 'yinlv'))) / 100 + (10 * (100 - score(r, 'taboo'))) / 100;
       expect(r.total).toBeCloseTo(Math.max(0, merit - off), 9);
@@ -78,40 +75,37 @@ describe('combining the module scores', () => {
     expect(deductions).toBeGreaterThan(0); // the sample holds names with a defect
   });
 
-  it('a name without a defect is worth its merit alone, where the mean lifts it', () => {
+  it('a name without a defect is worth its merit alone, where a plain weighted mean would lift it', () => {
     const clean = sample.find((g) => {
-      const r = report(g, mean);
+      const r = report(g, selection);
       return (
         score(r, 'yinlv') === 100 && score(r, 'taboo') === 100 && score(r, 'element-fit') < 100
       );
     });
     if (!clean) throw new Error('no clean name with a merit below 100 in the sample');
-    const merit = score(report(clean, mean), 'element-fit');
-    expect(report(clean, penalty).total).toBeCloseTo(merit, 9);
-    expect(report(clean, mean).total).toBeGreaterThan(merit + 5); // the lift the penalty mode removes
+    const merit = score(report(clean, selection), 'element-fit');
+    expect(report(clean, selection).total).toBeCloseTo(merit, 9);
+    // a mean over all three modules would give (40 * merit + 15 * 100 + 10 * 100) / 65: 25/65 of it for free
+    const plainMean = (40 * merit + 15 * 100 + 10 * 100) / 65;
+    expect(plainMean).toBeGreaterThan(merit + 5);
   });
 
   it('shares and points: the merit modules share the mean, a defect module has none and takes points off', () => {
-    const r = report(sample[0] ?? '', penalty);
+    const r = report(sample[0] ?? '', selection);
     const byId = (id: string) => r.modules.find((m) => m.id === id);
     expect(byId('element-fit')?.share).toBe(1);
     expect(byId('yinlv')?.share).toBe(0);
     expect(byId('taboo')?.role).toBe('defect');
     expect(byId('element-fit')?.role).toBe('merit');
     expect(r.modules.reduce((a, m) => a + m.points, 0)).toBeCloseTo(r.total ?? Number.NaN, 9);
-    const m = report(sample[0] ?? '', mean);
-    expect(m.modules.reduce((a, x) => a + x.share, 0)).toBeCloseTo(1, 12);
-    expect(m.modules.reduce((a, x) => a + x.points, 0)).toBeCloseTo(m.total ?? Number.NaN, 9);
   });
 
-  it('with merit modules only, both combinations agree; with defect modules only, the start is 100', () => {
-    const merit = { ...penalty, enabled: ['element-fit'] };
-    const defects = { ...penalty, enabled: ['yinlv', 'taboo'] };
+  it('with merit modules only the total is their mean; with defect modules only the start is 100', () => {
+    const merit = { ...selection, enabled: ['element-fit'] };
+    const defects = { ...selection, enabled: ['yinlv', 'taboo'] };
     for (const given of sample) {
-      expect(report(given, merit).total).toBeCloseTo(
-        report(given, { ...merit, combine: 'mean' }).total ?? Number.NaN,
-        9,
-      );
+      const only = report(given, merit);
+      expect(only.total).toBeCloseTo(score(only, 'element-fit'), 9); // one merit module: its own score
       const r = report(given, defects);
       const off = (15 * (100 - score(r, 'yinlv'))) / 100 + (10 * (100 - score(r, 'taboo'))) / 100;
       expect(r.total).toBeCloseTo(100 - off, 9);
@@ -120,7 +114,7 @@ describe('combining the module scores', () => {
 
   it('never below 0 or above 100, whatever the weights', () => {
     const heavy: NameSelection = {
-      ...penalty,
+      ...selection,
       weights: { 'element-fit': 1, yinlv: 100, taboo: 100 },
     };
     for (const given of sample) {
@@ -131,7 +125,10 @@ describe('combining the module scores', () => {
   });
 
   it('a defect module with weight 0 takes nothing off and is skipped', () => {
-    const r = report(sample[0] ?? '', { ...penalty, weights: { ...penalty.weights, yinlv: 0 } });
+    const r = report(sample[0] ?? '', {
+      ...selection,
+      weights: { ...selection.weights, yinlv: 0 },
+    });
     expect(r.skipped).toContainEqual({ id: 'yinlv', reason: 'zero-weight' });
     expect(r.total).toBeCloseTo(
       score(r, 'element-fit') - (10 * (100 - score(r, 'taboo'))) / 100,
@@ -142,31 +139,29 @@ describe('combining the module scores', () => {
   it('a veto (a character of the avoid-list) still caps the total', () => {
     const built = buildNameContext({ surname: '王', given: '炎垚' }, table, chart, ['垚']);
     if (!built.ok) throw new Error(built.issue);
-    const capped = scoreName(built.ctx, { ...penalty, veto: 'cap' });
+    const capped = scoreName(built.ctx, { ...selection, veto: 'cap' });
     expect(capped.capped).toBe(true);
     expect(capped.total).toBe(VETO_CAP);
-    const flagged = scoreName(built.ctx, { ...penalty, veto: 'flag' });
+    const flagged = scoreName(built.ctx, { ...selection, veto: 'flag' });
     expect(flagged.capped).toBe(false);
     expect(flagged.total).toBeGreaterThan(VETO_CAP);
   });
 
-  it('a suggestion scores what scoreName gives that name, in both combinations', () => {
-    for (const selection of [mean, penalty]) {
-      const found = suggestNames(table, {
-        surname: '王',
-        chart,
-        avoid: [],
-        selection,
-        options: { ...DEFAULT_SUGGEST, poolSize: 30, count: 8 },
-      });
-      expect(found.candidates.length).toBeGreaterThan(0);
-      for (const c of found.candidates) {
-        expect(report(c.given, selection).total).toBeCloseTo(c.total, 10);
-      }
+  it('a suggestion scores what scoreName gives that name', () => {
+    const found = suggestNames(table, {
+      surname: '王',
+      chart,
+      avoid: [],
+      selection,
+      options: { ...DEFAULT_SUGGEST, poolSize: 30, count: 8 },
+    });
+    expect(found.candidates.length).toBeGreaterThan(0);
+    for (const c of found.candidates) {
+      expect(report(c.given, selection).total).toBeCloseTo(c.total, 10);
     }
   });
 
-  it('the combination can change the order of two names: a small merit lead against a clear defect', () => {
+  it('a small merit lead beats a clear defect only up to its weight: the order of two names', () => {
     // Stub modules with fixed scores, so that the test does not depend on the data or on the element reading
     // (with the older reading every name of a pool scores 100 on the elements, and both orders agree).
     const MERIT: Record<string, number> = { 甲: 90, 乙: 80 };
@@ -189,7 +184,7 @@ describe('combining the module scores', () => {
       stub('merit', 'merit', MERIT, 40),
       stub('defect', 'defect', DEFECT, 15),
     ]);
-    const total = (given: string, combine: 'mean' | 'penalty'): number =>
+    const total = (given: string): number =>
       registry.scoreName(
         {
           name: { surname: '王', given },
@@ -198,15 +193,12 @@ describe('combining the module scores', () => {
           chart: null,
           avoid: [],
         } as unknown as NameContext,
-        { enabled: ['merit', 'defect'], weights: {}, params: {}, veto: 'flag', combine },
+        { enabled: ['merit', 'defect'], weights: {}, params: {}, veto: 'flag' },
       ).total ?? Number.NaN;
-    // the mean: (40 * 90 + 15 * 60) / 55 = 81.8 against (40 * 80 + 15 * 100) / 55 = 85.5: 乙 first
-    expect(total('甲', 'mean')).toBeCloseTo(81.818, 3);
-    expect(total('乙', 'mean')).toBeCloseTo(85.455, 3);
-    // the penalty: 90 - 15 * 0.4 = 84 against 80 - 0 = 80: 甲 first
-    expect(total('甲', 'penalty')).toBeCloseTo(84, 9);
-    expect(total('乙', 'penalty')).toBeCloseTo(80, 9);
-    expect(total('甲', 'mean') < total('乙', 'mean')).toBe(true);
-    expect(total('甲', 'penalty') > total('乙', 'penalty')).toBe(true);
+    // 甲: 90 - 15 * 0.4 = 84. 乙: 80 - 0 = 80. 甲 is first.
+    // (A plain weighted mean would give 81.8 against 85.5 and put 乙 first: the lift for having no defect.)
+    expect(total('甲')).toBeCloseTo(84, 9);
+    expect(total('乙')).toBeCloseTo(80, 9);
+    expect(total('甲')).toBeGreaterThan(total('乙'));
   });
 });

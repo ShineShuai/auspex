@@ -16,18 +16,8 @@ async function waitUntil(cond: () => boolean): Promise<void> {
   expect(cond()).toBe(true);
 }
 
-describe('the total: mean or penalties', () => {
+describe('the total: the merit mean minus penalties', () => {
   let root: HTMLElement;
-  const totalSelect = () =>
-    Array.from(root.querySelectorAll('label'))
-      .find((l) => ['Total', '总分算法'].includes(l.firstChild?.textContent ?? ''))
-      ?.querySelector('select') as HTMLSelectElement;
-  const choose = (value: string) =>
-    act(() => {
-      const s = totalSelect();
-      s.value = value;
-      s.dispatchEvent(new Event('change', { bubbles: true }));
-    });
   const rowOf = (name: RegExp) =>
     Array.from(root.querySelectorAll('.name-table tr')).find((r) =>
       name.test(r.textContent ?? ''),
@@ -49,29 +39,23 @@ describe('the total: mean or penalties', () => {
   });
   afterEach(() => render(null, root));
 
-  it('starts with the weighted mean: every module shows its share of the score', () => {
-    expect(totalSelect().value).toBe('mean');
-    expect(root.textContent).not.toContain('can take off');
-    expect(root.textContent).toMatch(/\d+% of the score/);
-    expect(root.textContent).not.toContain('points (at most');
+  it('has no choice of total any more, and says how the total is made', () => {
+    const labels = Array.from(root.querySelectorAll('label')).map(
+      (l) => l.firstChild?.textContent,
+    );
+    expect(labels).not.toContain('Total');
+    expect(root.textContent).toContain('is the most points each can take off');
   });
 
-  it('penalties: the sound and the taboo check show what they take off, the others their share', async () => {
-    await choose('penalty');
-    expect(nameSelection.value.combine).toBe('penalty');
-    expect(root.textContent).toContain('is the most points each can take off');
+  it('the sound and the taboo check show what they take off, the merit module its share', () => {
     const sound = rowOf(/Sound|音律|Tone/i);
+    expect(sound).toBeDefined();
     expect(root.textContent).toMatch(/−\d+\.\d points \(at most 15\)/);
     expect(root.textContent).toMatch(/−\d+\.\d points \(at most 10\)/);
-    expect(sound).toBeDefined();
     expect(root.textContent).toMatch(/100% of the score/); // the one merit module carries the mean
-    await choose('mean');
-    expect(nameSelection.value.combine).toBe('mean');
-    expect(root.textContent).not.toContain('points (at most');
   });
 
   it('speaks Chinese', async () => {
-    await choose('penalty');
     lang.value = 'zh';
     await sleep(0);
     expect(root.textContent).toContain('最多可扣的分数');

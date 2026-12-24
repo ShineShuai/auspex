@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { encodeShared } from '../../src/engine/share';
 import { birth, rules, updateBirth } from '../../src/ui/chartState';
 import { addPartner, partner } from '../../src/ui/compareState';
-import { suggestOptions } from '../../src/ui/nameState';
+import { nameSelection, suggestOptions } from '../../src/ui/nameState';
 import {
   activeId,
   addProfile,
@@ -109,5 +109,13 @@ describe('suggest options saved by an older version', () => {
     expect(got).toMatchObject({ givenLength: 1, candidates: 'all', luck: 'any' });
     expect(got).not.toHaveProperty('nameCharsOnly');
     expect(got).not.toHaveProperty('commonOnly');
+  });
+});
+
+describe('a name selection saved while the total could still be a plain mean', () => {
+  it('loads without the dropped `combine` key', () => {
+    const saved = { enabled: ['element-fit'], weights: {}, params: {}, veto: 'flag' };
+    addProfile({ nameSelection: { ...saved, combine: 'mean' } });
+    expect(nameSelection.value).toEqual(saved);
   });
 });

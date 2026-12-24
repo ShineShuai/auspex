@@ -232,9 +232,10 @@ describe('scoreName: the aggregator', () => {
   });
   const c = ctx('李', '宸'); // element-fit 100 (earth), yinlv: 3,2 -> 100, taboo 100
 
-  it('is the weighted mean over the modules that computed, with shares that sum to 1', () => {
+  it('is the merit mean minus what the defect modules take off, with merit shares that sum to 1', () => {
     const r = scoreName(ctx('李', '沐宸'), sel()); // element 50 (w40), yinlv 90 (w15), taboo 100 (w10)
-    expect(r.total).toBeCloseTo((40 * 50 + 15 * 90 + 10 * 100) / 65, 9);
+    // the one merit module is the whole mean; sound takes 15 * (100 - 90) / 100 off, taboo 0
+    expect(r.total).toBeCloseTo(50 - (15 * (100 - 90)) / 100 - (10 * (100 - 100)) / 100, 9);
     expect(r.modules.map((m) => m.id)).toEqual(['element-fit', 'yinlv', 'taboo']);
     expect(r.modules.reduce((a, m) => a + m.share, 0)).toBeCloseTo(1, 12);
     expect(r.skipped).toEqual([]);
@@ -243,7 +244,8 @@ describe('scoreName: the aggregator', () => {
   it('renormalizes when a module is skipped or unticked', () => {
     const noChart = scoreName(ctx('李', '沐宸', null), sel());
     expect(noChart.skipped).toEqual([{ id: 'element-fit', reason: 'needs-chart' }]);
-    expect(noChart.total).toBeCloseTo((15 * 90 + 10 * 100) / 25, 9);
+    // no merit module computed: the start is 100, and the sound takes 1.5 off
+    expect(noChart.total).toBeCloseTo(100 - (15 * (100 - 90)) / 100, 9);
     expect(scoreName(c, sel({ enabled: ['taboo'] })).total).toBe(100);
   });
 
@@ -254,7 +256,7 @@ describe('scoreName: the aggregator', () => {
     );
     expect(r.modules.find((m) => m.id === 'yinlv')?.weight).toBe(100);
     expect(r.skipped).toEqual([{ id: 'taboo', reason: 'zero-weight' }]);
-    expect(r.total).toBeCloseTo((10 * 50 + 100 * 90) / 110, 9);
+    expect(r.total).toBeCloseTo(50 - (100 * (100 - 90)) / 100, 9); // the merit 50, the sound (weight 100) takes 10 off
   });
 
   it('skips unknown ids once, passes module parameters through, and is null when nothing computes', () => {
@@ -293,7 +295,7 @@ describe('scoreName: the aggregator', () => {
       const r = scoreName(vetoed, sel());
       expect(r.capped).toBe(false);
       expect(r.flags.some((f) => f.severity === 'veto')).toBe(true);
-      expect(r.total).toBeCloseTo((40 * 100 + 15 * 100 + 10 * 40) / 65, 9);
+      expect(r.total).toBeCloseTo(100 - (10 * (100 - 40)) / 100, 9); // merit 100, the taboo (score 40) takes 6 off
     });
     it('cap the total when asked', () => {
       const r = scoreName(vetoed, sel({ veto: 'cap' }));
@@ -301,7 +303,11 @@ describe('scoreName: the aggregator', () => {
       expect(r.total).toBe(VETO_CAP);
     });
     it('do not raise a total that is already below the cap', () => {
-      const r = scoreName(vetoed, sel({ veto: 'cap', enabled: ['taboo'] })); // total 40 = the cap
+      // the taboo alone, weight 100: 100 - 100 * (100 - 40) / 100 = 40 = the cap
+      const r = scoreName(
+        vetoed,
+        sel({ veto: 'cap', enabled: ['taboo'], weights: { taboo: 100 } }),
+      );
       expect(r.capped).toBe(false);
       expect(r.total).toBe(40);
     });
