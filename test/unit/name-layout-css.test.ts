@@ -28,4 +28,15 @@ describe('name.css: the name page grid', () => {
     expect(css).toMatch(/\.name-area\s*{\s*min-width:\s*0;/);
     expect(css).not.toMatch(/\.name-layout\s*>\s*\.stack/);
   });
+
+  it('lets a text input in an inline label shrink and wrap under its caption (it stuck out of the card at 320 px)', () => {
+    const rule = (selector: string) =>
+      new RegExp(`${selector.replace(/[.[\]()>']/g, '\\$&')}\\s*{([^}]*)}`).exec(
+        css.replaceAll('"', "'"),
+      )?.[1] ?? '';
+    expect(rule("label.inline:has(> input[type='text'])")).toMatch(/flex-wrap:\s*wrap/);
+    const input = rule("label.inline > input[type='text']");
+    expect(input).toMatch(/min-width:\s*0/);
+    expect(input).toMatch(/max-width:\s*100%/);
+  });
 });
