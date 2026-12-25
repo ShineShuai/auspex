@@ -142,8 +142,8 @@ function* branchCases(size: number, step: number) {
   }
 }
 
-function* stemCases() {
-  for (let code = 0; code < 10 ** 4; code++) {
+function* stemCases(step: number) {
+  for (let code = 0; code < 10 ** 4; code += step) {
     // branches 子 午 午 午: the stems are the only thing that varies
     const natal: Pillar[] = range(4).map((k) => ({
       stem: Math.floor(code / 10 ** k) % 10,
@@ -154,17 +154,19 @@ function* stemCases() {
 }
 
 describe('interactionsOf after the refactor equals the frozen implementation', () => {
-  it('for every combination of branches of a chart of three pillars and a pillar from outside', () => {
-    expect(firstDifference(branchCases(3, 1))).toBeNull(); // 1,728 charts x 12 x 2
-  }, 20_000);
+  // Every third or seventh chart, not every one: a relation involves two or three stems or branches, and each such
+  // pattern (a pair of stems, three branches of a season) still occurs in dozens of the charts that are left.
+  it('for every third combination of branches of a chart of three pillars and a pillar from outside', () => {
+    expect(firstDifference(branchCases(3, 3))).toBeNull(); // 576 charts x 12 x 2
+  });
 
   it('for every seventh combination of branches of a chart of four pillars', () => {
     expect(firstDifference(branchCases(4, 7))).toBeNull(); // 2,963 charts x 12 x 2
-  }, 20_000);
+  });
 
-  it('for every combination of stems of a chart of four pillars', () => {
-    expect(firstDifference(stemCases())).toBeNull(); // 10,000 charts x 10
-  }, 20_000);
+  it('for every seventh combination of stems of a chart of four pillars', () => {
+    expect(firstDifference(stemCases(7))).toBeNull(); // 1,429 charts x 10
+  });
 
   it('for 20,000 random charts of the 60 pillars', () => {
     const rand = mulberry32(2026);

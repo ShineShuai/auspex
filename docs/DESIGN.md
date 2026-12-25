@@ -187,6 +187,11 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
 
 - Tests use independent oracles (lunar-typescript, tyme4ts, astronomy-engine, ERFA, Intl), never the generator.
   Observatory tables (HKO) are oracles only: do not commit them without checking their terms.
+- Random differential tests use a fixed seed and a stated number of samples. The number sets how rare a bug may be and still
+  be found: N samples find a bug that touches a fraction p of the inputs with probability 1 - (1 - p)^N (200 births: 98% for
+  p = 2%). Rarer cases get a hand-worked test. When a sample is cut, plausible bugs are put into the code one at a time
+  (a wrong table entry, an off-by-one at a year wrap, a clamp) and the shorter test must still fail on each. Checking a table
+  against a copy that shares the table proves nothing (the frozen `interactionsOf` copy shares the relation tables).
 - A new test is seen to fail: break the code on purpose once, confirm with `diff`, and see a named test fail. For CSS the
   mutation is the unfixed build.
 - Fixtures are synthetic or public figures only: the repository and the site are public. Never real personal births.

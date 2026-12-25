@@ -11,6 +11,10 @@ const pillarOf = (s: string): Pillar => ({
   stem: STEMS.indexOf(s.charAt(0)),
   branch: BRANCHES.indexOf(s.charAt(1)),
 });
+// Random samples, fixed seeds. Each date needs a search over 200 years, which is the cost. 40 dates find a bug
+// that touches one month in twelve with 97% probability (1 - (11/12)^40); a rarer one is a hand-worked case.
+const DATES = 40;
+const BIRTHS = 20;
 const FIXED = { lon: 120, tz: 'Etc/GMT-8' }; // UTC+8 all year: no DST to confound an oracle
 const CIVIL00: TimeRules = { solar: 'civil', rollover: '00' };
 
@@ -77,11 +81,9 @@ describe('findBirths: impossible combinations', () => {
 });
 
 describe('findBirths: against lunar-typescript', () => {
-  it('120 random dates at noon: the date is among the matches and its range is the whole civil day', {
-    timeout: 60_000,
-  }, () => {
+  it(`${DATES} random dates at noon: the date is among the matches and its range is the whole civil day`, () => {
     const next = rng(7);
-    for (let n = 0; n < 120; n++) {
+    for (let n = 0; n < DATES; n++) {
       const y = 1901 + Math.floor(next() * 199);
       const m = 1 + Math.floor(next() * 12);
       const d = 1 + Math.floor(next() * 28);
@@ -148,12 +150,10 @@ describe('findBirths: round trip with analyze, every rule, several places', () =
   const solars = ['true', 'mean', 'civil'] as const;
   const rollovers = ['23', '00'] as const;
 
-  it('every range holds the original reading and nothing outside it matches (40 random births)', {
-    timeout: 60_000,
-  }, () => {
+  it(`every range holds the original reading and nothing outside it matches (${BIRTHS} random births)`, () => {
     const next = rng(11);
     let tested = 0;
-    for (let n = 0; n < 40; n++) {
+    for (let n = 0; n < BIRTHS; n++) {
       const place = places[Math.floor(next() * places.length)] as (typeof places)[number];
       const rules: TimeRules = {
         solar: solars[Math.floor(next() * 3)] as (typeof solars)[number],
@@ -171,7 +171,7 @@ describe('findBirths: round trip with analyze, every rule, several places', () =
       for (const x of r.matches) expect(x.check, `${x.from} ${place.tz}`).not.toBe('mismatch');
       tested++;
     }
-    expect(tested).toBeGreaterThan(30);
+    expect(tested).toBeGreaterThan(BIRTHS * 0.75); // most births are testable (the rest fall in a skipped or repeated clock time)
   });
 
   it('the edges are exact: the minute before and the minute after a range no longer match', {

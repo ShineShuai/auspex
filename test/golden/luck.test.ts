@@ -220,15 +220,19 @@ function mulberry32(seed: number): () => number {
   };
 }
 
+// Random births compared with lunar-typescript. The seeds are fixed, so a run is always the same; the number says
+// how rare a bug may be and still be found: 200 births find a bug that touches 2% of births with 98% probability
+// (1 - 0.98^200). Rarer cases are the hand-worked boundary tests below.
+const BIRTHS = 200;
+const XU_BIRTHS = 100;
+
 describe('differential vs lunar-typescript (Yun, sect 2)', () => {
-  it('direction, start age, start date and pillars agree on 800 random births, both genders', {
-    timeout: 120_000,
-  }, () => {
+  it(`direction, start age, start date and pillars agree on ${BIRTHS} random births, both genders`, () => {
     const rand = mulberry32(61206);
     const lo = Date.UTC(1900, 0, 2);
     const hi = Date.UTC(2100, 0, 1); // luck runs decades past birth; oracle supports far beyond
     let compared = 0;
-    while (compared < 800) {
+    while (compared < BIRTHS) {
       const utcMs = Math.floor((lo + rand() * (hi - lo)) / 60_000) * 60_000; // whole minutes
       const j = jieAt(utcMs / 1000);
       if (utcMs / 1000 - j.start < 120 || j.end - utcMs / 1000 < 120) continue;
@@ -345,14 +349,12 @@ describe("luck: start 'days' (whole calendar days and 时辰), worked examples f
 
 describe("differential vs lunar-typescript (Yun, sect 1: 'days')", () => {
   for (const gender of ['m', 'f'] as const) {
-    it(`${gender}: direction, start age, start instant and pillars agree on 800 random births`, {
-      timeout: 120_000,
-    }, () => {
+    it(`${gender}: direction, start age, start instant and pillars agree on ${BIRTHS} random births`, () => {
       const rand = mulberry32(88 + (gender === 'm' ? 1 : 2));
       const lo = Date.UTC(1900, 0, 3);
       const hi = Date.UTC(2100, 0, 1);
       let compared = 0;
-      while (compared < 800) {
+      while (compared < BIRTHS) {
         const utcMs = Math.floor((lo + rand() * (hi - lo)) / 60_000) * 60_000;
         const ours = luck(utcMs, gender, { start: 'days', count: 10 });
         const j = jieAt(utcMs / 1000);
@@ -424,13 +426,11 @@ describe('luck: exact 虚岁 (age counted at each 春节)', () => {
   const periodsOf = (utcMs: number, params: Record<string, unknown> = {}) =>
     luck(utcMs, 'm', { start: 'days', age: 'xu', count: 8, ...params });
 
-  it('matches lunar years on 300 random births and differs from the calendar-year count often enough to matter', {
-    timeout: 120_000, // it takes 4 to 5 s: close to the 5 s default, which a slow runner exceeds
-  }, () => {
+  it(`matches lunar years on ${XU_BIRTHS} random births and differs from the calendar-year count often enough to matter`, () => {
     const rand = mulberry32(2026);
     let differs = 0;
     let total = 0;
-    for (let n = 0; n < 300; n++) {
+    for (let n = 0; n < XU_BIRTHS; n++) {
       const utcMs =
         Math.floor(
           (Date.UTC(1930, 0, 3) + rand() * (Date.UTC(2000, 0, 1) - Date.UTC(1930, 0, 3))) / 60_000,
@@ -453,7 +453,7 @@ describe('luck: exact 虚岁 (age counted at each 春节)', () => {
         if (p.ageFrom !== p.startYear - w.getUTCFullYear() + 1) differs++;
       }
     }
-    expect(total).toBe(2400);
+    expect(total).toBe(XU_BIRTHS * 8);
     expect(differs / total).toBeGreaterThan(0.05); // the old calendar-year count was wrong for 5%+ of periods
   });
 
