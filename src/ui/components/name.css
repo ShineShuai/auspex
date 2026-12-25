@@ -1,14 +1,17 @@
-/* Three cells of one grid, in reading order (one column on a phone): the form with the modules, the result,
-   the suggestions. From 900 px the first two sit side by side and the suggestions take a row of their own
-   below both: two independent columns left the left one up to 1,300 px shorter than the right one.
+/* Four cells of one grid. One column on a phone, in this order: the form, the result, the modules, the
+   suggestions (the result is what the user came for, and the modules are settings). From 900 px the form and the
+   modules are the left column, the result is the right column, and the suggestions take a row of their own
+   below both: two independent columns left the left one up to 1,300 px shorter than the right one. The second
+   row takes the slack (`1fr`), so the modules sit one gap under the form however tall the result is.
    `.layout.name-layout` outranks the base `.layout` whichever stylesheet loads last. A grid track is as wide
    as the widest content in it unless it may shrink: between 768 and 960 px the English name page was up to
    160 px wider than the screen, hence `minmax(0, 1fr)` and `min-width: 0`. */
 .layout.name-layout {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    "left"
+    "form"
     "result"
+    "modules"
     "suggest";
 }
 
@@ -16,8 +19,12 @@
   min-width: 0;
 }
 
-.name-area-left {
-  grid-area: left;
+.name-area-form {
+  grid-area: form;
+}
+
+.name-area-modules {
+  grid-area: modules;
 }
 
 .name-area-result {
@@ -28,11 +35,18 @@
   grid-area: suggest;
 }
 
+/* The skip link gives the result the focus; the result needs no ring of its own. */
+.name-area-result:focus {
+  outline: none;
+}
+
 @media (min-width: 900px) {
   .layout.name-layout {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr auto;
     grid-template-areas:
-      "left result"
+      "form result"
+      "modules result"
       "suggest suggest";
   }
 }
@@ -110,15 +124,17 @@
   font-weight: 600;
 }
 
+/* Equal cells that fill the row: three characters sit side by side from about 330 px (a flex row wrapped 2+1 at
+   460 px and stacked on a phone), and the notes under a character wrap inside its cell. */
 .name-chars {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
   gap: 12px;
   margin: 8px 0;
 }
 
 div.name-char {
-  min-width: 112px;
+  min-width: 0;
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 8px 12px;
@@ -360,4 +376,10 @@ label.inline:has(> input[type="text"]) {
 label.inline > input[type="text"] {
   min-width: 0;
   max-width: 100%;
+}
+
+/* The length, the sex and the count side by side where there is room (a select stretched across 900 px). */
+.name-suggest-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 8px 12px;
 }

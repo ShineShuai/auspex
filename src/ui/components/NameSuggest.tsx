@@ -71,7 +71,7 @@ export function NameSuggest() {
   return (
     <section class="card">
       <h2>{t(L, 'suggestTitle')}</h2>
-      <div class="fields">
+      <div class="fields name-suggest-fields">
         <label>
           {t(L, 'suggestLength')}
           <select

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-// the name page is a grid of three cells (the form with the modules, the result, the suggestions),
-// not two independent columns. jsdom has no layout: this checks the order of the cells; the CSS rules are
-// in name-layout-css.test.ts.
+// the name page is a grid of four cells (the form, the modules, the result, the suggestions), not two
+// independent columns. jsdom has no layout: this checks the cells and their order in the document; the CSS
+// rules are in name-layout-css.test.ts and the positions in the browser check.
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -23,7 +23,7 @@ describe('the name page layout', () => {
     }
   });
 
-  it('has three cells in reading order: the form with the modules, the result, the suggestions', () => {
+  it('has four cells in document order: the form, the modules, the result, the suggestions', () => {
     const cells = Array.from(root.querySelectorAll('.name-layout > *'));
     expect(
       cells.map((c) =>
@@ -32,10 +32,19 @@ describe('the name page layout', () => {
           .replace(/\bstack\b/, '')
           .trim(),
       ),
-    ).toEqual(['name-area-left', 'name-area-result', 'name-area-suggest']);
-    const left = cells[0] as HTMLElement;
-    expect(left.querySelectorAll(':scope > *')).toHaveLength(2); // the form card and the modules card
-    expect(cells[1]?.textContent).toContain('Result');
-    expect(cells[2]?.textContent).toContain('Suggest names');
+    ).toEqual(['name-area-form', 'name-area-modules', 'name-area-result', 'name-area-suggest']);
+    expect(cells[0]?.querySelectorAll(':scope > section.card')).toHaveLength(1); // the form card
+    expect(cells[1]?.querySelectorAll(':scope > section.card')).toHaveLength(1); // the modules card
+    expect(cells[1]?.textContent).toContain('Scoring modules');
+    expect(cells[2]?.textContent).toContain('Result');
+    expect(cells[3]?.textContent).toContain('Suggest names');
+  });
+
+  it('starts with a skip link that gives the result the focus (the modules are some thirty controls)', () => {
+    const first = root.querySelector('.name-area-form')?.querySelector('button, a, input, select');
+    expect(first?.classList.contains('skip-link')).toBe(true);
+    expect(first?.textContent).toBe('Skip to the results');
+    act(() => (first as HTMLButtonElement).click());
+    expect(document.activeElement).toBe(root.querySelector('.name-area-result'));
   });
 });

@@ -11,15 +11,19 @@ const { readFileSync } = (await import(nodeFs)) as {
 const css = readFileSync(new URL('../../src/ui/components/name.css', import.meta.url), 'utf8');
 
 describe('name.css: the name page grid', () => {
-  it('puts the cells in one column below 900 px and in two columns with a full-width last row from 900 px', () => {
+  it('puts the cells in one column below 900 px (the result before the modules) and in two columns with a full-width last row from 900 px', () => {
     const base = css.slice(0, css.indexOf('@media'));
     expect(base).toMatch(
-      /\.layout\.name-layout\s*{[^}]*grid-template-areas:\s*"left"\s*"result"\s*"suggest"/,
+      /\.layout\.name-layout\s*{[^}]*grid-template-areas:\s*"form"\s*"result"\s*"modules"\s*"suggest"/,
     );
     const media = css.slice(css.indexOf('@media (min-width: 900px)'));
     expect(media).toMatch(/grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
-    expect(media).toMatch(/grid-template-areas:\s*"left result"\s*"suggest suggest"/);
-    for (const cell of ['left', 'result', 'suggest']) {
+    // the middle row takes the slack, so the modules sit under the form however tall the result is
+    expect(media).toMatch(/grid-template-rows:\s*auto 1fr auto/);
+    expect(media).toMatch(
+      /grid-template-areas:\s*"form result"\s*"modules result"\s*"suggest suggest"/,
+    );
+    for (const cell of ['form', 'modules', 'result', 'suggest']) {
       expect(css).toMatch(new RegExp(`\\.name-area-${cell}\\s*{\\s*grid-area:\\s*${cell};`));
     }
   });
@@ -38,5 +42,15 @@ describe('name.css: the name page grid', () => {
     const input = rule("label.inline > input[type='text']");
     expect(input).toMatch(/min-width:\s*0/);
     expect(input).toMatch(/max-width:\s*100%/);
+  });
+
+  it('lays the characters of a name in equal cells that fit the row, and the first suggest fields in columns', () => {
+    expect(css).toMatch(
+      /\.name-chars\s*{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*repeat\(auto-fit, minmax\(100px, 1fr\)\)/,
+    );
+    expect(css).toMatch(/div\.name-char\s*{\s*min-width:\s*0;/);
+    expect(css).toMatch(
+      /\.name-suggest-fields\s*{\s*grid-template-columns:\s*repeat\(auto-fit, minmax\(min\(100%, 200px\), 1fr\)\)/,
+    );
   });
 });
