@@ -1134,6 +1134,67 @@ for (const [name, vp, wide] of [
   await page.close();
 }
 
+// where the cells of the name page sit: from 900 px the form and the modules are the left column (one gap apart)
+// and the result is the right column, with the suggestions in a row of their own below both; below 900 px the result
+// comes right after the form and the modules after it (the result is what the user came for), and the three
+// characters of the name stand side by side
+for (const [name, vp, wide] of [
+  ['desktop', 'desktop', true],
+  ['900 px', { width: 900, height: 900, deviceScaleFactor: 1 }, true],
+  ['899 px', { width: 899, height: 900, deviceScaleFactor: 1 }, false],
+  ['phone', 'phone', false],
+]) {
+  const page = await newPage(vp, 'light', 'en');
+  await page.goto(`${BASE}#/name`, { waitUntil: 'networkidle0' });
+  await page.waitForSelector('.name-char');
+  const m = await page.evaluate(() => {
+    const box = (sel) => {
+      const r = document.querySelector(sel).getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top + scrollY, bottom: r.bottom + scrollY };
+    };
+    const chars = [...document.querySelectorAll('.name-char')].map((e) =>
+      Math.round(e.getBoundingClientRect().top),
+    );
+    return {
+      form: box('.name-area-form'),
+      modules: box('.name-area-modules'),
+      result: box('.name-area-result'),
+      suggest: box('.name-area-suggest'),
+      chars,
+      over: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+  const tag = `flow name place ${name}`;
+  if (wide) {
+    expect(tag, m.result.left >= m.form.right, 'the result is the right column');
+    expect(
+      tag,
+      Math.abs(m.modules.left - m.form.left) < 1 &&
+        Math.abs(m.modules.top - m.form.bottom - 12) < 1,
+      'the modules sit one gap under the form',
+    );
+    expect(tag, Math.abs(m.result.top - m.form.top) < 1, 'the result starts next to the form');
+    expect(
+      tag,
+      m.suggest.top >= Math.max(m.modules.bottom, m.result.bottom) &&
+        Math.abs(m.suggest.left - m.form.left) < 1,
+      'the suggestions take a row of their own below both',
+    );
+  } else {
+    expect(tag, m.form.bottom <= m.result.top, 'the result comes right after the form');
+    expect(tag, m.result.bottom <= m.modules.top, 'the modules come after the result');
+    expect(tag, m.modules.bottom <= m.suggest.top, 'the suggestions come last');
+  }
+  expect(
+    tag,
+    m.chars.length >= 3 && m.chars.every((top) => top === m.chars[0]),
+    `the characters stand in one row (${m.chars.join(', ')})`,
+  );
+  expect(tag, m.over <= 0, `the page does not scroll sideways (by ${m.over}px)`);
+  for (const p of page.problems) note('FAIL', tag, p);
+  await page.close();
+}
+
 // paper: the dark theme prints light, the input panels, the header and the export card stay off the sheet, and the
 // sheet says whose chart it is
 {
