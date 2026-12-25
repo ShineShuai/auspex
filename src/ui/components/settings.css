@@ -10,7 +10,7 @@
 .settings::backdrop {
   background: rgb(0 0 0 / 0.5);
 }
-.settings header,
+.settings .settings-head,
 .settings li,
 .settings form,
 .unlock form {
@@ -19,7 +19,7 @@
   align-items: center;
   gap: 0.4rem;
 }
-.settings header {
+.settings .settings-head {
   justify-content: space-between;
 }
 .settings section {

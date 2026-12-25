@@ -48,7 +48,9 @@ export function NumeralCounts() {
       <table class="name-table">
         <thead>
           <tr>
-            <th />
+            <th>
+              <span class="sr-only">{t(L, 'familyRowHead')}</span>
+            </th>
             {typed.counts.map((c) => (
               <th key={c.numerals} scope="col">
                 {heading(c.numerals)}

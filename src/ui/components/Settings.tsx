@@ -46,12 +46,12 @@ function Dialog({ onClose }: { onClose: () => void }) {
   const close = () => ref.current?.close();
   return (
     <dialog ref={ref} class="settings" onClose={onClose} aria-labelledby="settings-title">
-      <header>
+      <div class="settings-head">
         <h2 id="settings-title">{tr('settingsTitle')}</h2>
         <button type="button" onClick={close}>
           {tr('settingsClose')}
         </button>
-      </header>
+      </div>
       <Profiles onPick={close} />
       <Storage />
       <Backup />

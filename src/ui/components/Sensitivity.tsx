@@ -116,7 +116,9 @@ export function Sensitivity({ a }: { a: Ok }) {
             <table>
               <thead>
                 <tr>
-                  <th />
+                  <th>
+                    <span class="sr-only">{t(L, 'familyRowHead')}</span>
+                  </th>
                   <th>23:00</th>
                   <th>00:00</th>
                 </tr>

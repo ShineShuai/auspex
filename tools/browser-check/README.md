@@ -1,13 +1,13 @@
 # Real-browser check of the built site
 
 Everything in the test suite runs in jsdom, which has no layout, no CSS, no fonts and no focus rendering. `check.mjs` opens the built site
-in a real Chromium and checks what jsdom cannot. It is **not part of the build**: it needs two npm packages that are not dependencies of
+in a real Chromium and checks what jsdom cannot. It is **not part of the build**: it needs three npm packages that are not dependencies of
 the repository (a headless Chromium is bundled inside `@sparticuz/chromium`, so nothing is downloaded from outside the npm registry).
 
 ```
 mkdir /tmp/browser-check && cd /tmp/browser-check
-cp /path/to/repo/tools/browser-check/* .            # the .mjs files belong together; package.json and the lockfile pin the two packages
-npm ci --ignore-scripts                                      # locked, and none of the 26 packages runs an install script
+cp /path/to/repo/tools/browser-check/* .            # the .mjs files belong together; package.json and the lockfile pin the three packages
+npm ci --ignore-scripts                                      # locked, and none of the 27 packages runs an install script
 node check.mjs --dist /path/to/repo/dist --out ./out        # exit code 1 when a FAIL is recorded
 ```
 
@@ -26,8 +26,11 @@ too, for the pages that have a Chinese UI), and for every route at 900 px (table
 | card layout           | FAIL  | an element sticks out of its card, or two cards overlap (the page can fit the window and still be broken)    |
 | text contrast         | FAIL  | text below WCAG AA (4.5:1, large text 3:1), computed from the real colours; gradients and images are skipped |
 | keyboard focus        | FAIL  | a focusable element on the chart page shows no ring (date and time fields are skipped: the browser draws it) |
-| tap targets           | WARN  | interactive elements smaller than 24 x 24 px (WCAG 2.2, 2.5.8)                                               |
+| tap targets           | WARN  | controls under 24 x 24 px (WCAG 2.2, 2.5.8); under 44 x 44 px on the phone (touch)                           |
 | table needs scrolling | WARN  | a `.scroll` table is wider than a phone                                                                      |
+| accessibility rules   | FAIL  | an axe-core violation (WCAG 2.2 A and AA, best practice) on any route, compare tab or the settings dialog    |
+
+The accessibility rules run on a desktop in English and on a phone in Chinese in the dark scheme. axe cannot see inside a closed `<details>`, and a person still has to judge the reading order and the wording.
 
 The luck card with a year's months open is audited as its own state (`chart:months`: everything else on the page is removed, so the card is checked alone). A failing contrast lists how many elements fail at each ratio: one colour token usually explains most of them.
 

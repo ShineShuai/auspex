@@ -4,6 +4,7 @@
   "description": "Dependencies of tools/browser-check, locked so that CI installs exactly these (npm ci --ignore-scripts).",
   "dependencies": {
     "@sparticuz/chromium": "158.0.1",
+    "axe-core": "4.14.1",
     "puppeteer-core": "26.2.0"
   }
 }

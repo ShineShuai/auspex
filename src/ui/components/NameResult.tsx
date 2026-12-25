@@ -226,7 +226,9 @@ function NameWeights({ report }: { report: ScoreReport }) {
       <table class="name-weight-table">
         <thead>
           <tr>
-            <th />
+            <th>
+              <span class="sr-only">{t(L, 'familyRowHead')}</span>
+            </th>
             {ELEMENT_VARS.map((v, e) => (
               <th key={v} scope="col" style={{ color: `var(--${v})` }}>
                 {elementName(L, e)}

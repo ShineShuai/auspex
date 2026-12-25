@@ -9,6 +9,7 @@
 // Exit code 1 when a FAIL was recorded.
 import fs from 'node:fs';
 import http from 'node:http';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import zlib from 'node:zlib';
@@ -1193,6 +1194,74 @@ for (const [name, vp, wide] of [
   expect(tag, m.over <= 0, `the page does not scroll sideways (by ${m.over}px)`);
   for (const p of page.problems) note('FAIL', tag, p);
   await page.close();
+}
+
+// accessibility rules of axe-core (WCAG 2.2 A and AA, and best practice) on every route, every compare tab and the
+// settings dialog, on a desktop in English and on a phone in Chinese in the dark scheme: one violation fails. What
+// axe cannot see: content in a closed `<details>`, and everything that needs a person (reading order, wording).
+{
+  const axeSource = fs.readFileSync(
+    createRequire(import.meta.url).resolve('axe-core/axe.min.js'),
+    'utf8',
+  );
+  const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
+  for (const [label, vp, scheme, language, deep] of [
+    ['desktop en light', 'desktop', 'light', 'en', true],
+    ['phone zh dark', 'phone', 'dark', 'zh', false],
+  ]) {
+    const page = await newPage(vp, scheme, language);
+    await page.setBypassCSP(true); // axe is injected as a script
+    const audit = async (what) => {
+      await page.evaluate(axeSource);
+      const found = await page.evaluate(async (tags) => {
+        const r = await axe.run(document, {
+          runOnly: { type: 'tag', values: tags },
+          resultTypes: ['violations'],
+        });
+        return r.violations.map(
+          (v) =>
+            `${v.id} x${v.nodes.length} (${v.nodes
+              .slice(0, 2)
+              .map((n) => n.target.join(' '))
+              .join(' | ')})`,
+        );
+      }, TAGS);
+      expect(
+        `flow axe ${label}`,
+        found.length === 0,
+        `${what}: ${found.length ? found.join('; ') : 'no violations'}`,
+      );
+    };
+    for (const route of ['chart', 'name', 'compare', 'rules', 'learn']) {
+      await page.goto(`${BASE}#/${route}`, { waitUntil: 'networkidle0' });
+      if (route === 'name') await page.waitForSelector('.name-char');
+      await audit(route);
+    }
+    if (deep) {
+      await page.goto(`${BASE}#/compare`, { waitUntil: 'networkidle0' });
+      const tabs = await page.$$('.tabs button');
+      for (const [i, tab] of tabs.entries()) {
+        await tab.click();
+        // the forms of the family and the partner tabs appear when a person is added
+        await page.evaluate(() => {
+          for (const b of document.querySelectorAll('button'))
+            if (/^Add\b/.test(b.textContent.trim())) b.click();
+        });
+        await new Promise((r) => setTimeout(r, 200));
+        await audit(`compare tab ${i + 1}`);
+      }
+      await page.goto(`${BASE}#/chart`, { waitUntil: 'networkidle0' });
+      await page.evaluate(() =>
+        [...document.querySelectorAll('header button')]
+          .find((b) => b.textContent.includes('⚙'))
+          ?.click(),
+      );
+      await page.waitForSelector('dialog[open]');
+      await audit('settings dialog');
+    }
+    for (const p of page.problems) note('FAIL', `flow axe ${label}`, p);
+    await page.close();
+  }
 }
 
 // paper: the dark theme prints light, the input panels, the header and the export card stay off the sheet, and the

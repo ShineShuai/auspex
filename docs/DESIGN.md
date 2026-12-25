@@ -177,7 +177,9 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   card (its render function runs inside the boundary) and the export card. A part that throws while it renders shows an
   error card with the message and a retry; the rest works. Event handlers and promises are not caught.
 - Accessibility: text reaches WCAG AA on both surfaces (`test/unit/contrast.test.ts`); controls and `summary` are at least
-  24 px high; structure is checked in jsdom, contrast, focus, tap targets and sideways scrolling in the browser check.
+  24 px high, and 44 px high and wide where the pointer is coarse (`@media (pointer: coarse)`); structure is checked in
+  jsdom; contrast, focus, tap targets, sideways scrolling and the axe-core rules (WCAG 2.2 A and AA, best practice) in the
+  browser check, which fails on any violation. The chart page and the name page start with a skip link to the results.
 - i18n: zh and en typed against each other; keys unique, same `{placeholders}` in both (`test/unit/messages.test.ts`).
   Traditional Chinese is not built.
 - Bundle: the main bundle holds every message and all pages except the name page; lazy chunks are the name page, the
