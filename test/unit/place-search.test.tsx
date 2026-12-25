@@ -260,3 +260,30 @@ describe('when the city list cannot be loaded (a dropped connection, or a chunk 
     expect(root.querySelector('[role="alert"]')?.textContent).toContain('城市列表加载失败');
   });
 });
+
+describe('city search while the list is loading', () => {
+  it('shows nothing for a query that was cleared before the list arrived', async () => {
+    let arrive = (): void => {};
+    setCityImporter(
+      () =>
+        new Promise((resolve) => {
+          arrive = () => resolve({ tz: ['UTC'], rows: [[1, 'Shanghai', '', 'CN', 0, 0, 0]] });
+        }),
+    );
+    cityIndex.value = null;
+    cityLoad.value = 'idle';
+    const root = document.createElement('div');
+    render(<InputPanel />, root);
+    const input = root.querySelector('.city-search input') as HTMLInputElement;
+    for (const text of ['sh', '']) {
+      await act(() => {
+        input.value = text;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    }
+    arrive();
+    await sleep(0);
+    expect(root.querySelectorAll('.city-results li')).toHaveLength(0);
+    setCityImporter(null);
+  });
+});

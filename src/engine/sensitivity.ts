@@ -5,6 +5,7 @@ import {
   type Pillars,
   type TimeRules,
 } from './pillars';
+import { FIRST_YEAR, LAST_YEAR } from './time/terms';
 
 export type PillarKey = 'year' | 'month' | 'day' | 'hour';
 export const PILLAR_KEYS: readonly PillarKey[] = ['year', 'month', 'day', 'hour'];
@@ -27,6 +28,8 @@ export interface BoundaryEvent {
 
 const SCAN_STEP_MS = 30_000;
 const BISECT_TO_MS = 1_000;
+const FIRST_MS = Date.UTC(FIRST_YEAR, 0, 1);
+const LAST_MS = Date.UTC(LAST_YEAR + 1, 0, 1) - 1;
 
 /**
  * Every instant within +-windowMin of birth at which any pillar changes under `rules`
@@ -35,8 +38,9 @@ const BISECT_TO_MS = 1_000;
 export function timeEvents(at: Instant, rules: TimeRules, windowMin: number): BoundaryEvent[] {
   const at0 = (utcMs: number): Pillars => computePillars({ ...at, utcMs }, rules).pillars;
   const events: BoundaryEvent[] = [];
-  const lo = at.utcMs - windowMin * 60_000;
-  const hi = at.utcMs + windowMin * 60_000;
+  // the window ends where the term table does
+  const lo = Math.max(FIRST_MS, at.utcMs - windowMin * 60_000);
+  const hi = Math.min(LAST_MS, at.utcMs + windowMin * 60_000);
   let prevT = lo;
   let prev = at0(lo);
   for (let t = lo + SCAN_STEP_MS; t <= hi + SCAN_STEP_MS; t += SCAN_STEP_MS) {

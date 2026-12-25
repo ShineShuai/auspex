@@ -62,11 +62,11 @@ export function CompareHours() {
           </thead>
           <tbody>
             {rows.map((r) => {
-              const hour = Number(r.clock.slice(0, 2));
-              const branch = Math.floor((hour + 1) / 2) % 12;
-              const tag =
-                branch === 0 ? ` ${t(L, hour === 0 ? 'hoursEarlyZi' : 'hoursLateZi')}` : '';
-              const range = branch === 0 ? (hour === 0 ? '00–01' : '23–24') : RANGES[branch];
+              // the pillar's own hour: solar time can differ from the clock by hours
+              const { branch } = r.pillars.hour;
+              const late = r.solarHour === 23;
+              const tag = branch === 0 ? ` ${t(L, late ? 'hoursLateZi' : 'hoursEarlyZi')}` : '';
+              const range = branch === 0 ? (late ? '23–24' : '00–01') : RANGES[branch];
               const yours = isEntered(r);
               return (
                 <tr

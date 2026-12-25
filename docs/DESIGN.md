@@ -7,7 +7,7 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
 - Static, client-only. Birth data never leaves the browser. Hash routing, Vite `base: './'`. `index.html` carries a
   CSP (`default-src 'self'`, `worker-src 'self'`; `test/unit/csp.test.ts`): no inline script or style.
 - `src/engine/` is pure TypeScript (no DOM, no Vite imports). Python only in `tools/`, offline.
-- Conventions are explicit and versioned. `CONVENTIONS_VERSION` (`engine/profile.ts`, now 5) is bumped with every change
+- Conventions are explicit and versioned. `CONVENTIONS_VERSION` (`engine/profile.ts`, now 6) is bumped with every change
   of a default or a calculation. Share links carry it; `ConventionsNotice` says so when a link of another version is
   opened, until the first edit. Every result carries a receipt (the trace of rules).
 - Profile ID: 8-character non-cryptographic hash of the canonical JSON of the conventions version, the rules and the

@@ -172,7 +172,14 @@ export function createRegistry(modules: readonly RegisteredModule[]): Registry {
       resolveParams(byId.get(id)?.params ?? {}, selection.params[id]),
     ]);
     const key = hash53(
-      canonicalJson({ p: input.pillars, h: input.hourKnown, b: input.birth, r: resolved }),
+      // `auto` is part of the result, and equal `resolved` lists can differ in it
+      canonicalJson({
+        p: input.pillars,
+        h: input.hourKnown,
+        b: input.birth,
+        r: resolved,
+        a: auto,
+      }),
     );
     const hit = memo.get(key);
     if (hit) return hit;

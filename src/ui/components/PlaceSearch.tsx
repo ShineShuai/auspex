@@ -52,23 +52,19 @@ export function PlaceSearch({ placeId, onChoose }: PlaceSearchProps = {}) {
   const L = lang.value;
   const zh = L === 'zh';
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<City[] | null>(null);
   const failed = cityLoad.value === 'failed';
+  // Derived, not stored: a load that finishes late shows the hits of the query as it is now.
+  const index = cityIndex.value;
+  const results = index && query.trim() !== '' ? searchCities(index, query) : null;
 
-  const run = async (q: string) => {
+  const run = (q: string) => {
     setQuery(q);
-    if (q.trim() === '') {
-      setResults(null);
-      return;
-    }
-    const idx = await ensureIndex();
-    setResults(idx ? searchCities(idx, q) : null);
+    if (q.trim() !== '') void ensureIndex();
   };
   const choose = (c: City) => {
     if (onChoose) onChoose(c);
     else updateBirth({ placeId: `city:${c.id}`, lon: c.lon, tz: c.tz });
     setQuery('');
-    setResults(null);
   };
   const chosen = cityLabel(placeId ?? birth.value.placeId, zh);
 
@@ -82,7 +78,7 @@ export function PlaceSearch({ placeId, onChoose }: PlaceSearchProps = {}) {
           placeholder={t(L, 'citySearchHint')}
           autocomplete="off"
           onFocus={() => void ensureIndex()}
-          onInput={(e) => void run(e.currentTarget.value)}
+          onInput={(e) => run(e.currentTarget.value)}
         />
       </label>
       {cityLoad.value === 'loading' && <p class="muted small">{t(L, 'cityLoading')}</p>}
@@ -93,7 +89,7 @@ export function PlaceSearch({ placeId, onChoose }: PlaceSearchProps = {}) {
             type="button"
             onClick={() => {
               cityLoad.value = 'idle';
-              void run(query);
+              run(query);
             }}
           >
             {t(L, 'cityRetry')}

@@ -48,6 +48,7 @@ import {
   type WholeNames,
   type WholeNamesDoc,
 } from '../engine/name';
+import { isRecord } from '../engine/share';
 import type { Answer, Job, WorkerRequest, WorkerResponse } from '../worker/protocol';
 import { runJob } from '../worker/run';
 import { analysis, birth, moduleEval, spread } from './chartState';
@@ -956,17 +957,17 @@ effect(() => {
 // Saved per profile.
 const isObject = (x: unknown) => typeof x === 'object' && x !== null;
 persist('avoid', avoidText, (x) => typeof x === 'string');
-/** A selection saved while a total could still be a plain mean: that choice is gone, the key goes with it. */
-function dropCombine(x: unknown): unknown {
-  if (!isObject(x) || !('combine' in x)) return x;
+/** Missing keys get their default; the dropped `combine` choice goes. */
+function migrateNameSelection(x: unknown): unknown {
+  if (!isObject(x)) return x;
   const { combine: _gone, ...rest } = x as Record<string, unknown>;
-  return rest;
+  return { ...DEFAULT_NAME_SELECTION, ...rest };
 }
 persist(
   'nameSelection',
   nameSelection,
-  (x) => isObject(x) && 'enabled' in (x as object),
-  dropCombine,
+  (x) => isRecord(x) && Array.isArray(x.enabled) && isRecord(x.weights) && isRecord(x.params),
+  migrateNameSelection,
 );
 /** Options saved before `candidates` had two flags (`nameCharsOnly` wins over `commonOnly`); keys added later get their default. */
 function migrateSuggestOptions(x: unknown): unknown {

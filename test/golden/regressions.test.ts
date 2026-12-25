@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
+  analyze,
   DEFAULT_PROFILE,
+  DEFAULT_RULES,
   DEFAULT_SELECTION,
+  evaluate,
+  type FuyiValue,
   type ModuleContext,
   normalizeSelection,
   type Pillar,
   pillarFromIndex,
   pillarIndex,
   profileId,
+  type StrengthValue,
   type TallyValue,
   tallyModule,
 } from '../../src/engine';
@@ -79,5 +84,42 @@ describe('pillarIndex', () => {
     expect(pillarIndex({ stem: 4, branch: 6 })).toBe(54);
     expect(pillarIndex({ stem: 9, branch: 11 })).toBe(59);
     expect(pillarIndex({ stem: 0, branch: 1 })).toBeNaN();
+  });
+});
+
+describe('regression: a support share of exactly 50 stays 50', () => {
+  it('戊子 庚申 己巳 戊寅 leans weak (the float sum is 50.00000000000001)', () => {
+    const [year, month, day, hour] = [24, 56, 5, 14].map(pillarFromIndex) as [
+      Pillar,
+      Pillar,
+      Pillar,
+      Pillar,
+    ];
+    const ev = evaluate(
+      { pillars: { year, month, day, hour }, hourKnown: true },
+      DEFAULT_SELECTION,
+    );
+    const strength = ev.results.strength?.value as StrengthValue | undefined;
+    const fuyi = ev.results.fuyi?.value as FuyiValue | undefined;
+    expect([strength?.score, fuyi?.lean]).toEqual([50, 'weak']);
+  });
+});
+
+describe('regression: the memo keeps the auto-added list of each selection', () => {
+  it('does not reuse it for a selection that names the dependency itself', () => {
+    const pillars = { year: pillarFromIndex(0), month: pillarFromIndex(2) };
+    const input = {
+      pillars: { ...pillars, day: pillarFromIndex(4), hour: pillarFromIndex(6) },
+      hourKnown: true,
+    };
+    expect(evaluate(input, { enabled: ['strength'], params: {} }).auto).toEqual(['tally']);
+    expect(evaluate(input, { enabled: ['tally', 'strength'], params: {} }).auto).toEqual([]);
+  });
+});
+
+describe('regression: the first hours of the term table are in range', () => {
+  it('analyses a birth 1 h after its start (the +-120 min scan reaches before it)', () => {
+    const birth = { date: '1900-01-01', time: '09:00', hourKnown: true, lon: 116.41 };
+    expect(analyze({ ...birth, tz: 'Asia/Shanghai' }, DEFAULT_RULES).status).toBe('ok');
   });
 });

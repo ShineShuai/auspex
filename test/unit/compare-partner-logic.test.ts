@@ -67,13 +67,23 @@ describe('partner view: relations between two charts (hand-worked)', () => {
   });
 
   it('the spouse palace is the relation between the two day branches only', () => {
-    expect(spousePalace(rels).map(key)).toEqual(['self-punish|day.branch|null']);
+    expect(spousePalace(self, other).map(key)).toEqual(['self-punish|day.branch|null']);
     // 己未: 未 has no relation to the day branch 酉 (it combines with 午 of the month), and 己 combines 甲
-    const none = crossRelations(self, chart('壬申', '甲午', '己未', null));
-    expect(spousePalace(none)).toEqual([]);
+    const partner = chart('壬申', '甲午', '己未', null);
+    const none = crossRelations(self, partner);
+    expect(spousePalace(self, partner)).toEqual([]);
     expect(keys(none.find((r) => r.slot === 'day')?.interactions)).toEqual(
       ['stem-combine|month.stem|2', 'six-combine|month.branch|null'].sort(),
     );
+  });
+
+  it('keeps the day-branch 刑 when the other pillars complete the 三刑', () => {
+    const me = chart('甲子', '壬申', '丙寅', null); // 申 month, 寅 day
+    const partner = chart('甲子', '甲子', '己巳', null);
+    expect(spousePalace(me, partner).map(key).sort()).toEqual([
+      'harm|day.branch|null',
+      'punish|day.branch|null',
+    ]);
   });
 
   it('with the partner hour known, the hour pillar is offered too', () => {

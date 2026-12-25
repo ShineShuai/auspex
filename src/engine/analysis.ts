@@ -24,6 +24,12 @@ export interface AnalysisInput {
   pick?: number;
 }
 
+/** A candidate hour as `analyze` lists it. */
+export interface HourCandidate extends HourCandidateChart {
+  /** Hour of day (0-23) on the clock the pillars were read from; tells early from late 子. */
+  solarHour: number;
+}
+
 export const WINDOW_MIN = 120;
 export const NEAR_BOUNDARY_MIN = 15;
 export const LAST_OBSERVED_YEAR = 2026;
@@ -55,7 +61,7 @@ export type Analysis =
       /** Pillars that depend on the unknown hour (hourKnown = false). */
       uncertain: PillarKey[];
       /** One chart per possible 时辰 when the hour is unknown (empty otherwise). */
-      candidates: HourCandidateChart[];
+      candidates: HourCandidate[];
     };
 
 function parseDate(s: string): { y: number; mo: number; d: number } | null {
@@ -146,17 +152,14 @@ const CANDIDATE_CLOCKS: readonly (readonly [number, number])[] = [
 ]; // biome-ignore format: one row per hour pair
 
 /** A chart for each possible birth hour; clocks that fall in a DST gap or overlap are skipped. */
-function hourCandidates(
-  wall: WallClock,
-  place: BirthPlace,
-  rules: TimeRules,
-): HourCandidateChart[] {
-  const out: HourCandidateChart[] = [];
+function hourCandidates(wall: WallClock, place: BirthPlace, rules: TimeRules): HourCandidate[] {
+  const out: HourCandidate[] = [];
   for (const [h, mi] of CANDIDATE_CLOCKS) {
     const r = chartFromWallClock({ ...wall, h, mi }, place, rules);
     if (r.status === 'ok') {
       const clock = `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`;
-      out.push({ clock, pillars: r.result.pillars });
+      const solarHour = new Date(r.result.adjustedMs).getUTCHours();
+      out.push({ clock, solarHour, pillars: r.result.pillars });
     }
   }
   return out;

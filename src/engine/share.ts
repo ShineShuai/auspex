@@ -9,6 +9,15 @@ import type { TimeRules } from './pillars';
 export const isRecord = (x: unknown): x is Record<string, unknown> =>
   typeof x === 'object' && x !== null;
 
+// --- rules ---
+/** The time rules, or null when they are not a supported pair. */
+export function parseRules(x: unknown): TimeRules | null {
+  if (!isRecord(x)) return null;
+  const { solar, rollover } = x;
+  if (solar !== 'true' && solar !== 'mean' && solar !== 'civil') return null;
+  return rollover === '23' || rollover === '00' ? { solar, rollover } : null;
+}
+
 // --- birth ---
 export interface SharedBirth {
   date: string;
@@ -219,11 +228,10 @@ export async function encodeShared(state: SharedState): Promise<string> {
 
 /** Validate untrusted decoded JSON; returns null when it is not a supported SharedState. */
 export function parseShared(x: unknown): SharedState | null {
-  if (!isRecord(x) || x.v !== 1 || !isRecord(x.rules)) return null;
-  const { solar, rollover } = x.rules;
-  if (solar !== 'true' && solar !== 'mean' && solar !== 'civil') return null;
-  if (rollover !== '23' && rollover !== '00') return null;
-  const out: SharedState = { v: 1, rules: { solar, rollover } };
+  if (!isRecord(x) || x.v !== 1) return null;
+  const rules = parseRules(x.rules);
+  if (!rules) return null;
+  const out: SharedState = { v: 1, rules };
   for (const key of Object.keys(FIELD_PARSERS) as OptionalField[]) {
     const parsed = FIELD_PARSERS[key](x[key]);
     if (parsed === null) return null;
