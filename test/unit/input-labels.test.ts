@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { en } from '../../src/i18n/en';
 import { zh } from '../../src/i18n/zh';
 
-// A <select> is as wide as its longest option, and the module panel puts it in a row next to its label: in
-// Round 2 a 46-character option made the whole chart page scroll sideways on a phone (found by the real-browser
+// A <select> is as wide as its longest option, and the module panel puts it in a row next to its label: once
+// a 46-character option made the whole chart page scroll sideways on a phone (found by the real-browser
 // check, not by jsdom). Option labels stay short; explanations go into the text of the tab or the card.
 const MAX = { en: 30, zh: 16 } as const;
 

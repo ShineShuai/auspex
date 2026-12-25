@@ -1,7 +1,7 @@
 {
   "meta": {
     "source": "zdic.net/hans/<char>: the field 康熙筆画 (the Kangxi dictionary's own count, radical in full form + strokes beyond it)",
-    "tool": "tools/gen_chars_zdic_kangxi.py, run by the owner on 2026-12-20 for the characters of strokesUnconfirmed and the variant list of strokesReviewed (patch 15)",
+    "tool": "tools/gen_chars_zdic_kangxi.py, run by the owner on 2026-12-20 for the characters of strokesUnconfirmed and the variant list of strokesReviewed",
     "reviewed": false,
     "note": "Totals as printed on the pages, not checked against a printed copy; [] means the page has no Kangxi entry for that form."
   },

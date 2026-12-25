@@ -1,4 +1,4 @@
-// A frozen copy of `interactionsOf` as it was before it became a filter over `detectRelations` (Round 17).
+// A frozen copy of `interactionsOf` as it was before it became a filter over `detectRelations`.
 // It has its own loops for the rules, so it is an independent check that the refactor changed nothing:
 // the new function must give the same relations, in the same order, for every combination of branches
 // and of stems, and for random charts. The tables (STEM_COMBINE ...) are shared on purpose: a change of
@@ -153,7 +153,7 @@ function* stemCases() {
   }
 }
 
-describe('interactionsOf after the refactor equals the frozen Round 17 implementation', () => {
+describe('interactionsOf after the refactor equals the frozen implementation', () => {
   it('for every combination of branches of a chart of three pillars and a pillar from outside', () => {
     expect(firstDifference(branchCases(3, 1))).toBeNull(); // 1,728 charts x 12 x 2
   }, 20_000);

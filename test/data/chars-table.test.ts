@@ -62,7 +62,7 @@ describe('chars.json: structure', () => {
     ['珩', 'héng'],
     ['茸', 'róng'],
     ['颇', 'pō'],
-    ['似', 'sì'], // shì only in 似的 (ruled in patch 14; the 8105 list had shì)
+    ['似', 'sì'], // shì only in 似的 (ruled by hand; the 8105 list had shì)
     ['佛', 'fó'], // fú only in 仿佛
     ['碡', 'zhóu'], // the 8105 list says dú
     ['嵴', 'jí'],
@@ -202,7 +202,7 @@ describe('chars.json: Kangxi strokes confirmed by a second, Unihan-derived count
     expect([...open].sort()).toEqual([...reviewed, ...unconfirmed].sort());
   });
 
-  it("counts by zdic's Kangxi stroke counts (patch 17): own entry, or the traditional form for 厩 漤 疴 碱", () => {
+  it("counts by zdic's Kangxi stroke counts: own entry, or the traditional form for 厩 漤 疴 碱", () => {
     const counts = (list: string) => Array.from(list).map((ch) => table.get(ch)?.kangxi);
     expect(counts('咔厩漤疴碱檐莜郄')).toEqual([8, 14, 25, 13, 24, 17, 13, 13]);
     // zdic prints these as the table has them: the dictionary's own count where Unihan said otherwise
