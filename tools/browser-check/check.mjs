@@ -283,7 +283,7 @@ const LAYOUT = () => {
   }
   // Boxed text that wraps. An inline box with a border or a background that wraps is drawn in pieces, one per line;
   // a box whose radius is at least half its height and that holds several lines is a capsule with half circles.
-  // Both are what a sentence in a `.badge` looked like in the first versions.
+  // Both are what a sentence in a `.badge` looked like before they became a `.note`.
   const lines = new Set();
   for (const e of document.body.querySelectorAll('*')) {
     if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'SVG', 'svg'].includes(e.tagName)) continue;

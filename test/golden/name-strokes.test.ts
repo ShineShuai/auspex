@@ -80,7 +80,7 @@ const UNDER_LI: Record<string, number> = {
   竸: 17,
 };
 
-// Patch 15: counted by the order of the dictionary itself and kRSKangXi, as [radical, remaining strokes].
+// Counted by the order of the dictionary itself and kRSKangXi, as [radical, remaining strokes].
 // 绁 counts as 紲 and 鳌 as 鰲.
 const BY_BOOK: Record<string, [number, number]> = {
   勐: [2, 8], // 力
@@ -98,7 +98,7 @@ const BY_BOOK: Record<string, [number, number]> = {
   鳌: [11, 11], // 鰲: 魚
 };
 
-// Patch 17, from the owner's zdic run (data/chars-strokes-zdic.json): [radical, remaining strokes].
+// From the owner's zdic run (data/chars-strokes-zdic.json): [radical, remaining strokes].
 // 厩 漤 疴 碱 count as their traditional forms 廄 灠 痾 鹼; the others as written.
 const BY_ZDIC: Record<string, [number, number]> = {
   咔: [3, 5], // 口 + 卡

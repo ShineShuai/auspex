@@ -134,7 +134,7 @@ describe('suggestions', () => {
     expect(new Set(given).size).toBe(given.length);
   });
 
-  // The tie-break (patch 12): characters that more people carry in their names first, then the backing.
+  // The tie-break: characters that more people carry in their names first, then the backing.
   const useOf = (name: string): number =>
     Array.from(name).reduce(
       (a, ch) => a + (names.c.indexOf(ch) < 0 ? names.c.length : names.c.indexOf(ch)),
