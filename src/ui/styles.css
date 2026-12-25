@@ -449,6 +449,11 @@ h2 {
   text-transform: uppercase;
 }
 
+/* A second heading in a card (Rules under Birth) needs room above it. */
+.card > h2 ~ h2 {
+  margin-top: 16px;
+}
+
 .muted {
   color: var(--muted);
   margin: 0;

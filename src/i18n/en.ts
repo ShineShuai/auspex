@@ -756,8 +756,8 @@ export const en = {
   hoursEarlyZi: 'early',
   hoursLateZi: 'late',
   hoursYours: 'entered',
-  hoursDiffEntered: 'Shaded cells differ from the entered chart.',
-  hoursDiffFirst: 'Shaded cells differ from the first row (early 子).',
+  hoursDiffEntered: 'Highlighted cells (bold red) differ from the entered chart.',
+  hoursDiffFirst: 'Highlighted cells (bold red) differ from the first row (early 子).',
   partnerIntro:
     'Add a partner’s birth data to see the two charts side by side: pillars, day masters, the five elements, and every relation between the pillars of the two charts. Everything shown is a fact of the charts, not a verdict or a score.',
   partnerPrivacy:
