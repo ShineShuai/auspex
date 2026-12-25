@@ -3,7 +3,8 @@
 //   node check.mjs --dist /path/to/dist --out /path/to/output
 // Checks, per route x {phone, desktop, tablet} x {light, dark}: console errors, failed requests, horizontal overflow,
 // cards that overlap or whose contents stick out,
-// text contrast (WCAG AA 4.5, large text 3), tap targets (24 px), keyboard focus indicators; then real flows:
+// text contrast (WCAG AA 4.5, large text 3), tap targets (24 px; 44 px under a coarse pointer), keyboard focus
+// indicators; then real flows:
 // lunar input, lazy city search, parents' form focus, luck tab, share link round trip, language, theme.
 // Exit code 1 when a FAIL was recorded.
 import fs from 'node:fs';
@@ -205,6 +206,9 @@ const AUDIT = () => {
       });
     }
   }
+  // 44 px where the main pointer is coarse (the phone viewport has touch emulation), 24 px (WCAG 2.5.8) otherwise
+  const minTap = matchMedia('(pointer: coarse)').matches ? 44 : 24;
+  out.minTap = minTap;
   for (const el of document.querySelectorAll(
     'a, button, input:not([type=hidden]), select, textarea, summary',
   )) {
@@ -212,8 +216,9 @@ const AUDIT = () => {
     const target = el.matches('input[type=checkbox], input[type=radio]')
       ? (el.closest('label') ?? el)
       : el;
+    if (el.matches('a') && el.closest('p, li')) continue; // a link in a sentence keeps the size of the text
     const b = target.getBoundingClientRect();
-    if (b.width < 24 || b.height < 24)
+    if (b.width < minTap || b.height < minTap)
       out.targets.push(`${sel(el)} ${Math.round(b.width)}x${Math.round(b.height)}`);
   }
   out.targets = [...new Set(out.targets)].slice(0, 8);
@@ -304,14 +309,22 @@ const LAYOUT = () => {
     const h = e.getBoundingClientRect().height;
     const radius = Number.parseFloat(cs.borderTopLeftRadius) || 0;
     const lineHeight = Number.parseFloat(cs.lineHeight) || Number.parseFloat(cs.fontSize) * 1.2;
-    const inner =
-      h -
-      ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce(
-        (n, k) => n + (Number.parseFloat(cs[k]) || 0),
-        0,
-      );
-    if (cs.display !== 'inline' && radius >= h / 2 - 0.5 && inner / lineHeight > 1.5)
-      lines.add(`a capsule holds ${Math.round(inner / lineHeight)} lines: ${sel(e)} "${text}"`);
+    // the lines of text, not the height of the box: a control may be taller than its text (min-height 44 px)
+    const range = document.createRange();
+    range.selectNodeContents(e);
+    let textLines = 0;
+    let lineTop = Number.NEGATIVE_INFINITY;
+    for (const top of [...range.getClientRects()]
+      .filter((r) => r.width > 0)
+      .map((r) => r.top)
+      .sort((x, y) => x - y)) {
+      if (top - lineTop > lineHeight * 0.6) {
+        textLines += 1;
+        lineTop = top;
+      }
+    }
+    if (cs.display !== 'inline' && radius >= h / 2 - 0.5 && textLines > 1)
+      lines.add(`a capsule holds ${textLines} lines: ${sel(e)} "${text}"`);
   }
   out.layout.push(...lines);
   return out;
@@ -560,7 +573,8 @@ async function audit(vp, scheme, route, state = '', language = 'en') {
       `${r.contrast.length} text elements below WCAG AA contrast (${hist}); worst: ${worst.join('; ')}`,
     );
   }
-  if (r.targets.length) note('WARN', tag, `tap targets under 24px: ${r.targets.join(', ')}`);
+  if (r.targets.length)
+    note('WARN', tag, `tap targets under ${r.minTap}px: ${r.targets.join(', ')}`);
   if (r.scrolling.length && vp === 'phone')
     note('WARN', tag, `a table needs sideways scrolling on a phone: ${r.scrolling.join('; ')}`);
   if (route === 'chart' && scheme === 'light') {
@@ -625,7 +639,7 @@ async function runSweep() {
   for (const language of ['en', 'zh']) {
     for (const [route, state] of SWEEP_PAGES) {
       const page = await newPage(
-        { width: 1440, height: 900, deviceScaleFactor: 1 },
+        { width: 1440, height: 900, deviceScaleFactor: 1, hasTouch: true },
         'light',
         language,
       );
@@ -643,7 +657,7 @@ async function runSweep() {
       if (expected && !(await page.$(expected)))
         note('FAIL', `sweep ${language}/${route}:${state}`, `the state does not show ${expected}`);
       for (const width of SWEEP_WIDTHS) {
-        await page.setViewport({ width, height: 900, deviceScaleFactor: 1 });
+        await page.setViewport({ width, height: 900, deviceScaleFactor: 1, hasTouch: true });
         await sleep(120);
         const tag = `sweep ${width}px/${language}/${route}${state ? `:${state}` : ''}`;
         const r = await page.evaluate(LAYOUT);

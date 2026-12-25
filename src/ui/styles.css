@@ -632,6 +632,42 @@ label.inline {
   min-height: 24px; /* a checkbox or radio is tapped through its label */
 }
 
+/* A finger needs more room than a mouse. Where the main pointer is coarse (a phone, a tablet) every control is at
+   least 44 px high and wide (the Apple and Material guideline; WCAG 2.5.8 asks for 24 px), and a checkbox or radio
+   is tapped through a 44 px row. Inline links in a sentence keep the size of the text. */
+@media (pointer: coarse) {
+  button,
+  select,
+  input:not([type="checkbox"], [type="radio"]),
+  summary,
+  .finder summary,
+  nav a,
+  label.inline {
+    min-height: 44px;
+  }
+
+  button {
+    min-width: 44px;
+  }
+
+  /* The text of a taller control sits in the middle of it, not at the top. */
+  nav a {
+    display: flex;
+    align-items: center;
+  }
+
+  summary,
+  .finder summary {
+    padding-block: 10px;
+  }
+
+  /* The weight stepper of the name page sets its own 28 px in name.css; `html` outranks that rule whichever
+     stylesheet loads last. Move this line next to the rule it overrides when that file is next edited. */
+  html .name-weight button {
+    min-width: 44px;
+  }
+}
+
 select {
   font: inherit;
   color: inherit;
