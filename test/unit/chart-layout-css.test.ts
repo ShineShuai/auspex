@@ -27,4 +27,8 @@ describe('styles.css: the chart page grid', () => {
     expect(media).toMatch(/grid-template-rows:\s*auto 1fr/);
     expect(media).toMatch(/grid-template-areas:\s*"input results"\s*"tools results"/);
   });
+
+  it('leaves room above a second heading in a card (Rules under Birth)', () => {
+    expect(css).toMatch(/\.card > h2 ~ h2\s*{\s*margin-top:\s*16px;/);
+  });
 });
