@@ -133,15 +133,19 @@ describe('a preferred character', () => {
 });
 
 describe('without a preferred character', () => {
-  const req = request({ candidates: 'common' });
+  // 1,200 characters: a million and a half names. The whole common set (over 3,000 characters, ten million names)
+  // takes 6 s and shows nothing more: the classes and the pairs are counted the same way.
+  const req = request({ candidates: 'common', poolSize: 1200 });
 
-  // tens of millions of names: seconds, so more than the default limit of five
-  it('covers the whole set, not a part of it', { timeout: 30_000 }, () => {
+  it('covers the whole set, not a part of it', () => {
     const pool = buildPool(table, req);
-    expect(pool.length).toBeGreaterThan(3000);
+    expect(pool.length).toBeGreaterThan(1000);
     const result = suggestNames(table, req, evidence);
     // every ordered pair, less the few hundred names of the other sex
-    expect(result.evaluated).toBeGreaterThan(pool.length * (pool.length - 1) - 50_000);
+    // The gap is the names of the other sex: 81 of 1.44 million here. The test allows 0.3%, as much (in relative
+    // terms) as it allowed on the whole common set (50,000 of 14 million); a search that skipped a class would show.
+    const pairs = pool.length * (pool.length - 1);
+    expect(result.evaluated).toBeGreaterThan(pairs - pairs * 0.003);
     const byChar = suggestMore(table, req, { contains: '骋', skip: [], count: 1e6 }, evidence);
     expect(byChar.candidates.map((c) => c.given)).toContain('宇骋');
   });

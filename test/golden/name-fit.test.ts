@@ -189,11 +189,11 @@ describe('coverage fit: properties on random charts and source choices', () => {
 });
 
 describe('the partition the fit rests on', () => {
-  it('扶抑 labels every element useful or avoid, on every chart of a 40-year sweep', {
-    timeout: 60_000,
-  }, () => {
+  it('扶抑 labels every element useful or avoid, on every chart of a 40-year sweep', () => {
     let n = 0;
-    for (let t = Date.UTC(1980, 0, 1); t < Date.UTC(2020, 0, 1); t += 9 * 86400000) {
+    // A step of 37 days: it shares no factor with the 60-day cycle of the day pillar, so the sweep meets all 60
+    // day pillars (a step of 9 days met only 20 of them), and it is a quarter of the charts.
+    for (let t = Date.UTC(1980, 0, 1); t < Date.UTC(2020, 0, 1); t += 37 * 86400000) {
       const date = new Date(t).toISOString().slice(0, 10);
       for (const time of ['04:00', '15:30']) {
         const a = analyze(
@@ -211,7 +211,7 @@ describe('the partition the fit rests on', () => {
         n++;
       }
     }
-    expect(n).toBeGreaterThan(1500);
+    expect(n).toBeGreaterThan(700); // 395 dates x 2 times
   });
 });
 
