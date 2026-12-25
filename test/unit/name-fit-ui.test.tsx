@@ -78,6 +78,12 @@ describe('the element fit on the name page: choices and sources', () => {
     expect(table).not.toBeNull();
     // the sources on, then the sum and the name's units: 扶抑, 调候, 补缺 + sum + name
     expect(table?.querySelectorAll('tbody tr')).toHaveLength(5);
+    // every header cell has a name for a screen reader, the empty corner included
+    expect(
+      [...(table?.querySelectorAll('th') ?? [])].every(
+        (th) => (th.textContent ?? '').trim() !== '',
+      ),
+    ).toBe(true);
     expect(root.textContent).toContain('Wanted elements the name carries: Fire, Earth.');
     expect(root.querySelector('.name-total-num')?.textContent).toMatch(/^\d+\.\d$/);
   });
