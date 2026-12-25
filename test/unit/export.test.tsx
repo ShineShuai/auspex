@@ -242,6 +242,24 @@ describe('the export card', () => {
     expect(root.textContent).toContain('Copying failed');
   });
 
+  it('announces the outcome of copying (a live region that exists before its text does)', async () => {
+    const card = () =>
+      [...root.querySelectorAll('.chart-area-tools > section.card')].find(
+        (c) => c.querySelector('h2')?.textContent === 'Export',
+      );
+    expect(card()?.querySelector('[role="status"]')?.textContent).toBe('');
+    const share = [...root.querySelectorAll('.chart-area-tools > section.card')].find(
+      (c) => c.querySelector('h2')?.textContent === 'Share',
+    );
+    expect(share?.querySelector('[role="status"]')?.textContent).toBe('');
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: vi.fn().mockResolvedValue(undefined) },
+      configurable: true,
+    });
+    await click('Copy as text');
+    expect(card()?.querySelector('[role="status"]')?.textContent).toContain('Copied');
+  });
+
   it('downloads the JSON under a name with the date and the profile', async () => {
     let blob: Blob | undefined;
     let name = '';

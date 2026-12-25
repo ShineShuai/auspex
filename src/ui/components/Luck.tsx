@@ -11,6 +11,7 @@ import { type Day, type LuckNow, type LuckRelation, luckNow } from '../../engine
 import type { Interaction, LuckValue } from '../../engine/modules';
 import { fmt, type MessageKey, t } from '../../i18n';
 import { elementName, memberName, relationKindName } from '../../i18n/glossary';
+import { setModuleParam, updateBirth } from '../chartState';
 import { lang } from '../state';
 
 const NAMES = ['wood', 'fire', 'earth', 'metal', 'water'] as const;
@@ -294,12 +295,35 @@ export function Luck({
 }
 
 /** Shown when the luck module is enabled but cannot run (no gender and no chosen direction). */
+/** Luck needs a gender or a direction: the card asks for either, so the settings need not be found first. */
 export function LuckHint() {
   const L = lang.value;
   return (
     <section class="card">
       <h2>{t(L, 'luckTitle')}</h2>
       <p class="muted">{t(L, 'luckNeedGender')}</p>
+      <fieldset class="choice">
+        <legend class="muted small">{t(L, 'fieldGender')}</legend>
+        <div class="actions">
+          <button type="button" onClick={() => updateBirth({ gender: 'm' })}>
+            {t(L, 'genderM')}
+          </button>
+          <button type="button" onClick={() => updateBirth({ gender: 'f' })}>
+            {t(L, 'genderF')}
+          </button>
+        </div>
+      </fieldset>
+      <fieldset class="choice">
+        <legend class="muted small">{t(L, 'paramLuckDirection')}</legend>
+        <div class="actions">
+          <button type="button" onClick={() => setModuleParam('luck', 'direction', 'forward')}>
+            {t(L, 'optLuckDirectionForward')}
+          </button>
+          <button type="button" onClick={() => setModuleParam('luck', 'direction', 'reverse')}>
+            {t(L, 'optLuckDirectionReverse')}
+          </button>
+        </div>
+      </fieldset>
     </section>
   );
 }

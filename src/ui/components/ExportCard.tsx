@@ -56,8 +56,13 @@ export function ExportCard({ a, ev, val }: CardContext) {
         <button type="button" onClick={() => window.print()}>
           {t(L, 'exportPrint')}
         </button>
-        {status === 'copied' && <span class="muted small">{t(L, 'exportCopied')}</span>}
-        {status === 'fail' && <span class="muted small">{t(L, 'exportFail')}</span>}
+        <span class="muted small" role="status">
+          {status === 'copied'
+            ? t(L, 'exportCopied')
+            : status === 'fail'
+              ? t(L, 'exportFail')
+              : ''}
+        </span>
       </div>
       <p class="muted small">{t(L, 'exportNote')}</p>
     </section>
