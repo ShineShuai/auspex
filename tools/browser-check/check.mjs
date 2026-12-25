@@ -607,7 +607,7 @@ async function audit(vp, scheme, route, state = '', language = 'en') {
 // The three widths above are not enough: a layout breaks between two of them (the compare page at 420-620 px in
 // English, the name page at 900-1280 px). One page per route and language is resized through the widths; at each
 // one the page must not scroll sideways, no card's contents may stick out of the card, and no two cards overlap.
-const SWEEP_WIDTHS = [320, 360, 390, 420, 480, 560, 640, 768, 900, 1100, 1440];
+const SWEEP_WIDTHS = [320, 360, 390, 420, 480, 560, 640, 768, 900, 1100, 1440, 1920];
 // what each state must put on the page; a state that shows nothing would pass the sweep for the wrong reason
 const SWEEP_EXPECT = {
   flip: '.spread .note',
@@ -1264,6 +1264,68 @@ for (const [name, vp, wide] of [
   }
 }
 
+// the chart page on a wide screen: from 1500 px the page is 1480 px wide, the four pillars span the results and the
+// other result cards lie in rows of two, as tall as the taller of the pair; at 1499 px it is the one-column page of
+// 1100 px
+for (const [name, width, wide] of [
+  ['1920 px', 1920, true],
+  ['1500 px', 1500, true],
+  ['1499 px', 1499, false],
+]) {
+  const page = await newPage({ width, height: 1080, deviceScaleFactor: 1 }, 'light', 'en');
+  await page.goto(`${BASE}#/chart`, { waitUntil: 'networkidle0' });
+  const m = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll('.chart-area-results > section.card')].map((c) => {
+      const r = c.getBoundingClientRect();
+      return {
+        left: Math.round(r.left),
+        right: Math.round(r.right),
+        top: Math.round(r.top + scrollY),
+        height: Math.round(r.height),
+        pillars: c.classList.contains('chart-pillars'),
+      };
+    });
+    const res = document.querySelector('.chart-area-results').getBoundingClientRect();
+    return {
+      cards,
+      resLeft: Math.round(res.left),
+      resRight: Math.round(res.right),
+      shell: Math.round(document.querySelector('.shell').getBoundingClientRect().width),
+      over: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+  const tag = `flow wide chart ${name}`;
+  const lefts = [...new Set(m.cards.map((c) => c.left))];
+  if (wide) {
+    const [pillars, a, b] = m.cards;
+    expect(
+      tag,
+      pillars.pillars && pillars.left === m.resLeft && pillars.right === m.resRight,
+      'the four pillars span both columns',
+    );
+    expect(tag, lefts.length === 2, `the other cards lie in two columns (${lefts.join(', ')})`);
+    expect(
+      tag,
+      a.top === b.top && a.height === b.height && a.left < b.left,
+      'a row of two cards: same top, same height',
+    );
+    expect(
+      tag,
+      m.shell >= Math.min(1504, width),
+      `the page is as wide as the screen allows up to 1504 px (${m.shell})`,
+    );
+  } else {
+    expect(
+      tag,
+      lefts.length === 1 && m.shell <= 1124,
+      `one column of cards in a page of at most 1124 px (${lefts.length} columns, ${m.shell} px)`,
+    );
+  }
+  expect(tag, m.over <= 0, `the page does not scroll sideways (by ${m.over}px)`);
+  for (const p of page.problems) note('FAIL', tag, p);
+  await page.close();
+}
+
 // paper: the dark theme prints light, the input panels, the header and the export card stay off the sheet, and the
 // sheet says whose chart it is
 {
@@ -1284,6 +1346,12 @@ for (const [name, vp, wide] of [
       input: shown(document.querySelector('.layout > .stack.chart-area-input')),
       tools: shown(document.querySelector('.layout > .stack.chart-area-tools')),
       exportCard: shown(exportCard),
+      luckHint: (() => {
+        const hint = document
+          .querySelector('.chart-area-results fieldset.choice')
+          ?.closest('section');
+        return hint ? shown(hint) : false;
+      })(),
       cards: cards.filter(shown).length,
       head: document.querySelector('.print-head')?.textContent ?? '',
       headShown: shown(document.querySelector('.print-head')),
@@ -1294,8 +1362,8 @@ for (const [name, vp, wide] of [
   });
   expect(
     'flow print',
-    !m.header && !m.nav && !m.input && !m.tools && !m.exportCard && m.cards >= 6,
-    `header, navigation, input panels, tools and the export card are hidden on paper; ${m.cards} cards remain`,
+    !m.header && !m.nav && !m.input && !m.tools && !m.exportCard && !m.luckHint && m.cards >= 6,
+    `header, navigation, input panels, tools, the export card and the luck hint are hidden on paper; ${m.cards} cards remain`,
   );
   expect(
     'flow print',

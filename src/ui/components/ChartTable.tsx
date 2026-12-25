@@ -35,7 +35,7 @@ export function ChartTable({ pillars, hourKnown, uncertain }: Props) {
   const L = lang.value;
   const dm = pillars.day.stem;
   return (
-    <section class="card">
+    <section class="card chart-pillars">
       <h2>{t(L, 'chartTitle')}</h2>
       <div class="pillars">
         {KEYS.map((k) => {

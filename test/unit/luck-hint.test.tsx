@@ -32,6 +32,7 @@ describe('the luck card without a gender', () => {
 
   it('asks for a gender or a direction, in two groups that a screen reader names', () => {
     expect(luckCard()?.textContent).toContain('need a gender or a direction');
+    expect(luckCard()?.classList.contains('no-print')).toBe(true); // nothing for paper in it
     const legends = [...(luckCard()?.querySelectorAll('fieldset > legend') ?? [])].map(
       (l) => l.textContent,
     );

@@ -299,7 +299,7 @@ export function Luck({
 export function LuckHint() {
   const L = lang.value;
   return (
-    <section class="card">
+    <section class="card no-print">
       <h2>{t(L, 'luckTitle')}</h2>
       <p class="muted">{t(L, 'luckNeedGender')}</p>
       <fieldset class="choice">
