@@ -89,8 +89,9 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
 - Element schools are rows of one table, not independent sources. `auto` takes the first school with a value in the order
   部首·扩展表, 字义·字典网, 字义·百度汉语, 字音声母 (radicals alone cover 42% of name characters; 字典网 follows the radical where
   it differs from Baidu in 204 of 207). "Contested" means the first two schools differ. A character with several
-  elements averages its points in element fit and splits its weight in balance mode. Older schemes (`radical`, `table`)
-  stay selectable.
+  elements averages its points in element fit and splits its weight in balance mode. The two first sources of the project stay: the radical rule (`er`) and the third-party table (`et`),
+  both columns of `chars.json`. They can be chosen as a scheme, and they stand in for `auto` and for "contested" while the
+  school data is not loaded.
 - Name engine (`src/engine/name/`, own registry): a score module returns 0-100 with parts, flags and a trace, or null.
   `scoreName` renormalizes over the modules that computed (a missing chart, unknown character, zero weight or null skips
   a module). Veto flags (the user's avoid list) report or cap the total at 40. Modules: `element-fit`, `yinlv` (100 minus

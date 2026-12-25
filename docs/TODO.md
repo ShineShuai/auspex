@@ -9,13 +9,18 @@ Open items only. What exists and why: `docs/DESIGN.md`. Delivered work is in git
    module, `PAGES` in `app.tsx`, feature CSS in `styles.css`, the non-calendar files out of `engine/lunar/`, the compare
    logic in `engine/`, the edition in `data/tiaohou.json`, sentences in `.note` instead of `.badge`. Done.
 3. Simplifications. Done: one `ParamControl` for the chart and name parameter panels; one `runJob` for the worker and the
-   page's fallback; one `candidates` field (saved profiles are migrated on load); the total is always the merit mean minus penalties (a
-   saved selection loses its `combine` key); the unused `ModuleDef.kind` and
-   `loadCharTable` are gone. Open: the `radical` and `table` element schemes go (a saved selection that names one needs a
-   migration too). Decided to keep separate: `useTiaohou` / `wSeason` and `includeSurname` / `scope` only look like duplicates. The
-   useful mode counts the given name only (the surname is fixed, so scoring it adds the same offset to every candidate) and
-   switches 调候 on or off; the coverage mode counts the full name (the surname's element is part of what the name supplies)
-   and weighs 调候 from 0 to 2. One field each would change one mode's default or need an `auto` value.
+   page's fallback; one `candidates` field (saved profiles are migrated on load); the total is always the merit mean minus
+   penalties (a saved selection loses its `combine` key); the unused `ModuleDef.kind` and `loadCharTable` are gone.
+   Closed by decision, not done:
+   - `useTiaohou` / `wSeason` and `includeSurname` / `scope` stay separate. They only look like duplicates. The useful mode
+     counts the given name only (the surname is fixed, so scoring it adds the same offset to every candidate) and switches
+     调候 on or off; the coverage mode counts the full name (the surname's element is part of what the name supplies) and
+     weighs 调候 from 0 to 2. One field each would change one mode's default or need an `auto` value.
+   - The `radical` and `table` element schemes stay. They are not old options but the base data: `er` and `et` are full
+     columns of `chars.json` (the radical rule covers 19,766 of 20,778 characters, the table 17,077). They are the fallback of
+     `auto` and of "contested" while the school data is not loaded, and 6 of the 22 test table builders and the data tests of
+     the radical rule depend on them. Removing them means regenerating `chars.json` and reworking those tests, to save two
+     dropdown entries and about 15 lines.
 
 ## Owner decisions
 
