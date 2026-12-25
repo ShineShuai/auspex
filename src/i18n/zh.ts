@@ -518,6 +518,7 @@ export const zh: Record<MessageKey, string> = {
   nameCombineNote:
     '总分是其他模块的加权平均，再扣除惩罚：音律与忌讳检查的权重是各自最多可扣的分数，干净的名字不会因此加分。',
   nameDeduct: '扣 {points} 分（最多 {max}）',
+  nameDeductNone: '不扣分（最多 {max}）',
   // --- suggest ---
   suggestTitle: '推荐名字',
   suggestLength: '名的字数',

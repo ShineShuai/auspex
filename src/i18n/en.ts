@@ -548,6 +548,7 @@ export const en = {
   nameCombineNote:
     'The total is the weighted mean of the other modules, minus penalties: the weight of 音律 and of the taboo check is the most points each can take off, so a clean name gains nothing from them.',
   nameDeduct: '−{points} points (at most {max})',
+  nameDeductNone: 'nothing off (at most {max})',
   // --- suggest ---
   suggestTitle: 'Suggest names',
   suggestLength: 'Characters in the given name',

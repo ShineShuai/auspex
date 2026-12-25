@@ -51,7 +51,8 @@ describe('the total: the merit mean minus penalties', () => {
     const sound = rowOf(/Sound|音律|Tone/i);
     expect(sound).toBeDefined();
     expect(root.textContent).toMatch(/−\d+\.\d points \(at most 15\)/);
-    expect(root.textContent).toMatch(/−\d+\.\d points \(at most 10\)/);
+    expect(root.textContent).toContain('nothing off (at most 10)'); // clean: no sign, no "0.0"
+    expect(root.textContent).not.toMatch(/−0\.0/);
     expect(root.textContent).toMatch(/100% of the score/); // the one merit module carries the mean
   });
 
@@ -60,6 +61,7 @@ describe('the total: the merit mean minus penalties', () => {
     await sleep(0);
     expect(root.textContent).toContain('最多可扣的分数');
     expect(root.textContent).toMatch(/扣 \d+\.\d 分（最多 15）/);
+    expect(root.textContent).toContain('不扣分（最多 10）');
     expect(root.textContent).not.toMatch(/undefined|NaN|\{\w+\}/);
   });
 });

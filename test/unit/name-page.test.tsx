@@ -96,7 +96,7 @@ describe('NamePage', () => {
       Array.from(root.querySelectorAll('.name-table td.muted')).map((e) => e.textContent ?? '');
     expect(notes()[0]).toBe('100% of the score'); // the one merit module is the whole mean
     expect(notes()[1]).toMatch(/^−\d+\.\d points \(at most 15\)$/); // sound
-    expect(notes()[2]).toMatch(/^−\d+\.\d points \(at most 10\)$/); // taboo
+    expect(notes()[2]).toBe('nothing off (at most 10)'); // taboo: a clean name, not "−0.0 points"
     await click(moduleToggle(root, 1)); // sound off
     expect(root.querySelectorAll('.name-table tr')).toHaveLength(2);
     expect(notes()[1]).toMatch(/at most 10/);

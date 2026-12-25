@@ -121,6 +121,12 @@ function Chars({ ctx }: { ctx: NameContext }) {
   );
 }
 
+/** What a defect module takes off, in the language `L`: no sign and no "0.0" for a deduction that rounds to nothing. */
+function deduction(points: number, max: number, L: Lang): string {
+  const off = Math.abs(points).toFixed(1);
+  return fmt(t(L, Number(off) === 0 ? 'nameDeductNone' : 'nameDeduct'), { points: off, max });
+}
+
 function Modules({ report }: { report: ScoreReport }) {
   const L = lang.value;
   return (
@@ -134,10 +140,7 @@ function Modules({ report }: { report: ScoreReport }) {
               <td>{m.score.toFixed(1)}</td>
               <td class="muted small">
                 {m.role === 'defect'
-                  ? fmt(t(L, 'nameDeduct'), {
-                      points: Math.abs(m.points).toFixed(1),
-                      max: m.weight,
-                    })
+                  ? deduction(m.points, m.weight, L)
                   : fmt(t(L, 'nameShare'), { weight: Math.round(m.share * 100) })}
               </td>
               <td class="name-parts">
