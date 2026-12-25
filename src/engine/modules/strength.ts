@@ -59,7 +59,8 @@ export const strengthModule = defineModule<StrengthParams, StrengthValue>({
     const resource = (dm + 4) % 5; // the element that produces the day master's element
     const support = (tally.weighted[dm] ?? 0) + (tally.weighted[resource] ?? 0);
     const drain = tally.total - support;
-    const score = (100 * support) / tally.total;
+    // Rounded: a share of exactly 50 must not become 50.00000000000001 and flip the lean.
+    const score = Math.round((100 * support * 1e9) / tally.total) / 1e9;
     const edges: StrengthValue['edges'] = [
       p.veryWeakBelow,
       p.weakBelow,

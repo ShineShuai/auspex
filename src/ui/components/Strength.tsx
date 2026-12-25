@@ -54,7 +54,7 @@ export function Strength({
       </p>
       <div class="gauge" role="img" aria-label={`${s.score.toFixed(1)} / 100`}>
         {widths.map((w, i) => (
-          <i key={bounds[i]} style={{ width: `${w}%` }} />
+          <i key={bandName(L, i)} style={{ width: `${w}%` }} />
         ))}
         <span class="mark" style={{ left: `${s.score}%` }} />
       </div>

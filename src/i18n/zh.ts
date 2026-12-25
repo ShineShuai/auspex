@@ -719,7 +719,7 @@ export const zh: Record<MessageKey, string> = {
   hoursLateZi: '晚',
   hoursYours: '已输入',
   hoursDiffEntered: '高亮（红色加粗）的格子与已输入的命盘不同。',
-  hoursDiffFirst: '高亮（红色加粗）的格子与第一行（早子）不同。',
+  hoursDiffFirst: '高亮（红色加粗）的格子与第一行不同。',
   partnerIntro:
     '加入对方的生辰，并排查看两张命盘：四柱、日主、五行，以及两张命盘各柱之间的所有关系。所示皆为命盘事实，不作评判，也不打分。',
   partnerPrivacy: '对方的资料随档案保存在本浏览器，不会写入分享链接。',

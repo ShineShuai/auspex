@@ -5,7 +5,7 @@
  * The list lives in exactly one place: this browser's storage, or a file the user picked.
  */
 import { batch, effect, type Signal, signal } from '@preact/signals';
-import { decodeShared, isRecord, parseBirth, parseModules } from '../engine/share';
+import { decodeShared, isRecord, parseBirth, parseModules, parseRules } from '../engine/share';
 import { birth, modules, pick, rules } from './chartState';
 import {
   type FileHandle,
@@ -29,6 +29,7 @@ export interface SavedProfile {
 const LIST_KEY = 'auspex.profiles.v1';
 const ACTIVE_KEY = 'auspex.profile';
 const MODE_KEY = 'auspex.store'; // 'file' when the list lives in a file
+const DAMAGED_KEY = 'auspex.profiles.damaged'; // copy of an unreadable list
 const REV_KEY = 'auspex.rev'; // tells other tabs that the file changed
 
 const read = (key: string): string | null => {
@@ -65,6 +66,8 @@ function parseList(text: string | null): SavedProfile[] | null {
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 const raw = read(LIST_KEY);
+// The first save would overwrite a list that cannot be read: keep a copy for recovery.
+if (raw !== null && !isSealed(raw) && !parseList(raw)) write(DAMAGED_KEY, raw);
 export const encrypted = signal(isSealed(raw));
 /** Switching stores reloads the page, so this is fixed for the page's life. */
 export const inFile = read(MODE_KEY) === 'file';
@@ -184,7 +187,7 @@ persist(
   birth,
   (x) => isRecord(x) && !!parseBirth({ ...x, gender: x.gender || undefined }),
 );
-persist('rules', rules, (x) => isRecord(x) && typeof x.solar === 'string');
+persist('rules', rules, (x) => parseRules(x) !== null);
 persist('modules', modules, (x) => !!parseModules(x));
 persist('pick', pick, (x) => x === undefined || typeof x === 'number');
 persist(
@@ -282,11 +285,13 @@ export async function setPassphrase(passphrase: string | null): Promise<void> {
   await queue;
   vaultKey = next;
   encrypted.value = next !== null;
+  if (next) localStorage.removeItem(DAMAGED_KEY); // no plain copy beside an encrypted list
   await save(JSON.stringify(profiles.peek()));
 }
 
 export function eraseAll(): void {
   localStorage.removeItem(LIST_KEY);
+  localStorage.removeItem(DAMAGED_KEY);
   location.reload();
 }
 

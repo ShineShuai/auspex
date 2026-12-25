@@ -127,7 +127,7 @@ function PartnerResults({ me, other }: { me: Ok; other: Ok }) {
 
   const charts = [chartOf(me), chartOf(other)] as const;
   const rels = crossRelations(charts[0], charts[1]);
-  const spouse = spousePalace(rels);
+  const spouse = spousePalace(charts[0], charts[1]);
   const gods = dayMasterGods(charts[0], charts[1]);
   const god = (i: number): string =>
     L === 'en' ? `${TEN_GODS[i]} ${tenGodEnglish(i)}` : (TEN_GODS[i] ?? '');

@@ -75,6 +75,14 @@ describe('hours view', () => {
     expect(new Set(g.map((r) => r[3]))).toEqual(new Set(['己亥']));
   });
 
+  it('labels each row with the hour of its pillar, not of the clock (76°E: solar time -2 h 45 min)', async () => {
+    render(<ComparePage />, root);
+    await set({ placeId: 'custom', lon: 76 });
+    const g = grid();
+    for (const r of g) expect(r[0]?.charAt(0)).toBe(r[5]?.charAt(1));
+    expect(g[1]?.[0]).toMatch(/^子 late/); // the 02:00 clock is 23:15 solar time
+  });
+
   it('marks the entered hour, and nothing when the hour is unknown', async () => {
     render(<ComparePage />, root);
     const marked = rows().filter((r) => r.classList.contains('current'));

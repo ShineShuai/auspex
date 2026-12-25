@@ -48,17 +48,16 @@ export function crossRelations(
   return out;
 }
 
-/** The relations between the two day branches (the spouse palace, 夫妻宫) among the cross relations. */
-export function spousePalace(rels: readonly CrossRelation[]): Interaction[] {
-  const day = rels.find((r) => r.slot === 'day');
-  const pairKinds = ['six-combine', 'six-clash', 'harm', 'break', 'punish', 'self-punish'];
-  return (day?.interactions ?? []).filter(
-    (i) =>
-      pairKinds.includes(i.kind) &&
-      i.with.length === 1 &&
-      i.with[0]?.pillar === 'day' &&
-      i.with[0].part === 'branch',
-  );
+const PAIR_KINDS = ['six-combine', 'six-clash', 'harm', 'break', 'punish', 'self-punish'];
+
+/**
+ * The relations between the two day branches (the spouse palace, 夫妻宫). Read from the two day pillars
+ * alone: among all four pillars a completed 三刑 would swallow the pair.
+ */
+export function spousePalace(self: PartnerChart, other: PartnerChart): Interaction[] {
+  return interactionsOf(other.pillars.day, [self.pillars.day])
+    .filter((i) => PAIR_KINDS.includes(i.kind) && i.with[0]?.part === 'branch')
+    .map((i) => ({ ...i, with: [{ pillar: 'day', part: 'branch' }] }));
 }
 
 /** Ten-god indices (into `TEN_GODS`): the other's day master seen from this one, and the reverse. */
