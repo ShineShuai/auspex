@@ -1,3 +1,4 @@
+import { useRef } from 'preact/hooks';
 import type { Analysis } from '../../engine/analysis';
 import { fmt, type MessageKey, t } from '../../i18n';
 import { fmtOffset, fmtUtc } from '../../i18n/explain';
@@ -89,9 +90,15 @@ function ChartExport() {
  * results, tools.
  */
 export function ChartPage() {
+  const L = lang.value;
+  const results = useRef<HTMLDivElement>(null);
   return (
     <div class="layout chart-layout">
       <div class="stack no-print chart-area chart-area-input">
+        {/* the first stop of the page: the input panels and the tools are some fifty controls before the results */}
+        <button type="button" class="skip-link" onClick={() => results.current?.focus()}>
+          {t(L, 'skipToResults')}
+        </button>
         <InputPanel />
       </div>
       <div class="stack no-print chart-area chart-area-tools">
@@ -99,7 +106,7 @@ export function ChartPage() {
         <SharePanel />
         <ChartExport />
       </div>
-      <div class="stack chart-area chart-area-results">
+      <div class="stack chart-area chart-area-results" ref={results} tabIndex={-1}>
         <ChartResults />
       </div>
     </div>

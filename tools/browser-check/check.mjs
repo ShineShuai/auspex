@@ -1077,6 +1077,49 @@ for (const [name, vp, wide] of [
   await page.close();
 }
 
+// the skip link: it waits off screen, shows when it has the focus, and a keypress brings the results into view (on a
+// phone they are below the input panel)
+{
+  const page = await newPage('phone', 'light', 'en');
+  await page.goto(`${BASE}#/chart`, { waitUntil: 'networkidle0' });
+  const where = () =>
+    page.evaluate(() => {
+      const r = document.querySelector('.skip-link').getBoundingClientRect();
+      return {
+        left: r.left,
+        top: r.top,
+        right: r.right,
+        bottom: r.bottom,
+        w: innerWidth,
+        h: innerHeight,
+      };
+    });
+  let box = await where();
+  expect('flow skip link', box.right < 0, 'the skip link waits off screen');
+  await page.focus('.skip-link');
+  box = await where();
+  expect(
+    'flow skip link',
+    box.left >= 0 && box.top >= 0 && box.right <= box.w && box.bottom <= box.h,
+    'it shows inside the screen when it has the focus',
+  );
+  await page.keyboard.press('Enter');
+  const after = await page.evaluate(() => ({
+    onResults: document.activeElement?.classList.contains('chart-area-results') ?? false,
+    top: document.querySelector('.chart-area-results').getBoundingClientRect().top,
+    h: innerHeight,
+    scrolled: scrollY,
+  }));
+  expect('flow skip link', after.onResults, 'Enter puts the focus on the results column');
+  expect(
+    'flow skip link',
+    after.top < after.h && after.scrolled > 0,
+    `the results are in view (top ${Math.round(after.top)} of ${after.h}, scrolled ${Math.round(after.scrolled)})`,
+  );
+  for (const p of page.problems) note('FAIL', 'flow skip link', p);
+  await page.close();
+}
+
 // paper: the dark theme prints light, the input panels, the header and the export card stay off the sheet, and the
 // sheet says whose chart it is
 {

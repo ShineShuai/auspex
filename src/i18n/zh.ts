@@ -10,6 +10,7 @@ export const zh: Record<MessageKey, string> = {
   navCompare: '对比',
   navRules: '规则',
   navLearn: '学习',
+  skipToResults: '跳到结果',
   switchLang: 'English',
   switchTheme: '主题',
   themeAuto: '自动',

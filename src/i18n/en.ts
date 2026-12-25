@@ -8,6 +8,7 @@ export const en = {
   navCompare: 'Compare',
   navRules: 'Rules',
   navLearn: 'Learn',
+  skipToResults: 'Skip to the results',
   switchLang: '中文',
   switchTheme: 'Theme',
   themeAuto: 'Auto',
