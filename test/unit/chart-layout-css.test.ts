@@ -31,4 +31,14 @@ describe('styles.css: the chart page grid', () => {
   it('leaves room above a second heading in a card (Rules under Birth)', () => {
     expect(css).toMatch(/\.card > h2 ~ h2\s*{\s*margin-top:\s*16px;/);
   });
+
+  it('lays the result cards in rows of two from 1500 px, where `:has` is known, the four pillars across both', () => {
+    const wide = css.slice(css.indexOf('@supports selector(:has(*))'));
+    expect(wide).toMatch(/@media \(min-width: 1500px\)/);
+    expect(wide).toMatch(/\.shell:has\(\.chart-layout\)\s*{\s*max-width:\s*1480px;/);
+    expect(wide).toMatch(
+      /\.chart-area-results\s*{\s*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/,
+    );
+    expect(wide).toMatch(/\.chart-area-results > \.chart-pillars\s*{\s*grid-column:\s*1 \/ -1;/);
+  });
 });

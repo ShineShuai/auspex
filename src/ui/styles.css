@@ -614,6 +614,30 @@ h3 {
   }
 }
 
+/* A wide screen (1500 px and up: a 1920 px monitor, a laptop at 100%) has room for two columns of result cards. The page
+   grows from 1100 to 1480 px, the input and the tools stay the left column, and the result cards lie in rows of two in
+   the order of the document (the four pillars span both); the cards of a row are as tall as the taller one. Where
+   `:has` is unknown the page keeps its 1100 px and one column of cards. */
+@supports selector(:has(*)) {
+  @media (min-width: 1500px) {
+    .shell:has(.chart-layout) {
+      max-width: 1480px;
+    }
+
+    .layout.chart-layout {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
+    }
+
+    .chart-area-results {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .chart-area-results > .chart-pillars {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
 .fields {
   display: grid;
   gap: 8px;
