@@ -32,6 +32,7 @@ import { type AskedChar, GivenChars, NameCharDialog } from './NameCharWish';
 import { ListingNote } from './NameListing';
 import { NameMore } from './NameMore';
 import { OtherCount } from './NameNumerals';
+import { ShortlistStar } from './NameShortlist';
 import { imeProps, OverrideNote, TermsNote } from './NameTerms';
 import { NumberField } from './NumberField';
 import './name.css';
@@ -268,7 +269,8 @@ export function NameSuggest() {
                     )}{' '}
                     <button type="button" onClick={() => adoptGiven(c.given)}>
                       {t(L, 'suggestUse')}
-                    </button>
+                    </button>{' '}
+                    <ShortlistStar name={{ surname, given: c.given }} />
                     {c.use && (
                       <span class="muted small" title={t(L, 'suggestSeenTip')}>
                         {' '}

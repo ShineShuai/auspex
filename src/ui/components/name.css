@@ -395,6 +395,54 @@ label.inline > input[type="text"] {
   gap: 8px 12px;
 }
 
+/* The shortlist: a name, its total, its band, and the module scores under it. */
+.name-star {
+  padding-inline: 8px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.name-shortlist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.name-shortlist li {
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+
+.name-shortlist li:first-child {
+  border-top: 0;
+}
+
+.name-short-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.name-short-name {
+  font-size: 18px;
+}
+
+.name-short-score {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.name-short-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.name-short-modules {
+  margin: 2px 0 0;
+}
+
 /* How to read the list: the order inside a tie, the names that are not shown. One click from the summary line. */
 .name-notes {
   margin: 4px 0;

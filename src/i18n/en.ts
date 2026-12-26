@@ -364,6 +364,18 @@ export const en = {
   nameBandFair: 'Fair fit',
   nameBandWeak: 'Weak fit',
   nameTotalExact: 'Exact total: {score}',
+  shortTitle: 'Shortlist',
+  shortCount: '{n} of {max}',
+  shortEmpty:
+    'Star (☆) a name to keep it here and compare its score with the others. The list is saved with this profile, in this browser.',
+  shortStar: 'Shortlist {name}',
+  shortRemove: 'Remove {name} from the shortlist',
+  shortFull: 'The shortlist is full ({max} names): remove one first.',
+  shortNoScore: 'no score',
+  shortCurrent: 'In the form now',
+  shortNote:
+    'Best total first. The scores follow the current chart and settings, so they change when those change.',
+  shortCopy: 'Copy the list',
   nameShare: '{weight}% of the score',
   nameSkipTitle: 'Left out',
   nameSkipNeedsChart: 'needs a chart',

@@ -22,6 +22,7 @@ import {
   type NameEvidence,
   nameChart,
   nameEvidence,
+  nameInput,
   nameSelection,
   nameView,
 } from '../nameState';
@@ -30,6 +31,7 @@ import { explainNameStep } from './NameExplain';
 import { flagKey, keyOf, moduleKey, partKey, skipKey } from './NameLabels';
 import { NumeralCounts } from './NameNumerals';
 import { NameSchools, schoolName } from './NameSchools';
+import { ShortlistStar } from './NameShortlist';
 import './name.css';
 
 const ELEMENT_VARS = ['wood', 'fire', 'earth', 'metal', 'water'] as const;
@@ -337,6 +339,7 @@ export function NameResult() {
             </span>
             <span class="muted">/ 100</span>
             <span class="name-band">{t(L, BAND_KEYS[scoreBand(report.total)])}</span>
+            <ShortlistStar name={nameInput.value} />
           </>
         )}
       </div>
