@@ -192,7 +192,8 @@ export function detectRelations<K extends string>(
         if (pairHas(x, y, a.branch, b.branch)) push('punish', [ba, bb], null);
       }
       PUNISH_GROUPS.forEach(([x, y, z], g) => {
-        if (completeGroup[g]) return; // a complete group is reported once, as a triple
+        // the triple stands for the pairs among its members; a repeated branch outside it keeps its own
+        if (completeGroup[g] && firstWith(a.branch) === a && firstWith(b.branch) === b) return;
         for (const [u, v] of [
           [x, y],
           [y, z],

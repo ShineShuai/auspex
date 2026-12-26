@@ -59,7 +59,8 @@ function frozenInteractionsOf(x: Pillar, natal: readonly Pillar[], half = true):
     for (const [a, b] of PUNISH_PAIRS)
       if (pairIs(a, b, x.branch, s.branch)) add('punish', br, null);
     for (const g of PUNISH_GROUPS) {
-      if (completeIn(g)) continue; // a complete group is reported once, as a triple
+      // the triple holds the first pillar of each branch: it alone stands for the pairs among those
+      if (completeIn(g) && !natalHas(x.branch) && firstNatal(s.branch) === s) continue;
       for (const [u, v] of [
         [g[0], g[1]],
         [g[1], g[2]],

@@ -225,6 +225,7 @@ export const luckModule = defineModule<LuckParams, LuckValue>({
     const natal = ctx.hourKnown
       ? [ctx.pillars.year, ctx.pillars.month, ctx.pillars.day, ctx.pillars.hour]
       : [ctx.pillars.year, ctx.pillars.month, ctx.pillars.day];
+    const half = ctx.paramsOf('relations')?.half !== false;
     const periods: LuckPeriod[] = [];
     for (let i = 1; i <= p.count; i++) {
       const startYear = start.y + (i - 1) * 10;
@@ -239,7 +240,7 @@ export const luckModule = defineModule<LuckParams, LuckValue>({
       periods.push({
         index: i,
         pillar: periodPillar,
-        interactions: interactionsOf(periodPillar, natal),
+        interactions: interactionsOf(periodPillar, natal, half),
         start: wallOf(periodStart),
         startYear,
         endYear: startYear + 9,
@@ -247,7 +248,11 @@ export const luckModule = defineModule<LuckParams, LuckValue>({
         ageTo: ageFrom + 9,
         annual: Array.from({ length: 10 }, (_, k) => {
           const pillar = yearPillar(startYear + k);
-          return { year: startYear + k, pillar, interactions: interactionsOf(pillar, natal) };
+          return {
+            year: startYear + k,
+            pillar,
+            interactions: interactionsOf(pillar, natal, half),
+          };
         }),
       });
     }

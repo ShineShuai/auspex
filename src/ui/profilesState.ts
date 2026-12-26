@@ -16,15 +16,11 @@ import {
   rememberFile,
   writeFile,
 } from './fileStore';
+import { parseList, readable, type SavedProfile } from './profileList';
 import { applyShared, nameInput } from './share';
 import { createKey, decrypt, isSealed, seal, unseal, type VaultKey } from './vault';
 
-export interface SavedProfile {
-  id: string;
-  /** Empty: the UI derives a label from the name. */
-  label: string;
-  data: Record<string, unknown>;
-}
+export type { SavedProfile };
 
 const LIST_KEY = 'auspex.profiles.v1';
 const ACTIVE_KEY = 'auspex.profile';
@@ -49,21 +45,6 @@ function write(key: string, value: string): boolean {
   }
 }
 
-/** The profiles in `text`, or null if none. `whole`: also null if one would be dropped. */
-function parseList(text: string | null, whole = false): SavedProfile[] | null {
-  try {
-    const list: unknown = JSON.parse(text ?? 'null');
-    if (!Array.isArray(list)) return null;
-    const ok = list.filter(
-      (p): p is SavedProfile =>
-        isRecord(p) && typeof p.id === 'string' && typeof p.label === 'string' && isRecord(p.data),
-    );
-    return ok.length && !(whole && ok.length < list.length) ? ok : null;
-  } catch {
-    return null;
-  }
-}
-
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 const raw = read(LIST_KEY);
@@ -74,6 +55,19 @@ export const damaged = signal(read(DAMAGED_KEY));
 export function discardDamaged(): void {
   localStorage.removeItem(DAMAGED_KEY);
   damaged.value = null;
+}
+/** Adds what the kept copy holds and the list lacks; returns how many. */
+export function recoverDamaged(cutMark: string): number {
+  const have = new Set(profiles.peek().map((p) => p.id));
+  const found = readable(damaged.peek() ?? '', cutMark).filter((p) => !have.has(p.id));
+  const [first] = found;
+  if (first) {
+    batch(() => {
+      profiles.value = [...profiles.value, ...found];
+      switchProfile(first.id);
+    });
+  }
+  return found.length;
 }
 export const encrypted = signal(isSealed(raw));
 /** Switching stores reloads the page, so this is fixed for the page's life. */
@@ -332,6 +326,25 @@ export async function openFile(ask = false): Promise<void> {
   }
 }
 
+/** What a repair would write: the profiles open here, then what only the damaged file holds. */
+export async function readRepair(cutMark: string) {
+  const original = await fileText();
+  const open = locked.peek() ? [] : profiles.peek();
+  const have = new Set(open.map((p) => p.id));
+  const list = [...open, ...readable(original, cutMark).filter((p) => !have.has(p.id))];
+  return { original, list };
+}
+
+/** Writes `list` over the file. A file that changed since `readRepair` is followed instead. */
+export function applyRepair(list: SavedProfile[]): void {
+  lastPlain = ''; // write even if the list on screen stays the same
+  batch(() => {
+    fileDamaged.value = false;
+    needsAccess.value = false;
+    load(list, read(ACTIVE_KEY));
+  });
+}
+
 async function useFile(handle: FileHandle): Promise<void> {
   await rememberFile(handle);
   if (!write(MODE_KEY, 'file')) return;
@@ -377,10 +390,14 @@ export async function exportProfiles(): Promise<string> {
   return vaultKey ? seal(vaultKey, text) : text;
 }
 
-/** Adds the file's profiles beside the existing ones; returns how many, 0 if it cannot be read. */
-export async function importProfiles(file: string, passphrase = ''): Promise<number> {
+/** Adds the file's profiles beside the existing ones, also from a damaged file; returns how many. */
+export async function importProfiles(
+  file: string,
+  passphrase = '',
+  cutMark = '',
+): Promise<number> {
   const text = isSealed(file) ? (await unseal(file, passphrase))?.text : file;
-  const list = parseList(text ?? null) ?? [];
+  const list = readable(text ?? '', cutMark);
   profiles.value = [...profiles.value, ...list.map((p) => ({ ...p, id: newId() }))];
   return list.length;
 }

@@ -6,6 +6,8 @@ import {
   DEFAULT_SELECTION,
   evaluate,
   type FuyiValue,
+  interactionsOf,
+  type LuckValue,
   type ModuleContext,
   normalizeSelection,
   type Pillar,
@@ -22,6 +24,7 @@ describe('regression: tally weights the month pillar by position, not object ide
     pillars: { year, month, day, hour },
     hourKnown: true,
     get: () => null,
+    paramsOf: () => null,
   });
   const run = (c: ModuleContext) =>
     tallyModule.run(c, { hidden: false, monthK: 2 })?.value as TallyValue;
@@ -129,5 +132,43 @@ describe('regression: an unknown hour on a day without midnight', () => {
     const birth = { date: '2024-03-31', time: '12:00', hourKnown: false, lon: 35.5 };
     const a = analyze({ ...birth, tz: 'Asia/Beirut' }, DEFAULT_RULES);
     expect(a.status === 'ok' && a.uncertain).toEqual(['day']);
+  });
+});
+
+describe('regression: a repeated branch beside a complete 三刑 keeps its 刑', () => {
+  it('巳 against a chart of 寅 巳 申 punishes 寅 and 申', () => {
+    const [yin, si, shen, year] = [2, 5, 8, 41].map(pillarFromIndex) as [
+      Pillar,
+      Pillar,
+      Pillar,
+      Pillar,
+    ];
+    const punished = interactionsOf(year, [yin, si, shen])
+      .filter((i) => i.kind === 'punish')
+      .map((i) => i.with.map((w) => w.pillar));
+    expect(punished).toEqual([['year'], ['day']]);
+  });
+});
+
+describe('regression: 半合 off in the relations settings reaches the luck pillars', () => {
+  it('lists none for a chart whose periods have some', () => {
+    const [year, month, day, hour] = [42, 35, 45, 6].map(pillarFromIndex) as [
+      Pillar,
+      Pillar,
+      Pillar,
+      Pillar,
+    ];
+    const birth = { utcMs: Date.UTC(2026, 11, 1, 4), localMs: Date.UTC(2026, 11, 1, 12) };
+    const input = { pillars: { year, month, day, hour }, hourKnown: true };
+    const halves = (half: boolean) => {
+      const ev = evaluate(
+        { ...input, birth: { ...birth, gender: 'm' } },
+        { enabled: ['relations', 'luck'], params: { relations: { half } } },
+      );
+      const periods = (ev.results.luck?.value as LuckValue | undefined)?.periods ?? [];
+      return periods.flatMap((x) => x.interactions).filter((i) => i.kind === 'half-combine')
+        .length;
+    };
+    expect([halves(true) > 0, halves(false)]).toEqual([true, 0]);
   });
 });

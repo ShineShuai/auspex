@@ -7,7 +7,7 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
 - Static, client-only. Birth data never leaves the browser. Hash routing, Vite `base: './'`. `index.html` carries a
   CSP (`default-src 'self'`, `worker-src 'self'`; `test/unit/csp.test.ts`): no inline script or style.
 - `src/engine/` is pure TypeScript (no DOM, no Vite imports). Python only in `tools/`, offline.
-- Conventions are explicit and versioned. `CONVENTIONS_VERSION` (`engine/profile.ts`, now 6) is bumped with every change
+- Conventions are explicit and versioned. `CONVENTIONS_VERSION` (`engine/profile.ts`, now 7) is bumped with every change
   of a default or a calculation. Share links carry it; `ConventionsNotice` says so when a link of another version is
   opened, until the first edit. Every result carries a receipt (the trace of rules).
 - Profile ID: 8-character non-cryptographic hash of the canonical JSON of the conventions version, the rules and the
@@ -59,9 +59,9 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   months of interactions would bloat every evaluation).
 - Relations: 天干五合/相冲, 地支六合/六冲/六害/六破, 三合 (+ optional 半合), 三会, 三刑, 自刑. 合化 is listed, never applied.
   There is one detector, `detectRelations`; `interactionsOf` (a pillar from outside the chart) is a filter over it. A new
-  relation is made there only and reaches chart, luck, months and the partner view. The `half` and `adjacentOnly`
-  settings shape the chart's relations card only. A complete 三刑 is listed once, without its pairs, also against a
-  further pillar that repeats one of its branches (both open: `docs/TODO.md`).
+  relation is made there only and reaches chart, luck, months and the partner view. The `half` setting
+  applies in all of these; `adjacentOnly` shapes the chart's card only. A complete 三刑 is listed once, without the pairs
+  among its members; a further pillar that repeats one of its branches keeps its pairs.
 - Strength spread: strength under 12 tally settings; whether the verdict flips and which single change flips it. With an
   unknown hour, `hourRange` gives the range over the possible hours.
 - Pillar extras: 纳音, 空亡, 十二长生 (星运, 自坐), 胎元, 命宫. The one school choice is where 戊 and 己 are born (`earth`,
@@ -158,8 +158,10 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
 - Saved profiles (`ui/profilesState.ts`): named snapshots of everything typed (birth, rules, modules, name, the relatives of
   the compare page), autosaved in this browser. A feature opts in with `persist(key, signal, valid)`; lazy chunks may register
   late. A stored list that cannot be read in full is copied to `auspex.profiles.damaged` before the first save;
-  a notice offers download and delete (repair the JSON, then import it). A passphrase, a move to a file and erase delete the
-  copy. A file that cannot be read in full is never written; the app says so. With a passphrase the list is stored encrypted (PBKDF2-SHA-256, 600,000 iterations, AES-256-GCM; passphrase and key
+  a notice offers recover, download and delete. A passphrase, a move to a file and erase delete the copy. A file that
+  cannot be read in full is never written; on request the app repairs it, after downloading the original. Recovery and
+  import read each entry on its own (`ui/profileList.ts`): whole ones, and a cut one as far as it can be closed, marked
+  incomplete. Encrypted data that is damaged cannot be recovered (AES-GCM). With a passphrase the list is stored encrypted (PBKDF2-SHA-256, 600,000 iterations, AES-256-GCM; passphrase and key
   are never stored; `ui/vault.ts`) and stays locked until typed. The list can live in a file the user picks (File System
   Access API, Chromium only; the handle is kept in IndexedDB, `ui/fileStore.ts`), and then in no other place. `Settings.tsx`
   holds profiles, backup, passphrase and the unlock screen; `draftBirth.ts` accepts a relative's birth whose date is not typed.

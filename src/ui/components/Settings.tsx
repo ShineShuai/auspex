@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { type MessageKey, t } from '../../i18n';
 import { download } from '../download';
 import { canUseFile } from '../fileStore';
+import { nameOf, parseList } from '../profileList';
 import * as store from '../profilesState';
 import { lang } from '../state';
 import { isSealed } from '../vault';
@@ -11,13 +12,6 @@ import './settings.css';
 
 const tr = (key: MessageKey) => t(lang.value, key);
 const MIN_LENGTH = 8;
-
-type NameData = { surname?: string; given?: string } | undefined;
-
-const nameOf = (p: store.SavedProfile): string => {
-  const name = p.data.name as NameData;
-  return p.label || `${name?.surname ?? ''}${name?.given ?? ''}`;
-};
 
 /** The chosen label or the name; equal ones are numbered so they can be told apart. */
 function labelOf(p: store.SavedProfile, index: number): string {
@@ -200,8 +194,10 @@ function Backup() {
   const [sealed, setSealed] = useState('');
   const [status, setStatus] = useState('');
   const load = async (text: string, passphrase?: string) => {
-    const count = await store.importProfiles(text, passphrase);
-    setStatus(count ? `${tr('backupImported')} ${count}` : tr('backupFailed'));
+    const count = await store.importProfiles(text, passphrase, tr('recoveredCut'));
+    const damaged = !isSealed(text) && !parseList(text, true);
+    const done = tr(damaged ? 'backupRecovered' : 'backupImported');
+    setStatus(count ? `${done} ${count}` : tr('backupFailed'));
     if (count) setSealed('');
   };
   const pick = async (input: HTMLInputElement) => {

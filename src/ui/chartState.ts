@@ -7,6 +7,7 @@ import {
   DEFAULT_SELECTION,
   type EvalResult,
   evaluate,
+  halfCombineOn,
   hourRange,
   type ModuleSelection,
   registry,
@@ -52,6 +53,8 @@ export type ShareMode = 'rules' | 'birth';
 export const shareMode = signal<ShareMode>('rules');
 
 export const modules = signal<ModuleSelection>(DEFAULT_SELECTION);
+/** The relations setting that the other relation views follow. */
+export const halfCombine = computed(() => halfCombineOn(modules.value));
 export const profile = computed<Profile>(() => ({ rules: rules.value, modules: modules.value }));
 
 /** The Gregorian 'YYYY-MM-DD' of the birth date, whichever calendar it was entered in; null if that lunar date does not exist. */
