@@ -11,7 +11,7 @@ import { type Day, type LuckNow, type LuckRelation, luckNow } from '../../engine
 import type { Interaction, LuckValue } from '../../engine/modules';
 import { fmt, type MessageKey, t } from '../../i18n';
 import { elementName, memberName, relationKindName } from '../../i18n/glossary';
-import { setModuleParam, updateBirth } from '../chartState';
+import { halfCombine, setModuleParam, updateBirth } from '../chartState';
 import { lang } from '../state';
 
 const NAMES = ['wood', 'fire', 'earth', 'metal', 'water'] as const;
@@ -92,7 +92,7 @@ function YearMonths({
 }) {
   const L = lang.value;
   const [open, setOpen] = useState(defaultOpen);
-  const months = open ? monthlyPillars(year, natal) : [];
+  const months = open ? monthlyPillars(year, natal, halfCombine.value) : [];
   return (
     <details
       open={defaultOpen}
@@ -227,7 +227,7 @@ export function Luck({
   now?: { ms: number; offsetMin: number };
 }) {
   const L = lang.value;
-  const n = natal && now ? luckNow(v, natal, now) : null;
+  const n = natal && now ? luckNow(v, natal, now, halfCombine.value) : null;
   const a = v.startAge;
   const age =
     L === 'zh'

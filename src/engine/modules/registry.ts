@@ -54,6 +54,8 @@ export interface ModuleContext {
   birth?: BirthFacts;
   /** Value of an already evaluated dependency (modules only read what they declare in `deps`). */
   get<R>(id: string): R | null;
+  /** Resolved parameters of another active module, for a setting that reaches further; else null. */
+  paramsOf(id: string): Record<string, boolean | number | string> | null;
 }
 
 export interface ModuleDef<P, R> {
@@ -185,11 +187,13 @@ export function createRegistry(modules: readonly RegisteredModule[]): Registry {
     if (hit) return hit;
 
     const results: Record<string, ModuleOutput | null> = {};
+    const active = new Map(resolved as [string, Record<string, boolean | number | string>][]);
     const ctx: ModuleContext = {
       pillars: input.pillars,
       hourKnown: input.hourKnown,
       ...(input.birth ? { birth: input.birth } : {}),
       get: <R>(id: string): R | null => (results[id]?.value as R | undefined) ?? null,
+      paramsOf: (id) => active.get(id) ?? null, // `resolved` is in the memo key
     };
     for (const id of order) {
       const m = byId.get(id);

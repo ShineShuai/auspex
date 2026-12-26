@@ -10,7 +10,9 @@ const toBase64 = (b: Uint8Array) => btoa(Array.from(b, (c) => String.fromCharCod
 const fromBase64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const random = (n: number) => crypto.getRandomValues(new Uint8Array(n));
 
-export const isSealed = (text: string | null): boolean => !!text?.startsWith('{"vault":1,');
+// tolerant of white space: an editor may have re-indented the file
+export const isSealed = (text: string | null): boolean =>
+  /^\s*\{\s*"vault"\s*:\s*1\s*,/.test(text ?? '');
 
 export async function createKey(
   passphrase: string,

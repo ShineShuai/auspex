@@ -11,6 +11,7 @@ import {
   birth,
   DEFAULT_BIRTH,
   evaluateFor,
+  modules,
   rules,
 } from '../../src/ui/chartState';
 import { compareMode, partner, partnerPick, removePartner } from '../../src/ui/compareState';
@@ -64,6 +65,19 @@ describe('partner view', () => {
     await click(button('Add a partner'));
     await setDate(date);
   };
+
+  it('drops 半合 when the relations setting is off', async () => {
+    render(<ComparePage />, root);
+    await partnerWith('1986-06-15'); // 寅 year against the chart's 午
+    const half = relationKindName('en', 'half-combine');
+    expect(root.textContent).toContain(half);
+    const before = modules.value;
+    await act(() => {
+      modules.value = { ...before, params: { relations: { half: false } } };
+    });
+    expect(root.textContent).not.toContain(half);
+    modules.value = before;
+  });
 
   it('starts with an explanation and one button; no table until a valid date is entered', async () => {
     render(<ComparePage />, root);
