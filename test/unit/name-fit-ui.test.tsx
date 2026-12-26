@@ -85,7 +85,7 @@ describe('the element fit on the name page: choices and sources', () => {
       ),
     ).toBe(true);
     expect(root.textContent).toContain('Wanted elements the name carries: Fire, Earth.');
-    expect(root.querySelector('.name-total-num')?.textContent).toMatch(/^\d+\.\d$/);
+    expect(root.querySelector('.name-total-num')?.textContent).toMatch(/^\d+$/);
   });
 
   it('a preset is a whole reading: it resets the other coverage parameters', async () => {
