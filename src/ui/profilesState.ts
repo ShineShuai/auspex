@@ -5,6 +5,7 @@
  * The list lives in exactly one place: this browser's storage, or a file the user picked.
  */
 import { batch, effect, type Signal, signal } from '@preact/signals';
+import { canonicalJson } from '../engine/hash';
 import { decodeShared, isRecord, parseBirth, parseModules, parseRules } from '../engine/share';
 import { birth, modules, pick, rules } from './chartState';
 import {
@@ -16,8 +17,10 @@ import {
   rememberFile,
   writeFile,
 } from './fileStore';
-import { parseList, readable, type SavedProfile } from './profileList';
+import { discardPrevious, keepPrevious, previousCopy } from './previousCopy';
+import { nameOf, parseList, readable, type SavedProfile } from './profileList';
 import { applyShared, nameInput } from './share';
+import { read, write } from './storage';
 import { createKey, decrypt, isSealed, seal, unseal, type VaultKey } from './vault';
 
 export type { SavedProfile };
@@ -27,23 +30,6 @@ const ACTIVE_KEY = 'auspex.profile';
 const MODE_KEY = 'auspex.store'; // 'file' when the list lives in a file
 const DAMAGED_KEY = 'auspex.profiles.damaged'; // copy of an unreadable list
 const REV_KEY = 'auspex.rev'; // tells other tabs that the file changed
-
-const read = (key: string): string | null => {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
-
-function write(key: string, value: string): boolean {
-  try {
-    localStorage.setItem(key, value);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -59,21 +45,48 @@ export function discardDamaged(): void {
 /** Adds what the kept copy holds and the list lacks; returns how many. */
 export function recoverDamaged(cutMark: string): number {
   const have = new Set(profiles.peek().map((p) => p.id));
-  const found = readable(damaged.peek() ?? '', cutMark).filter((p) => !have.has(p.id));
+  return append(readable(damaged.peek() ?? '', cutMark).filter((p) => !have.has(p.id)));
+}
+
+function append(found: SavedProfile[]): number {
   const [first] = found;
   if (first) {
     batch(() => {
-      profiles.value = [...profiles.value, ...found];
+      profiles.value = [...profiles.peek(), ...found];
       switchProfile(first.id);
     });
   }
   return found.length;
 }
-export const encrypted = signal(isSealed(raw));
+
+/** Every saved value of `old` is still in `now` (which may have gained more since). */
+const holds = (now: SavedProfile, old: SavedProfile): boolean =>
+  Object.entries(old.data).every(([k, v]) => canonicalJson(now.data[k]) === canonicalJson(v));
+
+/** Adds what the earlier copy holds and the list lost or changed since; overwrites nothing. */
+export async function restorePrevious(mark: string): Promise<number> {
+  const copy = previousCopy() ?? '';
+  const text = isSealed(copy) ? vaultKey && (await decrypt(vaultKey, copy)) : copy;
+  const current = profiles.peek();
+  const found = (parseList(text) ?? [])
+    .filter((old) => !current.some((now) => holds(now, old)))
+    .map((old) =>
+      current.some((now) => now.id === old.id)
+        ? { ...old, id: newId(), label: `${nameOf(old)} ${mark}`.trim() }
+        : old,
+    );
+  return append(found);
+}
+const earlier = previousCopy();
+/** The list vanished from storage while its earlier copy is still there. */
+export const lost = raw === null && earlier !== null && !isSealed(earlier);
+// A list damaged past recognition still needs the passphrase, for the earlier copy.
+const sealed = isSealed(raw) || (!parseList(raw, true) && isSealed(earlier));
+export const encrypted = signal(sealed);
 /** Switching stores reloads the page, so this is fixed for the page's life. */
 export const inFile = read(MODE_KEY) === 'file';
 /** The list is not readable yet (passphrase or file access): nothing is shown or written. */
-export const locked = signal(inFile || isSealed(raw));
+export const locked = signal(inFile || sealed);
 export const needsAccess = signal(inFile);
 export const fileName = signal('');
 /** The file cannot be read in full: it is shown as such and never written. */
@@ -218,17 +231,22 @@ effect(() => {
 let lastPlain = '';
 let queue = Promise.resolve();
 
+function writeList(out: string): boolean {
+  keepPrevious(LIST_KEY, isSealed(out));
+  return write(LIST_KEY, out);
+}
+
 function save(text: string): Promise<void> {
   lastPlain = text;
   const key = vaultKey;
   if (!key && !inFile) {
-    saveFailed.value = !write(LIST_KEY, text);
+    saveFailed.value = !writeList(text);
     return queue;
   }
   queue = queue.then(async () => {
     if (text !== lastPlain) return; // a newer save is queued
     const out = key ? await seal(key, text) : text;
-    saveFailed.value = !(inFile ? await saveToFile(out) : write(LIST_KEY, out));
+    saveFailed.value = !(inFile ? await saveToFile(out) : writeList(out));
   });
   return queue;
 }
@@ -274,7 +292,14 @@ function load(list: SavedProfile[], id: string | null): void {
 }
 
 export async function unlock(passphrase: string): Promise<boolean> {
-  const opened = await unseal(inFile ? await fileText() : (read(LIST_KEY) ?? ''), passphrase);
+  const stored = inFile ? await fileText() : (read(LIST_KEY) ?? '');
+  let opened = await unseal(stored, passphrase);
+  if (!opened && !inFile) {
+    // The list does not open but the earlier copy does: the list is damaged. Keep it, use the copy.
+    const copy = previousCopy() ?? '';
+    opened = await unseal(copy, passphrase);
+    if (opened && write(DAMAGED_KEY, stored) && write(LIST_KEY, copy)) damaged.value = stored;
+  }
   const list = opened && parseList(opened.text);
   if (!opened || !list) return false;
   vaultKey = opened.key;
@@ -291,11 +316,13 @@ export async function setPassphrase(passphrase: string | null): Promise<void> {
   encrypted.value = next !== null;
   if (next) discardDamaged(); // no plain copy beside an encrypted list
   await save(JSON.stringify(profiles.peek()));
+  discardPrevious(); // made under the old setting: plain beside encrypted, or an old passphrase
 }
 
 export function eraseAll(): void {
   localStorage.removeItem(LIST_KEY);
   discardDamaged();
+  discardPrevious();
   location.reload();
 }
 
@@ -350,6 +377,7 @@ async function useFile(handle: FileHandle): Promise<void> {
   if (!write(MODE_KEY, 'file')) return;
   localStorage.removeItem(LIST_KEY);
   discardDamaged(); // the list lives in the file and nowhere else
+  discardPrevious();
   location.reload();
 }
 

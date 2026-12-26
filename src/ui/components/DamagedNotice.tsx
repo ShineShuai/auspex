@@ -7,10 +7,13 @@ import {
   damaged,
   discardDamaged,
   fileDamaged,
+  lost,
   readRepair,
   recoverDamaged,
 } from '../profilesState';
 import { lang } from '../state';
+import { isSealed } from '../vault';
+import { PreviousCopy } from './PreviousCopy';
 
 const tr = (key: MessageKey) => t(lang.value, key);
 const DOWNLOAD = 'auspex-damaged-profiles.json';
@@ -58,13 +61,25 @@ export function DamagedNotice() {
   const [recovered, setRecovered] = useState<number | null>(null);
   const text = damaged.value;
   if (fileDamaged.value) return <FileDamaged />;
-  if (text === null) return null;
+  if (text === null) {
+    return lost ? (
+      <p class="note warn" role="status">
+        {tr('listLost')} <PreviousCopy />
+      </p>
+    ) : null;
+  }
+  // An encrypted copy is only here when the list did not open and the earlier copy was used.
+  const opaque = isSealed(text);
   return (
     <p class="note warn" role="status">
-      {tr('damagedNote')}{' '}
-      <button type="button" onClick={() => setRecovered(recoverDamaged(tr('recoveredCut')))}>
-        {tr('damagedRecover')}
-      </button>{' '}
+      {tr(opaque ? 'listEarlier' : 'damagedNote')}{' '}
+      {!opaque && (
+        <>
+          <button type="button" onClick={() => setRecovered(recoverDamaged(tr('recoveredCut')))}>
+            {tr('damagedRecover')}
+          </button>{' '}
+        </>
+      )}
       <button type="button" onClick={() => download(DOWNLOAD, text)}>
         {tr('damagedDownload')}
       </button>{' '}
@@ -72,7 +87,7 @@ export function DamagedNotice() {
         {tr(confirming ? 'damagedConfirm' : 'damagedDelete')}
       </button>
       {recovered === 0 && ` ${tr('damagedNothing')}`}
-      {!!recovered && ` ${fmt(tr('recovered'), { n: recovered })}`}
+      {!!recovered && ` ${fmt(tr('recovered'), { n: recovered })}`} {!opaque && <PreviousCopy />}
     </p>
   );
 }
