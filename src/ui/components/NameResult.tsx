@@ -15,6 +15,7 @@ import {
 } from '../../engine/name';
 import { fmt, type Lang, type MessageKey, t } from '../../i18n';
 import { elementName } from '../../i18n/glossary';
+import { BAND_KEYS, headlineScore, scoreBand } from '../nameScore';
 import {
   checkWholeName,
   chooseReading,
@@ -328,8 +329,14 @@ export function NameResult() {
           <span class="muted">{t(L, 'nameTotalNone')}</span>
         ) : (
           <>
-            <span class="name-total-num">{report.total.toFixed(1)}</span>
+            <span
+              class="name-total-num"
+              title={fmt(t(L, 'nameTotalExact'), { score: report.total.toFixed(1) })}
+            >
+              {headlineScore(report.total)}
+            </span>
             <span class="muted">/ 100</span>
+            <span class="name-band">{t(L, BAND_KEYS[scoreBand(report.total)])}</span>
           </>
         )}
       </div>

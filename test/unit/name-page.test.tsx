@@ -74,7 +74,14 @@ describe('NamePage', () => {
   });
 
   it('shows the score of the default name with its three modules and three character cards', () => {
-    expect(root.querySelector('.name-total-num')?.textContent).toMatch(/^\d+\.\d$/);
+    // a whole number and a word; the exact total is in the tooltip
+    expect(root.querySelector('.name-total-num')?.textContent).toMatch(/^\d+$/);
+    expect(root.querySelector('.name-total-num')?.getAttribute('title')).toMatch(
+      /^Exact total: \d+\.\d$/,
+    );
+    expect(root.querySelector('.name-band')?.textContent).toMatch(
+      /^(Very good|Good|Fair|Weak) fit$/,
+    );
     expect(root.querySelectorAll('.name-char')).toHaveLength(3);
     expect(root.querySelectorAll('.name-table tr')).toHaveLength(3); // element fit, sound, avoid-list
     expect(root.textContent).toContain('Kangxi 8 strokes · modern 7'); // 沐
@@ -131,7 +138,9 @@ describe('NamePage', () => {
       (select as HTMLSelectElement).value = 'cap';
       select?.dispatchEvent(new Event('change', { bubbles: true }));
     });
-    expect(root.querySelector('.name-total-num')?.textContent).toBe('40.0');
+    expect(root.querySelector('.name-total-num')?.textContent).toBe('40');
+    expect(root.querySelector('.name-total-num')?.getAttribute('title')).toBe('Exact total: 40.0');
+    expect(root.querySelector('.name-band')?.textContent).toBe('Weak fit');
     expect(root.textContent).toContain('capped at 40');
   });
 
@@ -217,6 +226,12 @@ describe('NamePage', () => {
     expect(root.textContent).toMatch(
       /names tie at 100\.0, so the order inside the tie is a tie-break/,
     );
+    // the explanation is one click away, under the summary line: how to read the list
+    const notes = root.querySelector('details.name-notes') as HTMLDetailsElement | null;
+    expect(notes?.open).toBe(false);
+    expect(notes?.querySelector('summary')?.textContent).toBe('How to read this list');
+    expect(notes?.textContent).toContain('tie-break');
+    expect(notes?.previousElementSibling?.textContent).toMatch(/names ranked in/);
     const given = items[0]?.querySelector('strong')?.textContent?.slice(1) ?? '';
     const use = Array.from(items[0]?.querySelectorAll('button') ?? []).find(
       (b) => b.textContent === 'Use',

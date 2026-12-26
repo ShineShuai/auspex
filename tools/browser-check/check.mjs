@@ -1369,6 +1369,67 @@ for (const [name, width, wide] of [
   await page.close();
 }
 
+// the name page: the headline of the result is a whole number with a word for it; the notes of the suggestions are
+// in one closed details; from 1000 px the names of a page stand in two columns, the first half down the left one,
+// and below that in one
+for (const [name, vp, wide] of [
+  ['desktop', 'desktop', true],
+  ['900 px', { width: 900, height: 900, deviceScaleFactor: 1 }, false],
+  ['phone', 'phone', false],
+]) {
+  const page = await newPage(vp, 'light', 'en');
+  await page.goto(`${BASE}#/name`, { waitUntil: 'networkidle0' });
+  await page.waitForSelector('.name-char');
+  const tag = `flow name list ${name}`;
+  const head = await page.evaluate(() => ({
+    num: document.querySelector('.name-total-num')?.textContent ?? '',
+    band: document.querySelector('.name-band')?.textContent ?? '',
+  }));
+  expect(
+    tag,
+    /^\d+$/.test(head.num) && /fit$/.test(head.band),
+    `the headline is a whole number and a word (${head.num}, ${head.band})`,
+  );
+  await page.evaluate(() =>
+    [...document.querySelectorAll('button')]
+      .find((b) => b.textContent.trim() === 'Suggest')
+      ?.click(),
+  );
+  await page.waitForSelector('.name-suggest-list > li', { timeout: 20000 });
+  const m = await page.evaluate(() => {
+    const items = [...document.querySelectorAll('.name-suggest-list > li')];
+    const lefts = items.map((li) => Math.round(li.getBoundingClientRect().left));
+    const notes = document.querySelector('details.name-notes');
+    return {
+      n: items.length,
+      lefts,
+      columns: [...new Set(lefts)],
+      notesClosed: notes ? !notes.open : null,
+      over: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+  expect(
+    tag,
+    m.n >= 4 && m.notesClosed === true,
+    `the notes are closed under the summary line (${m.n} names)`,
+  );
+  if (wide) {
+    const half = Math.ceil(m.n / 2);
+    expect(
+      tag,
+      m.columns.length === 2 &&
+        m.lefts[half - 1] === m.columns[0] &&
+        m.lefts[half] === m.columns[1],
+      `two columns, the first ${half} names on the left (${m.columns.join(', ')})`,
+    );
+  } else {
+    expect(tag, m.columns.length === 1, `one column (${m.columns.join(', ')})`);
+  }
+  expect(tag, m.over <= 0, `the page does not scroll sideways (by ${m.over}px)`);
+  for (const p of page.problems) note('FAIL', tag, p);
+  await page.close();
+}
+
 // paper: the dark theme prints light, the input panels, the header and the export card stay off the sheet, and the
 // sheet says whose chart it is
 {

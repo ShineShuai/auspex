@@ -64,6 +64,17 @@
   line-height: 1;
 }
 
+/* The total in words: how well the name fits the chart and the settings. */
+.name-band {
+  margin-left: 8px;
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .name-table {
   width: 100%;
   border-collapse: collapse;
@@ -382,4 +393,28 @@ label.inline > input[type="text"] {
 .name-suggest-fields {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   gap: 8px 12px;
+}
+
+/* How to read the list: the order inside a tie, the names that are not shown. One click from the summary line. */
+.name-notes {
+  margin: 4px 0;
+}
+
+.name-notes summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* From 1000 px the names of a page stand in two columns, the first half of the page down the left one. The rows are
+   counted in the markup (`--rows`) and the items fill column by column, so an item that opens more names under
+   itself makes its row taller and never moves a name into the other column. */
+@media (min-width: 1000px) {
+  .name-suggest-list {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--rows, 5), auto);
+    column-gap: 40px;
+    row-gap: 4px;
+  }
 }

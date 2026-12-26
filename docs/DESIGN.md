@@ -178,6 +178,12 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
 - Number fields (`NumberField`: longitude, name count): the field keeps what the user typed until it loses focus and passes on
   only a finite number, because half a number ("-", "12.", nothing) is not a number and showing the state back overwrote
   it (a cleared field became 0, the minus of a west longitude vanished). The lunar year field has its own draft.
+- Name result: the headline is a whole number and a band in words (`src/ui/nameScore.ts`: 90, 75 and 60 on the unrounded
+  total; a name that is not exactly 100.0 is never shown as 100), because a tenth of a point is a tie-break and not a
+  measure; the exact total is the tooltip, and the suggestions keep one decimal because they are ranked to it. The notes
+  that explain the order of the suggestions (ties, names left out) sit in one closed `<details>` under the summary line.
+  From 1000 px the names of a page stand in two columns, filled column by column (`--rows` set in the markup) so that an
+  item that opens more names never moves a name into the other column.
 - Failures: `ErrorBoundary` wraps each page (keyed by route and profile, so another route starts clean), each chart
   card (its render function runs inside the boundary) and the export card. A part that throws while it renders shows an
   error card with the message and a retry; the rest works. Event handlers and promises are not caught.
