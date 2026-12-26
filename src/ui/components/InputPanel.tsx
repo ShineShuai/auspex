@@ -8,6 +8,7 @@ import { LunarPillarFinder } from './LunarPillarFinder';
 import { NumberField } from './NumberField';
 import { cityLabel, PlaceSearch } from './PlaceSearch';
 import { RulesEditor } from './RulesEditor';
+import { TimeZoneField } from './TimeZoneField';
 
 export function InputPanel() {
   const L = lang.value;
@@ -80,11 +81,7 @@ export function InputPanel() {
         </label>
         <label>
           {t(L, 'fieldTz')}
-          <input
-            type="text"
-            value={b.tz}
-            onInput={(e) => updateBirth({ placeId: 'custom', tz: e.currentTarget.value.trim() })}
-          />
+          <TimeZoneField value={b.tz} onValue={(tz) => updateBirth({ placeId: 'custom', tz })} />
         </label>
       </div>
       <p class="muted small">{t(L, 'placeNote')}</p>

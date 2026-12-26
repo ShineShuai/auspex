@@ -55,3 +55,38 @@ describe('the luck card without a gender', () => {
     expect(luckCard()?.textContent).toContain('age');
   });
 });
+
+describe('the luck conventions tab without a gender', () => {
+  beforeEach(() => {
+    root = document.createElement('div');
+    document.body.append(root);
+    lang.value = 'en';
+    route.value = 'compare';
+    birth.value = { ...DEFAULT_BIRTH, gender: '' };
+    setModuleParam('luck', 'direction', 'auto');
+    act(() => render(<App />, root));
+    const tab = [...root.querySelectorAll('.tabs button')].find(
+      (b) => b.textContent === 'Luck conventions',
+    );
+    act(() => (tab as HTMLButtonElement).click());
+  });
+  afterEach(() => {
+    act(() => render(null, root));
+    root.remove();
+  });
+
+  it('offers the choice its message asks for ("Choose one:"), and shows the table after one click', () => {
+    expect(root.textContent).toContain('Choose one:');
+    const legends = [...root.querySelectorAll('fieldset.choice > legend')].map(
+      (l) => l.textContent,
+    );
+    expect(legends).toEqual(['Gender (luck direction)', 'Direction']);
+    expect(root.querySelector('.luck-conventions')).toBeNull();
+    const male = [...root.querySelectorAll('fieldset.choice button')].find(
+      (b) => b.textContent === 'Male',
+    );
+    act(() => (male as HTMLButtonElement).click());
+    expect(root.querySelector('.luck-conventions')).not.toBeNull();
+    expect(root.querySelector('fieldset.choice')).toBeNull();
+  });
+});

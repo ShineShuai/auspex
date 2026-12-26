@@ -1326,6 +1326,49 @@ for (const [name, width, wide] of [
   await page.close();
 }
 
+// the time zone field: a name that is not (yet) a zone is not passed on, so the results stay while it is typed; the field
+// says so, and on blur it shows the last zone again
+{
+  const page = await newPage('desktop', 'light', 'en');
+  await page.goto(`${BASE}#/chart`, { waitUntil: 'networkidle0' });
+  const tz = await page.evaluateHandle(() =>
+    [...document.querySelectorAll('label')]
+      .find((l) => l.textContent.startsWith('Time zone'))
+      ?.querySelector('input'),
+  );
+  await tz.focus();
+  await tz.evaluate((e) => e.select());
+  await page.keyboard.type('Asia/Sh');
+  const typed = await page.evaluate(
+    (el) => ({
+      value: el.value,
+      cards: document.querySelectorAll('.chart-area-results > section.card').length,
+      error: !!document.querySelector('.chart-area-results > section.card.error'),
+      note: el.parentElement.querySelector('[role="status"]')?.textContent ?? '',
+    }),
+    tz,
+  );
+  expect('flow time zone', typed.value === 'Asia/Sh', 'what is typed stays on screen');
+  expect(
+    'flow time zone',
+    typed.cards >= 6 && !typed.error,
+    `the results stay while a zone is typed (${typed.cards} cards)`,
+  );
+  expect(
+    'flow time zone',
+    typed.note === 'Unknown time zone.',
+    'the field says that the text is not a zone',
+  );
+  await page.keyboard.press('Tab');
+  expect(
+    'flow time zone',
+    (await tz.evaluate((e) => e.value)) === 'Asia/Shanghai',
+    'on blur the field shows the last zone again',
+  );
+  for (const p of page.problems) note('FAIL', 'flow time zone', p);
+  await page.close();
+}
+
 // paper: the dark theme prints light, the input panels, the header and the export card stay off the sheet, and the
 // sheet says whose chart it is
 {

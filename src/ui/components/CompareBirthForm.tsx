@@ -6,6 +6,7 @@ import { lang } from '../state';
 import { DateFieldFor } from './LunarDateField';
 import { NumberField } from './NumberField';
 import { cityLabel, PlaceSearch } from './PlaceSearch';
+import { TimeZoneField } from './TimeZoneField';
 
 interface Props {
   value: BirthInput;
@@ -68,11 +69,7 @@ export function CompareBirthForm({ value: b, onChange }: Props) {
       </label>
       <label>
         {t(L, 'fieldTz')}
-        <input
-          type="text"
-          value={b.tz}
-          onInput={(e) => onChange({ placeId: 'custom', tz: e.currentTarget.value.trim() })}
-        />
+        <TimeZoneField value={b.tz} onValue={(tz) => onChange({ placeId: 'custom', tz })} />
       </label>
     </div>
   );

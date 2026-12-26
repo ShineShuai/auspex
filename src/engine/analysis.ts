@@ -68,7 +68,9 @@ function parseDate(s: string): { y: number; mo: number; d: number } | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
   if (!m) return null;
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  const check = new Date(Date.UTC(y, mo - 1, d));
+  // not Date.UTC: it reads the years 0 to 99 as 1900 to 1999 (a year typed with two digits is year 26, not 1926)
+  const check = new Date(0);
+  check.setUTCFullYear(y, mo - 1, d);
   const real = check.getUTCFullYear() === y && check.getUTCMonth() === mo - 1;
   return real && check.getUTCDate() === d ? { y, mo, d } : null;
 }
@@ -80,7 +82,8 @@ function parseTime(s: string): { h: number; mi: number } | null {
   return h < 24 && mi < 60 ? { h, mi } : null;
 }
 
-function validZone(tz: string): boolean {
+/** Whether `tz` names a time zone this runtime knows. */
+export function validZone(tz: string): boolean {
   try {
     new Intl.DateTimeFormat('en-US', { timeZone: tz });
     return true;
@@ -93,6 +96,8 @@ function validZone(tz: string): boolean {
 export function analyze(input: AnalysisInput, rules: TimeRules): Analysis {
   const date = parseDate(input.date);
   if (!date) return { status: 'invalid', reason: 'date' };
+  // far outside the tables: a year such as 0026 is out of range, and `Date.UTC` below would read it as 1926
+  if (date.y < 1899 || date.y > 2101) return { status: 'range' };
   const time = input.hourKnown ? parseTime(input.time) : { h: 12, mi: 0 };
   if (!time) return { status: 'invalid', reason: 'time' };
   if (!validZone(input.tz)) return { status: 'invalid', reason: 'tz' };

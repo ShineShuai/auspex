@@ -294,14 +294,14 @@ export function Luck({
   );
 }
 
-/** Shown when the luck module is enabled but cannot run (no gender and no chosen direction). */
-/** Luck needs a gender or a direction: the card asks for either, so the settings need not be found first. */
-export function LuckHint() {
+/**
+ * The two ways to let the luck pillars run: a gender (the field of the birth form) or a direction (the setting of the
+ * luck module). Shown wherever the pillars are missing for lack of one of them.
+ */
+export function LuckChoice() {
   const L = lang.value;
   return (
-    <section class="card no-print">
-      <h2>{t(L, 'luckTitle')}</h2>
-      <p class="muted">{t(L, 'luckNeedGender')}</p>
+    <>
       <fieldset class="choice">
         <legend class="muted small">{t(L, 'fieldGender')}</legend>
         <div class="actions">
@@ -324,6 +324,18 @@ export function LuckHint() {
           </button>
         </div>
       </fieldset>
+    </>
+  );
+}
+
+/** Shown when the luck module is enabled but cannot run (no gender and no chosen direction). */
+export function LuckHint() {
+  const L = lang.value;
+  return (
+    <section class="card no-print">
+      <h2>{t(L, 'luckTitle')}</h2>
+      <p class="muted">{t(L, 'luckNeedGender')}</p>
+      <LuckChoice />
     </section>
   );
 }
