@@ -8,6 +8,7 @@ import * as store from '../profilesState';
 import { lang } from '../state';
 import { isSealed } from '../vault';
 import { FileDamaged } from './DamagedNotice';
+import { PreviousCopy } from './PreviousCopy';
 import './settings.css';
 
 const tr = (key: MessageKey) => t(lang.value, key);
@@ -212,6 +213,11 @@ function Backup() {
   return (
     <section>
       <h3>{tr('backupTitle')}</h3>
+      {!store.inFile && (
+        <p class="note">
+          {tr('previousNote')} <PreviousCopy />
+        </p>
+      )}
       <button
         type="button"
         onClick={async () => download('auspex-profiles.json', await store.exportProfiles())}
