@@ -209,18 +209,26 @@ export function NameSuggest() {
               ms: Math.round(view.ms),
             })}
           </p>
-          {view.page === 1 && view.result.ties > 1 && view.result.top !== null && (
-            <p class="muted small">
-              {fmt(t(L, 'suggestTies'), {
-                ties: view.result.ties,
-                evaluated: view.result.evaluated,
-                top: view.result.top.toFixed(1),
-              })}
-            </p>
-          )}
-          {view.result.evidence && <p class="muted small">{t(L, 'suggestEvidenceNote')}</p>}
-          {view.result.hidden > 0 && (
-            <p class="muted small">{fmt(t(L, 'suggestHidden'), { n: view.result.hidden })}</p>
+          {/* what a reader needs to read the order: after the summary line, one click away */}
+          {((view.page === 1 && view.result.ties > 1 && view.result.top !== null) ||
+            view.result.evidence ||
+            view.result.hidden > 0) && (
+            <details class="name-notes">
+              <summary>{t(L, 'suggestReadTitle')}</summary>
+              {view.page === 1 && view.result.ties > 1 && view.result.top !== null && (
+                <p class="muted small">
+                  {fmt(t(L, 'suggestTies'), {
+                    ties: view.result.ties,
+                    evaluated: view.result.evaluated,
+                    top: view.result.top.toFixed(1),
+                  })}
+                </p>
+              )}
+              {view.result.evidence && <p class="muted small">{t(L, 'suggestEvidenceNote')}</p>}
+              {view.result.hidden > 0 && (
+                <p class="muted small">{fmt(t(L, 'suggestHidden'), { n: view.result.hidden })}</p>
+              )}
+            </details>
           )}
           {view.result.unmet && (
             <p class="note warn">
@@ -230,7 +238,12 @@ export function NameSuggest() {
           {view.result.candidates.length === 0 ? (
             <p class="muted">{t(L, 'suggestNone')}</p>
           ) : (
-            <ol class="name-suggest-list" start={view.offset + 1} aria-busy={view.busy}>
+            <ol
+              class="name-suggest-list"
+              start={view.offset + 1}
+              aria-busy={view.busy}
+              style={`--rows: ${Math.ceil(view.result.candidates.length / 2)}`}
+            >
               {view.result.candidates.map((c, i, all) => {
                 // One badge a score, on its first name. Equal scores can differ in the last digit of
                 // the floating-point sum, so they are compared as the search compares them.

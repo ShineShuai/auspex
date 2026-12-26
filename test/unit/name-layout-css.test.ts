@@ -53,4 +53,11 @@ describe('name.css: the name page grid', () => {
       /\.name-suggest-fields\s*{\s*grid-template-columns:\s*repeat\(auto-fit, minmax\(min\(100%, 200px\), 1fr\)\)/,
     );
   });
+
+  it('stands the names of a page in two columns from 1000 px, filled column by column', () => {
+    const media = css.slice(css.indexOf('@media (min-width: 1000px)'));
+    expect(media).toMatch(/\.name-suggest-list\s*{[^}]*display:\s*grid;/);
+    expect(media).toMatch(/grid-auto-flow:\s*column;/);
+    expect(media).toMatch(/grid-template-rows:\s*repeat\(var\(--rows, 5\), auto\)/);
+  });
 });
