@@ -103,8 +103,9 @@ export const tiaohouModule = defineModule<
       temperature <= data.coldAtOrBelow ? [1] : temperature >= data.hotAtOrAbove ? [4] : [];
     const disputed = classicDispute(ctx.pillars.day.stem, branch);
     const first = classic[0];
-    const { year, month, day, hour } = ctx.pillars;
-    const shown = ctx.hourKnown ? [year, month, day, hour] : [year, month, day];
+    const { year, month, hour } = ctx.pillars;
+    // 透 is on another pillar: the day stem is the day master itself (as in `presenceOf`).
+    const shown = ctx.hourKnown ? [year, month, hour] : [year, month];
     const revealed = first !== undefined && shown.some((p) => p.stem === first);
     const stops = method === 'qiongtong' && disputed !== null;
     const met = method === 'qiongtong' && chartAware && revealed;

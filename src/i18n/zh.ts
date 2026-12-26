@@ -246,7 +246,7 @@ export const zh: Record<MessageKey, string> = {
   leanWeak: '偏弱',
   leanStrong: '偏强',
   leanMixed: '不定（取决于时辰）',
-  hourRangeText: '时辰未知：{n} 个可能的时辰下得分 {min}–{max}；判断：{lean}。',
+  hourRangeText: '时辰未知：{n} 张可能的命盘下得分 {min}–{max}；判断：{lean}。',
   // --- name ---
   usefulBalancedSide:
     '强弱得分 {score}（中和范围 {lo} 至 {hi}），在 50 的{side}一侧，所以上面的喜忌按日主{side}来取。',
@@ -712,7 +712,7 @@ export const zh: Record<MessageKey, string> = {
   tiaohouStats:
     '日主与月令共 120 种组合：简化法在 {speaks} 种里有所取，{silent} 种里无所取。有所取时，它的五行与表的第一个干相同的有 {agreeTable}/{speaks}，与余春台本相同的有 {agreeEdition}/{speaks}。',
   hoursIntro:
-    '同一出生日期、各个可能时辰的十三张命盘（早子与晚子分列），按“命盘”页的规则与出生地计算。年柱、月柱、日柱只在当天有节或换日时才会变化。仅列事实：时辰未知或不确定时使用。',
+    '同一出生日期所有可能的命盘（每个时辰一张，早子与晚子分列；通常十三张，真太阳时或节气把某个时辰分开时会更多），按“命盘”页的规则与出生地计算。年柱、月柱、日柱只在当天有节或换日时才会变化。仅列事实：时辰未知或不确定时使用。',
   hoursColHour: '时辰',
   hoursColClock: '采用的时刻',
   hoursEarlyZi: '早',

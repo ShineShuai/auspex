@@ -230,9 +230,9 @@ describe('App', () => {
 
   it('with an unknown hour, strength is summarized across the possible hours', async () => {
     render(<App />, root);
-    expect(root.textContent).not.toContain('possible hours');
+    expect(root.textContent).not.toContain('possible charts');
     await act(() => updateBirth({ hourKnown: false }));
-    expect(root.textContent).toContain('possible hours');
+    expect(root.textContent).toContain('possible charts');
   });
 
   it('the default share link carries rules only; the birth option adds the birth data', async () => {

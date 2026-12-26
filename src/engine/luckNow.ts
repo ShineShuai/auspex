@@ -107,7 +107,7 @@ export function luckNow(
   const beijingYear = new Date(now.ms + 8 * 3_600_000).getUTCFullYear();
   const inTable = beijingYear >= MONTHS_FIRST_YEAR && beijingYear <= MONTHS_LAST_YEAR + 1;
   const baziYear = inTable && sec < termSeconds(beijingYear, 2) ? beijingYear - 1 : beijingYear;
-  const months = monthlyPillars(baziYear, natal);
+  const months = monthlyPillars(baziYear, natal, v.half);
   const month = months.find((m) => sec >= m.startSec && sec < m.endSec) ?? null;
   const pillar = yearPillar(baziYear);
   const year: NowYear | null =
@@ -118,9 +118,9 @@ export function luckNow(
           pillar,
           startSec: termSeconds(baziYear, 2),
           endSec: termSeconds(baziYear + 1, 2),
-          interactions: interactionsOf(pillar, natal),
+          interactions: interactionsOf(pillar, natal, v.half),
           withLuck: current
-            ? interactionsOf(pillar, [current.pillar]).map((i) => ({
+            ? interactionsOf(pillar, [current.pillar], v.half).map((i) => ({
                 kind: i.kind,
                 parts: i.with.map((w) => w.part),
                 element: i.element,

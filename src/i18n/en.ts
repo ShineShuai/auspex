@@ -258,7 +258,7 @@ export const en = {
   leanStrong: 'strong',
   leanMixed: 'mixed (depends on the hour)',
   hourRangeText:
-    'Hour unknown: across the {n} possible hours the score ranges {min}–{max}; lean: {lean}.',
+    'Hour unknown: across the {n} possible charts the score ranges {min}–{max}; lean: {lean}.',
   // --- name ---
   // The 扶抑 part of the chart card (src/ui/components/Useful.tsx).
   usefulBalancedSide:
@@ -752,7 +752,7 @@ export const en = {
   tiaohouStats:
     'Over all 120 combinations of day master and month, the simplified method asks for something in {speaks} and for nothing in {silent}. Where it asks, its element is the first stem of the table in {agreeTable} of {speaks} cases and the first stem of the edition in {agreeEdition} of {speaks}.',
   hoursIntro:
-    'The thirteen charts you get for each possible birth hour of the birth date (early and late 子 are separate), under the rules and the place of the Chart page. The year, month and day pillars change only where a 节 or the change of day falls inside the day. Facts only: use it when the hour is unknown or uncertain.',
+    'Every chart the birth date can have: one for each birth hour (early and late 子 are separate), usually thirteen and more when solar time or a 节 splits an hour, under the rules and the place of the Chart page. The year, month and day pillars change only where a 节 or the change of day falls inside the day. Facts only: use it when the hour is unknown or uncertain.',
   hoursColHour: 'Hour',
   hoursColClock: 'Clock used',
   hoursEarlyZi: 'early',

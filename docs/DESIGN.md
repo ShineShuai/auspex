@@ -7,7 +7,7 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
 - Static, client-only. Birth data never leaves the browser. Hash routing, Vite `base: './'`. `index.html` carries a
   CSP (`default-src 'self'`, `worker-src 'self'`; `test/unit/csp.test.ts`): no inline script or style.
 - `src/engine/` is pure TypeScript (no DOM, no Vite imports). Python only in `tools/`, offline.
-- Conventions are explicit and versioned. `CONVENTIONS_VERSION` (`engine/profile.ts`, now 6) is bumped with every change
+- Conventions are explicit and versioned. `CONVENTIONS_VERSION` (`engine/profile.ts`, now 7) is bumped with every change
   of a default or a calculation. Share links carry it; `ConventionsNotice` says so when a link of another version is
   opened, until the first edit. Every result carries a receipt (the trace of rules).
 - Profile ID: 8-character non-cryptographic hash of the canonical JSON of the conventions version, the rules and the
@@ -65,7 +65,8 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
 - Pillar extras: 纳音, 空亡, 十二长生 (星运, 自坐), 胎元, 命宫. The one school choice is where 戊 and 己 are born (`earth`,
   default `fire`). Not built on purpose: 身宫 (one source) and 神煞 (no agreed list).
 - Sensitivity: time axis (pillar changes within +-120 min, bisected to 1 s) and rule axis (3 solar modes x 2 rollovers); a
-  chart is "unstable" if either changes a pillar. Unknown hour: one chart per 时辰 (`candidates`).
+  chart is "unstable" if either changes a pillar. Unknown hour: every chart the civil date can have (`candidates`: the 13 nominal 时辰 clocks plus the
+  charts that only exist around a boundary).
 - Export: one language-free JSON object (input, rules, resolved parameters, every module value, receipt, conventions
   version, profile ID) built in the browser; `i18n/summary.ts` writes a plain-text summary; print styles hide the
   inputs and show the birth, rules and profile.
