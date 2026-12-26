@@ -59,13 +59,16 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   months of interactions would bloat every evaluation).
 - Relations: 天干五合/相冲, 地支六合/六冲/六害/六破, 三合 (+ optional 半合), 三会, 三刑, 自刑. 合化 is listed, never applied.
   There is one detector, `detectRelations`; `interactionsOf` (a pillar from outside the chart) is a filter over it. A new
-  relation is made there only and reaches chart, luck, months and the partner view.
+  relation is made there only and reaches chart, luck, months and the partner view. The `half` and `adjacentOnly`
+  settings shape the chart's relations card only. A complete 三刑 is listed once, without its pairs, also against a
+  further pillar that repeats one of its branches (both open: `docs/TODO.md`).
 - Strength spread: strength under 12 tally settings; whether the verdict flips and which single change flips it. With an
   unknown hour, `hourRange` gives the range over the possible hours.
 - Pillar extras: 纳音, 空亡, 十二长生 (星运, 自坐), 胎元, 命宫. The one school choice is where 戊 and 己 are born (`earth`,
   default `fire`). Not built on purpose: 身宫 (one source) and 神煞 (no agreed list).
-- Sensitivity: time axis (pillar changes within +-120 min, bisected to 1 s) and rule axis (3 solar modes x 2 rollovers); a
-  chart is "unstable" if either changes a pillar. Unknown hour: one chart per 时辰 (`candidates`).
+- Sensitivity: time axis (pillar changes within +-120 min, clipped to the term table, bisected to 1 s) and rule axis (3 solar modes x 2 rollovers); a
+  chart is "unstable" if either changes a pillar. Unknown hour: one chart per 时辰 (`candidates`), labelled in the hours
+  view by its solar hour; where the clock skips or repeats an end of the day, the nearest existing instant counts.
 - Export: one language-free JSON object (input, rules, resolved parameters, every module value, receipt, conventions
   version, profile ID) built in the browser; `i18n/summary.ts` writes a plain-text summary; print styles hide the
   inputs and show the birth, rules and profile.
@@ -154,7 +157,9 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   Share: `engine/share.ts` (state, one parser per field, token codec) and `ui/share.ts` (collect and apply).
 - Saved profiles (`ui/profilesState.ts`): named snapshots of everything typed (birth, rules, modules, name, the relatives of
   the compare page), autosaved in this browser. A feature opts in with `persist(key, signal, valid)`; lazy chunks may register
-  late. With a passphrase the list is stored encrypted (PBKDF2-SHA-256, 600,000 iterations, AES-256-GCM; passphrase and key
+  late. A stored list that cannot be read in full is copied to `auspex.profiles.damaged` before the first save;
+  a notice offers download and delete (repair the JSON, then import it). A passphrase, a move to a file and erase delete the
+  copy. A file that cannot be read in full is never written; the app says so. With a passphrase the list is stored encrypted (PBKDF2-SHA-256, 600,000 iterations, AES-256-GCM; passphrase and key
   are never stored; `ui/vault.ts`) and stays locked until typed. The list can live in a file the user picks (File System
   Access API, Chromium only; the handle is kept in IndexedDB, `ui/fileStore.ts`), and then in no other place. `Settings.tsx`
   holds profiles, backup, passphrase and the unlock screen; `draftBirth.ts` accepts a relative's birth whose date is not typed.

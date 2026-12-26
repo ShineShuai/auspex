@@ -5,17 +5,8 @@ import { t } from '../../i18n';
 import { chartSummary } from '../../i18n/summary';
 import type { CardContext } from '../cards';
 import { birth, modules, resolvedSelection, rules } from '../chartState';
+import { download } from '../download';
 import { lang } from '../state';
-
-/** Trigger a download of `text` as a file, without a server. */
-function download(name: string, text: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
-}
 
 export function ExportCard({ a, ev, val }: CardContext) {
   const L = lang.value;

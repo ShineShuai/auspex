@@ -123,3 +123,11 @@ describe('regression: the first hours of the term table are in range', () => {
     expect(analyze({ ...birth, tz: 'Asia/Shanghai' }, DEFAULT_RULES).status).toBe('ok');
   });
 });
+
+describe('regression: an unknown hour on a day without midnight', () => {
+  it('still reports the uncertain day (Beirut skips 00:00 on 2024-03-31)', () => {
+    const birth = { date: '2024-03-31', time: '12:00', hourKnown: false, lon: 35.5 };
+    const a = analyze({ ...birth, tz: 'Asia/Beirut' }, DEFAULT_RULES);
+    expect(a.status === 'ok' && a.uncertain).toEqual(['day']);
+  });
+});

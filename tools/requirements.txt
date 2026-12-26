@@ -1,4 +1,4 @@
-astropy>=8.0
-numpy>=2.0
-pyerfa>=2.0
-geonamescache>=3.0  # tools/gen_cities.py
+astropy==8.0.3
+numpy==2.5.4
+pyerfa==2.0.1.5
+geonamescache==3.0.2  # tools/gen_cities.py

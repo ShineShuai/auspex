@@ -5,7 +5,7 @@ output is committed under `data/` or `test/golden/`, and CI verifies it with JS-
 (`npm run verify:data`).
 
 ```
-python3 -m venv .venv && . .venv/bin/activate
+python3 -m venv .venv && . .venv/bin/activate   # Python 3.12+
 pip install -r tools/requirements.txt
 python tools/gen_jieqi.py          # data/jieqi.json (24 solar terms, 1899-2101)
 python tools/gen_eot_fixtures.py   # test/golden/eot.json (equation-of-time references)
@@ -51,7 +51,7 @@ against Unihan-derived values, takes default readings from `data/chars-readings-
 reading in `a`, applies the stroke counts of `data/chars-strokes.json` and the readings ruled by hand in `data/chars-readings-fixes.json` (each with a reason; the generator fails when one is not a reading of its character), and records the checks in `meta` (asserted by `test/data/chars-table.test.ts`).
 
 `gen_chars.mjs` also writes the GB 2312 lists (`g1`, `g2`) and the Kangxi stroke cross-check into `meta`. The suggest search has a
-benchmark that `npm test` never runs: `npx vitest run --config bench/vitest.config.ts` (a `bench` script is proposed as).
+benchmark that `npm test` never runs: `npm run bench`.
 
 Two generators are Python (standard library only) and deterministic:
 

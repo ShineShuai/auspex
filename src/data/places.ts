@@ -1,4 +1,4 @@
-/** Small built-in place list (approximate coordinates) until the GeoNames dataset arrives in M5. */
+/** Built-in quick picks (approximate coordinates); every other city comes from `data/cities.ts`. */
 export interface Place {
   id: string;
   zh: string;

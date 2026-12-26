@@ -756,6 +756,13 @@ export const zh: Record<MessageKey, string> = {
   settingsTitle: '设置',
   settingsClose: '关闭',
   settingsSave: '保存',
+  storeDamaged:
+    '档案文件无法完整读取，已保持原样、不会写入。请修复该文件，或停止使用它后在设置中导入。',
+  damagedNote:
+    '部分已保存的档案无法读取。原始内容已另存一份：请下载并修复 JSON，再在设置中导入。设置密码或改用文件保存会删除这份副本。',
+  damagedDownload: '下载副本',
+  damagedDelete: '删除副本',
+  damagedConfirm: '确定永久删除？',
   backupTitle: '备份',
   backupExport: '导出到文件',
   backupImport: '从文件导入',

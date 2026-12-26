@@ -49,7 +49,8 @@ function write(key: string, value: string): boolean {
   }
 }
 
-function parseList(text: string | null): SavedProfile[] | null {
+/** The profiles in `text`, or null if none. `whole`: also null if one would be dropped. */
+function parseList(text: string | null, whole = false): SavedProfile[] | null {
   try {
     const list: unknown = JSON.parse(text ?? 'null');
     if (!Array.isArray(list)) return null;
@@ -57,7 +58,7 @@ function parseList(text: string | null): SavedProfile[] | null {
       (p): p is SavedProfile =>
         isRecord(p) && typeof p.id === 'string' && typeof p.label === 'string' && isRecord(p.data),
     );
-    return ok.length ? ok : null;
+    return ok.length && !(whole && ok.length < list.length) ? ok : null;
   } catch {
     return null;
   }
@@ -66,8 +67,14 @@ function parseList(text: string | null): SavedProfile[] | null {
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 const raw = read(LIST_KEY);
-// The first save would overwrite a list that cannot be read: keep a copy for recovery.
-if (raw !== null && !isSealed(raw) && !parseList(raw)) write(DAMAGED_KEY, raw);
+// The first save drops what cannot be read: keep the original for the user to repair.
+if (raw !== null && !isSealed(raw) && !parseList(raw, true)) write(DAMAGED_KEY, raw);
+/** The kept original, until the user deletes it. */
+export const damaged = signal(read(DAMAGED_KEY));
+export function discardDamaged(): void {
+  localStorage.removeItem(DAMAGED_KEY);
+  damaged.value = null;
+}
 export const encrypted = signal(isSealed(raw));
 /** Switching stores reloads the page, so this is fixed for the page's life. */
 export const inFile = read(MODE_KEY) === 'file';
@@ -75,6 +82,8 @@ export const inFile = read(MODE_KEY) === 'file';
 export const locked = signal(inFile || isSealed(raw));
 export const needsAccess = signal(inFile);
 export const fileName = signal('');
+/** The file cannot be read in full: it is shown as such and never written. */
+export const fileDamaged = signal(false);
 let file: FileHandle | null = null;
 let seen = 0; // the file's modification time when last read or written
 let vaultKey: VaultKey | null = null;
@@ -242,8 +251,9 @@ async function saveToFile(out: string): Promise<boolean> {
     // Changed by someone else (another device, say): take theirs rather than overwrite it.
     if ((await handle.getFile()).lastModified !== seen) {
       await follow(await fileText());
-      return true;
+      return !fileDamaged.peek();
     }
+    if (fileDamaged.peek()) return false; // or a second edit would write over it
     await writeFile(handle, out);
     seen = (await handle.getFile()).lastModified;
     write(REV_KEY, `${seen}-${newId()}`);
@@ -285,13 +295,13 @@ export async function setPassphrase(passphrase: string | null): Promise<void> {
   await queue;
   vaultKey = next;
   encrypted.value = next !== null;
-  if (next) localStorage.removeItem(DAMAGED_KEY); // no plain copy beside an encrypted list
+  if (next) discardDamaged(); // no plain copy beside an encrypted list
   await save(JSON.stringify(profiles.peek()));
 }
 
 export function eraseAll(): void {
   localStorage.removeItem(LIST_KEY);
-  localStorage.removeItem(DAMAGED_KEY);
+  discardDamaged();
   location.reload();
 }
 
@@ -306,8 +316,9 @@ export async function openFile(ask = false): Promise<void> {
     if (state !== 'granted') return;
     file = handle;
     const text = await fileText();
-    const list = parseList(text);
-    if (!list && !isSealed(text)) return; // damaged: stay locked and leave the file alone
+    const list = parseList(text, true);
+    fileDamaged.value = !list && !isSealed(text);
+    if (fileDamaged.peek()) return; // stay locked and leave the file alone
     batch(() => {
       encrypted.value = isSealed(text);
       needsAccess.value = false;
@@ -325,6 +336,7 @@ async function useFile(handle: FileHandle): Promise<void> {
   await rememberFile(handle);
   if (!write(MODE_KEY, 'file')) return;
   localStorage.removeItem(LIST_KEY);
+  discardDamaged(); // the list lives in the file and nowhere else
   location.reload();
 }
 
@@ -340,7 +352,7 @@ export async function moveToFile(): Promise<void> {
 export async function openExisting(): Promise<boolean> {
   const handle = await pickFile();
   const text = await (await handle.getFile()).text();
-  if (!isSealed(text) && !parseList(text)) return false;
+  if (!isSealed(text) && !parseList(text, true)) return false;
   await useFile(handle);
   return true;
 }
@@ -380,7 +392,8 @@ async function follow(stored: string | null): Promise<void> {
   if (locked.peek()) return;
   const text = vaultKey ? await decrypt(vaultKey, stored) : stored;
   if (text === null) return location.reload(); // the passphrase was changed
-  const list = parseList(text);
+  const list = parseList(text, true);
+  if (inFile) fileDamaged.value = !list;
   if (!list) return;
   lastPlain = text;
   // Reload the inputs only if the open profile changed: half-typed input must survive.

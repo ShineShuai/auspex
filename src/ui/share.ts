@@ -7,7 +7,7 @@
  */
 import { signal } from '@preact/signals';
 import type { NameInput } from '../engine/name/types';
-import { decodeShared, type SharedState } from '../engine/share';
+import { decodeShared, parseName, type SharedState } from '../engine/share';
 import { applyChartShare, collectChartShare } from './chartState';
 
 export const nameInput = signal<NameInput>({ surname: '李', given: '沐宸' });
@@ -19,7 +19,8 @@ export function collectShared({ includeBirth }: { includeBirth: boolean }): Shar
     v: 1,
     ...collectChartShare(includeBirth),
     // The name travels only when the user opts into personal data.
-    ...(includeBirth && surname !== '' && given !== '' ? { name: { surname, given } } : {}),
+    // a name the parser refuses is left out, or the whole link could not be opened
+    ...(includeBirth && parseName({ surname, given }) ? { name: { surname, given } } : {}),
   };
 }
 

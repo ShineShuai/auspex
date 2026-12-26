@@ -1,6 +1,7 @@
 import type { ComponentType } from 'preact';
 import { type MessageKey, t } from '../i18n';
 import { ConventionsNotice } from './components/ConventionsNotice';
+import { DamagedNotice } from './components/DamagedNotice';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SettingsButton, Unlock } from './components/Settings';
 import { ChartPage } from './pages/ChartPage';
@@ -68,6 +69,7 @@ export function App() {
           <Unlock />
         ) : (
           <>
+            <DamagedNotice />
             <ConventionsNotice />
             {/* remount: no component keeps the previous profile's local state, and a failed page starts again
                 on another route or profile */}
