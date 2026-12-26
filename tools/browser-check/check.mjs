@@ -1430,6 +1430,73 @@ for (const [name, vp, wide] of [
   await page.close();
 }
 
+// the shortlist: a star on the result and one on a suggestion put two names in the card (best first), a reload brings
+// them back from the profile in the browser's storage, and the card fits the screen
+for (const [name, vp] of [
+  ['desktop', 'desktop'],
+  ['phone', 'phone'],
+]) {
+  const page = await newPage(vp, 'light', 'en');
+  const tag = `flow shortlist ${name}`;
+  await page.goto(`${BASE}#/name`, { waitUntil: 'networkidle0' });
+  await page.waitForSelector('.name-char');
+  const measure = () =>
+    page.evaluate(() => ({
+      rows: document.querySelectorAll('.name-shortlist > li').length,
+      scores: [...document.querySelectorAll('.name-short-score')].map((e) =>
+        Number(e.textContent),
+      ),
+      over: document.documentElement.scrollWidth - innerWidth,
+      cardRight: Math.round(
+        document.querySelector('.name-shortlist-card').getBoundingClientRect().right,
+      ),
+      width: innerWidth,
+      pressed: document.querySelector('.name-total .name-star')?.getAttribute('aria-pressed'),
+    }));
+  await page.click('.name-total .name-star');
+  await page.evaluate(() =>
+    [...document.querySelectorAll('button')]
+      .find((b) => b.textContent.trim() === 'Suggest')
+      ?.click(),
+  );
+  await page.waitForSelector('.name-suggest-list > li .name-star', { timeout: 20000 });
+  await page.click('.name-suggest-list > li .name-star');
+  await new Promise((r) => setTimeout(r, 400));
+  const before = await measure();
+  expect(
+    tag,
+    before.rows === 2 && before.scores.every(Number.isFinite),
+    `two names with scores (${before.scores.join(', ')})`,
+  );
+  expect(tag, before.scores[0] >= before.scores[1], 'best first');
+  expect(
+    tag,
+    before.over <= 0 && before.cardRight <= before.width,
+    `the card fits the screen (sideways by ${before.over}px)`,
+  );
+  // every load of a flow page starts with `localStorage.clear()` (a first visit): copy what the profile saved and put it
+  // back after that, so that the reload restores from storage like a visitor who comes back
+  const stored = await page.evaluate(() => Object.entries(localStorage));
+  expect(
+    tag,
+    stored.some(([, value]) => value.includes('"shortlist"')),
+    'the names are in the saved profile',
+  );
+  await page.evaluateOnNewDocument((entries) => {
+    for (const [key, value] of entries) localStorage.setItem(key, value);
+  }, stored);
+  await page.reload({ waitUntil: 'networkidle0' });
+  await page.waitForSelector('.name-char');
+  const after = await measure();
+  expect(
+    tag,
+    after.rows === 2 && after.pressed === 'true',
+    `the names come back after a reload (${after.rows}, star ${after.pressed})`,
+  );
+  for (const p of page.problems) note('FAIL', tag, p);
+  await page.close();
+}
+
 // paper: the dark theme prints light, the input panels, the header and the export card stay off the sheet, and the
 // sheet says whose chart it is
 {

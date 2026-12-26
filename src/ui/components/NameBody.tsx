@@ -6,6 +6,7 @@ import { lang } from '../state';
 import { NameForm } from './NameForm';
 import { NameModules } from './NameModules';
 import { NameResult } from './NameResult';
+import { NameShortlist } from './NameShortlist';
 import { NameSuggest } from './NameSuggest';
 
 /**
@@ -28,8 +29,9 @@ export function NameBody() {
       <div class="stack name-area name-area-modules">
         <NameModules />
       </div>
-      <div class="name-area name-area-result" ref={result} tabIndex={-1}>
+      <div class="stack name-area name-area-result" ref={result} tabIndex={-1}>
         <NameResult />
+        <NameShortlist />
       </div>
       <div class="name-area name-area-suggest">
         <NameSuggest />

@@ -184,6 +184,10 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   that explain the order of the suggestions (ties, names left out) sit in one closed `<details>` under the summary line.
   From 1000 px the names of a page stand in two columns, filled column by column (`--rows` set in the markup) so that an
   item that opens more names never moves a name into the other column.
+- Shortlist (`src/ui/shortlistState.ts`, `NameShortlist.tsx`): up to 12 names, starred on the result and on each suggestion,
+  in one card under the result. It opts in with `persist('shortlist', ...)`, so it is saved with the profile and follows
+  it through switching, copying, deleting, the passphrase and a profile file. Only the names are stored: the scores are
+  computed like the score of the typed name, from the chart and the settings that are current, and listed best first.
 - Failures: `ErrorBoundary` wraps each page (keyed by route and profile, so another route starts clean), each chart
   card (its render function runs inside the boundary) and the export card. A part that throws while it renders shows an
   error card with the message and a retry; the rest works. Event handlers and promises are not caught.
