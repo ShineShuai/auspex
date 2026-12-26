@@ -40,6 +40,7 @@ describe('the whole-name data and the data-saving signal', () => {
   afterEach(() => {
     render(null, root);
     setConnection(undefined);
+    vi.doUnmock('../../src/engine/name/whole');
   });
 
   it('loads by itself without a data-saving signal (also on a fast connection)', async () => {
@@ -67,6 +68,16 @@ describe('the whole-name data and the data-saving signal', () => {
     expect(state.wholeState.value.status).toBe('ready');
     expect(button()).toBeUndefined();
     expect(root.textContent).toContain('is not in the Guangdong data');
+  });
+
+  it('counts a data file that does not parse as a failed load', async () => {
+    vi.doMock('../../src/engine/name/whole', async (original) => ({
+      ...(await original<object>()),
+      loadWholeNamesDoc: async () => ({ m: '', chars: 'ab', one: {}, meta: { minPeople: 1 } }),
+    }));
+    const state = await import('../../src/ui/nameState');
+    state.checkWholeName();
+    await vi.waitFor(() => expect(state.wholeState.value.status).toBe('unavailable'));
   });
 
   it('says so in Chinese too', async () => {

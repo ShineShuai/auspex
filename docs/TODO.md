@@ -25,6 +25,9 @@ Open items only. What exists and why: `docs/DESIGN.md`. Delivered work is in git
 ## Owner decisions
 
 - Traditional Chinese (zh-Hant): large. Default: no, unless users ask.
+- 半合 off in the relations settings still shows in the luck, month and partner views. Suggested: hide it there too
+  (`crossRelations` and `monthlyPillars` already take `half`; no caller passes it).
+- A pillar repeating a branch of a complete 三刑 gets no 刑. Suggested: report its pairs, once the school is confirmed.
 - Default element-fit mode: `coverage` exists, the default stays `useful`. Switch only after looking at five names.
 - Strength thresholds: wait for the owner's cases (about 25 would be needed to fit four thresholds).
 - DST reading of a recorded time (parked): `TimeRules.dst: 'auto' | 'standard'` (default `auto`, today's behaviour);

@@ -2,7 +2,7 @@ import { BRANCH_ELEMENT, branchChar, stemChar, stemElement } from '../../engine/
 import type { Pillars } from '../../engine/pillars';
 import type { PillarKey } from '../../engine/sensitivity';
 import { HIDDEN_STEMS, TEN_GODS, tenGodIndex } from '../../engine/stems';
-import { fmt, t } from '../../i18n';
+import { fmt, type Lang, t } from '../../i18n';
 import { elementName, pillarName, tenGodEnglish } from '../../i18n/glossary';
 import { lang } from '../state';
 
@@ -14,6 +14,10 @@ interface Props {
   uncertain: readonly PillarKey[];
 }
 
+/** A ten god in Chinese, followed by its English name in English. */
+const godName = (L: Lang, g: number): string =>
+  L === 'en' ? `${TEN_GODS[g]} ${tenGodEnglish(g)}` : (TEN_GODS[g] ?? '');
+
 function Stem({ stem, dm }: { stem: number; dm: number }) {
   const L = lang.value;
   const g = tenGodIndex(dm, stem);
@@ -23,10 +27,7 @@ function Stem({ stem, dm }: { stem: number; dm: number }) {
       style={{ color: `var(--${['wood', 'fire', 'earth', 'metal', 'water'][stemElement(stem)]})` }}
     >
       {stemChar(stem)}
-      <small class="muted">
-        {TEN_GODS[g]}
-        {L === 'en' ? ` ${tenGodEnglish(g)}` : ''}
-      </small>
+      <small class="muted">{godName(L, g)}</small>
     </span>
   );
 }
@@ -49,7 +50,11 @@ export function ChartTable({ pillars, hourKnown, uncertain }: Props) {
             <div key={k} class={`pcol${k === 'day' ? ' dm' : ''}${hidden ? ' off' : ''}`}>
               <div class="muted small">{pillarName(L, k)}</div>
               <div class="muted small">
-                {k === 'day' ? t(L, 'dayMaster') : hidden ? '' : TEN_GODS[tenGodIndex(dm, p.stem)]}
+                {k === 'day'
+                  ? t(L, 'dayMaster')
+                  : hidden
+                    ? ''
+                    : godName(L, tenGodIndex(dm, p.stem))}
               </div>
               {hidden ? (
                 <div class="big-char muted">?</div>

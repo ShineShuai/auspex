@@ -66,6 +66,15 @@ describe('pillar finder in the input panel', () => {
     expect(root.textContent).toContain('Searched at 116.41°E, zone Asia/Shanghai.');
   });
 
+  it('follows a birth edited after the panel was drawn', async () => {
+    render(<InputPanel />, root);
+    await act(() => {
+      birth.value = { ...DEFAULT_BIRTH, date: '1988-03-04' };
+    });
+    await open();
+    expect(selects()[2]?.value).toBe(idx(4, 6)); // 戊午
+  });
+
   it('"Use this date" puts the reading into the birth input and the chart shows the chosen pillars', async () => {
     render(<InputPanel />, root);
     await open();

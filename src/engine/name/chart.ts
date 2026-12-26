@@ -6,7 +6,7 @@ export interface NameChart {
   useful: number[];
   /** Elements to avoid (扶抑). */
   avoid: number[];
-  /** Elements the season asks for (simplified 调候). */
+  /** Elements the season asks for (调候, by the method set in the tiaohou module). */
   needs: number[];
   /** The weighted element tally of the chart (five values), when available. */
   weighted: number[] | null;

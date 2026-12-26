@@ -340,18 +340,17 @@ let wholeLoad: Promise<{ doc: WholeNamesDoc; names: WholeNames } | null> | null 
 function ensureWholeNames(): Promise<{ doc: WholeNamesDoc; names: WholeNames } | null> {
   if (wholeLoad) return wholeLoad;
   wholeState.value = { status: 'loading' };
-  wholeLoad = loadWholeNamesDoc().then(
-    (doc) => {
+  wholeLoad = loadWholeNamesDoc()
+    .then((doc) => {
       const names = parseWholeNames(doc);
       wholeState.value = { status: 'ready', doc, names };
       return { doc, names };
-    },
-    () => {
+    })
+    .catch(() => {
       wholeLoad = null; // the next edit or search tries again
       wholeState.value = { status: 'unavailable' };
       return null;
-    },
-  );
+    });
   return wholeLoad;
 }
 

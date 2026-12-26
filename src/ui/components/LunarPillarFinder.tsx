@@ -35,7 +35,9 @@ function initial(): Choice {
 export function LunarPillarFinder() {
   const L = lang.value;
   const [open, setOpen] = useState(false);
-  const [choice, setChoice] = useState<Choice>(initial);
+  // Follows the chart until the user picks a pillar.
+  const [edited, setEdited] = useState<Choice | null>(null);
+  const choice = edited ?? initial();
   const b = birth.value;
   const r = rules.value;
 
@@ -55,7 +57,8 @@ export function LunarPillarFinder() {
     } catch {
       return null; // an unknown time zone
     }
-  }, [open, choice, b.lon, b.tz, r.solar, r.rollover]);
+    // by value: an untouched `choice` is a new object on every render
+  }, [open, choice.year, choice.month, choice.day, choice.hour, b.lon, b.tz, r.solar, r.rollover]);
 
   const use = (date: string, time: string) =>
     updateBirth({ calendar: 'solar', leap: false, date, time, hourKnown: choice.hour !== '' });
@@ -70,7 +73,7 @@ export function LunarPillarFinder() {
             {pillarName(L, k)}
             <select
               value={choice[k]}
-              onChange={(e) => setChoice({ ...choice, [k]: e.currentTarget.value })}
+              onChange={(e) => setEdited({ ...choice, [k]: e.currentTarget.value })}
             >
               {k === 'hour' && <option value="">{t(L, 'finderHourUnknown')}</option>}
               {JIAZI.map((p, i) => (

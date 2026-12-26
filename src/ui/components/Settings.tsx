@@ -1,10 +1,12 @@
 /** The settings dialog (profiles, backup, passphrase) and the unlock screen. */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { type MessageKey, t } from '../../i18n';
+import { download } from '../download';
 import { canUseFile } from '../fileStore';
 import * as store from '../profilesState';
 import { lang } from '../state';
 import { isSealed } from '../vault';
+import { FileDamaged } from './DamagedNotice';
 import './settings.css';
 
 const tr = (key: MessageKey) => t(lang.value, key);
@@ -194,16 +196,6 @@ function Storage() {
   );
 }
 
-async function download(): Promise<void> {
-  const blob = new Blob([await store.exportProfiles()], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  Object.assign(document.createElement('a'), {
-    href: url,
-    download: 'auspex-profiles.json',
-  }).click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 function Backup() {
   const [sealed, setSealed] = useState('');
   const [status, setStatus] = useState('');
@@ -224,7 +216,10 @@ function Backup() {
   return (
     <section>
       <h3>{tr('backupTitle')}</h3>
-      <button type="button" onClick={download}>
+      <button
+        type="button"
+        onClick={async () => download('auspex-profiles.json', await store.exportProfiles())}
+      >
         {tr('backupExport')}
       </button>
       <label class="file">
@@ -253,9 +248,14 @@ function PassForm(props: {
     if (props.isNew && first !== second) return setError(tr('passMismatch'));
     setError('');
     setBusy(true);
-    await props.onSubmit(first);
-    setBusy(false);
-    form.reset();
+    try {
+      await props.onSubmit(first);
+      form.reset();
+    } catch {
+      setError(tr(props.isNew ? 'profileSaveFailed' : 'backupFailed'));
+    } finally {
+      setBusy(false);
+    }
   };
   const field = (key: MessageKey) => (
     <input
@@ -317,6 +317,7 @@ export function Unlock() {
       <section class="unlock">
         <h2>{tr('storeLockedTitle')}</h2>
         <code>{store.fileName.value}</code>
+        {store.fileDamaged.value && <FileDamaged />}
         <button type="button" onClick={() => store.openFile(true)}>
           {tr('storeAllow')}
         </button>

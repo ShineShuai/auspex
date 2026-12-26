@@ -799,6 +799,13 @@ export const en = {
   settingsTitle: 'Settings',
   settingsClose: 'Close',
   settingsSave: 'Save',
+  storeDamaged:
+    'The profile file cannot be read in full and is left untouched. Repair it, or stop using it and import it under Settings.',
+  damagedNote:
+    'Some saved profiles could not be read. A copy was kept: download it, repair the JSON, then import it under Settings. Setting a passphrase or moving to a file deletes the copy.',
+  damagedDownload: 'Download copy',
+  damagedDelete: 'Delete copy',
+  damagedConfirm: 'Delete it for good?',
   backupTitle: 'Backup',
   backupExport: 'Export to file',
   backupImport: 'Import from file',

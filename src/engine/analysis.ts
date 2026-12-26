@@ -171,10 +171,23 @@ function unknownHourUncertainty(
   place: BirthPlace,
   rules: TimeRules,
 ): PillarKey[] {
-  const first = chartFromWallClock({ ...wall, h: 0, mi: 0 }, place, rules);
-  const last = chartFromWallClock({ ...wall, h: 23, mi: 59 }, place, rules);
-  if (first.status !== 'ok' || last.status !== 'ok') return [];
-  const a: Pillars = first.result.pillars;
-  const b: Pillars = last.result.pillars;
-  return changedKeys(a, b).filter((k) => k !== 'hour');
+  const a = dayEnd({ ...wall, h: 0, mi: 0 }, place, rules, false);
+  const b = dayEnd({ ...wall, h: 23, mi: 59 }, place, rules, true);
+  return a && b ? changedKeys(a, b).filter((k) => k !== 'hour') : [];
+}
+
+/** The pillars at an end of the day. A skipped or repeated clock takes the reading nearest that end. */
+function dayEnd(
+  wall: WallClock,
+  place: BirthPlace,
+  rules: TimeRules,
+  last: boolean,
+): Pillars | null {
+  let r = chartFromWallClock(wall, place, rules);
+  if (r.status !== 'ok') {
+    // the first instant of a day is past a gap and before a repeat; the last one mirrors that
+    const later = (r.status === 'gap') !== last;
+    r = chartFromWallClock(wall, place, rules, later ? r.candidates.length - 1 : 0);
+  }
+  return r.status === 'ok' ? r.result.pillars : null;
 }
