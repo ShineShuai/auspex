@@ -54,11 +54,15 @@ export interface ModuleContext {
   birth?: BirthFacts;
   /** Value of an already evaluated dependency (modules only read what they declare in `deps`). */
   get<R>(id: string): R | null;
+  /** Resolved parameters of a module named in `reads`. */
+  paramsOf(id: string): Record<string, boolean | number | string>;
 }
 
 export interface ModuleDef<P, R> {
   id: string;
   deps: readonly string[];
+  /** Modules whose parameters this one reads, without enabling them. */
+  reads?: readonly string[];
   params: ParamSpecs<P>;
   run(ctx: ModuleContext, params: P): ModuleOutput<R> | null;
 }
@@ -66,6 +70,7 @@ export interface ModuleDef<P, R> {
 export interface RegisteredModule {
   id: string;
   deps: readonly string[];
+  reads: readonly string[];
   params: Record<string, AnySpec>;
   run(ctx: ModuleContext, raw: Record<string, unknown> | undefined): ModuleOutput | null;
 }
@@ -95,6 +100,7 @@ export function defineModule<P, R>(def: ModuleDef<P, R>): RegisteredModule {
   return {
     id: def.id,
     deps: def.deps,
+    reads: def.reads ?? [],
     params: specs,
     // The one unchecked cast: resolveParams returns exactly the keys declared by `specs`.
     run: (ctx, raw) => def.run(ctx, resolveParams(specs, raw) as P),
@@ -167,10 +173,10 @@ export function createRegistry(modules: readonly RegisteredModule[]): Registry {
   function evaluate(input: EvalInput, selection: ModuleSelection): EvalResult {
     const { order, auto } = plan(selection);
 
-    const resolved = order.map((id) => [
-      id,
-      resolveParams(byId.get(id)?.params ?? {}, selection.params[id]),
-    ]);
+    const paramsOf = (id: string) =>
+      resolveParams(byId.get(id)?.params ?? {}, selection.params[id]);
+    const used = [...order, ...order.flatMap((id) => byId.get(id)?.reads ?? [])];
+    const resolved = used.map((id) => [id, paramsOf(id)]);
     const key = hash53(
       // `auto` is part of the result, and equal `resolved` lists can differ in it
       canonicalJson({
@@ -190,6 +196,7 @@ export function createRegistry(modules: readonly RegisteredModule[]): Registry {
       hourKnown: input.hourKnown,
       ...(input.birth ? { birth: input.birth } : {}),
       get: <R>(id: string): R | null => (results[id]?.value as R | undefined) ?? null,
+      paramsOf,
     };
     for (const id of order) {
       const m = byId.get(id);

@@ -67,6 +67,8 @@ export interface LuckValue {
   start: { y: number; mo: number; d: number; h: number; mi: number };
   /** True when the birth hour is unknown and noon was assumed, so the start is only approximate. */
   approximate: boolean;
+  /** The relations module's 半合 setting, which every luck, year and month interaction follows. */
+  half: boolean;
   /** The birth date on the recorded clock (what the nominal age at any later date counts from). */
   birth: { y: number; mo: number; d: number };
   periods: LuckPeriod[];
@@ -141,6 +143,7 @@ export function interactionsOf(x: Pillar, natal: readonly Pillar[], half = true)
 export const luckModule = defineModule<LuckParams, LuckValue>({
   id: 'luck',
   deps: [],
+  reads: ['relations'],
   params: {
     direction: { type: 'enum', options: ['auto', 'forward', 'reverse'], default: 'auto' },
     start: { type: 'enum', options: ['days', 'minutes', 'precise'], default: 'days' },
@@ -221,6 +224,7 @@ export const luckModule = defineModule<LuckParams, LuckValue>({
       return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
     };
     const birthDay = dayOf(birth.localMs);
+    const half = ctx.paramsOf('relations').half === true;
     const monthIndex = pillarIndex(ctx.pillars.month);
     const natal = ctx.hourKnown
       ? [ctx.pillars.year, ctx.pillars.month, ctx.pillars.day, ctx.pillars.hour]
@@ -239,7 +243,7 @@ export const luckModule = defineModule<LuckParams, LuckValue>({
       periods.push({
         index: i,
         pillar: periodPillar,
-        interactions: interactionsOf(periodPillar, natal),
+        interactions: interactionsOf(periodPillar, natal, half),
         start: wallOf(periodStart),
         startYear,
         endYear: startYear + 9,
@@ -247,7 +251,11 @@ export const luckModule = defineModule<LuckParams, LuckValue>({
         ageTo: ageFrom + 9,
         annual: Array.from({ length: 10 }, (_, k) => {
           const pillar = yearPillar(startYear + k);
-          return { year: startYear + k, pillar, interactions: interactionsOf(pillar, natal) };
+          return {
+            year: startYear + k,
+            pillar,
+            interactions: interactionsOf(pillar, natal, half),
+          };
         }),
       });
     }
@@ -259,6 +267,7 @@ export const luckModule = defineModule<LuckParams, LuckValue>({
         startAge: { years, months, days, hours },
         start,
         approximate: !ctx.hourKnown,
+        half,
         birth: { y: birthDay.y, mo: birthDay.m, d: birthDay.d },
         periods,
       },

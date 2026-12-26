@@ -19,7 +19,7 @@ import {
   relationKindName,
   tenGodEnglish,
 } from '../../i18n/glossary';
-import { analysis, analyzeBirth, evaluateFor, rules } from '../chartState';
+import { analysis, analyzeBirth, evaluateFor, modules, rules } from '../chartState';
 import { addPartner, partner, partnerPick, removePartner, updatePartner } from '../compareState';
 import { lang } from '../state';
 import { CompareBirthForm } from './CompareBirthForm';
@@ -126,7 +126,8 @@ function PartnerResults({ me, other }: { me: Ok; other: Ok }) {
   const shares = rows.map((r) => (r.tally ? sharesOf(r.tally) : null));
 
   const charts = [chartOf(me), chartOf(other)] as const;
-  const rels = crossRelations(charts[0], charts[1]);
+  const half = modules.value.params.relations?.half !== false;
+  const rels = crossRelations(charts[0], charts[1], half);
   const spouse = spousePalace(charts[0], charts[1]);
   const gods = dayMasterGods(charts[0], charts[1]);
   const god = (i: number): string =>

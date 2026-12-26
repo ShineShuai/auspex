@@ -110,21 +110,22 @@ describe('hours view', () => {
     render(<ComparePage />, root);
     await set({ date: '2027-02-04', hourKnown: false });
     const g = grid();
-    // the clocks 00:30 02:00 04:00 06:00 08:00 are before it, 10:00 to 23:30 after
-    expect(g.slice(0, 5).map((r) => `${r[2]} ${r[3]}`)).toEqual(Array(5).fill('丙午 辛丑'));
-    expect(g.slice(5).every((r) => r[2] === '丁未' && r[3] === '壬寅')).toBe(true);
-    expect(g.slice(5)).toHaveLength(8);
+    // the clocks 00:30 to 08:00 are before it, 10:00 to 23:30 after; the 节 splits 巳, which adds a row
+    expect(g.slice(0, 6).map((r) => `${r[2]} ${r[3]}`)).toEqual(Array(6).fill('丙午 辛丑'));
+    expect(g[5]?.[5]).toBe(g[6]?.[5]); // the same hour pillar on both sides of the 节
+    expect(g.slice(6).every((r) => r[2] === '丁未' && r[3] === '壬寅')).toBe(true);
+    expect(g.slice(6)).toHaveLength(8);
     const shaded = rows().map((r) => [...r.querySelectorAll('td.diff')].length);
     // the year and month cells of the eight later rows; the last row (late 子, 23:30) also has the next day's pillar
-    expect(shaded).toEqual([0, 0, 0, 0, 0, ...Array(7).fill(2), 3]);
+    expect(shaded).toEqual([0, 0, 0, 0, 0, 0, ...Array(7).fill(2), 3]);
   });
 
   it('with the hour known the shading is against the entered chart: born at noon on 立春 2027 (丁未 壬寅)', async () => {
     render(<ComparePage />, root);
     await set({ date: '2027-02-04', time: '12:00', hourKnown: true });
     const shaded = rows().map((r) => [...r.querySelectorAll('td.diff')].length);
-    // the five rows before the 节 differ in year and month; the late 子 row (23:30) has the next day's pillar
-    expect(shaded).toEqual([2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 1]);
+    // the six rows before the 节 differ in year and month; the late 子 row (23:30) has the next day's pillar
+    expect(shaded).toEqual([2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 1]);
     expect(root.textContent).toContain('differ from the entered chart');
   });
 

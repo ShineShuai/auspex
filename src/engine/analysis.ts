@@ -1,16 +1,17 @@
 import { type BirthPlace, chartFromWallClock, type WallClock } from './chart';
 import type { HourCandidateChart } from './modules/spread';
-import type { PillarResult, Pillars, TimeRules } from './pillars';
+import { formatPillars, type Instant, type PillarResult, type TimeRules } from './pillars';
 import type { Step } from './receipt';
 import {
   type BoundaryEvent,
   changedKeys,
   type MatrixCell,
+  PILLAR_KEYS,
   type PillarKey,
   ruleMatrix,
   timeEvents,
 } from './sensitivity';
-import { standardOffsetMs } from './time/tz';
+import { offsetMsAt, standardOffsetMs } from './time/tz';
 
 export interface AnalysisInput {
   /** 'YYYY-MM-DD' (Gregorian, as recorded). */
@@ -60,7 +61,10 @@ export type Analysis =
       stability: Stability;
       /** Pillars that depend on the unknown hour (hourKnown = false). */
       uncertain: PillarKey[];
-      /** One chart per possible 时辰 when the hour is unknown (empty otherwise). */
+      /**
+       * When the hour is unknown: every chart the birth date can have, by clock (empty otherwise).
+       * One per 时辰, plus those that solar time or a 节 squeeze in between.
+       */
       candidates: HourCandidate[];
     };
 
@@ -121,6 +125,7 @@ export function analyze(input: AnalysisInput, rules: TimeRules): Analysis {
     };
     const known = input.hourKnown;
     const events = known ? timeEvents(at, rules, WINDOW_MIN) : [];
+    const candidates = known ? [] : hourCandidates(wall, place, rules, at);
     const matrix = known ? ruleMatrix(at, rules) : [];
     const nearest = events.reduce<number | null>(
       (m, e) => (m === null || Math.abs(e.deltaMin) < m ? Math.abs(e.deltaMin) : m),
@@ -141,8 +146,8 @@ export function analyze(input: AnalysisInput, rules: TimeRules): Analysis {
         conventionSensitive: matrix.some((c) => c.differs),
         predicted: date.y > LAST_OBSERVED_YEAR,
       },
-      uncertain: known ? [] : unknownHourUncertainty(wall, place, rules),
-      candidates: known ? [] : hourCandidates(wall, place, rules),
+      uncertain: uncertainKeys(candidates),
+      candidates,
     };
   } catch (e) {
     if (e instanceof RangeError) return { status: 'range' };
@@ -156,43 +161,79 @@ const CANDIDATE_CLOCKS: readonly (readonly [number, number])[] = [
   [22, 0], [23, 30],
 ]; // biome-ignore format: one row per hour pair
 
-/** A chart for each possible birth hour; clocks that fall in a DST gap or overlap are skipped. */
-function hourCandidates(wall: WallClock, place: BirthPlace, rules: TimeRules): HourCandidate[] {
-  const out: HourCandidate[] = [];
-  for (const [h, mi] of CANDIDATE_CLOCKS) {
-    const r = chartFromWallClock({ ...wall, h, mi }, place, rules);
-    if (r.status === 'ok') {
-      const clock = `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`;
-      const solarHour = new Date(r.result.adjustedMs).getUTCHours();
-      out.push({ clock, solarHour, pillars: r.result.pillars });
+/** +-13 h around noon covers a civil day, including the 25 h day when DST ends. */
+const DAY_WINDOW_MIN = 13 * 60;
+const MINUTE_MS = 60_000;
+const DAY_MS = 86_400_000;
+
+/**
+ * The clocks of the birth date at which the pillars change: 00:00, and the whole minute before and
+ * after every boundary (the boundary is known to 1 s, so it may fall on either side).
+ */
+function changeClocks(
+  wall: WallClock,
+  place: BirthPlace,
+  rules: TimeRules,
+  noon: Instant,
+): string[] {
+  const date = Date.UTC(wall.y, wall.mo - 1, wall.d);
+  const clocks = new Set(['00:00']);
+  for (const { utcMs } of timeEvents(noon, rules, DAY_WINDOW_MIN)) {
+    const after = Math.ceil((utcMs + offsetMsAt(place.tz, utcMs)) / MINUTE_MS) * MINUTE_MS;
+    for (const local of [after - MINUTE_MS, after]) {
+      if (local >= date && local < date + DAY_MS) {
+        clocks.add(new Date(local).toISOString().slice(11, 16));
+      }
     }
   }
-  return out;
+  return [...clocks].sort();
 }
 
-/** With the hour unknown: which of year/month/day change between 00:00 and 23:59 of that date. */
-function unknownHourUncertainty(
+/**
+ * Every chart the birth date can have: one per nominal 时辰 clock, plus any chart that none of
+ * them reaches. A clock in a DST gap is skipped; a repeated one gives both of its readings.
+ */
+function hourCandidates(
   wall: WallClock,
   place: BirthPlace,
   rules: TimeRules,
-): PillarKey[] {
-  const a = dayEnd({ ...wall, h: 0, mi: 0 }, place, rules, false);
-  const b = dayEnd({ ...wall, h: 23, mi: 59 }, place, rules, true);
-  return a && b ? changedKeys(a, b).filter((k) => k !== 'hour') : [];
-}
-
-/** The pillars at an end of the day. A skipped or repeated clock takes the reading nearest that end. */
-function dayEnd(
-  wall: WallClock,
-  place: BirthPlace,
-  rules: TimeRules,
-  last: boolean,
-): Pillars | null {
-  let r = chartFromWallClock(wall, place, rules);
-  if (r.status !== 'ok') {
-    // the first instant of a day is past a gap and before a repeat; the last one mirrors that
-    const later = (r.status === 'gap') !== last;
-    r = chartFromWallClock(wall, place, rules, later ? r.candidates.length - 1 : 0);
+  noon: Instant,
+): HourCandidate[] {
+  /** The charts a clock can mean: none in a DST gap, up to two in a repeated hour. */
+  const chartsAt = (clock: string): HourCandidate[] => {
+    const [h = 0, mi = 0] = clock.split(':').map(Number);
+    const read = (pick?: number) => chartFromWallClock({ ...wall, h, mi }, place, rules, pick);
+    const first = read();
+    const readings =
+      first.status === 'ambiguous' ? first.candidates.map((_, i) => read(i)) : [first];
+    const charts = new Map<string, HourCandidate>();
+    for (const r of readings) {
+      if (r.status !== 'ok') continue;
+      const solarHour = new Date(r.result.adjustedMs).getUTCHours();
+      const { pillars } = r.result;
+      charts.set(formatPillars(pillars), { clock, solarHour, pillars });
+    }
+    return [...charts.values()];
+  };
+  const out: HourCandidate[] = [];
+  const seen = new Set<string>();
+  const add = (c: HourCandidate): void => {
+    out.push(c);
+    seen.add(formatPillars(c.pillars));
+  };
+  for (const [h, mi] of CANDIDATE_CLOCKS) {
+    chartsAt(`${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`).forEach(add);
   }
-  return r.status === 'ok' ? r.result.pillars : null;
+  for (const clock of changeClocks(wall, place, rules, noon)) {
+    for (const c of chartsAt(clock)) if (!seen.has(formatPillars(c.pillars))) add(c);
+  }
+  return out.sort((a, b) => a.clock.localeCompare(b.clock));
+}
+
+/** Which of year/month/day differ among the possible charts. */
+function uncertainKeys(candidates: readonly HourCandidate[]): PillarKey[] {
+  const [first, ...rest] = candidates;
+  if (!first) return [];
+  const changed = new Set(rest.flatMap((c) => changedKeys(first.pillars, c.pillars)));
+  return PILLAR_KEYS.filter((k) => k !== 'hour' && changed.has(k));
 }

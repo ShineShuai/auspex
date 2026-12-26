@@ -7,7 +7,7 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
 - Static, client-only. Birth data never leaves the browser. Hash routing, Vite `base: './'`. `index.html` carries a
   CSP (`default-src 'self'`, `worker-src 'self'`; `test/unit/csp.test.ts`): no inline script or style.
 - `src/engine/` is pure TypeScript (no DOM, no Vite imports). Python only in `tools/`, offline.
-- Conventions are explicit and versioned. `CONVENTIONS_VERSION` (`engine/profile.ts`, now 6) is bumped with every change
+- Conventions are explicit and versioned. `CONVENTIONS_VERSION` (`engine/profile.ts`, now 7) is bumped with every change
   of a default or a calculation. Share links carry it; `ConventionsNotice` says so when a link of another version is
   opened, until the first edit. Every result carries a receipt (the trace of rules).
 - Profile ID: 8-character non-cryptographic hash of the canonical JSON of the conventions version, the rules and the
@@ -59,16 +59,17 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   months of interactions would bloat every evaluation).
 - Relations: 天干五合/相冲, 地支六合/六冲/六害/六破, 三合 (+ optional 半合), 三会, 三刑, 自刑. 合化 is listed, never applied.
   There is one detector, `detectRelations`; `interactionsOf` (a pillar from outside the chart) is a filter over it. A new
-  relation is made there only and reaches chart, luck, months and the partner view. The `half` and `adjacentOnly`
-  settings shape the chart's relations card only. A complete 三刑 is listed once, without its pairs, also against a
-  further pillar that repeats one of its branches (both open: `docs/TODO.md`).
+  relation is made there only and reaches chart, luck, months and the partner view. The `half` setting applies
+  wherever 半合 can show; `adjacentOnly` shapes the chart's relations card only. A complete 三刑 is listed once, without its pairs, also against a
+  further pillar that repeats one of its branches (open: `docs/TODO.md`).
 - Strength spread: strength under 12 tally settings; whether the verdict flips and which single change flips it. With an
   unknown hour, `hourRange` gives the range over the possible hours.
 - Pillar extras: 纳音, 空亡, 十二长生 (星运, 自坐), 胎元, 命宫. The one school choice is where 戊 and 己 are born (`earth`,
   default `fire`). Not built on purpose: 身宫 (one source) and 神煞 (no agreed list).
 - Sensitivity: time axis (pillar changes within +-120 min, clipped to the term table, bisected to 1 s) and rule axis (3 solar modes x 2 rollovers); a
-  chart is "unstable" if either changes a pillar. Unknown hour: one chart per 时辰 (`candidates`), labelled in the hours
-  view by its solar hour; where the clock skips or repeats an end of the day, the nearest existing instant counts.
+  chart is "unstable" if either changes a pillar. Unknown hour: every chart the civil date can have (`candidates`: the 13
+  nominal 时辰 clocks plus the charts that only exist around a boundary; a repeated clock gives both readings), labelled
+  in the hours view by its solar hour; `uncertain` names which of year, month and day differ among them.
 - Export: one language-free JSON object (input, rules, resolved parameters, every module value, receipt, conventions
   version, profile ID) built in the browser; `i18n/summary.ts` writes a plain-text summary; print styles hide the
   inputs and show the birth, rules and profile.

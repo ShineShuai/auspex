@@ -81,18 +81,21 @@ const Now = () => <span class="now-badge">{t(lang.value, 'luckNowBadge')}</span>
 function YearMonths({
   year,
   natal,
+  half,
   nowMonth,
   defaultOpen,
 }: {
   year: number;
   natal: readonly Pillar[];
+  /** Report 半合 (the relations setting). */
+  half: boolean;
   /** The index of the month in force, when this is the year in force. */
   nowMonth: number | null;
   defaultOpen: boolean;
 }) {
   const L = lang.value;
   const [open, setOpen] = useState(defaultOpen);
-  const months = open ? monthlyPillars(year, natal) : [];
+  const months = open ? monthlyPillars(year, natal, half) : [];
   return (
     <details
       open={defaultOpen}
@@ -279,6 +282,7 @@ export function Luck({
                       <YearMonths
                         year={y.year}
                         natal={natal}
+                        half={v.half}
                         nowMonth={y.year === n?.year?.year ? (n.month?.index ?? null) : null}
                         defaultOpen={y.year === n?.year?.year}
                       />

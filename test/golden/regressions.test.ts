@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   analyze,
+  chartFromWallClock,
   DEFAULT_PROFILE,
   DEFAULT_RULES,
   DEFAULT_SELECTION,
   evaluate,
   type FuyiValue,
+  formatPillars,
+  type LuckValue,
   type ModuleContext,
   normalizeSelection,
   type Pillar,
@@ -22,6 +25,7 @@ describe('regression: tally weights the month pillar by position, not object ide
     pillars: { year, month, day, hour },
     hourKnown: true,
     get: () => null,
+    paramsOf: () => ({}),
   });
   const run = (c: ModuleContext) =>
     tallyModule.run(c, { hidden: false, monthK: 2 })?.value as TallyValue;
@@ -128,6 +132,78 @@ describe('regression: an unknown hour on a day without midnight', () => {
   it('still reports the uncertain day (Beirut skips 00:00 on 2024-03-31)', () => {
     const birth = { date: '2024-03-31', time: '12:00', hourKnown: false, lon: 35.5 };
     const a = analyze({ ...birth, tz: 'Asia/Beirut' }, DEFAULT_RULES);
+    expect(a.status === 'ok' && a.uncertain).toEqual(['day']);
+  });
+});
+
+describe('regression: an unknown hour lists every chart of the civil date', () => {
+  // 76°E on Beijing time: the solar day starts almost 3 h late, so no nominal clock reaches some charts.
+  it('has the chart of every minute, under the midnight rollover', () => {
+    const rules = { ...DEFAULT_RULES, rollover: '00' as const };
+    const birth = { date: '2001-03-10', time: '12:00', lon: 76, tz: 'Asia/Shanghai' };
+    const unknown = analyze({ ...birth, hourKnown: false }, rules);
+    if (unknown.status !== 'ok') throw new Error('analysis failed');
+    const listed = new Set(unknown.candidates.map((c) => formatPillars(c.pillars)));
+    const place = { tz: birth.tz, lon: birth.lon };
+    for (let minute = 0; minute < 1440; minute++) {
+      const wall = { y: 2001, mo: 3, d: 10, h: Math.floor(minute / 60), mi: minute % 60 };
+      const chart = chartFromWallClock(wall, place, rules);
+      if (chart.status !== 'ok') throw new Error('unexpected DST');
+      expect(listed).toContain(formatPillars(chart.result.pillars));
+    }
+  });
+});
+
+describe('regression: the 调候 stem is not revealed by the day master itself', () => {
+  it('壬 day in a 巳 month still asks for water when no other stem is 壬', () => {
+    const [year, month, day, hour] = [0, 41, 48, 36].map(pillarFromIndex) as [
+      Pillar,
+      Pillar,
+      Pillar,
+      Pillar,
+    ];
+    const out = evaluate(
+      { pillars: { year, month, day, hour }, hourKnown: true },
+      { enabled: ['tiaohou'], params: { tiaohou: { chartAware: true } } },
+    );
+    expect(out.results.tiaohou?.value).toMatchObject({ revealed: false, needs: [4] });
+  });
+});
+
+describe('regression: luck interactions follow the 半合 setting', () => {
+  it('drops them from periods and years when it is off', () => {
+    // branches 子 寅 子 寅: a 申 or 午 pillar makes a 半合 and no full 三合
+    const [year, month, day, hour] = [0, 2, 12, 14].map(pillarFromIndex) as [
+      Pillar,
+      Pillar,
+      Pillar,
+      Pillar,
+    ];
+    const utcMs = Date.UTC(2000, 1, 20, 4);
+    const input = {
+      pillars: { year, month, day, hour },
+      hourKnown: true,
+      birth: { utcMs, localMs: utcMs + 8 * 3_600_000, gender: 'm' as const },
+    };
+    const halves = (half: boolean): number => {
+      const selection = { enabled: ['luck'], params: { relations: { half } } };
+      const luck = evaluate(input, selection).results.luck?.value as LuckValue;
+      return luck.periods
+        .flatMap((p) => [p, ...p.annual])
+        .flatMap((p) => p.interactions)
+        .filter((i) => i.kind === 'half-combine').length;
+    };
+    expect(halves(true)).toBeGreaterThan(0);
+    expect(halves(false)).toBe(0);
+  });
+});
+
+describe('regression: an unknown hour reads a repeated clock both ways', () => {
+  // Beirut repeats 23:00-24:00 on 2024-10-26; in civil mode only the second reading reaches the late 子.
+  it('lists the chart of the second reading and marks the day uncertain', () => {
+    const rules = { ...DEFAULT_RULES, solar: 'civil' as const, rollover: '23' as const };
+    const birth = { date: '2024-10-26', time: '12:00', hourKnown: false, lon: 35.5 };
+    const a = analyze({ ...birth, tz: 'Asia/Beirut' }, rules);
     expect(a.status === 'ok' && a.uncertain).toEqual(['day']);
   });
 });

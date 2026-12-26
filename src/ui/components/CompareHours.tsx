@@ -1,4 +1,5 @@
 import { branchChar, type Pillar, stemChar } from '../../engine/ganzhi';
+import { formatPillars } from '../../engine/pillars';
 import { PILLAR_KEYS } from '../../engine/sensitivity';
 import { t } from '../../i18n';
 import { pillarName } from '../../i18n/glossary';
@@ -25,8 +26,8 @@ const text = (p: Pillar): string => `${stemChar(p.stem)}${branchChar(p.branch)}`
 const same = (a: Pillar, b: Pillar): boolean => a.stem === b.stem && a.branch === b.branch;
 
 /**
- * The hours view of the compare route: the thirteen charts of the birth date, one for each possible birth
- * hour (early and late 子 apart), under the rules and the place of the Chart page. Facts only.
+ * The hours view of the compare route: every chart the birth date can have (one per birth hour, early and
+ * late 子 apart, plus those a shifted solar day or a 节 adds), under the Chart page's rules and place. Facts only.
  */
 export function CompareHours() {
   const L = lang.value;
@@ -70,7 +71,7 @@ export function CompareHours() {
               const yours = isEntered(r);
               return (
                 <tr
-                  key={r.clock}
+                  key={`${r.clock} ${formatPillars(r.pillars)}`}
                   class={yours ? 'current' : ''}
                   aria-current={yours ? 'true' : undefined}
                 >
