@@ -17,7 +17,7 @@
       "a11y": {
         "noLabelWithoutControl": {
           "level": "error",
-          "options": { "inputComponents": ["NumberField"] }
+          "options": { "inputComponents": ["NumberField", "TimeZoneField"] }
         }
       }
     }

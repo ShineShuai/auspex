@@ -4,6 +4,7 @@ import { type EnumSpec, evaluate, type LuckValue, registry } from '../../engine/
 import { fmt, type MessageKey, t } from '../../i18n';
 import { analysis, birth, modules } from '../chartState';
 import { lang } from '../state';
+import { LuckChoice } from './Luck';
 
 // The same birth under every way of counting the start of the luck pillars.
 const START_KEYS = {
@@ -48,7 +49,13 @@ export function CompareLuck() {
   const currentAge = resolvedParam('age');
   const rows = optionsOf('start').map((id) => ({ id, v: luckWith(a, { start: id }) }));
   const probe = rows.find((r) => r.v)?.v ?? null;
-  if (!probe) return <p class="muted">{t(L, 'luckNeedGender')}</p>;
+  if (!probe)
+    return (
+      <>
+        <p class="muted">{t(L, 'luckNeedGender')}</p>
+        <LuckChoice />
+      </>
+    );
 
   const startAge = (v: LuckValue): string => {
     const { years: y, months: m, days: d, hours: h } = v.startAge;
