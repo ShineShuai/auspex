@@ -7,6 +7,8 @@ import {
   ruledCells,
   type TiaohouValue,
 } from '../../engine/modules';
+import type { GodGroup, UsefulRank } from '../../engine/usefulRank';
+import type { MessageKey } from '../../i18n';
 import { fmt, t } from '../../i18n';
 import { elementName } from '../../i18n/glossary';
 import { lang } from '../state';
@@ -97,12 +99,33 @@ function Disputed({ tiaohou }: { tiaohou: TiaohouValue }) {
   );
 }
 
+const GOD_KEYS: Record<GodGroup, MessageKey> = {
+  peer: 'godPeer',
+  output: 'godOutput',
+  wealth: 'godWealth',
+  officer: 'godOfficer',
+  resource: 'godResource',
+};
+
+/** The useful elements in order of use, and what decided the order. */
+function Ranked({ rank }: { rank: UsefulRank }) {
+  const L = lang.value;
+  const order = rank.order
+    .map(({ group, element }) => `${t(L, GOD_KEYS[group])} (${elementName(L, element)})`)
+    .join(' → ');
+  return (
+    <p class="small">{fmt(t(L, 'usefulRank'), { order, cause: t(L, GOD_KEYS[rank.cause]) })}</p>
+  );
+}
+
 export function Useful({
   fuyi,
   tiaohou,
+  rank,
 }: {
   fuyi: FuyiValue | null;
   tiaohou: TiaohouValue | null;
+  rank?: UsefulRank | null;
 }) {
   const L = lang.value;
   const needKey = !tiaohou
@@ -126,6 +149,7 @@ export function Useful({
             {t(L, 'usefulUseful')}: <Chips elements={fuyi.useful} /> · {t(L, 'usefulAvoid')}:{' '}
             <Chips elements={fuyi.avoid} />
           </p>
+          {rank && <Ranked rank={rank} />}
           {fuyi.balanced && <Balanced fuyi={fuyi} />}
         </div>
       )}

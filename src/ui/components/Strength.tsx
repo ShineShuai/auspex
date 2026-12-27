@@ -9,7 +9,7 @@ import { fmt, t } from '../../i18n';
 import { bandName, elementName } from '../../i18n/glossary';
 import { lang } from '../state';
 
-const leanKey = (lean: 'weak' | 'strong' | 'mixed') =>
+export const leanKey = (lean: 'weak' | 'strong' | 'mixed') =>
   lean === 'weak' ? 'leanWeak' : lean === 'strong' ? 'leanStrong' : 'leanMixed';
 
 /** "hidden stems off", "month weight ×2", ... for the one parameter a variant changes. */

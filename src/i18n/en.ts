@@ -101,6 +101,12 @@ export const en = {
   strengthScore: 'Score {n} / 100: {band}',
   strengthBorderline: 'Borderline: within ±{n} of a band edge.',
   strengthShares: 'Support (same element + resource): {s}%; drain: {d}%.',
+  usefulRank: 'In order of use: {order}. {cause} weighs most against the balance.',
+  godPeer: '比劫 Peers',
+  godOutput: '食伤 Output',
+  godWealth: '财 Wealth',
+  godOfficer: '官杀 Officer',
+  godResource: '印 Resource',
   usefulTitle: 'Useful elements',
   usefulFuyi: 'Support / restrain (扶抑)',
   usefulUseful: 'Useful',
@@ -164,6 +170,10 @@ export const en = {
   extrasNote:
     'A yin stem runs its stages backward (阴阳顺逆). 胎元 is the month stem one on and the month branch three on. 命宫 comes from the month and hour branches. 身宫 and 神煞 are not shown: the schools do not agree on them.',
   // --- export (JSON, text summary, print) ---
+  exportImage: 'Save as image',
+  exportWithBirth: 'Put the birth date and time on the image',
+  exportImageNote: 'Even without the date, the four pillars can reveal it.',
+  exportImageFail: 'Could not make the image.',
   exportTitle: 'Export',
   exportCopy: 'Copy as text',
   exportCopied: 'Copied.',
@@ -264,6 +274,9 @@ export const en = {
   hourRangeText:
     'Hour unknown: across the {n} possible hours the score ranges {min}–{max}; lean: {lean}.',
   // --- name ---
+  nameHourUnknown: 'Birth hour unknown: names are scored against the three known pillars.',
+  nameHourRange:
+    'Across the {n} possible hours the chart’s strength ranges {min}–{max}; lean: {lean}.',
   // The 扶抑 part of the chart card (src/ui/components/Useful.tsx).
   usefulBalancedSide:
     'The strength score is {score} (balanced: {lo} to {hi}). It is on the {side} side of 50, so the lists above read the day master as {side}.',
@@ -470,6 +483,7 @@ export const en = {
   nameOptElementFitScopeFull: 'whole name',
   nameOptElementFitScopeGiven: 'given name only',
   nameParamElementFitNu: 'An avoided element weighs (times a useful one)',
+  nameParamElementFitOtherStems: 'Also weigh the second and third stem of the 调候 table',
   nameParamElementFitGate: 'A season element the chart has plenty of weighs less',
   nameParamElementFitDelta: 'Value of a repeated element',
   nameParamElementFitAMin: 'Share of 扶抑 left at strength 50',

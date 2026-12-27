@@ -27,6 +27,7 @@ class Chart:
     shares: tuple = (0.2,) * 5  # tally shares
     agree: float | None = None  # share of the 12 tally settings that give the same lean (spread)
     band: tuple | None = None  # the user's balanced band (weakBelow, strongAbove); None = 50 +- a_edge
+    classic: tuple = ()  # elements of the cell's stems, first first; empty when nothing is asked
 
 
 @dataclass
@@ -38,6 +39,7 @@ class Params:
     nu: float = 1.0  # an avoided element weighs this many plain useful ones (1 to 2)
     w_season: float = 1.0  # source 2: 调候, at |temperature| 2; scaled 0.5 .. 1.5 by temperature
     gate: bool = True  # a season element the chart already has plenty of weighs less
+    other_stems: bool = False  # the season also asks, less, for the table's second and third stem
     w_lack: float = 0.5  # source 3: 补缺, the distribution
     w_manual: float = 0.0  # source 4: the user's own elements (off by default)
     manual: tuple = (0, 0, 0, 0, 0)  # per element: -1 avoid, 0 nothing, +1 wanted
@@ -47,6 +49,7 @@ class Params:
 
 
 clamp = lambda x, lo, hi: min(hi, max(lo, x))
+STEM_RANK = (1.0, 0.5, 0.25)  # the table's first, second, third stem
 
 
 def confidence(c: Chart, p: Params) -> float:
@@ -64,8 +67,13 @@ def weights(c: Chart, p: Params) -> list[float]:
     for e in range(5):
         lack = clamp((0.2 - c.shares[e]) / 0.2, -1.0, 1.0)  # 1 absent, 0 even, -1 at 40% or more
         v = p.w_fuyi * a * ((e in c.useful) - p.nu * (e in c.avoid))
-        if e in c.needs:
-            v += season * (clamp(1 + lack, 0.25, 1.0) if p.gate else 1.0)
+        if p.other_stems and c.classic:  # an element named twice counts once, at its best rank
+            rank = c.classic.index(e) if e in c.classic else len(STEM_RANK)
+            asked = STEM_RANK[rank] if rank < len(STEM_RANK) else 0.0
+        else:
+            asked = float(e in c.needs)
+        if asked:
+            v += asked * season * (clamp(1 + lack, 0.25, 1.0) if p.gate else 1.0)
         v += p.w_manual * p.manual[e]
         if abs(v) < 1e-9:  # nothing else speaks for or against it: the distribution alone
             v = p.w_lack * lack

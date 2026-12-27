@@ -140,6 +140,7 @@ describe('nameChartFrom', () => {
       useful: fuyi?.useful,
       avoid: fuyi?.avoid,
       needs: tiaohou?.needs,
+      classic: [4, 4], // the 穷通宝鉴 cell names two water stems
       weighted: tally?.weighted,
       score: fuyi?.score,
       temperature: tiaohou?.temperature,

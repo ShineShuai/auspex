@@ -1,4 +1,5 @@
 import type { ModuleSelection } from './modules/registry';
+import type { NameSelection } from './nameSelection';
 import type { TimeRules } from './pillars';
 
 /**
@@ -94,17 +95,10 @@ export function parseName(x: unknown): SharedName | undefined | null {
 // --- module selection ---
 const MAX_MODULES = 32;
 
-export function parseModules(x: unknown): ModuleSelection | undefined | null {
-  if (x === undefined) return undefined;
-  if (!isRecord(x) || !Array.isArray(x.enabled) || !isRecord(x.params)) return null;
-  if (
-    x.enabled.length > MAX_MODULES ||
-    !x.enabled.every((id) => typeof id === 'string' && id.length <= 32)
-  ) {
-    return null;
-  }
+/** Module parameters: primitives only, or null for a shape that is not one. */
+function parseParams(x: Record<string, unknown>): ModuleSelection['params'] | null {
   const params: ModuleSelection['params'] = {};
-  for (const [id, value] of Object.entries(x.params).slice(0, MAX_MODULES)) {
+  for (const [id, value] of Object.entries(x).slice(0, MAX_MODULES)) {
     // `__proto__` is an ordinary key in parsed JSON, but assigning to it replaces the prototype of `params`
     if (id === '__proto__' || !isRecord(value)) return null;
     const clean: Record<string, unknown> = {};
@@ -114,7 +108,37 @@ export function parseModules(x: unknown): ModuleSelection | undefined | null {
     }
     params[id] = clean;
   }
-  return { enabled: x.enabled as string[], params };
+  return params;
+}
+
+const isIdList = (x: unknown): x is string[] =>
+  Array.isArray(x) &&
+  x.length <= MAX_MODULES &&
+  x.every((id) => typeof id === 'string' && id.length <= 32);
+
+/** The name-scoring selection: a weight that is not 0-100 is dropped, a wrong shape rejects it. */
+export function parseNameSelection(x: unknown): NameSelection | null {
+  if (!isRecord(x) || !isIdList(x.enabled) || !isRecord(x.weights) || !isRecord(x.params)) {
+    return null;
+  }
+  const params = parseParams(x.params);
+  if (!params) return null;
+  const weights = Object.entries(x.weights)
+    .slice(0, MAX_MODULES)
+    .filter((e): e is [string, number] => typeof e[1] === 'number' && e[1] >= 0 && e[1] <= 100);
+  return {
+    enabled: x.enabled,
+    weights: Object.fromEntries(weights),
+    params,
+    veto: x.veto === 'cap' ? 'cap' : 'flag',
+  };
+}
+
+export function parseModules(x: unknown): ModuleSelection | undefined | null {
+  if (x === undefined) return undefined;
+  if (!isRecord(x) || !isIdList(x.enabled) || !isRecord(x.params)) return null;
+  const params = parseParams(x.params);
+  return params && { enabled: x.enabled, params };
 }
 
 // --- conventions version ---
@@ -207,6 +231,7 @@ export interface SharedState {
   modules?: ModuleSelection;
   birth?: SharedBirth;
   name?: SharedName;
+  nameSelection?: NameSelection;
   /** `CONVENTIONS_VERSION` of the app that made the link; absent in links from before it was written. */
   conventions?: number;
 }
@@ -219,6 +244,7 @@ const FIELD_PARSERS: { [K in OptionalField]: (x: unknown) => SharedState[K] | un
     modules: parseModules,
     birth: parseBirth,
     name: parseName,
+    nameSelection: (x) => (x === undefined ? undefined : parseNameSelection(x)),
     conventions: parseConventions,
   };
 

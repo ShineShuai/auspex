@@ -6,6 +6,7 @@
  * for having no defect.
  */
 import { type AnySpec, type ParamSpecs, resolveParams } from '../modules/registry';
+import type { NameSelection } from '../nameSelection';
 import type { Step } from '../receipt';
 import type { Flag, NameChar, NameContext, ScoreResult } from './types';
 
@@ -71,14 +72,7 @@ export function defineScoreModule<P>(def: ScoreModuleDef<P>): RegisteredScoreMod
   };
 }
 
-export interface NameSelection {
-  enabled: string[];
-  /** Weight per module id (0-100); missing = the module's default. */
-  weights: Record<string, number>;
-  params: Record<string, Record<string, unknown>>;
-  /** `cap`: a veto flag limits the total to VETO_CAP. `flag`: vetoes are only reported. */
-  veto: 'flag' | 'cap';
-}
+export type { NameSelection };
 
 export const VETO_CAP = 40;
 
