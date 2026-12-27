@@ -75,6 +75,7 @@ if (missing.length > 0) {
       '--no-save',
       '--no-audit',
       '--no-fund',
+      '--ignore-scripts', // as in CI: a pinned package needs none
       ...Object.entries(packages).map(([n, v]) => `${n}@${v}`),
     ],
     { stdio: 'inherit' },
@@ -179,6 +180,15 @@ const strokeFile = JSON.parse(readFileSync(join(root, 'data', 'chars-strokes.jso
 const strokeFixes = strokeFile.kangxi;
 // Counts the table keeps by a ruling, with the reason: { char: { count, why } }.
 const strokesKept = strokeFile.kept ?? {};
+
+// A typo in a hand-edited file must fail: it would otherwise change nothing, or mean "unknown".
+for (const c of Object.keys(strokeFixes)) {
+  if (!set.has(c)) throw new Error(`chars-strokes.json: ${c} is not in the table`);
+}
+for (const [c, v] of Object.entries(manual)) {
+  const known = v === -1 || [0, 1, 2, 3, 4].includes(toIndex(v));
+  if (!set.has(c) || !known) throw new Error(`--elements: ${c}: ${v}`);
+}
 
 const col = { k: [], m: [], r: [], p: [], er: [], et: [] };
 const em = {};

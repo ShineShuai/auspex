@@ -1,11 +1,9 @@
-import { branchChar, stemChar } from '../../engine/ganzhi';
+import { branchChar, ELEMENTS, stemChar } from '../../engine/ganzhi';
 import type { Relation } from '../../engine/modules';
 import type { Pillars } from '../../engine/pillars';
 import { t } from '../../i18n';
 import { elementName, memberName, relationKindName } from '../../i18n/glossary';
 import { lang } from '../state';
-
-const NAMES = ['wood', 'fire', 'earth', 'metal', 'water'] as const;
 
 export function Relations({ relations, pillars }: { relations: Relation[]; pillars: Pillars }) {
   const L = lang.value;
@@ -25,7 +23,7 @@ export function Relations({ relations, pillars }: { relations: Relation[]; pilla
               <strong>{relationKindName(L, r.kind)}</strong>{' '}
               {r.members.map((m) => `${memberName(L, m.pillar, m.part)} ${charOf(m)}`).join(' · ')}
               {r.element !== null && (
-                <span class="chip" style={{ borderColor: `var(--${NAMES[r.element]})` }}>
+                <span class="chip" style={{ borderColor: `var(--${ELEMENTS[r.element]})` }}>
                   → {elementName(L, r.element)}
                 </span>
               )}{' '}

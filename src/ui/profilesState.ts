@@ -20,8 +20,8 @@ import {
 import { discardPrevious, keepPrevious, previousCopy } from './previousCopy';
 import { nameOf, parseList, readable, type SavedProfile } from './profileList';
 import { applyShared, nameInput } from './share';
-import { read, write } from './storage';
-import { createKey, decrypt, isSealed, seal, unseal, type VaultKey } from './vault';
+import { read, today, write } from './storage';
+import { createKey, decrypt, isSealed, seal, unseal, unsealFirst, type VaultKey } from './vault';
 
 export type { SavedProfile };
 
@@ -30,6 +30,7 @@ const ACTIVE_KEY = 'auspex.profile';
 const MODE_KEY = 'auspex.store'; // 'file' when the list lives in a file
 const DAMAGED_KEY = 'auspex.profiles.damaged'; // copy of an unreadable list
 const REV_KEY = 'auspex.rev'; // tells other tabs that the file changed
+const EXPORT_KEY = 'auspex.backup.day';
 
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -293,12 +294,11 @@ function load(list: SavedProfile[], id: string | null): void {
 
 export async function unlock(passphrase: string): Promise<boolean> {
   const stored = inFile ? await fileText() : (read(LIST_KEY) ?? '');
-  let opened = await unseal(stored, passphrase);
-  if (!opened && !inFile) {
-    // The list does not open but the earlier copy does: the list is damaged. Keep it, use the copy.
-    const copy = previousCopy() ?? '';
-    opened = await unseal(copy, passphrase);
-    if (opened && write(DAMAGED_KEY, stored) && write(LIST_KEY, copy)) damaged.value = stored;
+  const copy = inFile ? '' : (previousCopy() ?? '');
+  const opened = await unsealFirst([stored, copy], passphrase);
+  // The list does not open but the earlier copy does: the list is damaged. Keep it, use the copy.
+  if (opened?.index === 1 && write(DAMAGED_KEY, stored) && write(LIST_KEY, copy)) {
+    damaged.value = stored;
   }
   const list = opened && parseList(opened.text);
   if (!opened || !list) return false;
@@ -416,6 +416,13 @@ export async function stopUsingFile(): Promise<void> {
 export async function exportProfiles(): Promise<string> {
   const text = JSON.stringify(profiles.peek());
   return vaultKey ? seal(vaultKey, text) : text;
+}
+
+/** The day of the last export to a file from this browser. */
+export const exportDay = signal(read(EXPORT_KEY));
+export function noteExport(): void {
+  const day = today();
+  if (write(EXPORT_KEY, day)) exportDay.value = day;
 }
 
 /** Adds the file's profiles beside the existing ones, also from a damaged file; returns how many. */

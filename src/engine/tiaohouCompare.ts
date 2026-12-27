@@ -2,9 +2,9 @@
 // app, the 穷通宝鉴 table of the app, and a second edition of the book (`classic.edition` in data/tiaohou.json). Facts and
 // counts only: nothing here feeds a score. Not exported from `index.ts` (it imports the modules).
 import tiaohouData from '../../data/tiaohou.json';
-import { stemChar, stemElement } from './ganzhi';
+import { stemElement } from './ganzhi';
 import { evaluate } from './modules';
-import { classicStems, editionStems, type TiaohouValue } from './modules/tiaohou';
+import { classicCellName, classicStems, editionStems, type TiaohouValue } from './modules/tiaohou';
 import type { Pillars } from './pillars';
 import type { PillarKey } from './sensitivity';
 import { HIDDEN_STEMS, HIDDEN_WEIGHTS } from './stems';
@@ -23,11 +23,11 @@ export { editionStems };
 
 /** The note of the edition's cell ("it depends"), and whether the paragraph is inferred from a summary. */
 export function editionNote(dayStem: number, monthBranch: number): EditionNote | undefined {
-  const key = `${stemChar(dayStem)}${'子丑寅卯辰巳午未申酉戌亥'[monthBranch]}`;
+  const key = classicCellName(dayStem, monthBranch);
   return (edition.notes as Record<string, EditionNote>)[key];
 }
 export function editionInferred(dayStem: number, monthBranch: number): boolean {
-  const key = `${stemChar(dayStem)}${'子丑寅卯辰巳午未申酉戌亥'[monthBranch]}`;
+  const key = classicCellName(dayStem, monthBranch);
   return (edition.inferred as string[]).includes(key);
 }
 

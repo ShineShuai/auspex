@@ -1,4 +1,4 @@
-import { BRANCHES } from '../../engine/ganzhi';
+import { BRANCHES, ELEMENTS } from '../../engine/ganzhi';
 import { type ExtrasValue, NAYIN_ZH, STAGES_ZH } from '../../engine/modules';
 import type { PillarKey } from '../../engine/sensitivity';
 import { fmt, t } from '../../i18n';
@@ -7,11 +7,10 @@ import { lang } from '../state';
 import { ColoredPillar } from './Luck';
 
 const KEYS: readonly PillarKey[] = ['year', 'month', 'day', 'hour'];
-const EL = ['wood', 'fire', 'earth', 'metal', 'water'] as const;
 
 /** A name in Chinese, with its English gloss under it in English. */
 function Named({ zh, en, element }: { zh: string; en: string; element?: number }) {
-  const style = element === undefined ? undefined : { color: `var(--${EL[element]})` };
+  const style = element === undefined ? undefined : { color: `var(--${ELEMENTS[element]})` };
   return (
     <>
       <span lang="zh" style={style}>

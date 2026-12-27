@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import {
   BRANCH_ELEMENT,
   branchChar,
+  ELEMENTS,
   type Pillar,
   stemChar,
   stemElement,
@@ -14,8 +15,6 @@ import { elementName, memberName, relationKindName } from '../../i18n/glossary';
 import { halfCombine, setModuleParam, updateBirth } from '../chartState';
 import { lang } from '../state';
 
-const NAMES = ['wood', 'fire', 'earth', 'metal', 'water'] as const;
-
 /** A pillar with each character in its element colour (the element name is also its title). */
 export function ColoredPillar({ stem, branch }: { stem: number; branch: number }) {
   const L = lang.value;
@@ -23,10 +22,10 @@ export function ColoredPillar({ stem, branch }: { stem: number; branch: number }
   const be = BRANCH_ELEMENT[branch] ?? 0;
   return (
     <span class="cp">
-      <span style={{ color: `var(--${NAMES[se]})` }} title={elementName(L, se)}>
+      <span style={{ color: `var(--${ELEMENTS[se]})` }} title={elementName(L, se)}>
         {stemChar(stem)}
       </span>
-      <span style={{ color: `var(--${NAMES[be]})` }} title={elementName(L, be)}>
+      <span style={{ color: `var(--${ELEMENTS[be]})` }} title={elementName(L, be)}>
         {branchChar(branch)}
       </span>
     </span>

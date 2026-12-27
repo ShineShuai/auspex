@@ -1,3 +1,4 @@
+import { ELEMENTS } from '../../engine/ganzhi';
 /** What every school says about each character of the name. */
 import {
   AUTO_ORDER,
@@ -11,8 +12,6 @@ import { fmt, type Lang, t } from '../../i18n';
 import { elementName } from '../../i18n/glossary';
 import { lang } from '../state';
 import { optionKey } from './NameLabels';
-
-const ELEMENT_VARS = ['wood', 'fire', 'earth', 'metal', 'water'] as const;
 
 export function schoolName(L: Lang, school: School): string {
   const key = optionKey('element-fit', 'scheme', school);
@@ -66,7 +65,7 @@ export function NameSchools({ ctx, scheme }: { ctx: NameContext; scheme: Element
                   <td key={`${c.ch}${i}`} class={used[i] === school ? 'used' : undefined}>
                     {elements.length === 0 && <span class="muted">—</span>}
                     {elements.map((e) => (
-                      <span key={e} style={{ color: `var(--${ELEMENT_VARS[e]})` }}>
+                      <span key={e} style={{ color: `var(--${ELEMENTS[e]})` }}>
                         {elementName(L, e)}
                       </span>
                     ))}

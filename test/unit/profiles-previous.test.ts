@@ -56,7 +56,10 @@ describe('the earlier copy of the profile list', () => {
     localStorage.setItem(LIST, damaged);
     localStorage.setItem(COPY, good);
     const s = await start();
+    const derive = vi.spyOn(crypto.subtle, 'deriveKey');
     expect(await s.unlock('wrong one')).toBe(false);
+    expect(derive).toHaveBeenCalledTimes(1); // list and copy share the salt: one slow derivation
+    derive.mockRestore();
     expect(await s.unlock('passphrase')).toBe(true);
     expect(s.damaged.value).toBe(damaged);
     expect(s.profiles.value[0]?.label).toBe('a');
