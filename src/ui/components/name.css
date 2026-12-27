@@ -102,10 +102,12 @@
   white-space: normal;
 }
 
+/* A label and its number stay together on a line; a part that is wider than its cell wraps inside itself (at a large
+   text size, in a wide font, one unbreakable part pushed the page 50 px sideways). */
 .name-part {
   display: inline-block;
+  max-width: 100%;
   margin-right: 8px;
-  white-space: nowrap;
 }
 
 .name-schools {

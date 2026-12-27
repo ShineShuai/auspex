@@ -52,4 +52,11 @@ describe('stylesheets: forced colours', () => {
       /\.gauge \.mark\s*{[^}]*background:\s*Highlight;[^}]*forced-color-adjust:\s*none;/,
     );
   });
+
+  it('lets a part of a score row wrap inside itself (nowrap pushed the page sideways at a large text size)', () => {
+    const name = sheets['name.css'] as string;
+    const rule = name.slice(name.indexOf('.name-part {'));
+    expect(rule.slice(0, rule.indexOf('}'))).not.toMatch(/white-space:\s*nowrap/);
+    expect(rule.slice(0, rule.indexOf('}'))).toMatch(/max-width:\s*100%/);
+  });
 });

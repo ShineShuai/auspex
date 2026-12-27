@@ -1498,7 +1498,9 @@ for (const [name, vp] of [
 }
 
 // the text size of the browser: every text of the page follows the root font size (rem units), and a large size does not
-// push the page sideways: 200% on a desktop, 150% on a phone. A page set in px ignores this setting of the browser.
+// push the page sideways: 200% on a desktop, 150% on a phone. A page set in px ignores this setting of the browser. The
+// text is set in DejaVu Sans, one of the widest fonts a machine has (the system font of a CI runner is wider than the
+// one of a developer's machine, and one unbreakable part of a table once stuck out of the page there and nowhere else).
 for (const [name, vp, percent] of [
   ['desktop 200%', 'desktop', 200],
   ['phone 150%', 'phone', 150],
@@ -1520,6 +1522,11 @@ for (const [name, vp, percent] of [
             name: `${e.tagName.toLowerCase()}.${typeof e.className === 'string' ? e.className.split(' ')[0] : ''}`,
             px: Number.parseFloat(getComputedStyle(e).fontSize),
           }));
+      document.body.style.setProperty(
+        'font-family',
+        '"DejaVu Sans", Verdana, sans-serif',
+        'important',
+      );
       const before = sizes();
       document.documentElement.style.setProperty('font-size', `${percent}%`, 'important');
       const after = sizes();
@@ -1529,15 +1536,43 @@ for (const [name, vp, percent] of [
           : [],
       );
       const over = document.documentElement.scrollWidth - innerWidth;
+      // what sticks out of the page, and is not inside something that scrolls
+      const outside = [];
+      for (const e of document.querySelectorAll('body *')) {
+        if (e.closest('svg') && e.tagName !== 'svg') continue;
+        const r = e.getBoundingClientRect();
+        if (r.width === 0 || r.right <= innerWidth + 1) continue;
+        let box = e.parentElement;
+        while (
+          box &&
+          box !== document.documentElement &&
+          !['auto', 'scroll'].includes(getComputedStyle(box).overflowX)
+        )
+          box = box.parentElement;
+        if (box === document.documentElement || !box)
+          outside.push(
+            `${e.tagName.toLowerCase()}.${typeof e.className === 'string' ? e.className.split(' ')[0] : ''} (${Math.round(r.width)} px wide)`,
+          );
+      }
+      document.body.style.removeProperty('font-family');
       document.documentElement.style.removeProperty('font-size'); // the next route starts at the normal size
-      return { n: before.length, stuck: [...new Set(stuck)].slice(0, 4), over };
+      return {
+        n: before.length,
+        stuck: [...new Set(stuck)].slice(0, 4),
+        over,
+        outside: [...new Set(outside)].slice(0, 4),
+      };
     }, percent);
     expect(
       `${tag} ${route}`,
       m.stuck.length === 0,
       `all ${m.n} texts follow the text size${m.stuck.length ? `, but not ${m.stuck.join(', ')}` : ''}`,
     );
-    expect(`${tag} ${route}`, m.over <= 0, `the page does not scroll sideways (by ${m.over}px)`);
+    expect(
+      `${tag} ${route}`,
+      m.over <= 0,
+      `the page does not scroll sideways (by ${m.over}px${m.outside.length ? `: ${m.outside.join(', ')}` : ''})`,
+    );
   }
   for (const p of page.problems) note('FAIL', tag, p);
   await page.close();
