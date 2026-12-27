@@ -194,6 +194,16 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   in one card under the result. It opts in with `persist('shortlist', ...)`, so it is saved with the profile and follows
   it through switching, copying, deleting, the passphrase and a profile file. Only the names are stored: the scores are
   computed like the score of the typed name, from the chart and the settings that are current, and listed best first.
+- Text size and high contrast: every font size is in `rem` (the browser's text-size setting applies; the `text size` flow
+  checks that every text follows a 200% root size, and that nothing scrolls sideways at 200% on a desktop and 150% on a
+  phone). Under `forced-colors: active` the states that a colour alone showed (the current page, the selected tab, the
+  day-master card, the current profile) get a thicker border, and the bars and the gauge a system colour
+  (`test/unit/text-size-css.test.ts`, the `forced colors` flow). SVG text is sized by the drawing, not by the setting.
+- Errors that no boundary sees (an event handler, a timer, a promise nobody awaits): `src/ui/errorState.ts` listens to
+  `error` and `unhandledrejection` (installed in `main.tsx`), and `ErrorBanner` says so under the header, with the message in
+  a details, Reload and Dismiss. A browser's muted "Script error." and ResizeObserver notices are ignored. A worker that
+  fails is reported by the suggestions themselves (`suggestView`). `tools/browser-check/monkey.mjs` (seeded random input,
+  nightly in `.github/workflows/monkey.yml`) looks for what these catch.
 - Failures: `ErrorBoundary` wraps each page (keyed by route and profile, so another route starts clean), each chart
   card (its render function runs inside the boundary) and the export card. A part that throws while it renders shows an
   error card with the message and a retry; the rest works. Event handlers and promises are not caught.

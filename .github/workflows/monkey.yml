@@ -1,0 +1,36 @@
+name: monkey
+# A random-input test of the built site (tools/browser-check/monkey.mjs), once a night and on request. It is not part
+# of ci.yml: it takes minutes, and a failure is a find to look at (the seed and the last actions are in the log), not a
+# reason to stop a change.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  monkey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: monkey
+        run: |
+          mkdir "$RUNNER_TEMP/bc" && cd "$RUNNER_TEMP/bc"
+          cp "$GITHUB_WORKSPACE"/tools/browser-check/package*.json .
+          npm ci --ignore-scripts --no-audit --no-fund
+          cp "$GITHUB_WORKSPACE"/tools/browser-check/*.mjs .
+          # seed 1 stays the same from night to night; the other follows the day of the year, so that the nights differ
+          failed=0
+          for seed in 1 "$((10#$(date +%j)))"; do
+            for lang in en zh; do
+              node monkey.mjs --dist "$GITHUB_WORKSPACE/dist" --seed "$seed" --steps 200 --lang "$lang" || failed=1
+            done
+          done
+          exit $failed

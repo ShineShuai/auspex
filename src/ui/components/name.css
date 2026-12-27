@@ -59,7 +59,7 @@
 }
 
 .name-total-num {
-  font-size: 44px;
+  font-size: 2.75rem;
   font-weight: 600;
   line-height: 1;
 }
@@ -70,7 +70,7 @@
   padding: 2px 10px;
   border: 1px solid var(--border);
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -78,7 +78,7 @@
 .name-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .name-table th,
@@ -98,14 +98,16 @@
 
 .name-table .name-parts {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   white-space: normal;
 }
 
+/* A label and its number stay together on a line; a part that is wider than its cell wraps inside itself (at a large
+   text size, in a wide font, one unbreakable part pushed the page 50 px sideways). */
 .name-part {
   display: inline-block;
+  max-width: 100%;
   margin-right: 8px;
-  white-space: nowrap;
 }
 
 .name-schools {
@@ -159,7 +161,7 @@ div.name-char {
 .name-flags {
   margin: 8px 0;
   padding-left: 18px;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .name-weight {
@@ -261,7 +263,7 @@ label.inline.name-prefer {
 .name-weight-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .name-weight-table th,
@@ -307,7 +309,7 @@ button.name-char:hover {
 }
 
 .name-badge {
-  font-size: 12px;
+  font-size: 0.75rem;
   padding: 1px 8px;
   border-radius: 999px;
   white-space: nowrap;
@@ -398,7 +400,7 @@ label.inline > input[type="text"] {
 /* The shortlist: a name, its total, its band, and the module scores under it. */
 .name-star {
   padding-inline: 8px;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1;
 }
 
@@ -425,11 +427,11 @@ label.inline > input[type="text"] {
 }
 
 .name-short-name {
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .name-short-score {
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 600;
 }
 
@@ -450,7 +452,7 @@ label.inline > input[type="text"] {
 
 .name-notes summary {
   cursor: pointer;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 /* From 1000 px the names of a page stand in two columns, the first half of the page down the left one. The rows are

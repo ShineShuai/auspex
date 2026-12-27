@@ -2,6 +2,7 @@ import { effect } from '@preact/signals';
 import { render } from 'preact';
 import { t } from './i18n';
 import { App } from './ui/app';
+import { installErrorHandlers } from './ui/errorState';
 import { locked, openSharedLink } from './ui/profilesState';
 import { lang } from './ui/state';
 import './ui/styles.css';
@@ -18,6 +19,8 @@ effect(() => {
   if (!locked.value) void openLink();
 });
 window.addEventListener('hashchange', () => void openLink());
+
+installErrorHandlers();
 
 const root = document.getElementById('app');
 if (root) render(<App />, root);
