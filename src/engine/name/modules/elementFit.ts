@@ -53,6 +53,7 @@ export interface ElementFitParams {
   /** ... and the finer conventions. */
   nu: number;
   gate: boolean;
+  otherStems: boolean;
   delta: number;
   aMin: number;
   scale: FitScale;
@@ -81,6 +82,7 @@ export const ELEMENT_FIT_PARAM_MODES: Record<
   scope: ['coverage'],
   nu: ['coverage'],
   gate: ['coverage'],
+  otherStems: ['coverage'],
   delta: ['coverage'],
   aMin: ['coverage'],
   scale: ['coverage'],
@@ -91,6 +93,7 @@ export const ELEMENT_FIT_ADVANCED: readonly (keyof ElementFitParams)[] = [
   'scope',
   'nu',
   'gate',
+  'otherStems',
   'delta',
   'aMin',
   'scale',
@@ -126,6 +129,7 @@ export function fitParamsOf(p: ElementFitParams): FitParams {
     nu: p.nu,
     wSeason: p.wSeason,
     gate: p.gate,
+    otherStems: p.otherStems,
     wLack: p.wLack,
     wManual: p.wManual,
     manual: [p.manualWood, p.manualFire, p.manualEarth, p.manualMetal, p.manualWater],
@@ -222,6 +226,7 @@ export const elementFitModule = defineScoreModule<ElementFitParams>({
     scope: { type: 'enum', options: ['full', 'given'], default: 'full' },
     nu: { type: 'number', min: 1, max: 2, step: 0.5, default: FIT_DEFAULTS.nu },
     gate: { type: 'boolean', default: FIT_DEFAULTS.gate },
+    otherStems: { type: 'boolean', default: FIT_DEFAULTS.otherStems },
     delta: { type: 'number', min: 0, max: 0.5, step: 0.1, default: FIT_DEFAULTS.delta },
     aMin: { type: 'number', min: 0, max: 0.5, step: 0.1, default: FIT_DEFAULTS.aMin },
     scale: { type: 'enum', options: ['confidence', 'full'], default: 'confidence' },

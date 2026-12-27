@@ -10,6 +10,7 @@ import type {
   TallyValue,
   TiaohouValue,
 } from '../engine/modules';
+import { rankUseful } from '../engine/usefulRank';
 import { hourSpread, moduleEval, spread } from './chartState';
 import { ChartTable } from './components/ChartTable';
 import { Elements } from './components/Elements';
@@ -94,10 +95,13 @@ export const CARDS: readonly CardDef[] = [
   },
   {
     id: 'useful',
-    render: ({ val }) => {
+    render: ({ a, val }) => {
       const fuyi = val<FuyiValue>('fuyi');
       const tiaohou = val<TiaohouValue>('tiaohou');
-      return fuyi || tiaohou ? <Useful fuyi={fuyi} tiaohou={tiaohou} /> : null;
+      const tally = val<TallyValue>('tally');
+      const rank =
+        fuyi && tally ? rankUseful(a.result.pillars.day.stem, fuyi.lean, tally.weighted) : null;
+      return fuyi || tiaohou ? <Useful fuyi={fuyi} tiaohou={tiaohou} rank={rank} /> : null;
     },
   },
   {

@@ -1,5 +1,6 @@
 import { signal } from '@preact/signals';
 import { type BirthInput, birth } from './chartState';
+import { when } from './codec';
 import { isDraftBirth, isPick } from './draftBirth';
 import { persist } from './profilesState';
 
@@ -56,9 +57,13 @@ const isPair = (ok: (x: unknown) => boolean) => (x: unknown) => {
   const p = x as Partial<Record<Parent, unknown>> | null;
   return typeof p === 'object' && p !== null && ok(p.father) && ok(p.mother);
 };
-persist('parents', parents, isPair(isDraftBirth));
-persist('parentPicks', parentPicks, isPair(isPick));
-persist('zodiacBasis', zodiacBasis, (x) => x === 'lichun' || x === 'spring');
+persist('parents', parents, when(isPair(isDraftBirth)));
+persist('parentPicks', parentPicks, when(isPair(isPick)));
+persist(
+  'zodiacBasis',
+  zodiacBasis,
+  when((x) => x === 'lichun' || x === 'spring'),
+);
 
 /**
  * The partner's birth for the partner view (合婚). Saved with the profile, deliberately not part of
@@ -94,5 +99,5 @@ export function removePartner(): void {
   partnerPick.value = undefined;
 }
 
-persist('partner', partner, isDraftBirth);
-persist('partnerPick', partnerPick, isPick);
+persist('partner', partner, when(isDraftBirth));
+persist('partnerPick', partnerPick, when(isPick));

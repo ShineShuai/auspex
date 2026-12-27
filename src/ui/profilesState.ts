@@ -1,13 +1,23 @@
 /**
  * Saved profiles: named snapshots of everything the user typed, autosaved in this browser.
- * A feature opts in with `persist(key, signal, valid)`; lazy chunks may register late.
+ * A feature opts in with `persist(key, signal, codec)`; lazy chunks may register late.
  * With a passphrase the list is stored encrypted and stays locked until it is typed.
  * The list lives in exactly one place: this browser's storage, or a file the user picked.
  */
 import { batch, effect, type Signal, signal } from '@preact/signals';
 import { canonicalJson } from '../engine/hash';
-import { decodeShared, isRecord, parseBirth, parseModules, parseRules } from '../engine/share';
+import { DEFAULT_NAME_SELECTION } from '../engine/nameSelection';
+import {
+  decodeShared,
+  isRecord,
+  parseBirth,
+  parseModules,
+  parseNameSelection,
+  parseRules,
+} from '../engine/share';
 import { birth, modules, pick, rules } from './chartState';
+import { type Codec, when } from './codec';
+import { isPick } from './draftBirth';
 import {
   type FileHandle,
   forgetFile,
@@ -19,7 +29,7 @@ import {
 } from './fileStore';
 import { discardPrevious, keepPrevious, previousCopy } from './previousCopy';
 import { nameOf, parseList, readable, type SavedProfile } from './profileList';
-import { applyShared, nameInput } from './share';
+import { applyShared, nameInput, nameSelection } from './share';
 import { read, today, write } from './storage';
 import { createKey, decrypt, isSealed, seal, unseal, unsealFirst, type VaultKey } from './vault';
 
@@ -109,9 +119,7 @@ export const removed = signal<{ profile: SavedProfile; index: number } | null>(n
 interface Slice {
   signal: Signal<unknown>;
   initial: unknown;
-  valid: (x: unknown) => boolean;
-  /** Brings a value saved by an older version to the current shape. */
-  migrate?: (x: unknown) => unknown;
+  parse: Codec<unknown>;
 }
 const slices = new Map<string, Slice>();
 const sliceCount = signal(0);
@@ -120,17 +128,12 @@ const active = () => profiles.peek().find((p) => p.id === activeId.peek()) as Sa
 
 function restore(key: string, slice: Slice): void {
   const stored = active().data[key];
-  const value = stored !== undefined && slice.migrate ? slice.migrate(stored) : stored;
-  slice.signal.value = value !== undefined && slice.valid(value) ? value : slice.initial;
+  const value = stored === undefined ? undefined : slice.parse(stored);
+  slice.signal.value = value === undefined ? slice.initial : value;
 }
 
-export function persist<T>(
-  key: string,
-  s: Signal<T>,
-  valid: (x: unknown) => boolean,
-  migrate?: (x: unknown) => unknown,
-): void {
-  const slice = { signal: s as Signal<unknown>, initial: s.peek(), valid, migrate };
+export function persist<T>(key: string, s: Signal<T>, parse: Codec<T>): void {
+  const slice = { signal: s as Signal<unknown>, initial: s.peek(), parse };
   batch(() => {
     restore(key, slice);
     slices.set(key, slice);
@@ -202,27 +205,31 @@ export async function openSharedLink(hash: string, label: string): Promise<boole
 persist(
   'birth',
   birth,
-  (x) => isRecord(x) && !!parseBirth({ ...x, gender: x.gender || undefined }),
+  when((x) => isRecord(x) && !!parseBirth({ ...x, gender: x.gender || undefined })),
 );
-persist('rules', rules, (x) => parseRules(x) !== null);
-persist('modules', modules, (x) => !!parseModules(x));
-persist('pick', pick, (x) => x === undefined || typeof x === 'number');
+persist('rules', rules, (x) => parseRules(x) ?? undefined);
+persist('modules', modules, (x) => parseModules(x) ?? undefined);
+persist('pick', pick, when(isPick));
+// Eager, like the name: a link applies it before the name page loads. Missing keys get their default.
+persist('nameSelection', nameSelection, (x) =>
+  isRecord(x) ? (parseNameSelection({ ...DEFAULT_NAME_SELECTION, ...x }) ?? undefined) : undefined,
+);
 persist(
   'name',
   nameInput,
-  (x) => isRecord(x) && typeof x.surname === 'string' && typeof x.given === 'string',
+  when((x) => isRecord(x) && typeof x.surname === 'string' && typeof x.given === 'string'),
 );
 
 // Autosave. An invalid value (half-typed input) keeps the last valid one.
 effect(() => {
   if (locked.value) return;
   void sliceCount.value;
-  const values = [...slices].map(([key, s]) => [key, s.signal.value, s.valid] as const);
+  const values = [...slices].map(([key, s]) => [key, s.signal.value, s.parse] as const);
   const { id, data } = active();
   const next = { ...data };
-  for (const [key, value, valid] of values) {
+  for (const [key, value, parse] of values) {
     if (value === undefined) delete next[key];
-    else if (valid(value)) next[key] = value;
+    else if (parse(value) !== undefined) next[key] = value;
   }
   if (JSON.stringify(next) === JSON.stringify(data)) return;
   profiles.value = profiles.peek().map((p) => (p.id === id ? { ...p, data: next } : p));

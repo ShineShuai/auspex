@@ -98,6 +98,12 @@ export const zh: Record<MessageKey, string> = {
   strengthScore: '得分 {n} / 100：{band}',
   strengthBorderline: '临界：距离分档边界不超过 ±{n}。',
   strengthShares: '扶助（同类 + 印）：{s}%；耗泄：{d}%。',
+  usefulRank: '取用次序：{order}。命局中{cause}对平衡影响最大。',
+  godPeer: '比劫',
+  godOutput: '食伤',
+  godWealth: '财',
+  godOfficer: '官杀',
+  godResource: '印',
   usefulTitle: '喜用五行',
   usefulFuyi: '扶抑',
   usefulUseful: '宜',
@@ -158,6 +164,10 @@ export const zh: Record<MessageKey, string> = {
   extrasNote:
     '阴干的十二长生逆行（阴阳顺逆）。胎元为月干进一、月支进三。命宫由月支与时支推出。身宫、神煞各派说法不一，此处不列。',
   // --- export (JSON, text summary, print) ---
+  exportImage: '保存为图片',
+  exportWithBirth: '图片上注明出生日期和时间',
+  exportImageNote: '即使不注明日期，四柱本身也能推出出生时间。',
+  exportImageFail: '无法生成图片。',
   exportTitle: '导出',
   exportCopy: '复制为文字',
   exportCopied: '已复制。',
@@ -252,6 +262,8 @@ export const zh: Record<MessageKey, string> = {
   leanMixed: '不定（取决于时辰）',
   hourRangeText: '时辰未知：{n} 个可能的时辰下得分 {min}–{max}；判断：{lean}。',
   // --- name ---
+  nameHourUnknown: '出生时辰未知：名字按已知的三柱评分。',
+  nameHourRange: '在 {n} 个可能的时辰中，命局强弱分为 {min}–{max}；倾向：{lean}。',
   usefulBalancedSide:
     '强弱得分 {score}（中和范围 {lo} 至 {hi}），在 50 的{side}一侧，所以上面的喜忌按日主{side}来取。',
   usefulOther: '若按日主{side}来取',
@@ -446,6 +458,7 @@ export const zh: Record<MessageKey, string> = {
   nameOptElementFitScopeFull: '全名',
   nameOptElementFitScopeGiven: '仅名',
   nameParamElementFitNu: '忌神的权重（相对喜用的倍数）',
+  nameParamElementFitOtherStems: '调候表的第二、第三个天干也计入（权重递减）',
   nameParamElementFitGate: '命盘已多的调候五行减轻权重',
   nameParamElementFitDelta: '重复五行的价值',
   nameParamElementFitAMin: '强弱分数为 50 时扶抑保留的比例',

@@ -4,6 +4,7 @@ import { t } from '../../i18n';
 import { ensureTable } from '../nameState';
 import { lang } from '../state';
 import { NameForm } from './NameForm';
+import { NameHourNote } from './NameHourNote';
 import { NameModules } from './NameModules';
 import { NameResult } from './NameResult';
 import { NameShortlist } from './NameShortlist';
@@ -30,6 +31,7 @@ export function NameBody() {
         <NameModules />
       </div>
       <div class="stack name-area name-area-result" ref={result} tabIndex={-1}>
+        <NameHourNote />
         <NameResult />
         <NameShortlist />
       </div>

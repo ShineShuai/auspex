@@ -1,3 +1,4 @@
+import { stemElement } from '../ganzhi';
 import type { FuyiValue, StrengthValue, TallyValue, TiaohouValue } from '../modules';
 
 /** What the name modules need to know about the chart; built from the analysis module values. */
@@ -8,6 +9,8 @@ export interface NameChart {
   avoid: number[];
   /** Elements the season asks for (调候, by the method set in the tiaohou module). */
   needs: number[];
+  /** The elements of the 穷通宝鉴 cell's stems, first first; only while its first stem is asked for. */
+  classic?: number[];
   /** The weighted element tally of the chart (five values), when available. */
   weighted: number[] | null;
   /** The strength score 0-100 (`FuyiValue.score`): how clearly 扶抑 leans. Absent = fully clear. */
@@ -40,6 +43,8 @@ export function nameChartFrom(
     useful: fuyi?.useful ?? [],
     avoid: fuyi?.avoid ?? [],
     needs: tiaohou?.needs ?? [],
+    ...(tiaohou?.method === 'qiongtong' &&
+      tiaohou.needs.length > 0 && { classic: tiaohou.classic.map(stemElement) }),
     weighted: tally?.weighted ?? null,
     ...(fuyi && { score: fuyi.score }),
     ...(strength && { band: [strength.edges[1], strength.edges[2]] as [number, number] }),

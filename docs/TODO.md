@@ -35,8 +35,9 @@ Open items only. What exists and why: `docs/DESIGN.md`. Delivered work is in git
   ambiguous under `auto`; 1988-07-01 13:30 is one hour later in UTC under the other reading; none in 2024-01 or 1988-01.
 - Licence of the 吉凶 data (`data/chars-luck*`): confirm that the sources (zidian.txcx.com list, kangxizidian.cn, the babyname/fate
   database) may be published (`THIRD_PARTY_NOTICES.md`).
+- The order of use on the 用神 card and `otherStems` (off) follow one school's convention: confirm or correct.
 - Reversible choices already taken: whole-name data loads by itself except under Save-Data or on 2G (make `savesData()`
-  in `nameState.ts` return true to always load on demand); the stroke-form rule (counts in `data/chars-strokes.json`);
+  in `ui/name/wholeNames.ts` return true to always load on demand); the stroke-form rule (counts in `data/chars-strokes.json`);
   芈 kept at 6.
 
 ## Known gaps
@@ -50,9 +51,6 @@ Open items only. What exists and why: `docs/DESIGN.md`. Delivered work is in git
 
 ## Ideas, not scheduled
 
-- Name page with an unknown birth hour: say that the chart has three pillars and show the range from `hourRange`.
-- Weigh the other stems of a 穷通宝鉴 cell (1, 0.5, 0.25) with a `classic` field in `NameChart`.
-- Ranked 用神 from the ten gods; opposite-season dislike; position weights; 格局, 通关, 病药 (not computed, so not offered).
-- The name selection in share links (an additive `SharedState` field with a parser and a limit).
-- Image export and in-app PDF (the browser's "Save as PDF" does the job); a `Save-Data` hint for all lazy chunks.
+- Opposite-season dislike; position weights; 格局, 通关, 病药 (not computed, so not offered).
+- In-app PDF (the browser's "Save as PDF" does the job); a `Save-Data` hint for all lazy chunks.
 - Run `check.mjs` on macOS with a local Chrome (`CHROME_PATH`; untested).

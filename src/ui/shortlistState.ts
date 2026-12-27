@@ -6,6 +6,7 @@
 import { computed, signal } from '@preact/signals';
 import { buildNameContext, preferredTerms, type ScoreReport, scoreName } from '../engine/name';
 import { isRecord } from '../engine/share';
+import { when } from './codec';
 import {
   avoidTerms,
   nameChart,
@@ -37,7 +38,7 @@ export const isShortlist = (x: unknown): x is ShortName[] =>
   Array.isArray(x) && x.length <= MAX_SHORTLIST && x.every(isShortName);
 
 export const shortlist = signal<ShortName[]>([]);
-persist('shortlist', shortlist, isShortlist);
+persist('shortlist', shortlist, when(isShortlist));
 
 const same = (a: ShortName, b: ShortName): boolean =>
   a.surname === b.surname && a.given === b.given;

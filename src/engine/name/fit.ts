@@ -28,6 +28,8 @@ export interface FitParams {
   wSeason: number;
   /** A season element the chart already has plenty of weighs less. */
   gate: boolean;
+  /** The season also asks, less, for the table's second and third stem (see STEM_RANK). */
+  otherStems: boolean;
   /** 补缺, the distribution (0 = off). */
   wLack: number;
   /** The user's own elements (0 = off). */
@@ -46,11 +48,15 @@ export const FIT_DEFAULTS: FitParams = {
   nu: 1,
   wSeason: 1,
   gate: true,
+  otherStems: false,
   wLack: 0.5,
   wManual: 0,
   manual: [0, 0, 0, 0, 0],
   delta: 0.3,
 };
+
+/** How much the season asks for the element of the table's first, second and third stem. */
+const STEM_RANK = [1, 0.5, 0.25];
 
 /** An even tally gives every element this share. */
 const EVEN = 0.2;
@@ -122,9 +128,13 @@ export function fitWeights(chart: NameChart, p: FitParams): FitWeights {
     const lack = clamp((EVEN - (shares[e] ?? EVEN)) / EVEN, -1, 1); // 1 absent, 0 even, -1 at 40% or more
     const fuyi =
       p.wFuyi * a * (Number(chart.useful.includes(e)) - p.nu * Number(chart.avoid.includes(e)));
-    const season = chart.needs.includes(e)
-      ? p.wSeason * seasonScale * (p.gate ? clamp(1 + lack, 0.25, 1) : 1)
-      : 0;
+    // an element named twice counts once, at its best rank
+    const asked =
+      p.otherStems && chart.classic
+        ? (STEM_RANK[chart.classic.indexOf(e)] ?? 0)
+        : Number(chart.needs.includes(e));
+    const season =
+      asked > 0 ? asked * p.wSeason * seasonScale * (p.gate ? clamp(1 + lack, 0.25, 1) : 1) : 0;
     const manual = p.wManual * (p.manual[e] ?? 0);
     const base = fuyi + season + manual;
     // Nothing else speaks for or against the element: the distribution alone. Otherwise a scarce

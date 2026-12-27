@@ -47,8 +47,12 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   exist (`test/fixtures/classic-cases.json`, four charts) cannot fix four thresholds.
 - 扶抑 (primary 用神): a weak day master is supported, a strong one drained. The lean flips at exactly 50; inside the
   balanced band the card shows the score and the other lists. It labels all five elements, never a neutral one.
+  The card also shows an order of use (`engine/usefulRank.ts`, display only): the ten-god group weighing most against the
+  balance comes first in the question (weak: 官杀 or 食伤 → 印 then 比劫, 财 → 比劫 then 印; strong: 印 → 财, 食伤, 官杀;
+  比劫 → 官杀, 食伤, 财). A school convention; ties go to the group named first.
 - 调候: `tiaohou.method` is `qiongtong` (default, the 穷通宝鉴 table of 120 cells) or `seasonal` (simplified temperature
-  scale -3..+3). The first stem of a cell counts as the element; the other stems are shown, not scored. A second
+  scale -3..+3). The first stem of a cell counts as the element; the other stems are shown, and scored only when element fit's `otherStems`
+  is on (`coverage` mode: 1, 0.5, 0.25 by rank; off by default). A second
   edition (`classic.edition` in `data/tiaohou.json`) is the cross-check: where the first stems differ the table asks for nothing.
   9 cells were settled by reading the full text (`classic.meta.ruled`, with the deciding text); 3 stay disputed because
   the book names both orders (丁亥 辛午 辛子). 扶抑 and 调候 are shown side by side and never merged.
@@ -71,7 +75,8 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   view by its solar hour; where the clock skips or repeats an end of the day, the nearest existing instant counts.
 - Export: one language-free JSON object (input, rules, resolved parameters, every module value, receipt, conventions
   version, profile ID) built in the browser; `i18n/summary.ts` writes a plain-text summary; print styles hide the
-  inputs and show the birth, rules and profile.
+  inputs and show the birth, rules and profile. An image (PNG, `ui/chartImage.ts`, one light palette) shows the pillars,
+  elements and reading; the birth date and time only when ticked, and never in the file name.
 
 ## Characters and names
 
@@ -143,21 +148,23 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   gets the same evidence on its card. None of it changes a score. Loaded in the background once a name is shown, unless
   the browser says Save-Data or 2G (then a button, and the first search loads it).
 - The name page is lazy: `NamePage.tsx` is the registered component and loads `NameBody.tsx` on first visit (error with
-  Retry if the chunk fails). `ui/share.ts` holds the `nameInput` signal eagerly, so a link
-  with a name works on every route. The character data is requested together with the page chunk.
+  Retry if the chunk fails). `ui/share.ts` holds the `nameInput` and `nameSelection` signals eagerly, so a link
+  applies them on every route. The character data is requested together with the page chunk.
   `test/unit/name-lazy.test.tsx` fails when the main bundle's static imports reach the name engine, state or worker.
-  The name selection (weights, parameters, picked readings) does not travel in links; only `{surname, given}` does, and
-  only with the birth data.
+  In links, the name selection (modules, weights, parameters) travels like the chart modules; `{surname, given}` only
+  with the birth data; picked readings not at all. With an unknown birth hour the page says so and gives `hourRange`.
 - Licence: `chars-names.json` is CC BY-NC-SA 4.0: the app may not be used commercially while it ships that file.
 
 ## UI
 
 - Pages: one component per route in `src/ui/pages/`, mapped to routes in `app.tsx`. Chart cards: one explicit list in
-  `src/ui/cards.tsx`, in page order. State: signals in `ui/state.ts`, `chartState.ts`, `compareState.ts`, `nameState.ts`.
+  `src/ui/cards.tsx`, in page order. State: signals in `ui/state.ts`, `chartState.ts`, `compareState.ts`, `nameState.ts` (the public face of
+  `ui/name/`: inputs, table, score, listing, request, search, more, whole names, saved).
   Share: `engine/share.ts` (state, one parser per field, token codec) and `ui/share.ts` (collect and apply).
 - Saved profiles (`ui/profilesState.ts`): named snapshots of everything typed (birth, rules, modules, name, the relatives of
-  the compare page), autosaved in this browser. A feature opts in with `persist(key, signal, valid)`; lazy chunks may register
-  late. A stored list that cannot be read in full is copied to `auspex.profiles.damaged` before the first save;
+  the compare page), autosaved in this browser. A feature opts in with `persist(key, signal, codec)`; lazy chunks may register
+  late. The codec (`ui/codec.ts`) is the one reader of a saved value: a bad entry or field is dropped or defaulted, a
+  wrong shape rejects the value. A stored list that cannot be read in full is copied to `auspex.profiles.damaged` before the first save;
   a notice offers recover, download and delete. A passphrase, a move to a file and erase delete the copy. A file that
   cannot be read in full is never written; on request the app repairs it, after downloading the original. Recovery and
   import read each entry on its own (`ui/profileList.ts`): whole ones, and a cut one as far as it can be closed, marked
