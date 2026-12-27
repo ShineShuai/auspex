@@ -1,9 +1,11 @@
 // The build step that writes dist/sw.js: the file list and the version of a build.
+import { build } from 'vite';
 import { describe, expect, it } from 'vitest';
 import { buildServiceWorker, readBuild, SW_FILE } from '../../tools/service-worker.mjs';
 
 // @types/node is not installed: the modules of Node go through a computed name, with the few functions typed here.
 interface NodeFs {
+  existsSync(path: string): boolean;
   mkdtempSync(prefix: string): string;
   mkdirSync(path: string): void;
   writeFileSync(path: string, data: string): void;
@@ -66,4 +68,42 @@ describe('readBuild', () => {
     ]);
     fs.rmSync(dir, { recursive: true });
   });
+});
+
+describe('the plugin in a real build', () => {
+  const config = new URL('../../vite.config.ts', import.meta.url).pathname;
+
+  it('writes nothing for a build in memory (the test of the policy builds like that, and there may be no dist)', async () => {
+    const fs = (await import(nodeFs)) as NodeFs;
+    const os = (await import(nodeOs)) as { tmpdir(): string };
+    const path = (await import(nodePath)) as { join(...parts: string[]): string };
+    const outDir = path.join(os.tmpdir(), 'auspex-never-written');
+    await build({ configFile: config, logLevel: 'silent', build: { write: false, outDir } });
+    expect(fs.existsSync(outDir)).toBe(false);
+  });
+
+  it('writes sw.js into the directory of the build, with the files of the page, the manifest and the icons', async () => {
+    const fs = (await import(nodeFs)) as NodeFs & {
+      readFileSync(path: string, encoding: 'utf8'): string;
+    };
+    const os = (await import(nodeOs)) as { tmpdir(): string };
+    const path = (await import(nodePath)) as { join(...parts: string[]): string };
+    const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'auspex-out-'));
+    await build({ configFile: config, logLevel: 'silent', build: { outDir, emptyOutDir: true } });
+    const worker = fs.readFileSync(path.join(outDir, SW_FILE), 'utf8');
+    const files = JSON.parse(/const FILES = (\[.*\]);/.exec(worker)?.[1] ?? '[]') as string[];
+    for (const file of [
+      'index.html',
+      'manifest.webmanifest',
+      'favicon.svg',
+      'icons/icon-192.png',
+      'icons/icon-512.png',
+    ]) {
+      expect(files, file).toContain(file);
+    }
+    expect(files.some((f) => f.startsWith('assets/') && f.endsWith('.js'))).toBe(true);
+    expect(files).not.toContain(SW_FILE);
+    expect(worker).toMatch(/const VERSION = '[0-9a-f]{12}';/);
+    fs.rmSync(outDir, { recursive: true });
+  }, 60_000);
 });

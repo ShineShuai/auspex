@@ -2,7 +2,7 @@
 // the build and a version. No dependency (workbox would add about a hundred packages for what is a page of code).
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 
 export const SW_FILE = 'sw.js';
 
@@ -33,22 +33,31 @@ export function buildServiceWorker(template, files) {
     .replace('__FILES__', JSON.stringify(files.map((f) => f.path)));
 }
 
-/** Writes sw.js into the output directory when the build has finished (after the public files are copied). */
+/**
+ * Writes sw.js into the output directory when the build has finished (after the public files are copied). Only a build that
+ * writes files has a directory to write into: a build in memory (`write: false`, as the test of the policy does) has none, and
+ * a `dist` that an earlier build left behind is not its to touch.
+ */
 export function serviceWorker() {
-  let outDir = 'dist';
+  let root = process.cwd();
+  let written = null;
   return {
     name: 'auspex:service-worker',
     apply: 'build',
     enforce: 'post',
     configResolved(config) {
-      outDir = join(config.root, config.build.outDir);
+      root = config.root;
+    },
+    writeBundle(options) {
+      if (options.dir) written = resolve(root, options.dir);
     },
     closeBundle() {
+      if (!written) return;
       const template = readFileSync(
         new URL('./service-worker.template.js', import.meta.url),
         'utf8',
       );
-      writeFileSync(join(outDir, SW_FILE), buildServiceWorker(template, readBuild(outDir)));
+      writeFileSync(join(written, SW_FILE), buildServiceWorker(template, readBuild(written)));
     },
   };
 }
