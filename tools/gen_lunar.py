@@ -142,17 +142,8 @@ def main() -> None:
     lengths = {i: starts[i + 1] - starts[i] for i in range(first, last)}
     assert all(v in (29, 30) for v in lengths.values())
 
-    # group into lunar years: a year runs from a non-leap month 1 to the next one
-    year_of: dict[int, int] = {}
-    year = None
-    for i in range(first, last):
-        number, leap = numbers[i]
-        if number == 1 and not leap:
-            # the 春节 year is the Gregorian year of its civil date
-            seconds = starts[i] * 86400
-            year = 1970 + int(math.floor(seconds / 31_556_952 + 0.0))  # refined below
-        year_of[i] = year if year is not None else 0
-    # recompute the year labels exactly from the 春节 civil dates
+    # group into lunar years: a year runs from a non-leap month 1 to the next one, and is named
+    # after the Gregorian year of that month's first day (the 春节)
     spring_days = {}
     for i in range(first, last):
         number, leap = numbers[i]

@@ -1,3 +1,4 @@
+import { ELEMENTS } from '../../engine/ganzhi';
 import { resolveParams } from '../../engine/modules';
 import type {
   ElementInfo,
@@ -33,8 +34,6 @@ import { NumeralCounts } from './NameNumerals';
 import { NameSchools, schoolName } from './NameSchools';
 import { ShortlistStar } from './NameShortlist';
 import './name.css';
-
-const ELEMENT_VARS = ['wood', 'fire', 'earth', 'metal', 'water'] as const;
 
 function flagText(L: Lang, f: Flag): string {
   const key = flagKey(f);
@@ -99,7 +98,7 @@ function Chars({ ctx }: { ctx: NameContext }) {
                     })}
                   </div>
                   {info?.element != null && info.source ? (
-                    <div class="small" style={{ color: `var(--${ELEMENT_VARS[info.element]})` }}>
+                    <div class="small" style={{ color: `var(--${ELEMENTS[info.element]})` }}>
                       {fmt(t(L, 'nameCharElement'), {
                         element: (info.elements ?? [info.element])
                           .map((e) => elementName(L, e))
@@ -232,7 +231,7 @@ function NameWeights({ report }: { report: ScoreReport }) {
             <th>
               <span class="sr-only">{t(L, 'familyRowHead')}</span>
             </th>
-            {ELEMENT_VARS.map((v, e) => (
+            {ELEMENTS.map((v, e) => (
               <th key={v} scope="col" style={{ color: `var(--${v})` }}>
                 {elementName(L, e)}
               </th>
@@ -244,14 +243,14 @@ function NameWeights({ report }: { report: ScoreReport }) {
             <tr key={k}>
               <th scope="row">{t(L, key)}</th>
               {list(w[k]).map((x, e) => (
-                <td key={ELEMENT_VARS[e]}>{x.toFixed(2)}</td>
+                <td key={ELEMENTS[e]}>{x.toFixed(2)}</td>
               ))}
             </tr>
           ))}
           <tr>
             <th scope="row">{t(L, 'nameWeightsSum')}</th>
             {list(w.total).map((x, e) => (
-              <td key={ELEMENT_VARS[e]}>
+              <td key={ELEMENTS[e]}>
                 <strong>{x.toFixed(2)}</strong>
               </td>
             ))}
@@ -259,7 +258,7 @@ function NameWeights({ report }: { report: ScoreReport }) {
           <tr>
             <th scope="row">{t(L, 'nameWeightsName')}</th>
             {units.map((x, e) => (
-              <td key={ELEMENT_VARS[e]}>{x > 0 ? x.toFixed(x % 1 === 0 ? 0 : 1) : '–'}</td>
+              <td key={ELEMENTS[e]}>{x > 0 ? x.toFixed(x % 1 === 0 ? 0 : 1) : '–'}</td>
             ))}
           </tr>
         </tbody>

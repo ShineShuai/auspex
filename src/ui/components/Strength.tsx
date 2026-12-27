@@ -1,3 +1,4 @@
+import { ELEMENTS } from '../../engine/ganzhi';
 import type {
   HourRange,
   SpreadVariant,
@@ -44,9 +45,7 @@ export function Strength({
     <section class="card">
       <h2>{t(L, 'strengthTitle')}</h2>
       <p>
-        <span
-          style={{ color: `var(--${['wood', 'fire', 'earth', 'metal', 'water'][s.dmElement]})` }}
-        >
+        <span style={{ color: `var(--${ELEMENTS[s.dmElement]})` }}>
           {t(L, 'dayMaster')} {elementName(L, s.dmElement)}
         </span>
         {' · '}

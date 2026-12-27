@@ -1,4 +1,4 @@
-import { stemChar } from '../../engine/ganzhi';
+import { ELEMENTS, stemChar } from '../../engine/ganzhi';
 import {
   CLASSIC_CELLS,
   classicCellName,
@@ -11,8 +11,6 @@ import { fmt, t } from '../../i18n';
 import { elementName } from '../../i18n/glossary';
 import { lang } from '../state';
 
-const NAMES = ['wood', 'fire', 'earth', 'metal', 'water'] as const;
-
 function Chips({ elements }: { elements: number[] }) {
   const L = lang.value;
   return (
@@ -21,7 +19,7 @@ function Chips({ elements }: { elements: number[] }) {
         <span
           key={e}
           class="chip"
-          style={{ borderColor: `var(--${NAMES[e]})`, color: `var(--${NAMES[e]})` }}
+          style={{ borderColor: `var(--${ELEMENTS[e]})`, color: `var(--${ELEMENTS[e]})` }}
         >
           {elementName(L, e)}
         </span>

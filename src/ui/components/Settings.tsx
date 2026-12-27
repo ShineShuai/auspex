@@ -1,11 +1,12 @@
 /** The settings dialog (profiles, backup, passphrase) and the unlock screen. */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { type MessageKey, t } from '../../i18n';
+import { fmt, type MessageKey, t } from '../../i18n';
 import { download } from '../download';
 import { canUseFile } from '../fileStore';
 import { nameOf, parseList } from '../profileList';
 import * as store from '../profilesState';
 import { lang } from '../state';
+import { askToKeep } from '../storage';
 import { isSealed } from '../vault';
 import { FileDamaged } from './DamagedNotice';
 import { PreviousCopy } from './PreviousCopy';
@@ -13,6 +14,11 @@ import './settings.css';
 
 const tr = (key: MessageKey) => t(lang.value, key);
 const MIN_LENGTH = 8;
+
+/** Something worth keeping was made: the file, if one is used, needs no such request. */
+const keep = () => {
+  if (!store.inFile) askToKeep();
+};
 
 /** The chosen label or the name; equal ones are numbered so they can be told apart. */
 function labelOf(p: store.SavedProfile, index: number): string {
@@ -117,7 +123,10 @@ function Profiles({ onPick }: { onPick: () => void }) {
               </button>
               <button
                 type="button"
-                onClick={() => store.duplicateProfile(`${label} ${tr('profileCopySuffix')}`, p.id)}
+                onClick={() => {
+                  store.duplicateProfile(`${label} ${tr('profileCopySuffix')}`, p.id);
+                  keep();
+                }}
               >
                 {tr('profileDuplicate')}
               </button>
@@ -132,7 +141,13 @@ function Profiles({ onPick }: { onPick: () => void }) {
           );
         })}
       </ul>
-      <button type="button" onClick={() => store.addProfile()}>
+      <button
+        type="button"
+        onClick={() => {
+          store.addProfile();
+          keep();
+        }}
+      >
         + {tr('profileNew')}
       </button>
       {store.removed.value && (
@@ -199,7 +214,10 @@ function Backup() {
     const damaged = !isSealed(text) && !parseList(text, true);
     const done = tr(damaged ? 'backupRecovered' : 'backupImported');
     setStatus(count ? `${done} ${count}` : tr('backupFailed'));
-    if (count) setSealed('');
+    if (count) {
+      setSealed('');
+      keep();
+    }
   };
   const pick = async (input: HTMLInputElement) => {
     const file = input.files?.[0];
@@ -220,7 +238,10 @@ function Backup() {
       )}
       <button
         type="button"
-        onClick={async () => download('auspex-profiles.json', await store.exportProfiles())}
+        onClick={async () => {
+          download('auspex-profiles.json', await store.exportProfiles());
+          store.noteExport();
+        }}
       >
         {tr('backupExport')}
       </button>
@@ -228,6 +249,11 @@ function Backup() {
         {tr('backupImport')}
         <input type="file" accept=".json" onChange={(e) => pick(e.currentTarget)} />
       </label>
+      <p class="muted">
+        {store.exportDay.value
+          ? fmt(tr('backupLast'), { day: store.exportDay.value })
+          : tr('backupNever')}
+      </p>
       {sealed && <PassForm action="backupOpen" onSubmit={(pass) => load(sealed, pass)} />}
       <p role="status">{status}</p>
     </section>

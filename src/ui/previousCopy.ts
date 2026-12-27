@@ -5,7 +5,7 @@
  */
 import { signal } from '@preact/signals';
 import { parseList } from './profileList';
-import { read, write } from './storage';
+import { read, today, write } from './storage';
 import { isSealed } from './vault';
 
 const COPY_KEY = 'auspex.profiles.previous';
@@ -17,8 +17,8 @@ export const previousCopy = (): string | null => read(COPY_KEY);
 
 /** Call before the stored list is replaced; `sealed` says whether the new one is encrypted. */
 export function keepPrevious(listKey: string, sealed: boolean): void {
-  const today = new Date().toLocaleDateString('en-CA');
-  if (read(DAY_KEY) === today) return;
+  const day = today();
+  if (read(DAY_KEY) === day) return;
   const current = read(listKey);
   // missing, or not protected like the new list: keep what there is
   if (current === null || isSealed(current) !== sealed) return;
@@ -28,7 +28,7 @@ export function keepPrevious(listKey: string, sealed: boolean): void {
     // damaged, or nothing in common with the copy (the list was wiped): the copy is worth more
     if (!list || (kept && !kept.some((k) => list.some((p) => p.id === k.id)))) return;
   }
-  if (write(COPY_KEY, current) && write(DAY_KEY, today)) previousDay.value = today;
+  if (write(COPY_KEY, current) && write(DAY_KEY, day)) previousDay.value = day;
 }
 
 export function discardPrevious(): void {
