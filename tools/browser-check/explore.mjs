@@ -24,6 +24,8 @@ const MIME = {
   '.css': 'text/css',
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json',
 };
 
 const server = http.createServer((q, r) => {
@@ -53,7 +55,10 @@ const openPage = async (url = `${BASE}#/chart`) => {
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
   await page.evaluateOnNewDocument(() => {
-    if (location.protocol === 'http:') localStorage.clear();
+    if (location.protocol === 'http:') {
+      localStorage.clear();
+      localStorage.setItem('auspex.nosw', '1'); // no service worker: a flow of check.mjs is about it
+    }
   });
   await page.setViewport({ width: 1000, height: 900 });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));

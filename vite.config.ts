@@ -1,6 +1,7 @@
 import preact from '@preact/preset-vite';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { serviceWorker } from './tools/service-worker.mjs';
 
 /**
  * The page's Content-Security-Policy. The site is static and talks to no other origin: scripts, styles, data and the
@@ -40,7 +41,7 @@ export function contentSecurityPolicy(): Plugin {
 // (hash routing means no server-side fallback is needed).
 export default defineConfig({
   base: './',
-  plugins: [preact(), contentSecurityPolicy()],
+  plugins: [preact(), contentSecurityPolicy(), serviceWorker()],
   build: { target: 'es2022' },
   test: {
     include: ['test/**/*.test.{ts,tsx}'],

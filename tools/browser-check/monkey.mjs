@@ -29,6 +29,8 @@ const MIME = {
   '.css': 'text/css',
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json',
 };
 
 const server = http
@@ -116,6 +118,7 @@ for (const route of ROUTES) {
   await page.evaluateOnNewDocument((lang) => {
     try {
       localStorage.setItem('auspex.lang', lang);
+      localStorage.setItem('auspex.nosw', '1'); // no service worker: it would fetch every file at the first visit
     } catch {}
   }, args.lang);
   const errors = [];

@@ -52,6 +52,14 @@ CI runs both scripts on Node 24 (`.github/workflows/ci.yml`).
 luck, an unknown hour, a share link round trip, 60 random births and 40 random partner dates against the oracle) and exits with 1 on a failure. Run it after a change to the form, the
 calendar or the share link.
 
+## The service worker in the checks
+
+The site registers a service worker that saves every file at the first visit. The pages of `check.mjs`, `explore.mjs` and
+`monkey.mjs` turn it off (the key `auspex.nosw` in the storage of the page), because it would fetch every file at once and
+the flows that look at what is fetched when would no longer see it. Two flows are about it: `offline lazy` (no worker: a page
+whose files are not here says so, with a Retry that works when the network is back) and `offline worker` (the worker saves
+the build, then a reload, the name page with its data and suggestions, and the city search work with the network off).
+
 ## monkey.mjs: random input
 
 `monkey.mjs` is a third script for the same directory. It opens every page and, step after step, feeds a control with awkward

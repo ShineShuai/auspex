@@ -5,6 +5,7 @@ import { DamagedNotice } from './components/DamagedNotice';
 import { ErrorBanner } from './components/ErrorBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SettingsButton, Unlock } from './components/Settings';
+import { UpdateBanner } from './components/UpdateBanner';
 import { ChartPage } from './pages/ChartPage';
 import { ComparePage } from './pages/ComparePage';
 import { LearnPage } from './pages/LearnPage';
@@ -59,6 +60,7 @@ export function App() {
         </div>
       </header>
       <ErrorBanner />
+      <UpdateBanner />
       <nav>
         {ROUTES.map((r) => (
           <a key={r} href={`#/${r}`} aria-current={route.value === r ? 'page' : undefined}>
