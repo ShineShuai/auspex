@@ -15,3 +15,14 @@ export function write(key: string, value: string): boolean {
     return false;
   }
 }
+
+/** Today on this computer, as YYYY-MM-DD. */
+export const today = (): string => new Date().toLocaleDateString('en-CA');
+
+/**
+ * Ask the browser not to evict our data when disk space runs low. Call it from a click only: Firefox
+ * asks the person, other browsers decide silently and may refuse.
+ */
+export function askToKeep(): void {
+  navigator.storage?.persist?.().catch(() => {});
+}

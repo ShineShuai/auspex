@@ -55,14 +55,23 @@ export async function decrypt({ key }: VaultKey, sealed: string): Promise<string
   }
 }
 
-export async function unseal(sealed: string, passphrase: string) {
-  try {
-    const { salt, iterations } = JSON.parse(sealed);
-    if (!(iterations <= 2_000_000)) return null; // an imported file must not freeze the page
-    const key = await createKey(passphrase, salt, iterations);
-    const text = await decrypt(key, sealed);
-    return text === null ? null : { key, text };
-  } catch {
-    return null;
+/** The first of `sealed` that the passphrase opens. The key is derived once per salt: it is slow. */
+export async function unsealFirst(sealed: readonly string[], passphrase: string) {
+  const keys = new Map<string, VaultKey>();
+  for (const [index, one] of sealed.entries()) {
+    try {
+      const { salt, iterations } = JSON.parse(one);
+      if (!(iterations <= 2_000_000)) continue; // an imported file must not freeze the page
+      const id = `${salt}:${iterations}`;
+      const key = keys.get(id) ?? (await createKey(passphrase, salt, iterations));
+      keys.set(id, key);
+      const text = await decrypt(key, one);
+      if (text !== null) return { key, text, index };
+    } catch {
+      // not a sealed list, or damaged past reading: try the next
+    }
   }
+  return null;
 }
+
+export const unseal = (sealed: string, passphrase: string) => unsealFirst([sealed], passphrase);

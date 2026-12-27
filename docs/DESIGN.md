@@ -164,7 +164,8 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   incomplete. Encrypted data that is damaged cannot be recovered (AES-GCM). One earlier copy of the browser's
   list is kept (`ui/previousCopy.ts`): the list before the first change of a day, encrypted like the list; a passphrase
   change, a move to a file and erase delete it. Bringing back only adds profiles. An encrypted list that does not open
-  falls back to it. A wiped list does not replace it. It is no backup: clearing site data removes both. With a passphrase the list is stored encrypted (PBKDF2-SHA-256, 600,000 iterations, AES-256-GCM; passphrase and key
+  falls back to it. A wiped list does not replace it. It is no backup: clearing site data removes both, so Settings shows the day of the last export.
+  Making or importing a profile and setting a passphrase ask for persistent storage (`ui/storage.ts`). With a passphrase the list is stored encrypted (PBKDF2-SHA-256, 600,000 iterations, AES-256-GCM; passphrase and key
   are never stored; `ui/vault.ts`) and stays locked until typed. The list can live in a file the user picks (File System
   Access API, Chromium only; the handle is kept in IndexedDB, `ui/fileStore.ts`), and then in no other place. `Settings.tsx`
   holds profiles, backup, passphrase and the unlock screen; `draftBirth.ts` accepts a relative's birth whose date is not typed.

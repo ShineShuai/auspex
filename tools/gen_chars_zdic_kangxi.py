@@ -74,14 +74,17 @@ def main():
     meta = saved.get("meta", {"source": "zdic.net/hans/<char>: the field 康熙筆画", "reviewed": False})
     got = saved.get("totals", {})
     for ch in chars:
-        for form in {ch, TRADITIONAL.get(ch, ch)}:
+        for form in dict.fromkeys((ch, TRADITIONAL.get(ch, ch))):  # a set has no fixed order
             if form in got:
                 continue
             try:
-                got[form] = [total for total, _ in parse(fetch(form, args.base))]
+                totals = [total for total, _ in parse(fetch(form, args.base))]
             except OSError as error:
                 print("%s: %s" % (form, error), file=sys.stderr)
                 continue
+            if not totals:  # no entry, or not the dictionary's page (a block page): ask again next time
+                continue
+            got[form] = totals
             args.out.write_text(
                 json.dumps({"meta": meta, "totals": got}, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf8",

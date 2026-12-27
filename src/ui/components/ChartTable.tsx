@@ -1,4 +1,4 @@
-import { BRANCH_ELEMENT, branchChar, stemChar, stemElement } from '../../engine/ganzhi';
+import { BRANCH_ELEMENT, branchChar, ELEMENTS, stemChar, stemElement } from '../../engine/ganzhi';
 import type { Pillars } from '../../engine/pillars';
 import type { PillarKey } from '../../engine/sensitivity';
 import { HIDDEN_STEMS, TEN_GODS, tenGodIndex } from '../../engine/stems';
@@ -22,10 +22,7 @@ function Stem({ stem, dm }: { stem: number; dm: number }) {
   const L = lang.value;
   const g = tenGodIndex(dm, stem);
   return (
-    <span
-      class="stem-line"
-      style={{ color: `var(--${['wood', 'fire', 'earth', 'metal', 'water'][stemElement(stem)]})` }}
-    >
+    <span class="stem-line" style={{ color: `var(--${ELEMENTS[stemElement(stem)]})` }}>
       {stemChar(stem)}
       <small class="muted">{godName(L, g)}</small>
     </span>
@@ -42,10 +39,8 @@ export function ChartTable({ pillars, hourKnown, uncertain }: Props) {
         {KEYS.map((k) => {
           const p = pillars[k];
           const hidden = k === 'hour' && !hourKnown;
-          const elStem = ['wood', 'fire', 'earth', 'metal', 'water'][stemElement(p.stem)];
-          const elBranch = ['wood', 'fire', 'earth', 'metal', 'water'][
-            BRANCH_ELEMENT[p.branch] ?? 0
-          ];
+          const elStem = ELEMENTS[stemElement(p.stem)];
+          const elBranch = ELEMENTS[BRANCH_ELEMENT[p.branch] ?? 0];
           return (
             <div key={k} class={`pcol${k === 'day' ? ' dm' : ''}${hidden ? ' off' : ''}`}>
               <div class="muted small">{pillarName(L, k)}</div>

@@ -846,6 +846,8 @@ export const en = {
   previousMark: '(earlier)',
   listLost: 'Your saved profiles are missing from this browser, but an earlier copy is left.',
   listEarlier: 'Your profiles could not be read, so the earlier copy was opened.',
+  backupLast: 'Last export: {day}.',
+  backupNever: 'Not exported yet.',
   backupTitle: 'Backup',
   backupExport: 'Export to file',
   backupImport: 'Import from file',

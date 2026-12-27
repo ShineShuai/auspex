@@ -1,9 +1,9 @@
+import { ELEMENTS } from '../../engine/ganzhi';
 import type { TallyValue } from '../../engine/modules';
 import { fmt, t } from '../../i18n';
 import { elementName } from '../../i18n/glossary';
 import { lang } from '../state';
 
-const NAMES = ['wood', 'fire', 'earth', 'metal', 'water'] as const;
 const RAD = Math.PI / 180;
 const point = (i: number, v: number): string => {
   const a = (-90 + 72 * i) * RAD;
@@ -26,7 +26,7 @@ export function Elements({ tally }: { tally: TallyValue }) {
           fill-opacity="0.25"
           stroke="var(--accent)"
         />
-        {NAMES.map((n, i) => {
+        {ELEMENTS.map((n, i) => {
           const [x, y] = point(i, 1.2).split(',');
           return (
             <text
@@ -44,7 +44,7 @@ export function Elements({ tally }: { tally: TallyValue }) {
         })}
       </svg>
       <div class="bars">
-        {NAMES.map((n, i) => {
+        {ELEMENTS.map((n, i) => {
           const pct = (100 * (tally.weighted[i] ?? 0)) / tally.total;
           return (
             <div key={n} class="barrow">
