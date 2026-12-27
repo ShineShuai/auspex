@@ -33,6 +33,8 @@ const MIME = {
   '.css': 'text/css',
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json',
 };
 const requests = [];
 const server = http
@@ -73,7 +75,13 @@ const ROUTES = ['chart', 'name', 'compare', 'rules', 'learn'];
 // 2026-12-14 12:00 UTC, a fortnight after the default birth, unless a flow asks for another moment.
 const DEFAULT_NOW = Date.UTC(2026, 11, 14, 12);
 
-async function newPage(vp, scheme = 'light', language = 'en', now = DEFAULT_NOW) {
+async function newPage(
+  vp,
+  scheme = 'light',
+  language = 'en',
+  now = DEFAULT_NOW,
+  { serviceWorker = false } = {},
+) {
   // a context per page: each is its own visitor, with its own storage
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
@@ -91,11 +99,18 @@ async function newPage(vp, scheme = 'light', language = 'en', now = DEFAULT_NOW)
     }
     globalThis.Date = FixedDate;
   }, now);
-  await page.evaluateOnNewDocument((l) => {
-    if (location.protocol !== 'http:') return; // not on about:blank
-    localStorage.clear(); // every load is a first visit: saved profiles must not leak between flows
-    localStorage.setItem('auspex.lang', l);
-  }, language);
+  await page.evaluateOnNewDocument(
+    (l, worker) => {
+      if (location.protocol !== 'http:') return; // not on about:blank
+      localStorage.clear(); // every load is a first visit: saved profiles must not leak between flows
+      localStorage.setItem('auspex.lang', l);
+      // The service worker saves every file at the first visit, which the flows that count requests must not see: it is
+      // off (this key) unless the flow is about it.
+      if (!worker) localStorage.setItem('auspex.nosw', '1');
+    },
+    language,
+    serviceWorker,
+  );
   const problems = [];
   page.on('console', (m) => {
     if (m.type() === 'error' || m.type() === 'warning')
@@ -1688,6 +1703,120 @@ for (const [name, vp, percent] of [
     () => document.querySelectorAll('.chart-area-results > section.card').length,
   );
   expect(tag, cards >= 6, `the page keeps working (${cards} result cards)`);
+  for (const p of page.problems) note('FAIL', tag, p);
+  await page.close();
+}
+
+// offline, before the files are saved (no service worker): a page whose files are not here says so, with a Retry that
+// works once the network is back. A stylesheet that failed to preload used to leave the name page on "Loading" with an
+// error that nothing handled (a `.then(done, failed)` on a dynamic import is moved inside the build's preload wrapper).
+// The failed requests are the point of the flow, so they are taken out of the page's problems.
+{
+  const page = await newPage('desktop', 'light', 'en');
+  const tag = 'flow offline lazy';
+  await page.goto(`${BASE}#/chart`, { waitUntil: 'networkidle0' });
+  await page.setOfflineMode(true);
+  await page.evaluate(() => {
+    location.hash = '#/name';
+  });
+  await page.waitForSelector('main [role="alert"]', { timeout: 15000 });
+  const failed = await page.evaluate(() => ({
+    text: document.querySelector('main')?.textContent ?? '',
+    banner: !!document.querySelector('header + section.card.error[role="alert"]'),
+    retry: [...document.querySelectorAll('main button')].some(
+      (b) => b.textContent.trim() === 'Retry',
+    ),
+  }));
+  expect(
+    tag,
+    failed.text.includes('could not be loaded') && failed.retry,
+    'the name page says that it could not be loaded, with a Retry',
+  );
+  expect(
+    tag,
+    !failed.banner,
+    'and no error goes unhandled (the banner of uncaught errors stays away)',
+  );
+  await page.setOfflineMode(false);
+  await page.evaluate(() =>
+    [...document.querySelectorAll('main button')]
+      .find((b) => b.textContent.trim() === 'Retry')
+      ?.click(),
+  );
+  await page.waitForSelector('.name-char', { timeout: 15000 });
+  expect(tag, true, 'Retry loads the page once the network is back');
+  page.problems = page.problems.filter(
+    (p) => !/ERR_INTERNET_DISCONNECTED|Failed to load resource|request failed/.test(p),
+  );
+  for (const p of page.problems) note('FAIL', tag, p);
+  await page.close();
+}
+
+// offline with the service worker: the first visit saves every file of the build (one cache, as many entries as files),
+// says so, and after that a reload, the pages that were never opened, the data chunks, the suggestion worker and the
+// city search all work with the network off
+{
+  const countFiles = (dir) =>
+    fs
+      .readdirSync(dir, { withFileTypes: true })
+      .reduce(
+        (n, e) =>
+          n + (e.isDirectory() ? countFiles(path.join(dir, e.name)) : e.name === 'sw.js' ? 0 : 1),
+        0,
+      );
+  const page = await newPage('desktop', 'light', 'en', DEFAULT_NOW, { serviceWorker: true });
+  const tag = 'flow offline worker';
+  await page.goto(`${BASE}#/chart`, { waitUntil: 'networkidle0' });
+  await page.waitForFunction(
+    async () =>
+      !!(await navigator.serviceWorker.getRegistration())?.active &&
+      (await caches.keys()).some((k) => k.startsWith('auspex-')),
+    { timeout: 30000 },
+  );
+  await page.waitForSelector('section.card[role="status"]');
+  const saved = await page.evaluate(async () => {
+    const key = (await caches.keys()).find((k) => k.startsWith('auspex-'));
+    return {
+      entries: (await (await caches.open(key)).keys()).length,
+      notice: document.querySelector('section.card[role="status"]')?.textContent ?? '',
+      controlled: !!navigator.serviceWorker.controller,
+    };
+  });
+  expect(
+    tag,
+    saved.entries === countFiles(DIST),
+    `every file of the build is saved (${saved.entries} of ${countFiles(DIST)})`,
+  );
+  expect(
+    tag,
+    saved.controlled && saved.notice.includes('Saved for offline use'),
+    'the worker controls the page and the page says that it is saved',
+  );
+  await page.setOfflineMode(true);
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForSelector('.chart-area-results > section.card', { timeout: 15000 });
+  expect(tag, true, 'a reload with the network off opens the app');
+  await page.evaluate(() => {
+    location.hash = '#/name';
+  });
+  await page.waitForSelector('.name-char', { timeout: 15000 });
+  await page.evaluate(() =>
+    [...document.querySelectorAll('button')]
+      .find((b) => b.textContent.trim() === 'Suggest')
+      ?.click(),
+  );
+  await page.waitForSelector('.name-suggest-list > li', { timeout: 20000 });
+  expect(tag, true, 'the name page, its data and the suggestions (a worker) work offline');
+  await page.evaluate(() => {
+    location.hash = '#/chart';
+  });
+  const search = await page.waitForSelector('input[placeholder*="city"]');
+  await search.focus();
+  await page.keyboard.type('Par');
+  await page.waitForFunction(() => document.querySelectorAll('.city-results button').length > 0, {
+    timeout: 10000,
+  });
+  expect(tag, true, 'the city search finds cities offline');
   for (const p of page.problems) note('FAIL', tag, p);
   await page.close();
 }

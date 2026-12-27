@@ -5,6 +5,7 @@ import { App } from './ui/app';
 import { installErrorHandlers } from './ui/errorState';
 import { locked, openSharedLink } from './ui/profilesState';
 import { lang } from './ui/state';
+import { registerServiceWorker } from './ui/updateState';
 import './ui/styles.css';
 
 // A share link (#/chart?s=...) opens as a new profile; the token is dropped so a reload is clean.
@@ -21,6 +22,7 @@ effect(() => {
 window.addEventListener('hashchange', () => void openLink());
 
 installErrorHandlers();
+registerServiceWorker();
 
 const root = document.getElementById('app');
 if (root) render(<App />, root);

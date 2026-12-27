@@ -27,14 +27,17 @@ export function loadNameBody(): void {
   // fetched twice, and only a visit of this page starts them. A failure is the engine's to report.
   void import('../../../data/chars.json').catch(() => undefined);
   void import('../../../data/chars-elements.json').catch(() => undefined);
-  import('../components/NameBody').then(
-    (m) => {
+  void (async () => {
+    try {
+      // `await` in a `try`, not `.then(done, failed)` on the import: the build wraps an import in a preload of the
+      // chunk's stylesheet and moves the `.then` inside that wrapper, so a stylesheet that cannot be fetched (offline)
+      // rejected without reaching `failed`, and the page stayed on "Loading" with an error nobody handled.
+      const m = await import('../components/NameBody');
       body.value = { status: 'ready', Body: m.NameBody };
-    },
-    () => {
+    } catch {
       body.value = { status: 'error' };
-    },
-  );
+    }
+  })();
 }
 
 export function NamePage() {

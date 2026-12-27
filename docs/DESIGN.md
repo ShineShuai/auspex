@@ -204,6 +204,18 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   a details, Reload and Dismiss. A browser's muted "Script error." and ResizeObserver notices are ignored. A worker that
   fails is reported by the suggestions themselves (`suggestView`). `tools/browser-check/monkey.mjs` (seeded random input,
   nightly in `.github/workflows/monkey.yml`) looks for what these catch.
+- Offline (`tools/service-worker.template.js`, written into `dist/sw.js` by `tools/service-worker.mjs`, registered by
+  `src/ui/updateState.ts`; no dependency): the first visit saves every file of the build in one cache named after a hash of
+  the build, so the app opens and works with the network off (a cold start, a reload, the pages and data chunks that were
+  never opened, the suggestion worker, the city list). A page load is answered with the one page of the app. A newer
+  build installs beside the old one and waits: an open page keeps the files it was loaded with (the data chunks that it asks
+  for later belong to its build) until the user chooses "Reload to update" (`SKIP_WAITING`), then the old cache is
+  deleted. `UpdateBanner` says "Saved for offline use" once and "A new version is ready". The page checks for a newer
+  build when it returns to the front. Without the worker (before the first install, an unsupported browser) a page or
+  data that was not fetched yet says so, with a Retry (the name page: `NamePage.tsx`; the city list). The worker is off in
+  development and when the key `auspex.nosw` is set in the storage of the page (the browser checks set it, except the
+  `offline worker` flow). The icons are drawn by `tools/make-icons.py`; replace the files in `public/` for a logo. The build
+  is about 2.7 MB (1 MB gzipped), which is the size of the cache.
 - Failures: `ErrorBoundary` wraps each page (keyed by route and profile, so another route starts clean), each chart
   card (its render function runs inside the boundary) and the export card. A part that throws while it renders shows an
   error card with the message and a retry; the rest works. Event handlers and promises are not caught.
