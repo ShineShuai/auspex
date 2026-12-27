@@ -52,6 +52,19 @@ CI runs both scripts on Node 24 (`.github/workflows/ci.yml`).
 luck, an unknown hour, a share link round trip, 60 random births and 40 random partner dates against the oracle) and exits with 1 on a failure. Run it after a change to the form, the
 calendar or the share link.
 
+## monkey.mjs: random input
+
+`monkey.mjs` is a third script for the same directory. It opens every page and, step after step, feeds a control with awkward
+input (nothing, `-`, `.`, huge numbers, text for a number, emoji, impossible dates and times) or clicks a button, and it fails
+when the page breaks: an uncaught error or a console error, a part of the page that an error boundary replaced by its error
+card, the banner for an error that nothing caught, or a page without content. The run is seeded and repeatable:
+
+`node monkey.mjs --dist <repo>/dist --seed 7 --steps 200 --lang en`
+
+A failure prints the page, the step and the last six actions, and `.github/workflows/monkey.yml` runs it every night
+(seed 1 and the seed of the day, in English and Chinese). It has found nothing in about 1,700 actions so far; it is there for
+the change that breaks something. It never deletes, imports, exports or encrypts: those buttons are skipped.
+
 ## The clock
 
 The luck card marks what is in force today, so `check.mjs` gives every page a fixed clock (`DEFAULT_NOW`, 2026-12-14 12:00 UTC, a fortnight after the default birth). A flow that

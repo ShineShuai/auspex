@@ -2,6 +2,7 @@ import type { ComponentType } from 'preact';
 import { type MessageKey, t } from '../i18n';
 import { ConventionsNotice } from './components/ConventionsNotice';
 import { DamagedNotice } from './components/DamagedNotice';
+import { ErrorBanner } from './components/ErrorBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SettingsButton, Unlock } from './components/Settings';
 import { ChartPage } from './pages/ChartPage';
@@ -57,6 +58,7 @@ export function App() {
           <SettingsButton />
         </div>
       </header>
+      <ErrorBanner />
       <nav>
         {ROUTES.map((r) => (
           <a key={r} href={`#/${r}`} aria-current={route.value === r ? 'page' : undefined}>

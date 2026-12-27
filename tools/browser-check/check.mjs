@@ -1497,6 +1497,166 @@ for (const [name, vp] of [
   await page.close();
 }
 
+// the text size of the browser: every text of the page follows the root font size (rem units), and a large size does not
+// push the page sideways: 200% on a desktop, 150% on a phone. A page set in px ignores this setting of the browser.
+for (const [name, vp, percent] of [
+  ['desktop 200%', 'desktop', 200],
+  ['phone 150%', 'phone', 150],
+]) {
+  const page = await newPage(vp, 'light', 'en');
+  const tag = `flow text size ${name}`;
+  for (const route of ['chart', 'name', 'compare', 'rules', 'learn']) {
+    await page.goto(`${BASE}#/${route}`, { waitUntil: 'networkidle0' });
+    if (route === 'name') await page.waitForSelector('.name-char');
+    const m = await page.evaluate((percent) => {
+      const sizes = () =>
+        [...document.querySelectorAll('body *')]
+          .filter(
+            (e) =>
+              !e.closest('svg') &&
+              [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()),
+          )
+          .map((e) => ({
+            name: `${e.tagName.toLowerCase()}.${typeof e.className === 'string' ? e.className.split(' ')[0] : ''}`,
+            px: Number.parseFloat(getComputedStyle(e).fontSize),
+          }));
+      const before = sizes();
+      document.documentElement.style.setProperty('font-size', `${percent}%`, 'important');
+      const after = sizes();
+      const stuck = before.flatMap((a, i) =>
+        after[i] && after[i].px / a.px < (percent / 100) * 0.95
+          ? [`${a.name} ${a.px}->${after[i].px}`]
+          : [],
+      );
+      const over = document.documentElement.scrollWidth - innerWidth;
+      document.documentElement.style.removeProperty('font-size'); // the next route starts at the normal size
+      return { n: before.length, stuck: [...new Set(stuck)].slice(0, 4), over };
+    }, percent);
+    expect(
+      `${tag} ${route}`,
+      m.stuck.length === 0,
+      `all ${m.n} texts follow the text size${m.stuck.length ? `, but not ${m.stuck.join(', ')}` : ''}`,
+    );
+    expect(`${tag} ${route}`, m.over <= 0, `the page does not scroll sideways (by ${m.over}px)`);
+  }
+  for (const p of page.problems) note('FAIL', tag, p);
+  await page.close();
+}
+
+// Windows high contrast (forced colours): the browser swaps the colours of the page for those of the system. The states
+// that a colour alone showed have a second cue (a thicker border, bold, underline), and the bars and the gauge a fill
+{
+  const page = await newPage('desktop', 'light', 'en');
+  await page.emulateMediaFeatures([
+    { name: 'prefers-color-scheme', value: 'light' },
+    { name: 'forced-colors', value: 'active' },
+  ]);
+  const tag = 'flow forced colors';
+  await page.goto(`${BASE}#/chart`, { waitUntil: 'networkidle0' });
+  const m = await page.evaluate(() => {
+    const st = (sel, prop) => getComputedStyle(document.querySelector(sel))[prop];
+    const w = (sel) => Number.parseFloat(st(sel, 'borderTopWidth'));
+    return {
+      forced: matchMedia('(forced-colors: active)').matches,
+      current: w('nav a[aria-current="page"]'),
+      other: w('nav a:not([aria-current])'),
+      underline: st('nav a[aria-current="page"]', 'textDecorationLine'),
+      dm: w('.pcol.dm'),
+      plain: w('.pcol:not(.dm)'),
+      fill: st('.bar i', 'backgroundColor'),
+      mark: st('.gauge .mark', 'backgroundColor'),
+      canvas: st('.card', 'backgroundColor'),
+    };
+  });
+  expect(tag, m.forced, 'forced colours are on');
+  expect(
+    tag,
+    m.current > m.other && m.underline.includes('underline'),
+    `the current page is marked without a colour (border ${m.current} against ${m.other}, ${m.underline})`,
+  );
+  expect(
+    tag,
+    m.dm > m.plain,
+    `the day-master card has a thicker border (${m.dm} against ${m.plain})`,
+  );
+  expect(
+    tag,
+    m.fill !== m.canvas && m.mark !== m.canvas,
+    `the bars and the gauge mark are filled (${m.fill}, ${m.mark} on ${m.canvas})`,
+  );
+  await page.goto(`${BASE}#/compare`, { waitUntil: 'networkidle0' });
+  const tabs = await page.evaluate(() => {
+    const w = (e) => Number.parseFloat(getComputedStyle(e).borderTopWidth);
+    return {
+      on: w(document.querySelector('.tabs button.on')),
+      off: w(document.querySelector('.tabs button:not(.on)')),
+    };
+  });
+  expect(
+    tag,
+    tabs.on > tabs.off,
+    `the selected tab has a thicker border (${tabs.on} against ${tabs.off})`,
+  );
+  for (const p of page.problems) note('FAIL', tag, p);
+  await page.close();
+}
+
+// an error that no boundary sees (a timer, a promise nobody awaits): the page says so in a banner, which can be dismissed,
+// and keeps working. The events are dispatched on the window, as the browser does it for the page's own scripts: an error
+// thrown by a function that puppeteer made is reported as a muted "Script error." without the error, and a rejection of
+// it raises no event, so such a function cannot play the page's own code.
+{
+  const page = await newPage('desktop', 'light', 'en');
+  const tag = 'flow error banner';
+  await page.goto(`${BASE}#/chart`, { waitUntil: 'networkidle0' });
+  const banner = () =>
+    page.evaluate(() => {
+      const b = document.querySelector('header + section.card.error[role="alert"]');
+      return b ? { text: b.textContent, nav: b.nextElementSibling?.tagName === 'NAV' } : null;
+    });
+  expect(tag, (await banner()) === null, 'no banner while nothing fails');
+  await page.evaluate(() => {
+    window.dispatchEvent(
+      new ErrorEvent('error', {
+        error: new Error('deliberate timer error'),
+        message: 'deliberate timer error',
+      }),
+    );
+  });
+  await page.waitForSelector('header + section.card.error[role="alert"]');
+  const first = await banner();
+  expect(
+    tag,
+    first.text.includes('Something went wrong.') &&
+      first.text.includes('deliberate timer error') &&
+      first.nav,
+    'an error that nothing caught shows the banner above the navigation',
+  );
+  await page.evaluate(() =>
+    [...document.querySelectorAll('section.card.error button')]
+      .find((b) => b.textContent === 'Dismiss')
+      ?.click(),
+  );
+  expect(tag, (await banner()) === null, 'Dismiss hides it');
+  await page.evaluate(() => {
+    const e = new Event('unhandledrejection');
+    e.reason = new Error('deliberate promise error');
+    window.dispatchEvent(e);
+  });
+  await page.waitForSelector('header + section.card.error[role="alert"]');
+  expect(
+    tag,
+    (await banner()).text.includes('deliberate promise error'),
+    'a promise that nobody awaits shows it too',
+  );
+  const cards = await page.evaluate(
+    () => document.querySelectorAll('.chart-area-results > section.card').length,
+  );
+  expect(tag, cards >= 6, `the page keeps working (${cards} result cards)`);
+  for (const p of page.problems) note('FAIL', tag, p);
+  await page.close();
+}
+
 // paper: the dark theme prints light, the input panels, the header and the export card stay off the sheet, and the
 // sheet says whose chart it is
 {
