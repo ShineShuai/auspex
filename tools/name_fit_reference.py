@@ -4,14 +4,17 @@ A runnable specification, not app code. Elements: 0 wood, 1 fire, 2 earth, 3 met
 It uses only shapes the app can produce: 扶抑 splits all five elements into useful and avoid.
 Four sources add up to one signed weight per element; each has a weight (0 = off).
 
-    python3 tools/name_fit_reference.py     # prints the examples, checks the properties
+    python3 tools/name_fit_reference.py     # prints the examples, checks properties and goldens
 """
 
+import json
 import random
 from dataclasses import dataclass, replace
 from itertools import combinations_with_replacement as multisets
+from pathlib import Path
 
 EL = "木火土金水"
+CASES = Path(__file__).resolve().parent.parent / "test/fixtures/name-fit-cases.json"
 
 
 @dataclass
@@ -134,6 +137,24 @@ def table(title, c, pairs, p=Params(), sur=()):
     print("  " + "  ".join(row))
 
 
+def goldens():
+    """The cases of test/golden/name-fit.test.ts must be what this specification computes."""
+    renamed = {"wFuyi": "w_fuyi", "wSeason": "w_season", "wLack": "w_lack", "wManual": "w_manual"}
+    cases = json.loads(CASES.read_text(encoding="utf-8"))
+    for case in cases:
+        c = case["chart"]
+        total = sum(c["weighted"])
+        chart = Chart(tuple(c["useful"]), tuple(c["avoid"]), tuple(c["needs"]), c["score"],
+                      c["temperature"], tuple(x / total for x in c["weighted"]), c.get("agree"),
+                      tuple(c["band"]) if "band" in c else None)
+        p = Params(**{renamed.get(k, k): v for k, v in case["params"].items()})
+        w = weights(chart, p)
+        s = score(chart, tuple(case["given"]), tuple(case["surname"]), p)
+        assert all(abs(a - b) < 1e-9 for a, b in zip(w, case["weights"])), case["name"]
+        assert s is not None and abs(s - case["score"]) < 1e-9, case["name"]
+    print(f"{len(cases)} golden cases match")
+
+
 def main():
     sh = (0.3, 0.1, 0.2, 0.2, 0.2)
     pairs = [(1, 2), (1, 1), (2, 2), (1, 3), (2, 3), (1, 0), (3, 4)]
@@ -173,6 +194,7 @@ def main():
 
     owner_statements()
     properties()
+    goldens()
 
 
 def owner_statements():
