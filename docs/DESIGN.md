@@ -223,6 +223,16 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   development and when the key `auspex.nosw` is set in the storage of the page (the browser checks set it, except the
   `offline worker` flow). The icons are drawn by `tools/make-icons.py`; replace the files in `public/` for a logo. The build
   is about 2.7 MB (1 MB gzipped), which is the size of the cache.
+- Guardrails in CI (`.github/workflows`): `ci.yml` runs lint, the tests and the build on Node 22 and 24, and on Node 24 the size
+  budget (`npm run budget`: every file of `dist/` has a gzipped limit in `tools/size-budget.json`, 8% above what it weighed when
+  the budget was last written, and a new file or a total over its limit fails; `npm run budget:update` rewrites it after a
+  change that is meant to be bigger, with the reason in the commit). The browser check runs as two jobs side by side,
+  `browser-flows` (`check.mjs --no-sweep`, then `explore.mjs`) and `browser-sweep` (`check.mjs --sweep-only`), and the deploy waits
+  for all three. `audit.yml` (weekly, on request, and when a lockfile changes) fails on any advisory in the dependencies of the
+  page (`npm audit --omit=dev`; none today) and only warns about the build and test tools (high and critical). Today `npm audit`
+  reports six advisories in one build-time chain (`@preact/preset-vite` -> `vite-prerender-plugin` -> an HTML parser): the site
+  is not prerendered, no user input reaches it, and the fix that npm offers is a downgrade of the preset, so it stays a
+  warning. `monkey.yml` is the nightly random-input test.
 - Failures: `ErrorBoundary` wraps each page (keyed by route and profile, so another route starts clean), each chart
   card (its render function runs inside the boundary) and the export card. A part that throws while it renders shows an
   error card with the message and a retry; the rest works. Event handlers and promises are not caught.

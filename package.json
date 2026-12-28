@@ -12,6 +12,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "biome ci .",
     "format": "biome check --write .",
+    "budget": "node tools/size-budget.mjs",
+    "budget:update": "node tools/size-budget.mjs --update",
     "verify:data": "vitest run test/data",
     "bench": "vitest run --config bench/vitest.config.ts"
   },

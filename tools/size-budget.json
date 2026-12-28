@@ -1,0 +1,24 @@
+{
+  "note": "Gzipped limits in bytes, one per file of dist/ (the hash of the content is left out of the name). npm run budget checks them; npm run budget:update rewrites them from the build in dist/.",
+  "totalGzip": 1219584,
+  "gzip": {
+    "assets/NameBody.css": 2048,
+    "assets/NameBody.js": 77824,
+    "assets/chars-elements-ext.js": 354304,
+    "assets/chars-elements.js": 91136,
+    "assets/chars-names-whole.js": 83968,
+    "assets/chars.js": 141312,
+    "assets/cities.js": 207872,
+    "assets/index.css": 4096,
+    "assets/index.js": 128000,
+    "assets/suggest.worker.js": 62464,
+    "favicon.svg": 1024,
+    "icons/apple-touch-icon.png": 10240,
+    "icons/icon-192.png": 10240,
+    "icons/icon-512.png": 27648,
+    "icons/icon-maskable-512.png": 22528,
+    "index.html": 1024,
+    "manifest.webmanifest": 1024,
+    "sw.js": 2048
+  }
+}
