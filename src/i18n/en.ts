@@ -731,6 +731,8 @@ export const en = {
   familyAddFather: 'Add the father',
   familyAddMother: 'Add the mother',
   familyRemove: 'Remove',
+  familyDone: 'Done',
+  familyBriefEmpty: 'No date yet',
   familyRowHead: 'Item',
   familyChild: 'Child (the chart)',
   familyFather: 'Father',

@@ -1821,6 +1821,92 @@ for (const [name, vp, percent] of [
   await page.close();
 }
 
+// the person blocks of the Family tab: the body folds to the birth in one line. A parent that is being entered is open; "Done"
+// folds it (on a phone the table is then two short blocks away, not two forms); a complete parent that comes back with the
+// profile starts folded on a phone and open on a desktop
+for (const [name, vp, folded] of [
+  ['phone', 'phone', true],
+  ['desktop', 'desktop', false],
+]) {
+  const page = await newPage(vp, 'light', 'en');
+  const tag = `flow person fold ${name}`;
+  await page.goto(`${BASE}#/compare`, { waitUntil: 'networkidle0' });
+  await click(page, '.tabs button', 'Family');
+  await click(page, 'button', 'Add the father');
+  await click(page, 'button', 'Add the mother');
+  await setValue(page, 'fieldset.family-person input[type=date]', '1988-03-04');
+  await setValue(page, 'fieldset.family-person input[type=date]', '1990-09-20', 1);
+  await sleep(300);
+  const state = () =>
+    page.evaluate(() => {
+      const h = (e) => Math.round(e.getBoundingClientRect().height);
+      const people = [...document.querySelectorAll('fieldset.family-person')];
+      return {
+        open: people.map((p) => p.querySelector('details').open),
+        heights: people.map(h),
+        briefs: people.map((p) => p.querySelector('summary').textContent),
+        table: Math.round(
+          document.querySelector('.compare-table')?.getBoundingClientRect().top + scrollY,
+        ),
+        over: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+  const opened = await state();
+  expect(
+    tag,
+    opened.open.every(Boolean) &&
+      opened.briefs[0].startsWith('1988-03-04') &&
+      opened.briefs[1].startsWith('1990-09-20'),
+    `both are open while entered, the summaries show the births (${opened.briefs.join(' | ')})`,
+  );
+  await page.evaluate(() => {
+    for (const b of document.querySelectorAll('.family-person-body button'))
+      if (b.textContent === 'Done') b.click();
+  });
+  await sleep(200);
+  const closed = await state();
+  expect(
+    tag,
+    closed.open.every((o) => !o),
+    'Done folds both',
+  );
+  expect(
+    tag,
+    closed.heights.every((x, i) => x < opened.heights[i] / 2),
+    `each block is less than half as high (${opened.heights.join(', ')} -> ${closed.heights.join(', ')} px)`,
+  );
+  expect(
+    tag,
+    closed.table < opened.table - (folded ? 300 : 150),
+    `the table moves up (${opened.table} -> ${closed.table} px)`,
+  );
+  await page.evaluate(() => document.querySelector('.family-person-body summary').click());
+  await sleep(150);
+  expect(tag, (await state()).open[0] === true, 'the summary opens a block again');
+  // a reload: the parents come back from the profile, folded on a phone and open on a desktop
+  await page.evaluate(() => {
+    for (const b of document.querySelectorAll('.family-person-body button'))
+      if (b.textContent === 'Done') b.click();
+  });
+  await sleep(300);
+  const stored = await page.evaluate(() => Object.entries(localStorage));
+  await page.evaluateOnNewDocument((entries) => {
+    for (const [key, value] of entries) localStorage.setItem(key, value);
+  }, stored);
+  await page.reload({ waitUntil: 'networkidle0' });
+  await click(page, '.tabs button', 'Family');
+  await sleep(300);
+  const back = await state();
+  expect(
+    tag,
+    back.open.length === 2 && back.open.every((o) => o === !folded),
+    `back from the profile the blocks are ${folded ? 'folded' : 'open'} (${back.open.join(', ')})`,
+  );
+  expect(tag, back.over <= 0, `the page does not scroll sideways (by ${back.over}px)`);
+  for (const p of page.problems) note('FAIL', tag, p);
+  await page.close();
+}
+
 // paper: the dark theme prints light, the input panels, the header and the export card stay off the sheet, and the
 // sheet says whose chart it is
 {

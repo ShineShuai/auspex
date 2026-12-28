@@ -26,6 +26,7 @@ import {
 } from '../compareState';
 import { lang } from '../state';
 import { CompareBirthForm } from './CompareBirthForm';
+import { briefOf, PersonBody } from './PersonBody';
 
 const WHO_KEYS = {
   child: { long: 'familyChild', short: 'familyShortChild' },
@@ -90,11 +91,14 @@ function ParentSection({ who }: { who: Parent }) {
   return (
     <fieldset class="family-person">
       <legend>{fmt(t(L, 'familyParentOf'), { who: t(L, key.short) })}</legend>
-      <CompareBirthForm value={b} onChange={(patch) => updateParent(who, patch)} />
+      <PersonBody
+        brief={briefOf(b, L === 'zh')}
+        complete={a.status === 'ok'}
+        onRemove={() => removeParent(who)}
+      >
+        <CompareBirthForm value={b} onChange={(patch) => updateParent(who, patch)} />
+      </PersonBody>
       {status}
-      <button type="button" onClick={() => removeParent(who)}>
-        {t(L, 'familyRemove')}
-      </button>
     </fieldset>
   );
 }
