@@ -103,6 +103,7 @@ export const zh: Record<MessageKey, string> = {
   strengthScore: '得分 {n} / 100：{band}',
   strengthBorderline: '临界：距离分档边界不超过 ±{n}。',
   strengthShares: '扶助（同类 + 印）：{s}%；耗泄：{d}%。',
+  usefulAbsent: '原局无',
   usefulRank: '取用次序：{order}。命局中{cause}对平衡影响最大。',
   godPeer: '比劫',
   godOutput: '食伤',
@@ -463,7 +464,8 @@ export const zh: Record<MessageKey, string> = {
   nameOptElementFitScopeFull: '全名',
   nameOptElementFitScopeGiven: '仅名',
   nameParamElementFitNu: '忌神的权重（相对喜用的倍数）',
-  nameParamElementFitOtherStems: '调候表的第二、第三个天干也计入（权重递减）',
+  nameParamElementFitOtherStems:
+    '调候表的第二、第三个天干也计入（粗略处理：原书中它们的作用不一）',
   nameParamElementFitGate: '命盘已多的调候五行减轻权重',
   nameParamElementFitDelta: '重复五行的价值',
   nameParamElementFitAMin: '强弱分数为 50 时扶抑保留的比例',

@@ -49,10 +49,12 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   balanced band the card shows the score and the other lists. It labels all five elements, never a neutral one.
   The card also shows an order of use (`engine/usefulRank.ts`, display only): the ten-god group weighing most against the
   balance comes first in the question (weak: 官杀 or 食伤 → 印 then 比劫, 财 → 比劫 then 印; strong: 印 → 财, 食伤, 官杀;
-  比劫 → 官杀, 食伤, 财). A school convention; ties go to the group named first.
+  比劫 → 官杀, 食伤, 财). The common 子平 rule; sources differ on 官杀 or 食伤 second under 印 (官杀 feeds 印, so last here).
+  A group the chart lacks is marked, and the first one present is emphasised. Ties go to the group named first.
 - 调候: `tiaohou.method` is `qiongtong` (default, the 穷通宝鉴 table of 120 cells) or `seasonal` (simplified temperature
   scale -3..+3). The first stem of a cell counts as the element; the other stems are shown, and scored only when element fit's `otherStems`
-  is on (`coverage` mode: 1, 0.5, 0.25 by rank; off by default). A second
+  is on (`coverage` mode: 1, 0.5, 0.25 by rank; off by default). These weights are a rough choice: in the book a later stem
+  may support the first, stand in when it is absent, or apply only to some charts. A second
   edition (`classic.edition` in `data/tiaohou.json`) is the cross-check: where the first stems differ the table asks for nothing.
   9 cells were settled by reading the full text (`classic.meta.ruled`, with the deciding text); 3 stay disputed because
   the book names both orders (丁亥 辛午 辛子). 扶抑 and 调候 are shown side by side and never merged.
