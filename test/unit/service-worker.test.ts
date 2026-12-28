@@ -156,6 +156,15 @@ describe('the service worker', () => {
     }
   });
 
+  it('answers a page load with a plain copy when the saved page came by a redirect', async () => {
+    const page = world.stores.get('auspex-v2')?.get(`${SCOPE}index.html`);
+    Object.assign(page ?? {}, { redirected: true, status: 200 });
+    const answer = await world.run('fetch', get('', { mode: 'navigate' }));
+    const copy = answer as unknown as Response;
+    expect(copy.redirected).toBe(false);
+    expect(await copy.text()).toBe('network');
+  });
+
   it('asks the network for a file that it does not have', async () => {
     const answer = await world.run('fetch', get('assets/never-saved.js'));
     expect(world.fetched.at(-1)?.url).toBe(`${SCOPE}assets/never-saved.js`);

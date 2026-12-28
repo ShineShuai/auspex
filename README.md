@@ -18,11 +18,41 @@ npm run bench      # suggest benchmark (run by hand)
 ```
 Node version: see `.nvmrc` (24).
 
-## Deploy (GitHub Pages)
+## Deploy
 
-1. Settings -> Pages -> Source: **GitHub Actions**.
-2. Push to `main`: `ci.yml` lints, tests, builds and deploys.
-   The build uses a relative base, so it works at `/<repo>/` and at a custom domain root.
+| Site                                       | Gets                              | By               |
+| ------------------------------------------ | --------------------------------- | ---------------- |
+| GitHub Pages (staging)                     | every push to `main`              | `ci.yml`         |
+| https://auspex.vintoshine.com (production) | a build that staging got, by hand | `production.yml` |
+
+The build uses a relative base, so the same files work at `/<repo>/` and at a domain root.
+
+```
+gh workflow run production.yml                  # the latest green build of main
+gh workflow run production.yml -f run=<run-id>  # an older one (artifacts are kept 90 days)
+```
+
+Production is a Cloudflare Worker that only serves files (`tools/deploy/`). One-time setup:
+
+1. GitHub: Settings -> Pages -> Source: **GitHub Actions**.
+2. Cloudflare: make sure that the zone `vintoshine.com` has no DNS record named `auspex`, then deploy once by hand. This
+   creates the Worker, the DNS record and the certificate:
+
+   ```
+   npm ci && npm run build
+   cd tools/deploy && npm ci --ignore-scripts
+   npx wrangler login
+   npm run deploy
+   ```
+
+3. Cloudflare: turn on "Always Use HTTPS". Keep Rocket Loader and injected Web Analytics off for this host: the page's
+   Content-Security-Policy refuses their scripts.
+4. Cloudflare: create an account API token with the Workers role **Editor** and, for the zone, **Workers Routes Write**.
+5. GitHub: Settings -> Environments -> `production`, deployment branches: `main` only. Add the secret
+   `CLOUDFLARE_API_TOKEN` and the variable `CLOUDFLARE_ACCOUNT_ID` (`npx wrangler whoami` shows it).
+
+`npm run preview` in `tools/deploy` serves the build as production does, headers included. `npx wrangler rollback` there
+goes back one deployment.
 
 If local `npm` fails TLS behind a VPN or proxy, set `NODE_EXTRA_CA_CERTS` to its CA bundle.
 CI does the authoritative install.
