@@ -106,6 +106,7 @@ export const en = {
   strengthScore: 'Score {n} / 100: {band}',
   strengthBorderline: 'Borderline: within ±{n} of a band edge.',
   strengthShares: 'Support (same element + resource): {s}%; drain: {d}%.',
+  usefulAbsent: 'not in the chart',
   usefulRank: 'In order of use: {order}. {cause} weighs most against the balance.',
   godPeer: '比劫 Peers',
   godOutput: '食伤 Output',
@@ -488,7 +489,8 @@ export const en = {
   nameOptElementFitScopeFull: 'whole name',
   nameOptElementFitScopeGiven: 'given name only',
   nameParamElementFitNu: 'An avoided element weighs (times a useful one)',
-  nameParamElementFitOtherStems: 'Also weigh the second and third stem of the 调候 table',
+  nameParamElementFitOtherStems:
+    'Also weigh the second and third stem of the 调候 table (rough: the book gives them varying roles)',
   nameParamElementFitGate: 'A season element the chart has plenty of weighs less',
   nameParamElementFitDelta: 'Value of a repeated element',
   nameParamElementFitAMin: 'Share of 扶抑 left at strength 50',

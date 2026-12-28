@@ -1,6 +1,7 @@
 /**
- * Which 扶抑 element to use first. A school convention (子平): the ten-god group that weighs most
- * against the balance decides. It orders what the fuyi module already names and changes no score.
+ * Which 扶抑 element to use first. The common 子平 rule: the ten-god group that weighs most against
+ * the balance decides, and a group the chart lacks passes the turn to the next. It orders what the
+ * fuyi module already names and changes no score.
  */
 import { stemElement } from './ganzhi';
 
@@ -11,8 +12,8 @@ export type GodGroup = (typeof GOD_GROUPS)[number];
 export interface UsefulRank {
   /** The group that weighs most against the balance. */
   cause: GodGroup;
-  /** The useful groups and their elements, in order of use. */
-  order: { group: GodGroup; element: number }[];
+  /** The useful groups and their elements, in order of use; `present`: the chart has it. */
+  order: { group: GodGroup; element: number; present: boolean }[];
 }
 
 const CAUSES: Record<'weak' | 'strong', GodGroup[]> = {
@@ -37,5 +38,11 @@ export function rankUseful(
   // the day master's own unit is not something that weighs on it
   const weigh = (g: GodGroup) => (weighted[elementOf(g)] ?? 0) - (g === 'peer' ? 1 : 0);
   const cause = CAUSES[lean].reduce((a, b) => (weigh(b) > weigh(a) ? b : a));
-  return { cause, order: ORDER[cause].map((group) => ({ group, element: elementOf(group) })) };
+  // the rule reads "if the chart has none, take the next", so say which it has
+  const order = ORDER[cause].map((group) => ({
+    group,
+    element: elementOf(group),
+    present: weigh(group) > 1e-9,
+  }));
+  return { cause, order };
 }

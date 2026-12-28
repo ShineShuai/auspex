@@ -12,6 +12,13 @@ describe('order of use of the 扶抑 elements', () => {
     expect(first('strong', [3, 0, 0, 0, 2.5])).toBe('wealth'); // 印, the day's own 1 aside
   });
 
+  it('marks what the chart lacks, the day’s own unit not counting as 比劫', () => {
+    const present = (weighted: number[]) =>
+      rankUseful(0, 'weak', weighted).order.map((o) => o.present);
+    expect(present([1, 0, 0, 3, 0])).toEqual([false, false]); // no 印, no other 比劫
+    expect(present([2, 3, 0, 0, 0])).toEqual([false, true]); // 食伤 weighs: 印 absent, 比劫 there
+  });
+
   it('orders exactly the elements the fuyi module calls useful', () => {
     for (let i = 0; i < 60; i += 7) {
       const day = pillarFromIndex(i);

@@ -1,3 +1,4 @@
+import { Fragment } from 'preact';
 import { ELEMENTS, stemChar } from '../../engine/ganzhi';
 import {
   CLASSIC_CELLS,
@@ -110,11 +111,26 @@ const GOD_KEYS: Record<GodGroup, MessageKey> = {
 /** The useful elements in order of use, and what decided the order. */
 function Ranked({ rank }: { rank: UsefulRank }) {
   const L = lang.value;
-  const order = rank.order
-    .map(({ group, element }) => `${t(L, GOD_KEYS[group])} (${elementName(L, element)})`)
-    .join(' → ');
+  const first = rank.order.find((o) => o.present);
+  // split first: `fmt` blanks a placeholder it has no value for
+  const [before = '', after = ''] = t(L, 'usefulRank')
+    .split('{order}')
+    .map((part) => fmt(part, { cause: t(L, GOD_KEYS[rank.cause]) }));
   return (
-    <p class="small">{fmt(t(L, 'usefulRank'), { order, cause: t(L, GOD_KEYS[rank.cause]) })}</p>
+    <p class="small">
+      {before}
+      {rank.order.map((o, i) => {
+        const absent = o.present ? '' : `, ${t(L, 'usefulAbsent')}`;
+        const label = `${t(L, GOD_KEYS[o.group])} (${elementName(L, o.element)}${absent})`;
+        return (
+          <Fragment key={o.group}>
+            {i > 0 && ' → '}
+            {o === first ? <strong>{label}</strong> : label}
+          </Fragment>
+        );
+      })}
+      {after}
+    </p>
   );
 }
 
