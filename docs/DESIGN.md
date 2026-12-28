@@ -235,6 +235,13 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   reports six advisories in one build-time chain (`@preact/preset-vite` -> `vite-prerender-plugin` -> an HTML parser): the site
   is not prerendered, no user input reaches it, and the fix that npm offers is a downgrade of the preset, so it stays a
   warning. `monkey.yml` is the nightly random-input test.
+- Person blocks on the Family and Partner tabs (`PersonBody.tsx`): each person is a `fieldset` with its legend (the name of the
+  group, and the hook of the tests), and the form inside it is a `details` whose summary is the birth in one line (date, time if
+  known, place). A person who is being entered starts open; one whose chart is complete when the tab opens (it came back with
+  the profile) starts folded on a phone (max-width 675 px) and open on a wide screen. The page never folds or opens it by
+  itself (typing would make the form jump); "Done" folds it from the bottom of the form and moves the focus to the summary.
+  Errors and the choice for a time that does not exist sit outside the fold, so a folded block never hides them. On a phone
+  the folded blocks are 82 px each instead of 741 px, and the table starts 1,300 px higher.
 - Failures: `ErrorBoundary` wraps each page (keyed by route and profile, so another route starts clean), each chart
   card (its render function runs inside the boundary) and the export card. A part that throws while it renders shows an
   error card with the message and a retry; the rest works. Event handlers and promises are not caught.

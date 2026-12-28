@@ -689,6 +689,8 @@ export const zh: Record<MessageKey, string> = {
   familyAddFather: '添加父亲',
   familyAddMother: '添加母亲',
   familyRemove: '移除',
+  familyDone: '完成',
+  familyBriefEmpty: '尚未输入日期',
   familyRowHead: '项目',
   familyChild: '孩子（当前命盘）',
   familyFather: '父亲',
