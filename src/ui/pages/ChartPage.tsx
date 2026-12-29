@@ -1,15 +1,17 @@
+import { signal } from '@preact/signals';
 import { useRef, useState } from 'preact/hooks';
 import type { Analysis } from '../../engine/analysis';
 import { fmt, type MessageKey, t } from '../../i18n';
 import { fmtOffset, fmtUtc } from '../../i18n/explain';
 import { CARDS, type CardContext, type CardDef, contextOf } from '../cards';
 import { analysis, pick } from '../chartState';
+import { ChartBar } from '../components/ChartBar';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { ExportCard } from '../components/ExportCard';
-import { InputPanel } from '../components/InputPanel';
 import { ModulesPanel } from '../components/ModulesPanel';
 import { PinBar } from '../components/PinBar';
 import { PrintHead } from '../components/PrintHead';
+import { Summary } from '../components/Summary';
 import { lang } from '../state';
 
 const ERROR_KEYS = {
@@ -49,19 +51,48 @@ function CardView({ card, ctx }: { card: CardDef; ctx: CardContext }) {
 }
 
 /** The result cards are listed in `ui/cards.tsx`; nothing here lists them. */
+const TABS = [
+  ['luck', 'tabLuck', ['luck']],
+  ['relations', 'tabRelations', ['relations']],
+  ['steps', 'tabSteps', ['sensitivity', 'receipt']],
+] as const;
+const TABBED: ReadonlySet<string> = new Set(TABS.flatMap(([, , ids]) => ids));
+const tab = signal<(typeof TABS)[number][0]>('luck');
+
 export function ChartResults() {
   const L = lang.value;
   const a = analysis.value;
   switch (a.status) {
     case 'ok': {
       const ctx = contextOf(a);
+      const view = (card: CardDef) => (
+        <ErrorBoundary key={card.id}>
+          <CardView card={card} ctx={ctx} />
+        </ErrorBoundary>
+      );
       return (
         <>
           <PrintHead a={a} />
-          {CARDS.map((card) => (
-            <ErrorBoundary key={card.id}>
-              <CardView card={card} ctx={ctx} />
-            </ErrorBoundary>
+          {CARDS.filter((card) => !TABBED.has(card.id)).map(view)}
+          <div class="actions no-print" role="tablist">
+            {TABS.map(([id, key]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={tab.value === id}
+                onClick={() => {
+                  tab.value = id;
+                }}
+              >
+                {t(L, key)}
+              </button>
+            ))}
+          </div>
+          {TABS.map(([id, , ids]) => (
+            <div key={id} class="tab-panel" data-off={tab.value === id ? undefined : true}>
+              {CARDS.filter((card) => (ids as readonly string[]).includes(card.id)).map(view)}
+            </div>
           ))}
         </>
       );
@@ -103,7 +134,7 @@ export function ChartPage() {
         <button type="button" class="skip-link" onClick={() => results.current?.focus()}>
           {t(L, 'skipToResults')}
         </button>
-        <InputPanel />
+        <ChartBar />
       </div>
       <div
         id="calc-panel"
@@ -117,6 +148,7 @@ export function ChartPage() {
       </div>
       <div class="stack chart-area chart-area-results" ref={results} tabIndex={-1}>
         <PinBar open={open} onToggle={() => setOpen(!open)} />
+        <Summary onRules={() => setOpen(true)} />
         <ChartResults />
       </div>
     </div>

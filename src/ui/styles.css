@@ -1137,3 +1137,163 @@ a.profile {
     padding-bottom: 45vh;
   }
 }
+
+.tab-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.tab-panel[data-off] {
+  display: none;
+}
+
+@media print {
+  .tab-panel[data-off] {
+    display: grid;
+  }
+}
+
+.pick {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+dialog.sheet {
+  box-sizing: border-box;
+  border: 0;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+dialog.sheet:modal {
+  margin: 0 0 0 auto;
+  width: min(440px, 100%);
+  height: 100%;
+  max-height: 100%;
+}
+
+dialog.sheet[open]:not(:modal) {
+  position: static;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+}
+
+dialog.sheet::backdrop {
+  background: rgb(10 30 25 / 45%);
+}
+
+nav.tabbar a {
+  flex-direction: column;
+}
+
+nav.tabbar a::before {
+  content: attr(data-glyph) / "";
+  font:
+    1.25rem "Songti SC",
+    "Noto Serif SC",
+    serif;
+}
+
+@media screen and (max-width: 675px) {
+  dialog.sheet:modal {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 85vh;
+    border-radius: 20px 20px 0 0;
+  }
+}
+
+@media screen and (min-width: 676px) {
+  body {
+    padding-left: 96px;
+  }
+
+  nav.tabbar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    width: 96px;
+    margin: 0;
+    padding: 12px 8px;
+    background: var(--card);
+    border-right: 1px solid var(--border);
+  }
+
+  nav.tabbar a {
+    justify-content: center;
+    min-height: 60px;
+  }
+
+  nav.tabbar a:last-child {
+    margin-top: auto;
+  }
+
+  .settings-page {
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .settings-page > nav {
+    flex-direction: column;
+  }
+}
+
+/* the result on the left, the calculation settings beside it on the right */
+@media screen and (min-width: 676px) and (max-width: 899px) {
+  .layout.chart-layout {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    grid-template-areas:
+      "input input"
+      "results tools";
+  }
+}
+
+@media screen and (min-width: 900px) {
+  .layout.chart-layout {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "input input"
+      "results tools";
+  }
+}
+
+/* only the result cards lie in rows of two */
+.chart-area-results > :is(.pin-bar, .summary, [role="tablist"], .tab-panel) {
+  grid-column: 1 / -1;
+}
+
+dialog.sheet a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* glyph over label, on the rail and on the tab bar */
+nav.tabbar a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1.2;
+}
+
+/* the answer is the headline of the page, not a card label */
+.summary h2 {
+  color: var(--text);
+  font-size: 1.25rem;
+  text-transform: none;
+}

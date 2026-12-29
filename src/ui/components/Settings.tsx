@@ -28,15 +28,31 @@ function labelOf(p: store.SavedProfile, index: number): string {
   return earlier ? `${name} (${earlier + 1})` : name;
 }
 
-/** In the header: the profile in use, one tap from managing it. */
-export function ProfileLink() {
+export function profileName(): string {
   const list = store.profiles.value;
   const index = list.findIndex((p) => p.id === store.activeId.value);
-  if (store.locked.value) return null;
+  return labelOf(list[index] as store.SavedProfile, index);
+}
+
+/** The short switch list of the chart page; managing profiles is in the settings. */
+export function ProfileList({ onPick }: { onPick: () => void }) {
   return (
-    <a class="profile" href="#/settings/data">
-      ⚙ {tr('profilesTitle')}: {labelOf(list[index] as store.SavedProfile, index)}
-    </a>
+    <ul class="pick">
+      {store.profiles.value.map((p, i) => (
+        <li key={p.id}>
+          <button
+            type="button"
+            aria-pressed={p.id === store.activeId.value}
+            onClick={() => {
+              store.switchProfile(p.id);
+              onPick();
+            }}
+          >
+            {labelOf(p, i)}
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 

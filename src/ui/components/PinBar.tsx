@@ -37,7 +37,12 @@ export function differences(L: Lang, was: Snapshot, now: Snapshot): string[] {
   return out;
 }
 
-export function PinBar({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+interface Props {
+  open: boolean;
+  onToggle: () => void;
+}
+
+export function PinBar({ open, onToggle }: Props) {
   const L = lang.value;
   const now = snapshot();
   const was = pinned.value;

@@ -45,7 +45,7 @@ export function SettingsPage() {
   const tab = settingsTab.value;
   const Panel = PANELS[tab];
   return (
-    <div class="stack">
+    <div class="stack settings-page">
       <nav class="no-print" aria-label={t(L, 'settingsTitle')}>
         {SETTINGS_TABS.map((x) => (
           <a key={x} href={`#/settings/${x}`} aria-current={x === tab ? 'page' : undefined}>
@@ -53,7 +53,9 @@ export function SettingsPage() {
           </a>
         ))}
       </nav>
-      <Panel />
+      <div class="stack">
+        <Panel />
+      </div>
     </div>
   );
 }

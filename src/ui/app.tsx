@@ -5,7 +5,7 @@ import { DamagedNotice } from './components/DamagedNotice';
 import { ErrorBanner } from './components/ErrorBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LangButton } from './components/Preferences';
-import { ProfileLink, Unlock } from './components/Settings';
+import { Unlock } from './components/Settings';
 import { UpdateBanner } from './components/UpdateBanner';
 import { ChartPage } from './pages/ChartPage';
 import { ComparePage } from './pages/ComparePage';
@@ -29,6 +29,8 @@ const NAV_KEYS = {
   settings: 'settingsTitle',
 } as const satisfies Record<Route, MessageKey>;
 
+const GLYPHS: Record<Route, string> = { chart: '命', name: '名', compare: '比', settings: '设' };
+
 /** Shell only: header, navigation and the current page. Features live in pages/ and cards.tsx. */
 export function App() {
   const L = lang.value;
@@ -43,14 +45,18 @@ export function App() {
         <div class="actions">
           {/* the settings page is closed while locked */}
           {locked.value && <LangButton />}
-          <ProfileLink />
         </div>
       </header>
       <ErrorBanner />
       <UpdateBanner />
       <nav class="tabbar">
         {ROUTES.map((r) => (
-          <a key={r} href={`#/${r}`} aria-current={route.value === r ? 'page' : undefined}>
+          <a
+            key={r}
+            data-glyph={GLYPHS[r]}
+            href={`#/${r}`}
+            aria-current={route.value === r ? 'page' : undefined}
+          >
             {t(L, NAV_KEYS[r])}
           </a>
         ))}

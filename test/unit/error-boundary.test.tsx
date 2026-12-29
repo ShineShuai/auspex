@@ -79,9 +79,9 @@ describe('the chart page', () => {
     act(() => render(<App />, root));
     const results = root.querySelector('.chart-area-results');
     expect(results?.querySelectorAll('[role="alert"]')).toHaveLength(1);
-    expect(
-      results?.querySelectorAll(':scope > section.card:not([role="alert"])').length,
-    ).toBeGreaterThan(5);
+    expect(results?.querySelectorAll('section.card:not([role="alert"])').length).toBeGreaterThan(
+      5,
+    );
     expect(root.querySelector('.chart-area-input')).not.toBeNull();
   });
 

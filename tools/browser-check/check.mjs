@@ -86,6 +86,15 @@ async function newPage(
   // a context per page: each is its own visitor, with its own storage
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
+  // the flows drive every control, so keep the sheets open and every result tab shown
+  await page.evaluateOnNewDocument(() => {
+    new MutationObserver(() => {
+      for (const d of document.querySelectorAll('dialog.sheet:not([open])'))
+        d.setAttribute('open', '');
+      for (const p of document.querySelectorAll('.tab-panel[data-off]'))
+        p.removeAttribute('data-off');
+    }).observe(document, { subtree: true, childList: true, attributes: true });
+  });
   page.once('close', () => context.close().catch(() => {}));
   await page.evaluateOnNewDocument((fixed) => {
     const RealDate = Date;
@@ -1259,7 +1268,7 @@ for (const [name, width, wide] of [
     );
     expect(
       tag,
-      m.shell >= Math.min(1504, width),
+      m.shell >= Math.min(1504, width - 96), // 96: the side rail
       `the page is as wide as the screen allows up to 1504 px (${m.shell})`,
     );
   } else {
@@ -1290,8 +1299,8 @@ for (const [name, width, wide] of [
   const typed = await page.evaluate(
     (el) => ({
       value: el.value,
-      cards: document.querySelectorAll('.chart-area-results > section.card').length,
-      error: !!document.querySelector('.chart-area-results > section.card.error'),
+      cards: document.querySelectorAll('.chart-area-results section.card').length,
+      error: !!document.querySelector('.chart-area-results section.card.error'),
       note: el.parentElement.querySelector('[role="status"]')?.textContent ?? '',
     }),
     tz,
@@ -1633,7 +1642,7 @@ for (const [name, vp, percent] of [
     'a promise that nobody awaits shows it too',
   );
   const cards = await page.evaluate(
-    () => document.querySelectorAll('.chart-area-results > section.card').length,
+    () => document.querySelectorAll('.chart-area-results section.card').length,
   );
   expect(tag, cards >= 6, `the page keeps working (${cards} result cards)`);
   for (const p of page.problems) note('FAIL', tag, p);
@@ -1849,7 +1858,7 @@ for (const [name, vp, folded] of [
   const m = await page.evaluate(() => {
     const shown = (el) => !!el && getComputedStyle(el).display !== 'none';
     const cards = [
-      ...document.querySelectorAll('.layout > .stack.chart-area-results > section.card'),
+      ...document.querySelectorAll('.layout > .stack.chart-area-results section.card'),
     ];
     return {
       header: shown(document.querySelector('header')),

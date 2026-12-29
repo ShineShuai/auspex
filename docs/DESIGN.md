@@ -193,6 +193,9 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
 - Calculation: whatever changes the result stays on the chart page (time rules and module switches in
   one column; the lower half on phones), so it updates in view. "Pin to compare" lists and marks
   what a change moved.
+- Chart page: profile and birth data open in sheets; a summary (day master, strength, helpful
+  elements, time rule) leads; luck, relations and steps are tabs, all printed. Navigation is a tab
+  bar on phones and a side rail from 676 px.
 - Settings page (`#/settings/<tab>`) holds only what does not change the calculation: profile data,
   appearance, share and export, about. `#/rules` opens the chart, `#/learn` opens About. Share and
   export renders the chart print-only, so that Print prints it.

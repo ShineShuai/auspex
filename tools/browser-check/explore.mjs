@@ -60,6 +60,15 @@ const openPage = async (url = `${BASE}#/chart`) => {
       localStorage.setItem('auspex.nosw', '1'); // no service worker: a flow of check.mjs is about it
     }
   });
+  // the birth form is in a sheet: keep it open, and every result tab shown
+  await page.evaluateOnNewDocument(() => {
+    new MutationObserver(() => {
+      for (const d of document.querySelectorAll('dialog.sheet:not([open])'))
+        d.setAttribute('open', '');
+      for (const p of document.querySelectorAll('.tab-panel[data-off]'))
+        p.removeAttribute('data-off');
+    }).observe(document, { subtree: true, childList: true, attributes: true });
+  });
   await page.setViewport({ width: 1000, height: 900 });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   page.on('console', (m) => m.type() === 'error' && problems.push(`console: ${m.text()}`));
