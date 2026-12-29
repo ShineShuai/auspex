@@ -27,17 +27,10 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build # runs tsc --noEmit first
-      # Real browser: layout, contrast, focus, tap targets, flows, the birth form (tools/browser-check).
-      - name: browser check
+      # The size of every file of the build against its limit (tools/size-budget.json); node 24 is the one that deploys.
+      - name: size budget
         if: matrix.node == 24
-        run: |
-          mkdir "$RUNNER_TEMP/bc" && cd "$RUNNER_TEMP/bc"
-          # the packages and everything under them are locked, and none of them runs an install script
-          cp "$GITHUB_WORKSPACE"/tools/browser-check/package*.json .
-          npm ci --ignore-scripts --no-audit --no-fund
-          cp "$GITHUB_WORKSPACE"/tools/browser-check/*.mjs .
-          node check.mjs --dist "$GITHUB_WORKSPACE/dist" --out "$RUNNER_TEMP/bc-out"
-          node explore.mjs --dist "$GITHUB_WORKSPACE/dist" --repo "$GITHUB_WORKSPACE"
+        run: npm run budget
       - if: matrix.node == 24 && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
@@ -49,9 +42,47 @@ jobs:
           name: dist
           path: dist
           if-no-files-found: error
+  # Real browser (tools/browser-check): layout, contrast, focus, tap targets, accessibility rules, flows, the birth form.
+  # Two jobs that run side by side, so that the width sweep does not wait for the flows (and the other way round).
+  browser-flows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: browser check without the width sweep, and explore
+        run: |
+          mkdir "$RUNNER_TEMP/bc" && cd "$RUNNER_TEMP/bc"
+          # the packages and everything under them are locked, and none of them runs an install script
+          cp "$GITHUB_WORKSPACE"/tools/browser-check/package*.json .
+          npm ci --ignore-scripts --no-audit --no-fund
+          cp "$GITHUB_WORKSPACE"/tools/browser-check/*.mjs .
+          node check.mjs --no-sweep --dist "$GITHUB_WORKSPACE/dist" --out "$RUNNER_TEMP/bc-out"
+          node explore.mjs --dist "$GITHUB_WORKSPACE/dist" --repo "$GITHUB_WORKSPACE"
+  browser-sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: browser check, the width sweep only
+        run: |
+          mkdir "$RUNNER_TEMP/bc" && cd "$RUNNER_TEMP/bc"
+          cp "$GITHUB_WORKSPACE"/tools/browser-check/package*.json .
+          npm ci --ignore-scripts --no-audit --no-fund
+          cp "$GITHUB_WORKSPACE"/tools/browser-check/*.mjs .
+          node check.mjs --sweep-only --dist "$GITHUB_WORKSPACE/dist" --out "$RUNNER_TEMP/bc-out"
   deploy:
     if: github.ref == 'refs/heads/main'
-    needs: check
+    needs: [check, browser-flows, browser-sweep]
     runs-on: ubuntu-latest
     permissions:
       pages: write
