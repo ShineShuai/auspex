@@ -20,39 +20,34 @@ Node version: see `.nvmrc` (24).
 
 ## Deploy
 
-| Site                                       | Gets                              | By               |
-| ------------------------------------------ | --------------------------------- | ---------------- |
-| GitHub Pages (staging)                     | every push to `main`              | `ci.yml`         |
-| https://auspex.vintoshine.com (production) | a build that staging got, by hand | `production.yml` |
+| Site                                       | Gets                       | By       |
+| ------------------------------------------ | -------------------------- | -------- |
+| GitHub Pages (staging)                     | every push to `main`       | `ci.yml` |
+| https://auspex.vintoshine.com (production) | a clean checkout of `main` | hand     |
 
-The build uses a relative base, so the same files work at `/<repo>/` and at a domain root.
+Production is a Cloudflare Worker that only serves files (`tools/deploy/`).
+
+Once: the zone `vintoshine.com` must have no DNS record named `auspex`. In the Cloudflare dashboard, turn on "Always
+Use HTTPS" and keep Rocket Loader off for this host. Then sign in:
 
 ```
-gh workflow run production.yml                  # the latest green build of main
-gh workflow run production.yml -f run=<run-id>  # an older one (artifacts are kept 90 days)
+(cd tools/deploy && npm ci --ignore-scripts && npx wrangler login)
 ```
 
-Production is a Cloudflare Worker that only serves files (`tools/deploy/`). One-time setup:
+Each release, after CI is green on `main`:
 
-1. GitHub: Settings -> Pages -> Source: **GitHub Actions**.
-2. Cloudflare: make sure that the zone `vintoshine.com` has no DNS record named `auspex`, then deploy once by hand. This
-   creates the Worker, the DNS record and the certificate:
+```
+git switch main && git pull --ff-only
+npm ci && npm ci --ignore-scripts --prefix tools/deploy
+npm run release --prefix tools/deploy
+```
 
-   ```
-   npm ci && npm run build
-   cd tools/deploy && npm ci --ignore-scripts
-   npx wrangler login
-   npm run deploy
-   ```
+`release` refuses uncommitted changes, builds and deploys. In `tools/deploy`, `npx wrangler rollback` goes back one
+deployment, and `npm run preview` serves `dist/` as production does.
 
-3. Cloudflare: turn on "Always Use HTTPS". Keep Rocket Loader and injected Web Analytics off for this host: the page's
-   Content-Security-Policy refuses their scripts.
-4. Cloudflare: create an account API token with the Workers role **Editor** and, for the zone, **Workers Routes Write**.
-5. GitHub: Settings -> Environments -> `production`, deployment branches: `main` only. Add the secret
-   `CLOUDFLARE_API_TOKEN` and the variable `CLOUDFLARE_ACCOUNT_ID` (`npx wrangler whoami` shows it).
-
-`npm run preview` in `tools/deploy` serves the build as production does, headers included. `npx wrangler rollback` there
-goes back one deployment.
+Not in use yet: `production.yml` releases the CI build from GitHub. It needs an account API token (Workers **Editor**,
+and **Workers Routes Write** for the zone) as the secret `CLOUDFLARE_API_TOKEN` of an environment `production` that
+only `main` may use, with the variable `CLOUDFLARE_ACCOUNT_ID`.
 
 If local `npm` fails TLS behind a VPN or proxy, set `NODE_EXTRA_CA_CERTS` to its CA bundle.
 CI does the authoritative install.
