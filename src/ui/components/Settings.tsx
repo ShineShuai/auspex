@@ -1,5 +1,5 @@
 /** The settings dialog (profiles, backup, passphrase) and the unlock screen. */
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { fmt, type MessageKey, t } from '../../i18n';
 import { download } from '../download';
 import { canUseFile } from '../fileStore';
@@ -28,43 +28,32 @@ function labelOf(p: store.SavedProfile, index: number): string {
   return earlier ? `${name} (${earlier + 1})` : name;
 }
 
-export function SettingsButton() {
-  const [open, setOpen] = useState(false);
+/** In the header: the profile in use, one tap from managing it. */
+export function ProfileLink() {
   const list = store.profiles.value;
   const index = list.findIndex((p) => p.id === store.activeId.value);
   if (store.locked.value) return null;
   return (
-    <>
-      <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        ⚙ {tr('settingsTitle')}: {labelOf(list[index] as store.SavedProfile, index)}
-      </button>
-      {open && <Dialog onClose={() => setOpen(false)} />}
-    </>
+    <a class="profile" href="#/settings/data">
+      ⚙ {tr('profilesTitle')}: {labelOf(list[index] as store.SavedProfile, index)}
+    </a>
   );
 }
 
-function Dialog({ onClose }: { onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => ref.current?.showModal(), []);
-  const close = () => ref.current?.close();
+export function DataSettings() {
   return (
-    <dialog ref={ref} class="settings" onClose={onClose} aria-labelledby="settings-title">
-      <div class="settings-head">
-        <h2 id="settings-title">{tr('settingsTitle')}</h2>
-        <button type="button" onClick={close}>
-          {tr('settingsClose')}
-        </button>
-      </div>
-      <Profiles onPick={close} />
+    <section class="card settings">
+      <h2>{tr('tabData')}</h2>
+      <Profiles />
       <Storage />
       <Backup />
       <Passphrase />
       {store.saveFailed.value && <p role="alert">{tr('profileSaveFailed')}</p>}
-    </dialog>
+    </section>
   );
 }
 
-function Profiles({ onPick }: { onPick: () => void }) {
+function Profiles() {
   const [renaming, setRenaming] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const list = store.profiles.value;
@@ -105,7 +94,7 @@ function Profiles({ onPick }: { onPick: () => void }) {
                   aria-current={p.id === store.activeId.value}
                   onClick={() => {
                     store.switchProfile(p.id);
-                    onPick();
+                    location.hash = '#/chart';
                   }}
                 >
                   <strong>{label}</strong>

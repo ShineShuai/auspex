@@ -1,4 +1,4 @@
-import { useRef } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { Analysis } from '../../engine/analysis';
 import { fmt, type MessageKey, t } from '../../i18n';
 import { fmtOffset, fmtUtc } from '../../i18n/explain';
@@ -8,8 +8,8 @@ import { ErrorBoundary } from '../components/ErrorBoundary';
 import { ExportCard } from '../components/ExportCard';
 import { InputPanel } from '../components/InputPanel';
 import { ModulesPanel } from '../components/ModulesPanel';
+import { PinBar } from '../components/PinBar';
 import { PrintHead } from '../components/PrintHead';
-import { SharePanel } from '../components/SharePanel';
 import { lang } from '../state';
 
 const ERROR_KEYS = {
@@ -41,13 +41,15 @@ function ResolvePrompt({ a }: { a: Extract<Analysis, { status: 'gap' | 'ambiguou
   );
 }
 
+import { RulesPage } from './RulesPage';
+
 /** Runs the card's render function inside its boundary, so a card that fails takes only itself down. */
 function CardView({ card, ctx }: { card: CardDef; ctx: CardContext }) {
   return card.render(ctx);
 }
 
 /** The result cards are listed in `ui/cards.tsx`; nothing here lists them. */
-function ChartResults() {
+export function ChartResults() {
   const L = lang.value;
   const a = analysis.value;
   switch (a.status) {
@@ -75,7 +77,7 @@ function ChartResults() {
 }
 
 /** Takes the chart out of the app, so it needs one: nothing while the input is wrong or the time is not settled. */
-function ChartExport() {
+export function ChartExport() {
   const a = analysis.value;
   return a.status === 'ok' ? (
     <ErrorBoundary>
@@ -92,6 +94,8 @@ function ChartExport() {
 export function ChartPage() {
   const L = lang.value;
   const results = useRef<HTMLDivElement>(null);
+  // phones: the calculation panel is opened over the lower half; wider screens always show it
+  const [open, setOpen] = useState(() => location.hash.startsWith('#/rules'));
   return (
     <div class="layout chart-layout">
       <div class="stack no-print chart-area chart-area-input">
@@ -101,12 +105,18 @@ export function ChartPage() {
         </button>
         <InputPanel />
       </div>
-      <div class="stack no-print chart-area chart-area-tools">
+      <div
+        id="calc-panel"
+        class={`stack no-print chart-area chart-area-tools calc${open ? ' open' : ''}`}
+      >
+        <button type="button" class="calc-close" onClick={() => setOpen(false)}>
+          {t(L, 'calcClose')}
+        </button>
+        <RulesPage />
         <ModulesPanel />
-        <SharePanel />
-        <ChartExport />
       </div>
       <div class="stack chart-area chart-area-results" ref={results} tabIndex={-1}>
+        <PinBar open={open} onToggle={() => setOpen(!open)} />
         <ChartResults />
       </div>
     </div>

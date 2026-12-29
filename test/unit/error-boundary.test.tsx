@@ -89,10 +89,10 @@ describe('the chart page', () => {
     fail.input = true;
     act(() => render(<App />, root));
     expect(root.querySelectorAll('main [role="alert"]')).toHaveLength(1);
-    expect(root.querySelectorAll('nav a')).toHaveLength(5);
+    expect(root.querySelectorAll('nav a')).toHaveLength(4);
     expect(root.querySelector('.chart-area-results')).toBeNull();
     act(() => {
-      route.value = 'learn';
+      route.value = 'settings';
     });
     expect(alerts()).toHaveLength(0);
     expect(root.querySelector('main')?.textContent?.length).toBeGreaterThan(50);

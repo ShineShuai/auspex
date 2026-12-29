@@ -17,6 +17,7 @@ import {
   resolvedSelection,
   rules,
 } from '../../src/ui/chartState';
+import * as ui from '../../src/ui/state';
 import { lang } from '../../src/ui/state';
 
 const male = { ...DEFAULT_BIRTH, gender: 'm' as const };
@@ -182,10 +183,12 @@ describe('the export card', () => {
     document.body.replaceChildren();
     root = document.createElement('div');
     document.body.append(root);
-    location.hash = '';
     lang.value = 'en';
     rules.value = DEFAULT_RULES;
     birth.value = male;
+    ui.route.value = 'settings';
+    ui.settingsTab.value = 'share';
+    location.hash = '#/settings/share';
     act(() => render(<App />, root));
   });
   afterEach(() => {
@@ -193,35 +196,22 @@ describe('the export card', () => {
     vi.restoreAllMocks();
   });
 
-  it('sits under Share in the tools column, off paper, and not among the results', () => {
-    const tools = root.querySelector('.layout > .stack.chart-area-tools');
-    const titles = [...(tools?.querySelectorAll(':scope > section.card > h2') ?? [])].map(
+  const titles = () =>
+    [...root.querySelectorAll('main .stack.no-print > section.card > h2')].map(
       (h) => h.textContent,
     );
-    expect(titles.slice(-2)).toEqual(['Share', 'Export']);
-    expect(tools?.classList.contains('no-print')).toBe(true);
-    expect(root.querySelector('.layout > .stack.chart-area-input.no-print')).not.toBeNull();
-    const results = [
-      ...root.querySelectorAll('.layout > .stack.chart-area-results > section.card'),
-    ];
-    expect(results.length).toBeGreaterThan(5);
-    expect(results.some((c) => c.querySelector('h2')?.textContent === 'Export')).toBe(false);
-    // the document order is what it always was: input, tools, results
-    const order = [...(root.querySelector('.layout')?.children ?? [])].map((e) =>
-      [...e.classList].find((c) => /^chart-area-/.test(c)),
-    );
-    expect(order).toEqual(['chart-area-input', 'chart-area-tools', 'chart-area-results']);
+
+  it('sits under Share in the system settings, with the chart in the page for printing', () => {
+    expect(titles().slice(0, 2)).toEqual(['Share', 'Export']);
+    expect(root.querySelectorAll('.print-only section.card').length).toBeGreaterThan(5);
   });
 
-  it('is not shown when there is no chart, and Modules and Share stay', () => {
+  it('is not shown when there is no chart, and Share stays', () => {
     act(() => {
       birth.value = { ...male, date: '2026-13-45' };
     });
-    const titles = [
-      ...root.querySelectorAll('.layout > .stack.chart-area-tools > section.card > h2'),
-    ];
-    expect(titles.map((h) => h.textContent)).not.toContain('Export');
-    expect(titles.map((h) => h.textContent)).toContain('Share');
+    expect(titles()).not.toContain('Export');
+    expect(titles()).toContain('Share');
   });
 
   it('copies the summary in the language of the page', async () => {
@@ -244,11 +234,11 @@ describe('the export card', () => {
 
   it('announces the outcome of copying (a live region that exists before its text does)', async () => {
     const card = () =>
-      [...root.querySelectorAll('.chart-area-tools > section.card')].find(
+      [...root.querySelectorAll('main .stack.no-print > section.card')].find(
         (c) => c.querySelector('h2')?.textContent === 'Export',
       );
     expect(card()?.querySelector('[role="status"]')?.textContent).toBe('');
-    const share = [...root.querySelectorAll('.chart-area-tools > section.card')].find(
+    const share = [...root.querySelectorAll('main .stack.no-print > section.card')].find(
       (c) => c.querySelector('h2')?.textContent === 'Share',
     );
     expect(share?.querySelector('[role="status"]')?.textContent).toBe('');

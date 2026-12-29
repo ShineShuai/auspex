@@ -249,6 +249,11 @@ expect(
   (await pillars(p)) === '丙午 己亥 己酉 ??' && (await bodyMatch(p, 'noon is assumed')) !== null,
   await pillars(p),
 );
+// the share panel is a system setting; a hash change keeps the chart that was entered
+await p.evaluate(() => {
+  location.hash = '#/settings/share';
+});
+await sleep(250);
 await p.evaluate(() =>
   [...document.querySelectorAll('input[type=radio]')]
     .find((e) => /birth data/.test(e.closest('label')?.textContent ?? ''))

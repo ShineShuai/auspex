@@ -4,6 +4,7 @@ import type { PillarKey } from '../../engine/sensitivity';
 import { HIDDEN_STEMS, TEN_GODS, tenGodIndex } from '../../engine/stems';
 import { fmt, type Lang, t } from '../../i18n';
 import { elementName, pillarName, tenGodEnglish } from '../../i18n/glossary';
+import { pinned } from '../pin';
 import { lang } from '../state';
 
 const KEYS: readonly PillarKey[] = ['year', 'month', 'day', 'hour'];
@@ -36,13 +37,16 @@ export function ChartTable({ pillars, hourKnown, uncertain }: Props) {
     <section class="card chart-pillars">
       <h2>{t(L, 'chartTitle')}</h2>
       <div class="pillars">
-        {KEYS.map((k) => {
+        {KEYS.map((k, i) => {
           const p = pillars[k];
           const hidden = k === 'hour' && !hourKnown;
           const elStem = ELEMENTS[stemElement(p.stem)];
           const elBranch = ELEMENTS[BRANCH_ELEMENT[p.branch] ?? 0];
+          const was = pinned.value?.pillars[i];
+          const now = hidden ? '' : stemChar(p.stem) + branchChar(p.branch);
+          const mark = was !== undefined && was !== now ? ' changed' : '';
           return (
-            <div key={k} class={`pcol${k === 'day' ? ' dm' : ''}${hidden ? ' off' : ''}`}>
+            <div key={k} class={`pcol${k === 'day' ? ' dm' : ''}${hidden ? ' off' : ''}${mark}`}>
               <div class="muted small">{pillarName(L, k)}</div>
               <div class="muted small">
                 {k === 'day'

@@ -366,12 +366,13 @@
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  --bg: #f6f4ee;
+  --bg: #f2f5f4;
   --card: #fff;
-  --text: #1e1d1a;
-  --muted: #6c6a62;
-  --border: #dcd8cc;
-  --accent: #b3322b;
+  --text: #17231f;
+  --muted: #55635e;
+  --border: #dbe3e0;
+  --accent: #0f6b5c;
+  --danger: #b3322b;
   /* Element colours are also text colours: each is at least 4.5:1 on --card and on --bg (WCAG AA). */
   --wood: #287a42;
   --fire: #bd3c37;
@@ -388,7 +389,8 @@
     --text: #ecebe5;
     --muted: #9d9b92;
     --border: #34363f;
-    --accent: #e5675f;
+    --accent: #4fc2ac;
+    --danger: #e5675f;
     --wood: #52c27a;
     --fire: #f0716a;
     --earth: #e0a94c;
@@ -403,7 +405,8 @@
   --text: #ecebe5;
   --muted: #9d9b92;
   --border: #34363f;
-  --accent: #e5675f;
+  --accent: #4fc2ac;
+  --danger: #e5675f;
   --wood: #52c27a;
   --fire: #f0716a;
   --earth: #e0a94c;
@@ -864,7 +867,7 @@ td.diff {
 }
 
 .error {
-  color: var(--accent);
+  color: var(--danger);
 }
 
 .module {
@@ -1011,7 +1014,8 @@ td.diff {
     --text: #000;
     --muted: #444;
     --border: #bbb;
-    --accent: #b3322b;
+    --accent: #0f6b5c;
+    --danger: #b3322b;
     --wood: #287a42;
     --fire: #bd3c37;
     --earth: #8b6420;
@@ -1042,5 +1046,94 @@ td.diff {
   .card {
     break-inside: avoid;
     margin-bottom: 8px;
+  }
+}
+
+a.profile {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* phones: the main navigation is a tab bar under the thumb; screen only, never on paper */
+@media screen and (max-width: 675px) {
+  html {
+    scroll-padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+
+  body {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+
+  nav.tabbar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 4px;
+    margin: 0;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: var(--card);
+    border-top: 1px solid var(--border);
+  }
+
+  nav.tabbar a {
+    justify-content: center;
+    border-color: transparent;
+  }
+
+  nav.tabbar a[aria-current="page"] {
+    border-color: var(--accent);
+  }
+}
+
+.calc-close,
+.calc-toggle {
+  display: none;
+}
+
+.pin-bar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 5;
+}
+
+.pcol.changed {
+  outline: 3px dashed var(--danger);
+  outline-offset: 2px;
+}
+
+/* phones: calculation settings cover the lower half only, so the result stays in view */
+@media screen and (max-width: 675px) {
+  .calc-close,
+  .calc-toggle {
+    display: inline-flex;
+  }
+
+  .chart-area-tools.calc {
+    display: none;
+  }
+
+  .chart-area-tools.calc.open {
+    display: grid;
+    position: fixed;
+    inset: auto 0 calc(64px + env(safe-area-inset-bottom));
+    max-height: 45vh;
+    overflow: auto;
+    z-index: 9;
+    padding: 8px;
+    background: var(--bg);
+    border-top: 2px solid var(--accent);
+  }
+
+  .chart-layout:has(.calc.open) {
+    padding-bottom: 45vh;
   }
 }

@@ -1,26 +1,8 @@
-.settings {
-  width: min(36rem, calc(100vw - 1rem));
-  max-height: 90vh;
-  padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--card);
-  color: inherit;
-}
-.settings::backdrop {
-  background: rgb(0 0 0 / 0.5);
-}
-.settings .settings-head,
-.settings li,
-.settings form,
 .unlock form {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
-}
-.settings .settings-head {
-  justify-content: space-between;
 }
 .settings section {
   border-top: 1px solid var(--border);
