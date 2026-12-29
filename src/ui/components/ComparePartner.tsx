@@ -24,6 +24,7 @@ import { addPartner, partner, partnerPick, removePartner, updatePartner } from '
 import { lang } from '../state';
 import { CompareBirthForm } from './CompareBirthForm';
 import { tallyOf } from './CompareFamily';
+import { briefOf, PersonBody } from './PersonBody';
 
 const ERRORS = {
   date: 'errDate',
@@ -75,11 +76,14 @@ function PartnerSection() {
   return (
     <fieldset class="family-person partner-person">
       <legend>{t(L, 'partnerLegend')}</legend>
-      <CompareBirthForm value={b} onChange={updatePartner} />
+      <PersonBody
+        brief={briefOf(b, L === 'zh')}
+        complete={a.status === 'ok'}
+        onRemove={removePartner}
+      >
+        <CompareBirthForm value={b} onChange={updatePartner} />
+      </PersonBody>
       {status}
-      <button type="button" onClick={removePartner}>
-        {t(L, 'familyRemove')}
-      </button>
     </fieldset>
   );
 }

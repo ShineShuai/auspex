@@ -15,6 +15,7 @@ npm run verify:data  # data checks only
 npm run lint       # Biome (npm run format to autofix)
 npm run build      # tsc --noEmit + vite build -> dist/
 npm run bench      # suggest benchmark (run by hand)
+npm run budget     # size of every file of dist/ against tools/size-budget.json (after npm run build); budget:update rewrites it
 ```
 Node version: see `.nvmrc` (24).
 

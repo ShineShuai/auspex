@@ -49,10 +49,12 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   balanced band the card shows the score and the other lists. It labels all five elements, never a neutral one.
   The card also shows an order of use (`engine/usefulRank.ts`, display only): the ten-god group weighing most against the
   balance comes first in the question (weak: 官杀 or 食伤 → 印 then 比劫, 财 → 比劫 then 印; strong: 印 → 财, 食伤, 官杀;
-  比劫 → 官杀, 食伤, 财). A school convention; ties go to the group named first.
+  比劫 → 官杀, 食伤, 财). The common 子平 rule; sources differ on 官杀 or 食伤 second under 印 (官杀 feeds 印, so last here).
+  A group the chart lacks is marked, and the first one present is emphasised. Ties go to the group named first.
 - 调候: `tiaohou.method` is `qiongtong` (default, the 穷通宝鉴 table of 120 cells) or `seasonal` (simplified temperature
   scale -3..+3). The first stem of a cell counts as the element; the other stems are shown, and scored only when element fit's `otherStems`
-  is on (`coverage` mode: 1, 0.5, 0.25 by rank; off by default). A second
+  is on (`coverage` mode: 1, 0.5, 0.25 by rank; off by default). These weights are a rough choice: in the book a later stem
+  may support the first, stand in when it is absent, or apply only to some charts. A second
   edition (`classic.edition` in `data/tiaohou.json`) is the cross-check: where the first stems differ the table asks for nothing.
   9 cells were settled by reading the full text (`classic.meta.ruled`, with the deciding text); 3 stay disputed because
   the book names both orders (丁亥 辛午 辛子). 扶抑 and 调候 are shown side by side and never merged.
@@ -223,6 +225,23 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   development and when the key `auspex.nosw` is set in the storage of the page (the browser checks set it, except the
   `offline worker` flow). The icons are drawn by `tools/make-icons.py`; replace the files in `public/` for a logo. The build
   is about 2.7 MB (1 MB gzipped), which is the size of the cache.
+- Guardrails in CI (`.github/workflows`): `ci.yml` runs lint, the tests and the build on Node 22 and 24, and on Node 24 the size
+  budget (`npm run budget`: every file of `dist/` has a gzipped limit in `tools/size-budget.json`, 8% above what it weighed when
+  the budget was last written, and a new file or a total over its limit fails; `npm run budget:update` rewrites it after a
+  change that is meant to be bigger, with the reason in the commit). The browser check runs as two jobs side by side,
+  `browser-flows` (`check.mjs --no-sweep`, then `explore.mjs`) and `browser-sweep` (`check.mjs --sweep-only`), and the deploy waits
+  for all three. `audit.yml` (weekly, on request, and when a lockfile changes) fails on any advisory in the dependencies of the
+  page (`npm audit --omit=dev`; none today) and only warns about the build and test tools (high and critical). Today `npm audit`
+  reports six advisories in one build-time chain (`@preact/preset-vite` -> `vite-prerender-plugin` -> an HTML parser): the site
+  is not prerendered, no user input reaches it, and the fix that npm offers is a downgrade of the preset, so it stays a
+  warning. `monkey.yml` is the nightly random-input test.
+- Person blocks on the Family and Partner tabs (`PersonBody.tsx`): each person is a `fieldset` with its legend (the name of the
+  group, and the hook of the tests), and the form inside it is a `details` whose summary is the birth in one line (date, time if
+  known, place). A person who is being entered starts open; one whose chart is complete when the tab opens (it came back with
+  the profile) starts folded on a phone (max-width 675 px) and open on a wide screen. The page never folds or opens it by
+  itself (typing would make the form jump); "Done" folds it from the bottom of the form and moves the focus to the summary.
+  Errors and the choice for a time that does not exist sit outside the fold, so a folded block never hides them. On a phone
+  the folded blocks are 82 px each instead of 741 px, and the table starts 1,300 px higher.
 - Failures: `ErrorBoundary` wraps each page (keyed by route and profile, so another route starts clean), each chart
   card (its render function runs inside the boundary) and the export card. A part that throws while it renders shows an
   error card with the message and a retry; the rest works. Event handlers and promises are not caught.

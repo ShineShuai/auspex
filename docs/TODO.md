@@ -35,7 +35,8 @@ Open items only. What exists and why: `docs/DESIGN.md`. Delivered work is in git
   ambiguous under `auto`; 1988-07-01 13:30 is one hour later in UTC under the other reading; none in 2024-01 or 1988-01.
 - Licence of the 吉凶 data (`data/chars-luck*`): confirm that the sources (zidian.txcx.com list, kangxizidian.cn, the babyname/fate
   database) may be published (`THIRD_PARTY_NOTICES.md`).
-- The order of use on the 用神 card and `otherStems` (off) follow one school's convention: confirm or correct.
+- `otherStems` (off) weighs later 调候 stems alike in every cell. Doing better means encoding each cell's condition from
+  the book (120 cells). Suggested: not until someone uses the option.
 - Reversible choices already taken: whole-name data loads by itself except under Save-Data or on 2G (make `savesData()`
   in `ui/name/wholeNames.ts` return true to always load on demand); the stroke-form rule (counts in `data/chars-strokes.json`);
   芈 kept at 6.

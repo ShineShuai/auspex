@@ -294,6 +294,16 @@
   border-radius: 10px;
 }
 
+/* The body of a person's block folds to the birth in one line: a phone sees the table after two lines, not two forms. */
+.family-person-body > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.family-person-body[open] > summary {
+  margin-bottom: 8px;
+}
+
 .compare-table tr.current th {
   color: var(--accent);
 }
