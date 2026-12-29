@@ -45,6 +45,12 @@ self.addEventListener('fetch', (event) => {
 async function answer(req) {
   const cache = await caches.open(CACHE);
   // A page load: the app is one page, whatever the hash or the query.
-  if (req.mode === 'navigate') return (await cache.match('index.html')) || fetch(req);
+  if (req.mode === 'navigate') {
+    const page = await cache.match('index.html');
+    if (!page) return fetch(req);
+    // A host may redirect index.html to "/" (Cloudflare does), and a browser refuses a redirected answer to a page
+    // load: a copy of the answer does not carry the mark.
+    return page.redirected ? new Response(page.body, page) : page;
+  }
   return (await cache.match(req, { ignoreSearch: true })) || fetch(req);
 }

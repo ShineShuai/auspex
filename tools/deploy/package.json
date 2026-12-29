@@ -1,0 +1,13 @@
+{
+  "name": "auspex-deploy",
+  "private": true,
+  "description": "Wrangler for the production deploy, locked so that CI installs exactly this (npm ci --ignore-scripts).",
+  "scripts": {
+    "release": "test -z \"$(git status --porcelain)\" || { echo 'release: commit or stash first' >&2; exit 1; } && npm run build --prefix ../.. && cp _headers ../../dist/ && wrangler deploy",
+    "deploy": "cp _headers ../../dist/ && wrangler deploy",
+    "preview": "cp _headers ../../dist/ && wrangler dev"
+  },
+  "dependencies": {
+    "wrangler": "4.173.1"
+  }
+}

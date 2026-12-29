@@ -5,8 +5,8 @@ import { serviceWorker } from './tools/service-worker.mjs';
 
 /**
  * The page's Content-Security-Policy. The site is static and talks to no other origin: scripts, styles, data and the
- * suggestion worker all come from its own files, and nothing is evaluated. A meta tag cannot set `frame-ancestors`
- * (GitHub Pages sends no headers), so that part is not covered.
+ * suggestion worker all come from its own files, and nothing is evaluated. A meta tag cannot set `frame-ancestors`:
+ * production sends it as a header (tools/deploy/_headers), GitHub Pages sends no headers of our own.
  */
 export const CSP = [
   "default-src 'self'",

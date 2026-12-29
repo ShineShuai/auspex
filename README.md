@@ -19,11 +19,36 @@ npm run budget     # size of every file of dist/ against tools/size-budget.json 
 ```
 Node version: see `.nvmrc` (24).
 
-## Deploy (GitHub Pages)
+## Deploy
 
-1. Settings -> Pages -> Source: **GitHub Actions**.
-2. Push to `main`: `ci.yml` lints, tests, builds and deploys.
-   The build uses a relative base, so it works at `/<repo>/` and at a custom domain root.
+| Site                                       | Gets                       | By       |
+| ------------------------------------------ | -------------------------- | -------- |
+| GitHub Pages (staging)                     | every push to `main`       | `ci.yml` |
+| https://auspex.vintoshine.com (production) | a clean checkout of `main` | hand     |
+
+Production is a Cloudflare Worker that only serves files (`tools/deploy/`).
+
+Once: the zone `vintoshine.com` must have no DNS record named `auspex`. In the Cloudflare dashboard, turn on "Always
+Use HTTPS" and keep Rocket Loader off for this host. Then sign in:
+
+```
+(cd tools/deploy && npm ci --ignore-scripts && npx wrangler login)
+```
+
+Each release, after CI is green on `main`:
+
+```
+git switch main && git pull --ff-only
+npm ci && npm ci --ignore-scripts --prefix tools/deploy
+npm run release --prefix tools/deploy
+```
+
+`release` refuses uncommitted changes, builds and deploys. In `tools/deploy`, `npx wrangler rollback` goes back one
+deployment, and `npm run preview` serves `dist/` as production does.
+
+Not in use yet: `production.yml` releases the CI build from GitHub. It needs an account API token (Workers **Editor**,
+and **Workers Routes Write** for the zone) as the secret `CLOUDFLARE_API_TOKEN` of an environment `production` that
+only `main` may use, with the variable `CLOUDFLARE_ACCOUNT_ID`.
 
 If local `npm` fails TLS behind a VPN or proxy, set `NODE_EXTRA_CA_CERTS` to its CA bundle.
 CI does the authoritative install.

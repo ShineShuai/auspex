@@ -1,0 +1,70 @@
+name: production
+# Puts a build that ci.yml has tested, and deployed to GitHub Pages, on https://auspex.vintoshine.com. By hand:
+#   gh workflow run production.yml               # the latest green build of main
+#   gh workflow run production.yml -f run=<id>   # a chosen ci run, e.g. an older one
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: id of a ci run on main (empty = the latest green one)
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://auspex.vintoshine.com/
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: pick the build
+        id: build
+        env:
+          RUN: ${{ inputs.run }}
+        run: |
+          run="${RUN:-$(gh run list -w ci.yml -b main -e push -s success -L 1 \
+            --json databaseId -q '.[].databaseId')}"
+          sha=$(gh run view "$run" --json conclusion,event,headBranch,headSha,workflowName -q '
+            select(.workflowName == "ci" and .headBranch == "main" and .event == "push"
+              and .conclusion == "success") | .headSha')
+          test -n "$sha" || { echo "::error::run '$run' is not a green ci build of main"; exit 1; }
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "ci run $run, commit $sha" >> "$GITHUB_STEP_SUMMARY"
+      # the deploy settings of the same commit as the build
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.build.outputs.sha }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+          run-id: ${{ steps.build.outputs.run }}
+          github-token: ${{ github.token }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: tools/deploy
+      - run: npm run deploy
+        working-directory: tools/deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      # sw.js holds a hash of every file, so the same sw.js means the same build
+      - name: check that the live site serves this build
+        run: |
+          for _ in $(seq 18); do
+            curl -fsS https://auspex.vintoshine.com/sw.js | cmp -s - dist/sw.js && exit 0
+            sleep 10
+          done
+          echo "::error::auspex.vintoshine.com does not serve this build"
+          exit 1
