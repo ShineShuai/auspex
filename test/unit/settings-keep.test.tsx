@@ -18,9 +18,8 @@ describe('keeping the profiles safe, from Settings', () => {
 
   it('asks for persistent storage on a new copy, and shows the day of the last export', async () => {
     Object.defineProperty(navigator, 'storage', { value: { persist }, configurable: true });
-    const { SettingsButton } = await import('../../src/ui/components/Settings');
-    await act(() => render(<SettingsButton />, root));
-    await act(() => root.querySelector('button')?.click());
+    const { DataSettings } = await import('../../src/ui/components/Settings');
+    await act(() => render(<DataSettings />, root));
     expect(root.textContent).toContain('Not exported yet.');
     expect(persist).not.toHaveBeenCalled(); // never on load or on opening: Firefox would prompt
     await click('Copy');

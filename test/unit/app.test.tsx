@@ -3,7 +3,7 @@
 import { Solar } from 'lunar-typescript';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, afterEach as reset } from 'vitest';
 import { analyze } from '../../src/engine/analysis';
 import { pillarName } from '../../src/engine/ganzhi';
 import { DEFAULT_SELECTION, normalizeSelection } from '../../src/engine/modules';
@@ -21,6 +21,7 @@ import {
   updateRules,
 } from '../../src/ui/chartState';
 import { loadFromHash } from '../../src/ui/share';
+import * as ui from '../../src/ui/state';
 import { lang } from '../../src/ui/state';
 
 const sleep = (ms: number) => act(() => new Promise<void>((r) => setTimeout(r, ms)));
@@ -66,11 +67,17 @@ describe('App', () => {
   });
 
   it('switches language', async () => {
+    ui.route.value = 'settings';
+    ui.settingsTab.value = 'appearance';
+    location.hash = '#/settings/appearance';
     render(<App />, root);
-    const button = root.querySelector('header button');
+    const button = [...root.querySelectorAll('main button')].find((b) => b.textContent === '中文');
     expect(button?.textContent).toBe('中文');
     await act(() => {
       if (button instanceof HTMLElement) button.click();
+    });
+    await act(() => {
+      ui.route.value = 'chart';
     });
     expect(root.textContent).toContain('四柱');
     expect(root.textContent).toContain('计算回执');
@@ -236,6 +243,9 @@ describe('App', () => {
   });
 
   it('the default share link carries rules only; the birth option adds the birth data', async () => {
+    ui.route.value = 'settings';
+    ui.settingsTab.value = 'share';
+    location.hash = '#/settings/share';
     render(<App />, root);
     const linkValue = (): string => {
       const input = root.querySelector('input.link');
@@ -298,4 +308,8 @@ describe('loadFromHash', () => {
     expect(await loadFromHash('#/chart?s=garbage')).toBe(false);
     expect(rules.value).toEqual(DEFAULT_RULES);
   });
+});
+
+reset(() => {
+  ui.route.value = 'chart';
 });

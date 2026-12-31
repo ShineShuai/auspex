@@ -19,10 +19,10 @@ export const WIDTH = 1080;
 export const HEIGHT = 1350; // 4:5, what phones and chats show without cropping
 const MARGIN = 72;
 // the light theme of styles.css: one look, readable wherever the picture ends up
-const PAPER = '#f6f4ee';
+const PAPER = '#f2f5f4';
 const CARD = '#ffffff';
-const TEXT = '#1e1d1a';
-const MUTED = '#6c6a62';
+const TEXT = '#17231f';
+const MUTED = '#55635e';
 const COLORS: Record<(typeof ELEMENTS)[number], string> = {
   wood: '#287a42',
   fire: '#bd3c37',

@@ -9,7 +9,7 @@ import { lang, route } from '../../src/ui/state';
 
 let root: HTMLElement;
 const luckCard = () =>
-  [...root.querySelectorAll('.chart-area-results > section.card')].find((c) =>
+  [...root.querySelectorAll('.chart-area-results section.card')].find((c) =>
     c.querySelector('h2')?.textContent?.startsWith('Luck pillars'),
   );
 const button = (text: string) =>

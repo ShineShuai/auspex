@@ -5,7 +5,7 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../../src/ui/app';
-import { lang, route } from '../../src/ui/state';
+import { lang, route, settingsTab } from '../../src/ui/state';
 
 // jsdom has no modal dialogs.
 HTMLDialogElement.prototype.showModal = function () {
@@ -36,13 +36,15 @@ describe('landmarks and table headers', () => {
     expect(headers.filter((th) => (th.textContent ?? '').trim() === '')).toEqual([]);
   });
 
-  it('has one banner (the page header) and none inside the settings dialog', () => {
-    const open = [...root.querySelectorAll('button')].find((b) => b.textContent?.includes('⚙'));
-    act(() => open?.click());
-    const dialog = root.querySelector('dialog');
-    expect(dialog?.hasAttribute('open')).toBe(true);
-    expect(dialog?.querySelector('header')).toBeNull();
-    expect(dialog?.querySelector('.settings-head h2#settings-title')).not.toBeNull();
+  it('has one banner (the page header), also on the data settings', async () => {
+    await act(() => {
+      route.value = 'settings';
+      settingsTab.value = 'data';
+    });
+    expect(root.querySelector('main .card.settings')).not.toBeNull();
     expect(root.querySelectorAll('header')).toHaveLength(1);
+    await act(() => {
+      route.value = 'chart';
+    });
   });
 });

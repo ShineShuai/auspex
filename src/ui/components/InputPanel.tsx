@@ -7,7 +7,6 @@ import { DateField } from './LunarDateField';
 import { LunarPillarFinder } from './LunarPillarFinder';
 import { NumberField } from './NumberField';
 import { cityLabel, PlaceSearch } from './PlaceSearch';
-import { RulesEditor } from './RulesEditor';
 import { TimeZoneField } from './TimeZoneField';
 
 export function InputPanel() {
@@ -85,8 +84,6 @@ export function InputPanel() {
         </label>
       </div>
       <p class="muted small">{t(L, 'placeNote')}</p>
-      <h2>{t(L, 'rulesTitle')}</h2>
-      <RulesEditor />
       <LunarPillarFinder />
     </section>
   );

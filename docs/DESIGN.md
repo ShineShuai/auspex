@@ -187,9 +187,18 @@ State of the code, with the reasons. Open items: `docs/TODO.md`. History: git.
   on the label; a track that asks for a minimum asks for `min(Npx, 100%)`; option labels stay short (30 characters in
   English, 16 in Chinese; `test/unit/input-labels.test.ts`). A tag (`.badge`, `.chip`) is a word or two on one line; a
   sentence that deserves emphasis is a `<p class="note">` (an inline box that wraps draws its border in pieces).
-- Chart page: three stacks (`chart-area-input`, `-tools`, `-results`; the tools are Modules, Share and Export) in the
+- Chart page: three stacks (`chart-area-input`, `-tools`, `-results`; the tools are the time rules and Modules) in the
   document order input, tools, results. Narrow: input, results, tools; from 676 px: input and tools on the left, results
   on the right (`styles.css`; `test/unit/chart-layout-css.test.ts` and the `export place` flow in the browser check).
+- Calculation: whatever changes the result stays on the chart page (time rules and module switches in
+  one column; the lower half on phones), so it updates in view. "Pin to compare" lists and marks
+  what a change moved.
+- Chart page: profile and birth data open in sheets; a summary (day master, strength, helpful
+  elements, time rule) leads; luck, relations and steps are tabs, all printed. Navigation is a tab
+  bar on phones and a side rail from 676 px.
+- Settings page (`#/settings/<tab>`) holds only what does not change the calculation: profile data,
+  appearance, share and export, about. `#/rules` opens the chart, `#/learn` opens About. Share and
+  export renders the chart print-only, so that Print prints it.
 - Number fields (`NumberField`: longitude, name count): the field keeps what the user typed until it loses focus and passes on
   only a finite number, because half a number ("-", "12.", nothing) is not a number and showing the state back overwrote
   it (a cleared field became 0, the minus of a west longitude vanished). The lunar year field has its own draft.
